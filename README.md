@@ -5,7 +5,7 @@ Everything behind the Veto SMP Minecraft server: a public Java SMP running on Pu
 | Folder | What it is |
 | --- | --- |
 | `core/` | **VetoCore**, the custom server plugin (Java) |
-| `bot/` | The Veto Discord bot (TypeScript, coming soon) |
+| `bot/` | The Veto Discord bot (TypeScript) |
 | `site/` | Landing page (coming soon) |
 | `infra/` | Server setup, plugin configs and backups |
 
