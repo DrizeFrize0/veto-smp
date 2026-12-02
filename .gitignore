@@ -1,0 +1,21 @@
+# Gradle / Java
+.gradle/
+build/
+out/
+*.class
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Secrets and local stuff
+.env
+*.env.local
+node_modules/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
