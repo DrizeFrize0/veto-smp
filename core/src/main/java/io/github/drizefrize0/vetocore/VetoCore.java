@@ -4,18 +4,26 @@ import io.github.drizefrize0.vetocore.api.ApiServer;
 import io.github.drizefrize0.vetocore.bot.BotNotifier;
 import io.github.drizefrize0.vetocore.command.LinkCommand;
 import io.github.drizefrize0.vetocore.command.SeasonCommand;
+import io.github.drizefrize0.vetocore.command.VetoCommand;
+import io.github.drizefrize0.vetocore.founder.FounderListener;
+import io.github.drizefrize0.vetocore.founder.FounderStore;
+import io.github.drizefrize0.vetocore.founder.FounderWindow;
 import io.github.drizefrize0.vetocore.link.LinkCodes;
 import io.github.drizefrize0.vetocore.link.LinkService;
 import io.github.drizefrize0.vetocore.link.LinkStore;
 import io.github.drizefrize0.vetocore.listener.BridgeListener;
 import io.github.drizefrize0.vetocore.season.SeasonInfo;
+import io.github.drizefrize0.vetocore.vote.VoteManager;
 import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Base64;
+import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
 import org.bukkit.command.CommandExecutor;
@@ -25,6 +33,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class VetoCore extends JavaPlugin {
 
     private LinkStore linkStore;
+    private FounderStore founderStore;
     private ApiServer apiServer;
 
     @Override
@@ -36,8 +45,9 @@ public final class VetoCore extends JavaPlugin {
         try {
             getDataFolder().mkdirs();
             linkStore = new LinkStore(getDataFolder().toPath().resolve("links.db"));
+            founderStore = new FounderStore(getDataFolder().toPath().resolve("founders.db"));
         } catch (SQLException e) {
-            getLogger().log(Level.SEVERE, "Could not open links.db. Disabling VetoCore.", e);
+            getLogger().log(Level.SEVERE, "Could not open the VetoCore database. Disabling VetoCore.", e);
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -50,7 +60,12 @@ public final class VetoCore extends JavaPlugin {
         register("link", new LinkCommand(this, links, codeMinutes));
         register("unlink", new LinkCommand(this, links, codeMinutes));
         register("season", new SeasonCommand(this::season));
+        VetoCommand veto = new VetoCommand(new VoteManager(this, bot));
+        register("veto", veto);
+        Objects.requireNonNull(getCommand("veto")).setTabCompleter(veto);
         getServer().getPluginManager().registerEvents(new BridgeListener(bot), this);
+        getServer().getPluginManager().registerEvents(new FounderListener(this, founderStore, this::founderWindow,
+                () -> getConfig().getStringList("founder.commands"), Clock.systemUTC()), this);
 
         if (config.getBoolean("api.enabled", true)) {
             String host = config.getString("api.host", "127.0.0.1");
@@ -73,11 +88,14 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        if (linkStore != null) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore}) {
+            if (store == null) {
+                continue;
+            }
             try {
-                linkStore.close();
-            } catch (SQLException e) {
-                getLogger().log(Level.WARNING, "Could not close links.db cleanly", e);
+                store.close();
+            } catch (Exception e) {
+                getLogger().log(Level.WARNING, "Could not close a database cleanly", e);
             }
         }
     }
@@ -95,6 +113,19 @@ public final class VetoCore extends JavaPlugin {
             end = LocalDate.of(2027, 4, 15);
         }
         return new SeasonInfo(number, name, end);
+    }
+
+    /** Players who join before founder.until get the Founder tag. */
+    private FounderWindow founderWindow() {
+        FileConfiguration config = getConfig();
+        Instant until;
+        try {
+            until = OffsetDateTime.parse(config.getString("founder.until", "2027-01-16T23:59:59+03:00")).toInstant();
+        } catch (DateTimeParseException e) {
+            getLogger().warning("founder.until must look like 2027-01-16T23:59:59+03:00. Founder tags are off.");
+            return new FounderWindow(false, null);
+        }
+        return new FounderWindow(config.getBoolean("founder.enabled", true), until);
     }
 
     /** The bot and the plugin share one secret. Make a strong one on first start. */

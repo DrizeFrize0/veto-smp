@@ -2,7 +2,7 @@
 
 The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 
-## What it does (v0.1)
+## What it does (v0.2)
 
 | Feature | How |
 | --- | --- |
@@ -11,6 +11,8 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Chat bridge (game to Discord) | Chat, joins, leaves and deaths are POSTed to `bot.url`. |
 | Chat bridge (Discord to game) | The bot POSTs to `/api/chat`, shown as `[Discord] name: message`. |
 | Seasons | `/season` shows the season and days until reset. |
+| Veto Vote | Staff: `/veto start Double ore \| No phantoms \| Keep inventory`. Players: `/veto` shows clickable options, `/veto 2` votes (changeable). Staff: `/veto end` announces the winner. Votes survive restarts (`votes.yml`). Start and end are posted to Discord. |
+| Founder tag | Everyone who joins before `founder.until` (default 16 Jan 2027) gets the commands in `founder.commands` run once, which adds them to the LuckPerms `founder` group. Stored in `founders.db`, so it carries over every season. |
 
 ## Build
 
@@ -50,7 +52,7 @@ Events sent to `bot.url` (POST, same Bearer token):
 {"type": "chat", "data": {"name": "Steve", "uuid": "…", "message": "hello"}, "time": 1767355200000}
 ```
 
-Types: `chat`, `join`, `quit`, `death` (data has `message`), `unlink`.
+Types: `chat`, `join`, `quit`, `death` (data has `message`), `unlink`, `vote_start` (`options`), `vote_end` (`options`, `tally`, `winner`, `votes`).
 
 **Security notes**
 - The bot must rate-limit `/link` per Discord user (for example 5 tries per 10 minutes). Codes are 6 digits, so without a limit someone could guess them.
@@ -68,4 +70,6 @@ Types: `chat`, `join`, `quit`, `death` (data has `message`), `unlink`.
 | `api/Requests.java` | Token check, input validation |
 | `bot/BotNotifier.java` | Sends events to the bot |
 | `listener/BridgeListener.java` | Listens for chat, joins, leaves, deaths |
-| `command/*` | `/link`, `/unlink`, `/season` |
+| `command/*` | `/link`, `/unlink`, `/season`, `/veto` |
+| `vote/*` | Veto Vote logic and saving |
+| `founder/*` | Founder tag window, storage and join listener |
