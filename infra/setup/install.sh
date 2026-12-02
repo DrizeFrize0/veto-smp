@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# Veto SMP: one-command server install for a fresh Ubuntu VM (Oracle Cloud ARM).
+#
+#   git clone https://github.com/DrizeFrize0/veto-smp ~/vetosmp-repo
+#   bash ~/vetosmp-repo/infra/setup/install.sh            # do everything
+#   bash ~/vetosmp-repo/infra/setup/install.sh --dry-run  # only print what it would do
+#
+# Safe to run again: each step skips what's already done.
+# It does NOT touch the Oracle Cloud security list (do that in the console) and never deletes worlds.
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+SERVER_DIR="${SERVER_DIR:-$HOME/vetosmp}"
+MC_VERSION="${MC_VERSION:-}"                 # empty = latest Purpur version
+JAVA_PKG="${JAVA_PKG:-openjdk-21-jre-headless}"
+DRY_RUN=0
+[[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
+
+# Plugins downloaded automatically from Modrinth (slug on modrinth.com).
+MODRINTH_PLUGINS=(
+  luckperms essentialsx viaversion viabackwards grimac coreprotect
+  simple-voice-chat multiverse-core chunky spark skinsrestorer quickshop-hikari
+)
+# Plugins you download by hand (not on Modrinth, or the page isn't certain). Script lists them at the end.
+MANUAL_PLUGINS=(
+  "EssentialsXChat + EssentialsXSpawn  https://essentialsx.net/downloads.html"
+  "LibreLogin                          https://github.com/kyngs/LibreLogin/releases"
+  "GriefPrevention                     https://github.com/GriefPrevention/GriefPrevention/releases"
+  "SimpleClans                         spigotmc.org, search \"SimpleClans\""
+  "PvPManager                          spigotmc.org, search \"PvPManager\""
+  "AdvancedBan                         spigotmc.org, search \"AdvancedBan\""
+  "AltDetector                         spigotmc.org, search \"AltDetector\""
+  "AntiVPN                             spigotmc.org, search \"AntiVPN\" (pick one updated for your version)"
+  "NuVotifier                          https://github.com/NuVotifier/NuVotifier/releases"
+  "VetoCore                            GitHub -> Actions -> latest VetoCore run on main -> Artifacts"
+)
+
+say()  { printf '\n\033[1;31m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
+info() { printf '    %s\n' "$*"; }
+run()  { if (( DRY_RUN )); then info "[dry-run] $*"; else "$@"; fi; }
+
+need_cmd() { command -v "$1" >/dev/null 2>&1; }
+
+# ---------------------------------------------------------------------------
+say "1/8  System packages"
+PKGS=("$JAVA_PKG" curl jq unzip tmux restic iptables-persistent docker.io docker-compose-v2)
+MISSING=()
+for p in "${PKGS[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || MISSING+=("$p"); done
+if (( ${#MISSING[@]} )); then
+  info "Installing: ${MISSING[*]}"
+  run sudo apt-get update -qq
+  run sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${MISSING[@]}"
+else
+  info "All installed"
+fi
+if ! (( DRY_RUN )); then
+  groups "$USER" | grep -q docker || { run sudo usermod -aG docker "$USER"; info "Added $USER to docker group (log out and in once)"; }
+fi
+
+# ---------------------------------------------------------------------------
+say "2/8  Purpur"
+if [[ -z "$MC_VERSION" ]]; then
+  MC_VERSION="$(curl -fsS https://api.purpurmc.org/v2/purpur | jq -r '.versions[-1]')"
+fi
+info "Minecraft version: $MC_VERSION"
+run mkdir -p "$SERVER_DIR/plugins"
+if [[ -f "$SERVER_DIR/purpur.jar" && -f "$SERVER_DIR/.purpur-version" && "$(cat "$SERVER_DIR/.purpur-version")" == "$MC_VERSION" ]]; then
+  info "purpur.jar for $MC_VERSION already there"
+else
+  run curl -fsSL -o "$SERVER_DIR/purpur.jar" "https://api.purpurmc.org/v2/purpur/$MC_VERSION/latest/download"
+  (( DRY_RUN )) || echo "$MC_VERSION" > "$SERVER_DIR/.purpur-version"
+fi
+JAVA_MAJOR="$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -1 || true)"
+info "Java: ${JAVA_MAJOR:-not found}. If the server says it needs a newer Java, rerun with JAVA_PKG=openjdk-25-jre-headless."
+
+# ---------------------------------------------------------------------------
+say "3/8  Server files"
+run cp -n "$REPO_DIR/infra/server/start.sh" "$SERVER_DIR/start.sh"
+run chmod +x "$SERVER_DIR/start.sh"
+if [[ ! -f "$SERVER_DIR/eula.txt" ]]; then
+  info "By running this you accept the Minecraft EULA: https://aka.ms/MinecraftEULA"
+  (( DRY_RUN )) || echo "eula=true" > "$SERVER_DIR/eula.txt"
+fi
+if [[ ! -f "$SERVER_DIR/server.properties" ]]; then
+  # Our file only has the settings that matter; Purpur fills in the rest on first start.
+  run sh -c "grep -v '^#' '$REPO_DIR/infra/server/server.properties' | grep -v '^$' > '$SERVER_DIR/server.properties'"
+else
+  info "server.properties exists, not overwriting. Compare with infra/server/server.properties."
+fi
+
+# ---------------------------------------------------------------------------
+say "4/8  Plugins from Modrinth"
+for slug in "${MODRINTH_PLUGINS[@]}"; do
+  url="https://api.modrinth.com/v2/project/$slug/version?loaders=%5B%22paper%22%2C%22purpur%22%5D&game_versions=%5B%22$MC_VERSION%22%5D"
+  file_json="$(curl -fsS "$url" 2>/dev/null | jq -c '[.[] | select(.version_type=="release")][0].files | (map(select(.primary))[0] // .[0])' 2>/dev/null || true)"
+  if [[ -z "$file_json" || "$file_json" == "null" ]]; then
+    info "!! $slug: no release for $MC_VERSION on Modrinth. Download it by hand."
+    continue
+  fi
+  name="$(jq -r .filename <<<"$file_json")"
+  if [[ -f "$SERVER_DIR/plugins/$name" ]]; then
+    info "ok $name (already there)"
+    continue
+  fi
+  if (( DRY_RUN )); then info "[dry-run] download $name"; continue; fi
+  curl -fsSL -o "$SERVER_DIR/plugins/$name.part" "$(jq -r .url <<<"$file_json")"
+  want="$(jq -r .hashes.sha512 <<<"$file_json")"
+  got="$(sha512sum "$SERVER_DIR/plugins/$name.part" | cut -d' ' -f1)"
+  if [[ "$want" != "$got" ]]; then
+    rm -f "$SERVER_DIR/plugins/$name.part"
+    info "!! $slug: checksum mismatch, skipped. Try again later."
+    continue
+  fi
+  mv "$SERVER_DIR/plugins/$name.part" "$SERVER_DIR/plugins/$name"
+  info "ok $name"
+done
+
+# ---------------------------------------------------------------------------
+say "5/8  Firewall on the VM (Oracle images block ports with iptables)"
+open_port() { # proto port comment
+  if sudo iptables -C INPUT -p "$1" --dport "$2" -j ACCEPT 2>/dev/null; then
+    info "ok $1/$2 ($3) already open"
+  else
+    # Insert near the top so it comes before Oracle's default REJECT rule.
+    run sudo iptables -I INPUT 5 -p "$1" --dport "$2" -m state --state NEW -j ACCEPT
+    info "opened $1/$2 ($3)"
+  fi
+}
+open_port tcp 25565 "Minecraft"
+open_port udp 24454 "Simple Voice Chat"
+run sudo netfilter-persistent save
+info "Port 8765 (VetoCore API) and 3000 (bot) stay closed on purpose."
+info "ALSO open TCP 25565 and UDP 24454 in Oracle Console -> VCN -> Security List -> Ingress Rules."
+
+# ---------------------------------------------------------------------------
+say "6/8  systemd service"
+if [[ ! -f /etc/systemd/system/vetosmp.service ]]; then
+  run sh -c "sed -e 's#/home/ubuntu/vetosmp#$SERVER_DIR#g' -e 's#^User=ubuntu#User=$USER#' '$REPO_DIR/infra/server/vetosmp.service' | sudo tee /etc/systemd/system/vetosmp.service >/dev/null"
+  run sudo systemctl daemon-reload
+  run sudo systemctl enable vetosmp
+  info "Installed and enabled (not started yet)"
+else
+  info "Already installed"
+fi
+
+# ---------------------------------------------------------------------------
+say "7/8  Nightly backup"
+if crontab -l 2>/dev/null | grep -q "backup.sh"; then
+  info "Cron job already there"
+else
+  info "Not added yet: first set up Tailscale + restic (see infra/backup/backup.sh header), then run:"
+  info "  (crontab -l 2>/dev/null; echo '0 5 * * * $REPO_DIR/infra/backup/backup.sh >> $HOME/backup.log 2>&1') | crontab -"
+fi
+
+# ---------------------------------------------------------------------------
+say "8/8  Discord bot"
+if [[ -f "$REPO_DIR/bot/.env" ]]; then
+  info "bot/.env found. Start it with: cd $REPO_DIR/bot && docker compose up -d --build"
+else
+  info "No bot/.env yet. Fill in $REPO_DIR/bot/.env.example, save it as .env, then: docker compose up -d --build"
+fi
+
+# ---------------------------------------------------------------------------
+say "Download these by hand into $SERVER_DIR/plugins/"
+for line in "${MANUAL_PLUGINS[@]}"; do info "- $line"; done
+
+say "Next"
+info "1. sudo systemctl start vetosmp && journalctl -u vetosmp -f   (first start makes the world)"
+info "2. Follow infra/server/plugin-settings.md, then run infra/server/luckperms-setup.txt in the console"
+info "3. Set the border and pregen: /worldborder center 0 0, /worldborder set 20000, /chunky radius 10000, /chunky start"
+(( DRY_RUN )) && info "(dry run: nothing was changed)"
+exit 0

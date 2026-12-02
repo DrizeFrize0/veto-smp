@@ -15,6 +15,7 @@ Oracle VM
 
 | File | What it's for |
 | --- | --- |
+| `setup/install.sh` | **One command that does most of the setup below** (packages, Purpur, Modrinth plugins with checksum check, firewall, service). Safe to rerun. `--dry-run` to preview. |
 | `server/start.sh` | Starts the server with Aikar's flags, 12 GB RAM |
 | `server/vetosmp.service` | systemd unit so the server starts on boot and restarts on crash |
 | `server/server.properties` | The settings that matter (cracked, difficulty, view distance) |
@@ -24,6 +25,8 @@ Oracle VM
 | `backup/RESTORE.md` | How to restore, and how to test it |
 
 ## Fresh server setup, in order
+
+Fastest way: `git clone https://github.com/DrizeFrize0/veto-smp ~/vetosmp-repo && bash ~/vetosmp-repo/infra/setup/install.sh`, then do steps 5-9 below. The manual steps are here so you know what the script does.
 
 1. Stop and archive the old Veto world and the friends' server (zip them to the Pi first).
 2. `mkdir ~/vetosmp`, download the latest Purpur jar as `purpur.jar`, copy `start.sh` in.
