@@ -1,0 +1,57 @@
+# Run these in the server console (without the leading slash). Sets up the Veto SMP ranks.
+# Lines marked VERIFY: plugins rename permissions between versions. Check the plugin's page
+# before running them, and test each rank on an alt before launch (/lp user NAME permission check ...).
+
+lp creategroup helper
+lp creategroup mod
+lp creategroup owner
+
+lp group helper parent add default
+lp group mod parent add helper
+lp group owner parent add mod
+
+lp group default meta setprefix 10 "&7"
+lp group helper meta setprefix 20 "&a[Helper] "
+lp group mod meta setprefix 30 "&9[Mod] "
+lp group owner meta setprefix 40 "&c[Owner] "
+
+# Everyone: 3 homes, tpa, kit, shops, claims, clans, pvp toggle
+lp group default permission set essentials.sethome true
+lp group default permission set essentials.home true
+lp group default permission set essentials.delhome true
+lp group default permission set essentials.sethome.multiple true
+lp group default permission set essentials.sethome.multiple.default true
+lp group default permission set essentials.tpa true
+lp group default permission set essentials.tpaccept true
+lp group default permission set essentials.tpdeny true
+lp group default permission set essentials.spawn true
+lp group default permission set essentials.kit true
+lp group default permission set essentials.kits.starter true
+lp group default permission set essentials.balance true
+lp group default permission set essentials.pay true
+lp group default permission set essentials.msg true
+lp group default permission set pvpmanager.pvpstatus.change true   # VERIFY
+lp group default permission set simpleclans.member.* true
+lp group default permission set simpleclans.leader.* true
+lp group default permission set vetocore.link true
+lp group default permission set vetocore.season true
+
+# Helper: mute, warn, check history, CoreProtect lookups
+lp group helper permission set ab.mute.temp true   # VERIFY
+lp group helper permission set ab.warn.use true    # VERIFY
+lp group helper permission set ab.history true     # VERIFY
+lp group helper permission set coreprotect.inspect true
+lp group helper permission set coreprotect.lookup true
+
+# Mod: bans and rollbacks
+lp group mod permission set ab.* true   # VERIFY
+lp group mod permission set coreprotect.* true
+lp group mod permission set essentials.vanish true
+lp group mod permission set essentials.invsee true
+lp group mod permission set griefprevention.ignoreclaims true
+
+# Owner: everything
+lp group owner permission set * true
+
+# Give yourself owner (replace the name):
+# lp user YOUR_NAME parent set owner

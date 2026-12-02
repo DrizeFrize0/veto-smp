@@ -1,0 +1,29 @@
+name: VetoCore
+version: '${version}'
+main: io.github.drizefrize0.vetocore.VetoCore
+api-version: '1.21'
+description: Veto SMP core features (Discord linking, bot API, seasons)
+author: DrizeFrize0
+website: https://github.com/DrizeFrize0/veto-smp
+
+commands:
+  link:
+    description: Get a code to link your account to Discord
+    usage: /link
+    permission: vetocore.link
+  unlink:
+    description: Unlink your account from Discord
+    usage: /unlink
+    permission: vetocore.link
+  season:
+    description: Show the current season and when it resets
+    usage: /season
+    permission: vetocore.season
+
+permissions:
+  vetocore.link:
+    description: Use /link and /unlink
+    default: true
+  vetocore.season:
+    description: Use /season
+    default: true
