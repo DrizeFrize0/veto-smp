@@ -24,3 +24,13 @@ season:
   name: 'Season 1'
   # The reset date shown by /season (YYYY-MM-DD).
   end-date: '2027-04-15'
+
+founder:
+  # Everyone who joins before this time gets the Founder tag, forever.
+  # Default: 2 weeks after launch (launch is 2 Jan 2027, 6 PM Amman time).
+  enabled: true
+  until: '2027-01-16T23:59:59+03:00'
+  # Console commands run once per new founder. %player% = name, %uuid% = UUID.
+  # Create the group first: lp creategroup founder, then give it a prefix.
+  commands:
+    - 'lp user %player% parent add founder'

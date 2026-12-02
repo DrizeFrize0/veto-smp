@@ -39,4 +39,7 @@ Meet at /warp events. See you there!
 
 ## Veto Vote modifiers (pick 3 each Sunday)
 
+Sunday: `/veto start Double ore | No phantoms | Keep inventory`. The next Sunday: `/veto end`, switch on the winner for the week, then start the next vote.
+
+
 Double ore drops · No phantoms · Double XP · Keep inventory · Faster crops · Half-price shop fees · PvP arena weekend · Peaceful nights (no mob spawns at night near beds) · Double mob drops · Free /tpa (no cooldown)

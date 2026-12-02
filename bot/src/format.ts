@@ -28,6 +28,7 @@ function clip(text: string, max = MAX_DISCORD): string {
 
 /** Returns the line to post in the bridge channel, or null for events we don't show. */
 export function formatEvent(event: ServerEvent): string | null {
+  if (event.type === "vote_start" || event.type === "vote_end") return formatVote(event);
   const name = escapeMarkdown(str(event.data.name));
   if (!name) return null;
   switch (event.type) {
@@ -47,6 +48,24 @@ export function formatEvent(event: ServerEvent): string | null {
     default:
       return null;
   }
+}
+
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+/** Veto Vote announcements for the bridge channel. */
+function formatVote(event: ServerEvent): string | null {
+  const options = strings(event.data.options).map((o) => defuseMentions(escapeMarkdown(o)));
+  if (options.length === 0) return null;
+  if (event.type === "vote_start") {
+    const list = options.map((o, i) => `**${i + 1}.** ${o}`).join("\n");
+    return clip(`🗳️ **A new Veto Vote is open!** Pick next week's rule in game with \`/veto\`.\n${list}`);
+  }
+  const tally = Array.isArray(event.data.tally) ? event.data.tally.map((n) => Number(n) || 0) : [];
+  const winner = defuseMentions(escapeMarkdown(str(event.data.winner)));
+  const lines = options.map((o, i) => `${o}: ${tally[i] ?? 0}`).join("\n");
+  return clip(`🏆 **Veto Vote closed.** This week: **${winner}** (${Number(event.data.votes) || 0} votes)\n${lines}`);
 }
 
 /** Cleans a Discord message before it's shown in game. Returns null if nothing is left. */

@@ -5,12 +5,16 @@
 lp creategroup helper
 lp creategroup mod
 lp creategroup owner
+lp creategroup founder
 
 lp group helper parent add default
 lp group mod parent add helper
 lp group owner parent add mod
 
 lp group default meta setprefix 10 "&7"
+# Founder: added automatically by VetoCore for players who join in the first 2 weeks.
+# Shows as a suffix so it stacks with staff prefixes.
+lp group founder meta setsuffix 10 " &6[F]"
 lp group helper meta setprefix 20 "&a[Helper] "
 lp group mod meta setprefix 30 "&9[Mod] "
 lp group owner meta setprefix 40 "&c[Owner] "
@@ -35,6 +39,7 @@ lp group default permission set simpleclans.member.* true
 lp group default permission set simpleclans.leader.* true
 lp group default permission set vetocore.link true
 lp group default permission set vetocore.season true
+lp group default permission set vetocore.veto true
 
 # Helper: mute, warn, check history, CoreProtect lookups
 lp group helper permission set ab.mute.temp true   # VERIFY
@@ -49,6 +54,7 @@ lp group mod permission set coreprotect.* true
 lp group mod permission set essentials.vanish true
 lp group mod permission set essentials.invsee true
 lp group mod permission set griefprevention.ignoreclaims true
+lp group mod permission set vetocore.veto.admin true
 
 # Owner: everything
 lp group owner permission set * true

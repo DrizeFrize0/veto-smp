@@ -2,7 +2,7 @@ name: VetoCore
 version: '${version}'
 main: io.github.drizefrize0.vetocore.VetoCore
 api-version: '1.21'
-description: Veto SMP core features (Discord linking, bot API, seasons)
+description: Veto SMP core features (Discord linking, bot API, seasons, Veto Vote, Founder tags)
 author: DrizeFrize0
 website: https://github.com/DrizeFrize0/veto-smp
 
@@ -19,6 +19,10 @@ commands:
     description: Show the current season and when it resets
     usage: /season
     permission: vetocore.season
+  veto:
+    description: The weekly Veto Vote. /veto to see it, /veto <number> to vote
+    usage: /veto [number | start A | B | C | end]
+    permission: vetocore.veto
 
 permissions:
   vetocore.link:
@@ -27,3 +31,9 @@ permissions:
   vetocore.season:
     description: Use /season
     default: true
+  vetocore.veto:
+    description: See and vote in the Veto Vote
+    default: true
+  vetocore.veto.admin:
+    description: Start and end the Veto Vote
+    default: op
