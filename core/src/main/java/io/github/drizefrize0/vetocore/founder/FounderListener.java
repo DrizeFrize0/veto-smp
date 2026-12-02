@@ -54,7 +54,13 @@ public final class FounderListener implements Listener {
                 plugin.getLogger().info(name + " is now a Founder (#" + store.count() + ")");
                 Bukkit.getScheduler().runTask(plugin, () -> {
                     for (String template : commands.get()) {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), FounderWindow.command(template, name, uuid));
+                        try {
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), FounderWindow.command(template, name, uuid));
+                        } catch (IllegalArgumentException e) {
+                            // A name that isn't a real Minecraft name never reaches the console.
+                            plugin.getLogger().warning("Skipped Founder command for " + name + ": " + e.getMessage());
+                            return;
+                        }
                     }
                     if (player.isOnline()) {
                         player.sendMessage(Component.text("You're a Veto Founder! ", NamedTextColor.GOLD, TextDecoration.BOLD)
