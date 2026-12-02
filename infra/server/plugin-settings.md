@@ -8,12 +8,10 @@ Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hang
 
 | Setting | Value | How |
 | --- | --- | --- |
-| World border | 10,000 blocks from spawn each way (20,000 wide) | `/worldborder center 0 0` then `/worldborder set 20000` |
+| World border | 10,000 blocks from spawn each way (20,000 wide, confirmed) | `/worldborder center 0 0` then `/worldborder set 20000` |
 | Nether border | Same command in the Nether, `/worldborder set 2500` | Nether is 1:8 |
 | End | Locked until the opening event | `bukkit.yml`: `settings.allow-end: false`. Set to `true` and restart on event day |
 | Pregen | Whole overworld inside the border | Chunky: `/chunky radius 10000` then `/chunky start`. Takes hours, so run it overnight with nobody online |
-
-If "10k border" meant 10k wide (5k each way), use `/worldborder set 10000` and `/chunky radius 5000`. Smaller is fine for a new server.
 
 ## EssentialsX (`plugins/Essentials/config.yml`)
 
