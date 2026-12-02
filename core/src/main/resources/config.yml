@@ -1,0 +1,26 @@
+# VetoCore config
+
+api:
+  # The HTTP API the Discord bot calls. Never open this port in the firewall.
+  enabled: true
+  # 127.0.0.1 = only this machine can reach it. Run the bot container with network_mode: host.
+  host: 127.0.0.1
+  port: 8765
+  # Shared secret between the plugin and the bot. Generated on first start if empty.
+  # Copy it into the bot's .env as VETOCORE_TOKEN. Never commit or share it.
+  token: ''
+
+bot:
+  # Where VetoCore sends chat, joins, leaves and deaths. Empty = chat bridge off.
+  # Example: http://127.0.0.1:3000/events
+  url: ''
+
+link:
+  # How long a /link code works, in minutes.
+  code-minutes: 5
+
+season:
+  number: 1
+  name: 'Season 1'
+  # The reset date shown by /season (YYYY-MM-DD).
+  end-date: '2027-04-15'

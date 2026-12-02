@@ -1,0 +1,21 @@
+# systemd unit: copy to /etc/systemd/system/vetosmp.service, then
+#   sudo systemctl daemon-reload && sudo systemctl enable --now vetosmp
+# Logs: journalctl -u vetosmp -f
+[Unit]
+Description=Veto SMP Minecraft server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/vetosmp
+ExecStart=/home/ubuntu/vetosmp/start.sh
+Restart=on-failure
+RestartSec=15
+# Give the server time to save the world on shutdown.
+TimeoutStopSec=90
+KillSignal=SIGINT
+SuccessExitStatus=0 1 130
+
+[Install]
+WantedBy=multi-user.target
