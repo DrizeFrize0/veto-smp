@@ -1,0 +1,70 @@
+# Veto SMP staff handbook
+
+Read this once before your first shift. Questions go to jado.
+
+## Your job
+
+Keep the server fun and fair. You're there to help players first and punish second. Most of the job is answering questions and checking reports.
+
+| Rank | Can do |
+| --- | --- |
+| Helper | Mute, warn, look up history, inspect blocks with CoreProtect |
+| Mod | Everything a helper can, plus bans, rollbacks, vanish, invsee |
+| Owner | Everything |
+
+## The 5 rules for staff
+
+1. **No evidence, no punishment.** Check CoreProtect, take a screenshot or record before you act.
+2. **Same rules for everyone.** Your friends get the same punishment as strangers.
+3. **Follow the punishment table** in the rules. Going above it needs a second staff member to agree.
+4. **Never handle an appeal for a punishment you gave.** Someone else does it.
+5. **Staff powers are for staff work.** No /gamemode, /give or vanish for your own survival game. Breaking this means losing rank.
+
+## How to check griefing
+
+1. `/co i` to turn on the inspector, then left-click a block to see who broke or placed it.
+2. `/co lookup u:PlayerName t:24h r:30` shows everything that player did in the last 24 hours within 30 blocks.
+3. To undo it: `/co rollback u:PlayerName t:24h r:30`. **Always add a radius**, or you roll back the whole map.
+4. Screenshot the lookup before rolling back. That's your evidence for an appeal.
+
+## How to punish
+
+| Command | Use |
+| --- | --- |
+| `/warn Name reason` | First small offence |
+| `/tempmute Name 1h reason` | Chat problems |
+| `/tempban Name 3d reason` | Griefing, PvP tricks |
+| `/ban Name reason` | Cheating second offence, doxxing |
+| `/ipban Name reason` | Alts and ban evasion |
+| `/history Name` | Check before you punish. Repeat offenders get the next step. |
+
+**Write a clear reason every time.** The player sees it, and so does whoever handles the appeal. "Griefing Steve's house at -200 64 300, rolled back" is good. "griefing" is not.
+
+## Cheating reports
+
+- Grim flags show in staff chat. One flag is not proof. Lag and old clients cause false flags.
+- Spectate in vanish (`/vanish`, then follow them) for at least 2 minutes before acting.
+- X-ray: `/co lookup u:Name a:-block b:diamond_ore,deepslate_diamond_ore t:3d` shows if they went straight for diamonds.
+
+## Alts and VPNs
+
+- AltDetector tells you when an account shares an IP with a banned player. **Don't auto-ban.** Siblings and friends on the same Wi-Fi are real. Ask in a ticket first.
+- Anyone who needs a VPN for a real reason can ask in a ticket. jado adds them to the whitelist.
+
+## Tickets
+
+- Answer within 12 hours if you can. Say hi and say you're looking into it, even before you have an answer.
+- Close with the button when it's done. The transcript is saved to #staff-log.
+- Appeals: read the punishment reason and evidence, then decide: lift, shorten or keep. Explain why in one or two sentences, politely.
+
+## Weekly events
+
+Each event has a host (one staff member) and a helper. The host announces it in Discord 2 days before, runs it, and hands out prizes. See `events.md`.
+
+## When something is on fire
+
+The server is crashing, a dupe is spreading, or there's a raid of hackers:
+
+1. `/whitelist on` stops new joins.
+2. Ping jado in Discord.
+3. Don't try to fix the server files yourself.
