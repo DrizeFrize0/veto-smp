@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veto SMP</title>
+  <meta name="description" content="Veto SMP: a fresh Java Minecraft SMP with land claims, clans, player shops, opt-in PvP, voice chat and a weekly vote on how the server runs. Season 1 starts 2 January 2027.">
+  <meta property="og:title" content="Veto SMP">
+  <meta property="og:description" content="Fresh Java SMP. Claims, clans, shops, opt-in PvP, voice chat, and a weekly vote on the rules. Season 1 starts 2 January 2027.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#16161a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top">VETO<span>SMP</span></a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#vote">Veto Vote</a>
+      <a href="rules.html">Rules</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-small" data-discord href="#">Discord</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">Season 1 · Java Edition</p>
+      <h1>Your server.<br>Your <em>veto</em>.</h1>
+      <p class="lead">A fresh SMP where the players vote on how it runs every week. Claim land, start a clan, open a shop, and only fight when you choose to.</p>
+
+      <div class="countdown" data-countdown aria-live="polite">
+        <div><b data-d>--</b><span>days</span></div>
+        <div><b data-h>--</b><span>hours</span></div>
+        <div><b data-m>--</b><span>min</span></div>
+        <div><b data-s>--</b><span>sec</span></div>
+      </div>
+      <p class="launch-note" data-launch-note>Launches Saturday 2 January 2027</p>
+
+      <div class="cta">
+        <button class="ip" type="button" data-copy-ip>
+          <span class="ip-label">Server address</span>
+          <span class="ip-value" data-ip>play.vetosmp.net</span>
+          <span class="ip-hint" data-ip-hint>Click to copy</span>
+        </button>
+        <a class="btn btn-big" data-discord href="#">Join the Discord</a>
+      </div>
+
+      <p class="status" data-status><span class="dot"></span> Checking server…</p>
+    </section>
+
+    <section id="features" class="section">
+      <h2>What's on Veto</h2>
+      <div class="grid">
+        <article class="card"><h3>Land claims</h3><p>Grab a golden shovel and protect your base. Griefing gets rolled back and punished.</p></article>
+        <article class="card"><h3>Clans</h3><p>Start a clan, pick a tag, and climb the clan leaderboard each season.</p></article>
+        <article class="card"><h3>Player shops</h3><p>Run a chest shop, set your prices, and build the economy with everyone else.</p></article>
+        <article class="card"><h3>PvP when you want it</h3><p>PvP is off by default. Type <code>/pvp</code> to turn it on. No ambushes on new players.</p></article>
+        <article class="card"><h3>Voice chat</h3><p>Proximity voice with Simple Voice Chat. Hear people when they're near you.</p></article>
+        <article class="card"><h3>Weekly events</h3><p>Build battles, treasure hunts, PvP tournaments and boat races, every weekend.</p></article>
+      </div>
+    </section>
+
+    <section id="vote" class="section split">
+      <div>
+        <h2>The Veto Vote</h2>
+        <p>Every Sunday the players choose next week's rule from three options. Double ore? No phantoms? A PvP arena weekend? You decide. That's the "veto".</p>
+      </div>
+      <ol class="steps">
+        <li><b>Sunday</b> Three modifiers go up for a vote.</li>
+        <li><b>Monday</b> The winner goes live for the week.</li>
+        <li><b>Next Sunday</b> Vote again.</li>
+      </ol>
+    </section>
+
+    <section class="section perks">
+      <div class="perk">
+        <h3>Founder tag</h3>
+        <p>Join in the first two weeks and keep a Founder tag in every season, forever.</p>
+      </div>
+      <div class="perk">
+        <h3>Hall of Fame</h3>
+        <p>Season winners get a statue at spawn that survives every reset.</p>
+      </div>
+      <div class="perk">
+        <h3>End opening race</h3>
+        <p>The End stays locked until the opening event. The first clan to kill the dragon wins.</p>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <h2>FAQ</h2>
+      <details><summary>What version do I need?</summary><p>Join on the latest Java version for the best experience. Older versions work too.</p></details>
+      <details><summary>Do I need to own Minecraft?</summary><p>No. Non-premium players register a password with <code>/register</code> on first join. Premium players log in automatically.</p></details>
+      <details><summary>Bedrock?</summary><p>Not for now. Veto is Java only.</p></details>
+      <details><summary>When does the season reset?</summary><p>Every 3-4 months. Season 1 runs until mid-April 2027. Type <code>/season</code> in game to see the date.</p></details>
+      <details><summary>Can I use mods?</summary><p>Performance mods (Sodium, OptiFine) and minimaps without radar are fine. Hacked clients, x-ray and auto-clickers get you banned. See the <a href="rules.html">rules</a>.</p></details>
+      <details><summary>Is there a store?</summary><p>No. Nothing on Veto can be bought.</p></details>
+      <details><summary>How do I link my Discord?</summary><p>Type <code>/link</code> in game, then use the bot's <code>/link</code> in Discord with your code.</p></details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Veto SMP · Not affiliated with Mojang or Microsoft.</p>
+    <p><a href="rules.html">Rules</a> · <a data-discord href="#">Discord</a> · <a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p>
+  </footer>
+</body>
+</html>

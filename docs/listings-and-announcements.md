@@ -1,0 +1,72 @@
+# Server list descriptions and announcements
+
+Copy and paste these. Update the season dates each season.
+
+## Server list: short (1 line, up to 70 characters)
+
+> Fresh SMP: claims, clans, shops, opt-in PvP and a weekly rule vote
+
+## Server list: long description
+
+> **Veto SMP: Season 1 is live**
+>
+> A fresh Java survival server where the players vote on how it runs. Every Sunday you pick next week's rule: double ore, no phantoms, a PvP arena weekend and more.
+>
+> **Features**
+> - Land claims with a golden shovel. Griefing gets rolled back.
+> - Clans with tags and a seasonal leaderboard
+> - Player chest shops and a real economy
+> - PvP off by default. Turn it on with /pvp.
+> - Proximity voice chat (Simple Voice Chat)
+> - Weekly events: build battles, PvP tournaments, treasure hunts, boat races
+> - Active staff and strict anti-cheat
+> - Founder tag for everyone who joins in the first two weeks
+>
+> Java 1.21+, older versions supported. Non-premium players welcome.
+>
+> **IP:** play.vetosmp.net · **Discord:** discord.gg/Hdzr5E5dHb · **Website:** vetosmp.net
+
+## Tags to pick on server lists
+
+Survival, SMP, Economy, Land Claim, Clans/Factions, PvE, Voice Chat, Cracked/Non-premium, Events
+
+## Server lists to submit to (week 4)
+
+| Site | Note |
+| --- | --- |
+| minecraft-server-list.com | Big, free listing, voting supported |
+| minecraftservers.org | Big, needs NuVotifier for vote rewards |
+| minecraft-mp.com | Free, voting supported |
+
+Set up NuVotifier first so votes give rewards, which keeps you higher in the lists.
+
+## Discord: announcements
+
+**Now (rebuild teaser):**
+> 🔨 **Veto SMP is coming back.**
+> We're rebuilding from zero: new world, new plugins, our own custom plugin and bot.
+> Season 1 launches **Saturday 2 January 2027**.
+> Follow the build on TikTok, and invite your friends. Everyone who joins in the first 2 weeks gets a permanent **Founder** tag.
+
+**Beta sign-up (21 Dec):**
+> 🧪 **Closed beta: 24 Dec to 1 Jan.**
+> Want to help test (and break) the new server before launch? React with ✅ and we'll whitelist you.
+> The beta world gets wiped before launch, but beta testers get the Founder tag early.
+
+**Launch day (2 Jan, 6 PM Amman):**
+> 🚀 **Veto SMP Season 1 is LIVE**
+> IP: **play.vetosmp.net**
+> Spawn tour in 10 minutes, then the first event: a treasure hunt.
+> Season 1 ends mid-April. Type /season in game for the date.
+> Read the rules: vetosmp.net/rules.html
+> @everyone
+
+**Season reset warning (2 weeks before):**
+> ⏳ **Season 1 ends on [date].**
+> Final clan war on [date]. The Hall of Fame ceremony happens right after.
+> Season 2 starts on [date] with a fresh world. Your Founder tag, Hall of Fame statues and Discord roles stay.
+
+## MOTD (shown in the server list in game)
+
+Line 1: `VETO SMP | Season 1`
+Line 2: `Claims • Clans • Shops • Weekly Veto Vote`
