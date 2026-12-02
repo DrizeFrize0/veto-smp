@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { defuseMentions, discordToGame, escapeMarkdown, formatEvent } from "../src/format.js";
+
+describe("formatEvent", () => {
+  it("formats chat with escaped names", () => {
+    expect(formatEvent({ type: "chat", data: { name: "cool_guy", message: "hi" } })).toBe("**cool\\_guy**: hi");
+  });
+
+  it("never lets Minecraft chat ping everyone", () => {
+    const line = formatEvent({ type: "chat", data: { name: "x", message: "@everyone free diamonds" } })!;
+    expect(line).not.toContain("@everyone");
+  });
+
+  it("escapes markdown so players can't hide text", () => {
+    expect(formatEvent({ type: "chat", data: { name: "x", message: "||spoiler|| **bold**" } })).toBe(
+      "**x**: \\|\\|spoiler\\|\\| \\*\\*bold\\*\\*",
+    );
+  });
+
+  it("formats joins, quits and deaths", () => {
+    expect(formatEvent({ type: "join", data: { name: "Steve", online: 3 } })).toContain("Steve** joined (3 online)");
+    expect(formatEvent({ type: "quit", data: { name: "Steve", online: 2 } })).toContain("left (2 online)");
+    expect(formatEvent({ type: "death", data: { name: "Steve", message: "Steve fell" } })).toContain("Steve fell");
+  });
+
+  it("ignores unknown or broken events", () => {
+    expect(formatEvent({ type: "explode", data: { name: "x" } })).toBeNull();
+    expect(formatEvent({ type: "chat", data: {} })).toBeNull();
+    expect(formatEvent({ type: "chat", data: { name: "x" } })).toBeNull();
+  });
+
+  it("cuts very long messages to Discord's limit", () => {
+    const line = formatEvent({ type: "chat", data: { name: "x", message: "a".repeat(5000) } })!;
+    expect(line.length).toBeLessThanOrEqual(1900);
+  });
+});
+
+describe("helpers", () => {
+  it("escapeMarkdown escapes special characters", () => {
+    expect(escapeMarkdown("a_b*c`d")).toBe("a\\_b\\*c\\`d");
+  });
+
+  it("defuseMentions breaks user and role pings", () => {
+    expect(defuseMentions("<@123456789012345678> <@&123456789012345678> @here")).toBe(
+      "@123456789012345678 @123456789012345678 @​here",
+    );
+  });
+});
+
+describe("discordToGame", () => {
+  it("turns Discord syntax into readable text", () => {
+    expect(discordToGame("hi <@123456789012345678> look <:pog:123456789012345678> in <#123456789012345678>", 0)).toBe(
+      "hi @someone look :pog: in #channel",
+    );
+  });
+
+  it("notes attachments and skips empty messages", () => {
+    expect(discordToGame("", 1)).toBe("[image]");
+    expect(discordToGame("look", 2)).toBe("look [2 files]");
+    expect(discordToGame("   ", 0)).toBeNull();
+  });
+
+  it("caps length at 256", () => {
+    expect(discordToGame("a".repeat(500), 0)!.length).toBe(256);
+  });
+});

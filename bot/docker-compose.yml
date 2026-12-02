@@ -1,0 +1,13 @@
+# Run on the Oracle VM next to the Minecraft server:
+#   cp .env.example .env   (fill it in)
+#   docker compose up -d --build
+#   docker compose run --rm bot node dist/commands/register.js   (once, and after changing commands)
+#   docker compose logs -f
+services:
+  bot:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    # Host networking so the bot can reach VetoCore on 127.0.0.1:8765,
+    # and VetoCore can reach the bot on 127.0.0.1:3000. Neither port is public.
+    network_mode: host
