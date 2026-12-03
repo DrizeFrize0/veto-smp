@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Veto SMP: one-command server install for a fresh Ubuntu VM (Oracle Cloud ARM).
+# Veto SMP: one-command server install. Works on a fresh Ubuntu VM (Oracle Cloud ARM)
+# and on a Raspberry Pi 5 running 64-bit Raspberry Pi OS (the demo server). It detects which.
 #
 #   git clone https://github.com/DrizeFrize0/veto-smp ~/vetosmp-repo
 #   bash ~/vetosmp-repo/infra/setup/install.sh            # do everything
@@ -43,9 +44,30 @@ run()  { if (( DRY_RUN )); then info "[dry-run] $*"; else "$@"; fi; }
 
 need_cmd() { command -v "$1" >/dev/null 2>&1; }
 
+IS_PI=0
+grep -qi "raspberry pi" /proc/device-tree/model 2>/dev/null && IS_PI=1
+if (( IS_PI )); then
+  info "Raspberry Pi detected: demo-server mode (no Oracle firewall, Docker left to the bot setup)."
+  [[ "$(uname -m)" == "aarch64" ]] || { echo "Needs 64-bit Raspberry Pi OS (uname -m says $(uname -m))."; exit 1; }
+fi
+
 # ---------------------------------------------------------------------------
 say "1/8  System packages"
-PKGS=("$JAVA_PKG" curl jq unzip tmux restic iptables-persistent docker.io docker-compose-v2)
+if (( IS_PI )); then
+  PKGS=(curl jq unzip tmux restic ca-certificates gnupg)
+  # Older Raspberry Pi OS (Bookworm) has no Java 21 package; use Eclipse Temurin's apt repo then.
+  if apt-cache policy "$JAVA_PKG" 2>/dev/null | grep -q 'Candidate: [0-9]'; then
+    PKGS+=("$JAVA_PKG")
+  elif ! dpkg -s temurin-21-jre >/dev/null 2>&1; then
+    info "No $JAVA_PKG in this OS, adding the Adoptium (Temurin) repo"
+    run sudo mkdir -p /etc/apt/keyrings
+    run sh -c "curl -fsSL https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo gpg --dearmor -o /etc/apt/keyrings/adoptium.gpg"
+    run sh -c "echo 'deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release; echo "$VERSION_CODENAME") main' | sudo tee /etc/apt/sources.list.d/adoptium.list >/dev/null"
+    PKGS+=(temurin-21-jre)
+  fi
+else
+  PKGS=("$JAVA_PKG" curl jq unzip tmux restic iptables-persistent docker.io docker-compose-v2)
+fi
 MISSING=()
 for p in "${PKGS[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || MISSING+=("$p"); done
 if (( ${#MISSING[@]} )); then
@@ -55,7 +77,7 @@ if (( ${#MISSING[@]} )); then
 else
   info "All installed"
 fi
-if ! (( DRY_RUN )); then
+if ! (( DRY_RUN )) && need_cmd docker; then
   groups "$USER" | grep -q docker || { run sudo usermod -aG docker "$USER"; info "Added $USER to docker group (log out and in once)"; }
 fi
 
@@ -119,6 +141,11 @@ for slug in "${MODRINTH_PLUGINS[@]}"; do
 done
 
 # ---------------------------------------------------------------------------
+if (( IS_PI )); then
+say "5/8  Network (Pi)"
+info "Nothing to open on the Pi itself. Demo is home Wi-Fi only: players join with this Pi's local IP (hostname -I). See infra/server/pi-network.md."
+info "Never forward 8765 (VetoCore API) or 3000 (bot) on your router."
+else
 say "5/8  Firewall on the VM (Oracle images block ports with iptables)"
 open_port() { # proto port comment
   if sudo iptables -C INPUT -p "$1" --dport "$2" -j ACCEPT 2>/dev/null; then
@@ -134,6 +161,7 @@ open_port udp 24454 "Simple Voice Chat"
 run sudo netfilter-persistent save
 info "Port 8765 (VetoCore API) and 3000 (bot) stay closed on purpose."
 info "ALSO open TCP 25565 and UDP 24454 in Oracle Console -> VCN -> Security List -> Ingress Rules."
+fi
 
 # ---------------------------------------------------------------------------
 say "6/8  systemd service"
@@ -170,6 +198,11 @@ for line in "${MANUAL_PLUGINS[@]}"; do info "- $line"; done
 say "Next"
 info "1. sudo systemctl start vetosmp && journalctl -u vetosmp -f   (first start makes the world)"
 info "2. Follow infra/server/plugin-settings.md, then run infra/server/luckperms-setup.txt in the console"
-info "3. Set the border and pregen: /worldborder center 0 0, /worldborder set 20000, /chunky radius 10000, /chunky start"
+if (( IS_PI )); then
+  info "3. Demo world: /worldborder center 0 0, /worldborder set 4000, /chunky radius 2000, /chunky start"
+  info "   (small on purpose: a full 20k pregen takes days on a Pi and wears the SD card)"
+else
+  info "3. Set the border and pregen: /worldborder center 0 0, /worldborder set 20000, /chunky radius 10000, /chunky start"
+fi
 (( DRY_RUN )) && info "(dry run: nothing was changed)"
 exit 0
