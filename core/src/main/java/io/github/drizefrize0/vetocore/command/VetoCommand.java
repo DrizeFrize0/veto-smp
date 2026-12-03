@@ -68,7 +68,7 @@ public final class VetoCommand implements TabExecutor {
         VetoVote v = vote.get();
         int mine = sender instanceof Player p ? v.choiceOf(p.getUniqueId()) : 0;
         List<Integer> tally = v.tally();
-        sender.sendMessage(Component.text("VETO VOTE", NamedTextColor.RED, TextDecoration.BOLD)
+        sender.sendMessage(Component.text("\ue003 VETO VOTE", NamedTextColor.AQUA, TextDecoration.BOLD)
                 .append(Component.text("  pick next week's rule (" + v.totalVotes() + " votes)", NamedTextColor.GRAY)
                         .decoration(TextDecoration.BOLD, false)));
         for (int i = 0; i < v.options().size(); i++) {

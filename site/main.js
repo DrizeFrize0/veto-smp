@@ -15,14 +15,14 @@
   ipButton?.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(cfg.serverAddress);
-      hint.textContent = "Copied! Paste it in Multiplayer → Add Server";
+      ipButton.textContent = "Copied!";
+      hint.textContent = "Paste it in Multiplayer → Add Server";
     } catch {
-      hint.textContent = "Select and copy the address above";
+      hint.textContent = "Select the address and copy it";
     }
-    ipButton.classList.add("copied");
     setTimeout(() => {
-      hint.textContent = "Click to copy";
-      ipButton.classList.remove("copied");
+      ipButton.textContent = "Copy IP";
+      hint.innerHTML = "&nbsp;";
     }, 2500);
   });
 

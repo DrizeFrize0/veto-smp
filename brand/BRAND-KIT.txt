@@ -1,0 +1,81 @@
+VETO SMP · FINAL BRAND KIT
+Launch: 2 January 2027 · play.vetosmp.net
+Built from the "Final Mix" board on the Style Sampler canvas.
+
+COLOURS
+  Ice (backgrounds)        #EAF6FF
+  Navy (text)              #0B2A4A
+  Deep navy (outlines)     #0B3B66
+  Royal blue (buttons)     #1565C0
+  Sky blue (accent)        #4FC3F7
+  Ice blue (logo panels)   #BFE9FF
+  Icon tile blue           #4FA3D9
+  White                    #FFFFFF
+  Gold (highlights)        #FFD54F
+
+FONTS (all free on Google Fonts)
+  Lilita One        wordmark and headings
+  Nunito            body text and the website
+  Permanent Marker  hand-written notes on dev-log posts only
+  Pixelify Sans     in-game text: scoreboard, chat tags, tab list
+  Space Mono        the server IP
+
+DISCORD ROLE COLOURS
+  Owner        #FF5C7A
+  Staff        #4FC3F7
+  Founder      #FFD54F
+  Booster      #F47FFF
+  Clan Leader  #FFA24C
+  Member       #7EE2A8
+
+DISCORD CATEGORIES AND CHANNELS
+  ▬ ❄ START HERE ▬
+     # 👋・welcome
+     # 📜・rules
+     # ❓・how-to-join
+  ▬ 📣 NEWS ▬
+     # 📣・announcements
+     # 🛠・dev-log
+     # 🎉・events
+  ▬ 💬 COMMUNITY ▬
+     # 💬・general
+     # 🛡・clans
+     # 💰・trading
+
+IN-GAME ICONS (folder 05-resource-pack-starter)
+The pack turns each icon into a text character, so plugins can show it in
+the scoreboard, tab list and chat:
+  coin           U+E000   (type it as \ue000 in plugin configs)
+  claim_flag     U+E001   (type it as \ue001 in plugin configs)
+  clan_shield    U+E002   (type it as \ue002 in plugin configs)
+  vote           U+E003   (type it as \ue003 in plugin configs)
+  event_star     U+E004   (type it as \ue004 in plugin configs)
+  home           U+E005   (type it as \ue005 in plugin configs)
+  shop           U+E006   (type it as \ue006 in plugin configs)
+  warning        U+E007   (type it as \ue007 in plugin configs)
+  heart          U+E008   (type it as \ue008 in plugin configs)
+  skull          U+E009   (type it as \ue009 in plugin configs)
+  player_head    U+E00A   (type it as \ue00a in plugin configs)
+pack.mcmeta is set to pack_format 46 (Minecraft 1.21.4). If your server runs
+another version, change that number to match, or ask and I'll set it.
+
+FOLDERS
+  01-branding           logo + wordmark, logo mark (SVG), server-icon.png (64x64,
+                        goes in the server folder as-is), 512px Discord icon,
+                        website hero 1920x600, Discord banner 960x540
+  02-in-game            icons at true 16x16 (+ 4x previews), HUD hearts and hunger
+                        at 9x9, transparent HUD / scoreboard / rank tags,
+                        title screen 1920x1080, previews of GUI, chat and tab list
+  03-website-discord    landing hero (desktop + phone), Discord layout, role
+                        colours, event embed
+  04-social             TikTok/Reels cover 1080x1920, YouTube thumbnail 1280x720,
+                        season poster 1080x1350
+  05-resource-pack-starter   the icon pack, as a folder and a ready zip
+  final-full-board.png  everything on one page
+
+NOTES
+  The countdown on the landing hero shows the days left at export time.
+  Text on the social templates (Dev Log #03, Clan Wars, captions) is
+  sample text: change it on the canvas and export again for each post.
+  The GUI previews (chest, buttons, hotbar) are design references, not
+  finished resource-pack textures yet.

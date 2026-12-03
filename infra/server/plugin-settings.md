@@ -83,6 +83,14 @@ Open **UDP 24454** in both the Oracle security list and `iptables`/`ufw` on the 
 
 Open TCP 8192 only after you list on a server site that needs it. Put the public key on the site.
 
+## Scoreboard, tab list and chat format
+
+See `tab-config.md` (TAB + PlaceholderAPI, brand colours and icons).
+
+## Resource pack
+
+Required. Settings are already in `server.properties`. After changing the pack, run `python3 resourcepack/build.py` and paste the new SHA-1.
+
 ## Firewall summary
 
 | Port | Protocol | Open to | Why |

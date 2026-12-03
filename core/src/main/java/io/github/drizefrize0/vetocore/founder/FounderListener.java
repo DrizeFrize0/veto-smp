@@ -63,7 +63,7 @@ public final class FounderListener implements Listener {
                         }
                     }
                     if (player.isOnline()) {
-                        player.sendMessage(Component.text("You're a Veto Founder! ", NamedTextColor.GOLD, TextDecoration.BOLD)
+                        player.sendMessage(Component.text("\ue004 You're a Veto Founder! ", NamedTextColor.GOLD, TextDecoration.BOLD)
                                 .append(Component.text("You keep this tag in every season.", NamedTextColor.GRAY)
                                         .decoration(TextDecoration.BOLD, false)));
                     }
