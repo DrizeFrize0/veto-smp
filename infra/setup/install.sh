@@ -20,7 +20,7 @@ DRY_RUN=0
 # Plugins downloaded automatically from Modrinth (slug on modrinth.com).
 MODRINTH_PLUGINS=(
   luckperms essentialsx viaversion viabackwards grimac coreprotect
-  simple-voice-chat multiverse-core chunky spark skinsrestorer quickshop-hikari
+  simple-voice-chat multiverse-core chunky spark skinsrestorer quickshop-hikari worldedit
 )
 # Plugins you download by hand (not on Modrinth, or the page isn't certain). Script lists them at the end.
 MANUAL_PLUGINS=(
@@ -116,7 +116,7 @@ fi
 # ---------------------------------------------------------------------------
 say "4/8  Plugins from Modrinth"
 for slug in "${MODRINTH_PLUGINS[@]}"; do
-  url="https://api.modrinth.com/v2/project/$slug/version?loaders=%5B%22paper%22%2C%22purpur%22%5D&game_versions=%5B%22$MC_VERSION%22%5D"
+  url="https://api.modrinth.com/v2/project/$slug/version?loaders=%5B%22paper%22%2C%22purpur%22%2C%22bukkit%22%2C%22spigot%22%5D&game_versions=%5B%22$MC_VERSION%22%5D"
   file_json="$(curl -fsS "$url" 2>/dev/null | jq -c '[.[] | select(.version_type=="release")][0].files | (map(select(.primary))[0] // .[0])' 2>/dev/null || true)"
   if [[ -z "$file_json" || "$file_json" == "null" ]]; then
     info "!! $slug: no release for $MC_VERSION on Modrinth. Download it by hand."

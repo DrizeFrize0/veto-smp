@@ -8,14 +8,14 @@ An 81 x 81 snowy harbour: a round ice plaza with the spawn point in the middle, 
 
 ## Putting it in the world
 
-Needs WorldEdit (or FAWE) on the server. Pick a flat-ish spot next to the sea, ideally near 0,0.
+Needs WorldEdit on the server (the install script downloads it). Pick a flat-ish spot next to the sea, ideally near 0,0.
 
 1. Copy `frozen-harbour.schem` into `plugins/WorldEdit/schematics/`.
 2. In game, stand where the plaza centre should be, facing north, at the height the ground should be.
 3. `//schem load frozen-harbour` then `//paste`. The plaza floor lands one block under your feet and the harbour opens to the south.
 4. Stand on the sea lantern in the middle of the plaza and run `/setspawn` (EssentialsX) and `/setworldspawn`.
 5. Warps (stand at each door): `/setwarp market`, `/setwarp clans`, `/setwarp rules`, `/setwarp events`, `/setwarp docks` (end of the main pier).
-6. Protect it: `/rg define spawn` around the whole area (WorldGuard), or an admin claim with GriefPrevention (`/adminclaims`, then dig the golden shovel corners).
+6. Protect it with a GriefPrevention admin claim: `/adminclaims`, then right-click two opposite corners of the area with a golden shovel.
 
 `//undo` takes the paste back if the spot is wrong.
 
