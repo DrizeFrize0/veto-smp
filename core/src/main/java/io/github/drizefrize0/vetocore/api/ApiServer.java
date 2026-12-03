@@ -7,6 +7,12 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.github.drizefrize0.vetocore.link.LinkService;
 import io.github.drizefrize0.vetocore.link.LinkStore;
+import io.github.drizefrize0.vetocore.founder.FounderStore;
+import io.github.drizefrize0.vetocore.punish.Punishments;
+import io.github.drizefrize0.vetocore.stats.PlayerStats;
+import io.github.drizefrize0.vetocore.stats.StatsService;
+import io.github.drizefrize0.vetocore.vote.VetoVote;
+import io.github.drizefrize0.vetocore.vote.VoteManager;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -17,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -24,6 +31,7 @@ import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -36,6 +44,11 @@ import org.bukkit.plugin.Plugin;
  * POST   /api/link   {"code","discordId"} -> 200 link | 404 invalid_code | 409 discord_taken
  * DELETE /api/link?discordId=…            -> 200 removed link, or 404
  * POST   /api/chat   {"author","message"} -> 204, shows "[Discord] author: message" in game
+ * GET    /api/stats?name=… | ?uuid=… | ?discordId=… -> {"name","uuid","founder","stats":{…}}, or 404
+ * GET    /api/top?stat=playtime&limit=10  -> {"stat","entries":[{"name","uuid","value"}]}
+ * GET    /api/vote                        -> {"open":false} or {"open":true,"options","tally","votes"}
+ * POST   /api/vote   {"discordId","option"} -> 200 {"option","previous"} | 404 not_linked | 409 no_vote
+ * POST   /api/punish {"action","player","duration","reason","staff"} -> 200 {"command"} | 400 error code
  * </pre>
  */
 public final class ApiServer {
@@ -44,14 +57,23 @@ public final class ApiServer {
 
     private final Plugin plugin;
     private final LinkService links;
+    private final VoteManager votes;
+    private final StatsService stats;
+    private final FounderStore founders;
+    private final Supplier<Map<String, String>> punishCommands;
     private final String token;
     private final Gson gson = new Gson();
     private final HttpServer server;
     private final ExecutorService executor;
 
-    public ApiServer(Plugin plugin, LinkService links, String host, int port, String token) throws IOException {
+    public ApiServer(Plugin plugin, LinkService links, VoteManager votes, StatsService stats, FounderStore founders,
+            Supplier<Map<String, String>> punishCommands, String host, int port, String token) throws IOException {
         this.plugin = plugin;
         this.links = links;
+        this.votes = votes;
+        this.stats = stats;
+        this.founders = founders;
+        this.punishCommands = punishCommands;
         this.token = token;
         this.server = HttpServer.create(new InetSocketAddress(host, port), 0);
         this.executor = Executors.newFixedThreadPool(4, runnable -> {
@@ -86,6 +108,11 @@ public final class ApiServer {
                 case "POST /api/link" -> confirmLink(exchange);
                 case "DELETE /api/link" -> deleteLink(exchange);
                 case "POST /api/chat" -> chat(exchange);
+                case "GET /api/stats" -> playerStats(exchange);
+                case "GET /api/top" -> top(exchange);
+                case "GET /api/vote" -> getVote(exchange);
+                case "POST /api/vote" -> castVote(exchange);
+                case "POST /api/punish" -> punish(exchange);
                 default -> send(exchange, 404, error("not_found"));
             }
         } catch (BadRequest e) {
@@ -163,6 +190,123 @@ public final class ApiServer {
                 .build();
         Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getServer().sendMessage(line));
         send(exchange, 204, null);
+    }
+
+    private void playerStats(HttpExchange exchange) throws Exception {
+        Map<String, String> query = Requests.query(exchange.getRequestURI().getRawQuery());
+        UUID uuid;
+        String name;
+        if (query.containsKey("discordId")) {
+            Optional<LinkStore.Link> link = links.findByDiscord(requireDiscordId(query.get("discordId")));
+            if (link.isEmpty()) {
+                send(exchange, 404, error("not_linked"));
+                return;
+            }
+            uuid = link.get().uuid();
+            name = link.get().name();
+        } else if (query.containsKey("uuid")) {
+            uuid = parseUuid(query.get("uuid"));
+            name = Bukkit.getOfflinePlayer(uuid).getName();
+        } else if (query.containsKey("name")) {
+            OfflinePlayer player = Bukkit.getOfflinePlayerIfCached(Requests.clean(query.get("name"), 16));
+            if (player == null) {
+                send(exchange, 404, error("unknown_player"));
+                return;
+            }
+            uuid = player.getUniqueId();
+            name = player.getName();
+        } else {
+            throw new BadRequest("name_uuid_or_discordId_required");
+        }
+        if (name == null) {
+            send(exchange, 404, error("unknown_player"));
+            return;
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", name);
+        body.put("uuid", uuid.toString());
+        body.put("founder", founders.isFounder(uuid));
+        body.put("stats", stats.of(uuid).toJson());
+        send(exchange, 200, body);
+    }
+
+    private void top(HttpExchange exchange) {
+        Map<String, String> query = Requests.query(exchange.getRequestURI().getRawQuery());
+        PlayerStats.Stat stat = PlayerStats.Stat.fromKey(query.getOrDefault("stat", "playtime"));
+        if (stat == null) {
+            throw new BadRequest("invalid_stat");
+        }
+        int limit;
+        try {
+            limit = Math.max(1, Math.min(25, Integer.parseInt(query.getOrDefault("limit", "10"))));
+        } catch (NumberFormatException e) {
+            throw new BadRequest("invalid_limit");
+        }
+        List<Map<String, Object>> entries = stats.top(stat, limit).stream()
+                .map(e -> Map.<String, Object>of("name", e.name(), "uuid", e.uuid().toString(), "value", e.value()))
+                .toList();
+        send(exchange, 200, Map.of("stat", stat.key, "entries", entries));
+    }
+
+    private void getVote(HttpExchange exchange) {
+        send(exchange, 200, voteJson(votes.current().orElse(null)));
+    }
+
+    private static Map<String, Object> voteJson(VetoVote vote) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("open", vote != null);
+        if (vote != null) {
+            body.put("options", vote.options());
+            body.put("tally", vote.tally());
+            body.put("votes", vote.totalVotes());
+        }
+        return body;
+    }
+
+    private void castVote(HttpExchange exchange) throws Exception {
+        JsonObject body = readJson(exchange);
+        String discordId = requireDiscordId(string(body, "discordId"));
+        int option;
+        try {
+            option = Integer.parseInt(string(body, "option"));
+        } catch (NumberFormatException e) {
+            throw new BadRequest("invalid_option");
+        }
+        Optional<LinkStore.Link> link = links.findByDiscord(discordId);
+        if (link.isEmpty()) {
+            send(exchange, 404, error("not_linked"));
+            return;
+        }
+        try {
+            int previous = votes.vote(link.get().uuid(), option);
+            Map<String, Object> result = new LinkedHashMap<>(voteJson(votes.current().orElse(null)));
+            result.put("option", option);
+            result.put("previous", previous);
+            send(exchange, 200, result);
+        } catch (IllegalStateException e) {
+            send(exchange, 409, error("no_vote"));
+        } catch (IllegalArgumentException e) {
+            throw new BadRequest("invalid_option");
+        }
+    }
+
+    private void punish(HttpExchange exchange) throws Exception {
+        JsonObject body = readJson(exchange);
+        String command;
+        try {
+            command = Punishments.command(punishCommands.get(), Punishments.action(string(body, "action")),
+                    string(body, "player"), string(body, "duration"), string(body, "reason"), string(body, "staff"));
+        } catch (IllegalArgumentException e) {
+            throw new BadRequest(e.getMessage());
+        }
+        plugin.getLogger().info("Discord punishment: " + command);
+        boolean ran = Bukkit.getScheduler().callSyncMethod(plugin,
+                () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)).get(5, TimeUnit.SECONDS);
+        if (!ran) {
+            send(exchange, 502, error("command_failed"));
+            return;
+        }
+        send(exchange, 200, Map.of("command", command));
     }
 
     private void sendLink(HttpExchange exchange, Optional<LinkStore.Link> link) {

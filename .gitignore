@@ -15,6 +15,7 @@ out/
 *.env.local
 node_modules/
 dist/
+bot/data/
 
 # OS
 .DS_Store

@@ -34,3 +34,17 @@ founder:
   # Create the group first: lp creategroup founder, then give it a prefix.
   commands:
     - 'lp user %player% parent add founder'
+
+punish:
+  # Lets staff warn, kick and ban from Discord (/warn, /tempban, /ban in the bot).
+  # The bot checks the Staff role; this turns the whole thing off if false.
+  enabled: true
+  # Console commands for your ban plugin. Defaults are AdvancedBan.
+  # %player% = Minecraft name, %duration% = like 7d, %reason% = reason + who did it.
+  # Leave one empty ('') to block that action from Discord.
+  commands:
+    warn: 'warn %player% %reason%'
+    kick: 'kick %player% %reason%'
+    tempban: 'tempban %player% %duration% %reason%'
+    ban: 'ban %player% %reason%'
+    unban: 'unban %player%'

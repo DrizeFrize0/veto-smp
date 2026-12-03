@@ -1,0 +1,114 @@
+import { PermissionFlagsBits as F } from "discord.js";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { LAYOUT, ROLES, matchesName } from "../src/setup/layout.js";
+import { describePlan, makePlan, overwritesFor, type Snapshot } from "../src/setup/plan.js";
+import { StateStore, emptyState } from "../src/setup/state.js";
+import { rulesToEmbed } from "../src/setup/panels.js";
+
+const empty: Snapshot = { roles: [], channels: [] };
+const ids = { everyone: "1", staff: "2", linked: "3", bot: "4" };
+
+describe("layout", () => {
+  it("has unique keys and names", () => {
+    const keys = LAYOUT.flatMap((c) => c.channels.map((ch) => ch.key));
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(new Set(ROLES.map((r) => r.name)).size).toBe(ROLES.length);
+  });
+
+  it("matches old channel names to the new ones", () => {
+    const mcChat = LAYOUT[2]!.channels.find((c) => c.key === "mcChat")!;
+    expect(matchesName("mc-chat", mcChat)).toBe(true);
+    expect(matchesName("🎮・mc-chat", mcChat)).toBe(true);
+    expect(matchesName("general", mcChat)).toBe(false);
+  });
+});
+
+describe("makePlan", () => {
+  it("creates everything on an empty server", () => {
+    const plan = makePlan(empty, emptyState());
+    expect(plan.roles.every((r) => r.changes[0] === "create")).toBe(true);
+    expect(plan.channels.length).toBe(LAYOUT.flatMap((c) => c.channels).length);
+    expect(describePlan(plan).length).toBeGreaterThan(20);
+  });
+
+  it("adopts existing channels and roles instead of duplicating them", () => {
+    const snap: Snapshot = {
+      roles: [
+        { id: "10", name: "Staff", color: 0x4fc3f7, hoist: true, mentionable: true, managed: false },
+        { id: "11", name: "Linked", color: 0x123456, hoist: false, mentionable: false, managed: false },
+        { id: "12", name: "Veto", color: 0, hoist: false, mentionable: false, managed: true },
+      ],
+      channels: [
+        { id: "20", name: "mc-chat", kind: "text", parentId: null, topic: null },
+        { id: "21", name: "Tickets", kind: "category", parentId: null, topic: null },
+      ],
+    };
+    const plan = makePlan(snap, emptyState());
+    expect(plan.roles.find((r) => r.key === "staff")).toEqual({ key: "staff", id: "10", changes: [] });
+    expect(plan.roles.find((r) => r.key === "linked")!.changes).toEqual(["colour"]);
+    const mc = plan.channels.find((c) => c.key === "mcChat")!;
+    expect(mc.id).toBe("20");
+    expect(mc.changes).toContain('rename "mc-chat" → "🎮・mc-chat"');
+    expect(plan.categories.find((c) => c.key === "support")!.id).toBe("21");
+  });
+
+  it("prefers the saved ID even if someone renamed the channel", () => {
+    const snap: Snapshot = { roles: [], channels: [{ id: "30", name: "chat-renamed", kind: "text", parentId: null, topic: null }] };
+    const state = { ...emptyState(), channels: { general: "30" } };
+    expect(makePlan(snap, state).channels.find((c) => c.key === "general")!.id).toBe("30");
+  });
+
+  it("never matches a voice channel for a text channel", () => {
+    const snap: Snapshot = { roles: [], channels: [{ id: "40", name: "general", kind: "voice", parentId: null, topic: null }] };
+    expect(makePlan(snap, emptyState()).channels.find((c) => c.key === "general")!.id).toBeNull();
+  });
+});
+
+describe("overwritesFor", () => {
+  const find = (list: ReturnType<typeof overwritesFor>, id: string) => list.find((o) => o.id === id)!;
+
+  it("readonly: everyone reads, can't post, can still press buttons", () => {
+    const everyone = find(overwritesFor("readonly", ids), "1");
+    expect(everyone.deny).toContain(F.SendMessages);
+    expect(everyone.allow).toContain(F.UseApplicationCommands);
+  });
+
+  it("linked: only linked players talk", () => {
+    const o = overwritesFor("linked", ids);
+    expect(find(o, "1").deny).toContain(F.SendMessages);
+    expect(find(o, "3").allow).toContain(F.SendMessages);
+  });
+
+  it("staff: hidden from everyone, staff and bot see it", () => {
+    const o = overwritesFor("staff", ids);
+    expect(find(o, "1").deny).toContain(F.ViewChannel);
+    expect(find(o, "2").allow).toContain(F.ViewChannel);
+    expect(find(o, "4").allow).toContain(F.ViewChannel);
+  });
+});
+
+describe("StateStore", () => {
+  it("saves and reloads", () => {
+    const file = join(mkdtempSync(join(tmpdir(), "veto-")), "sub", "state.json");
+    const store = new StateStore(file);
+    store.update((s) => { s.channels.general = "123"; });
+    expect(new StateStore(file).channel("general")).toBe("123");
+  });
+
+  it("starts empty when the file is missing or broken", () => {
+    expect(StateStore.read("/nonexistent/state.json")).toEqual(emptyState());
+  });
+});
+
+describe("rulesToEmbed", () => {
+  it("turns each ## section into a field", () => {
+    const embed = rulesToEmbed("# Veto Rules\nBe nice.\n\n## 1. Cheating\nNo hacks.\n\n## 2. Chat\nNo spam.").toJSON();
+    expect(embed.title).toBe("📜 Veto Rules");
+    expect(embed.description).toBe("Be nice.");
+    expect(embed.fields?.map((f) => f.name)).toEqual(["1. Cheating", "2. Chat"]);
+    expect(embed.fields?.[0]?.value).toBe("No hacks.");
+  });
+});

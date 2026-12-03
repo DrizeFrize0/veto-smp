@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "io.github.drizefrize0"
-version = "0.2.0"
+version = "0.3.0"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(21))
@@ -24,6 +24,8 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // Paper ships its own SQLite driver at runtime; tests need one too.
     testImplementation("org.xerial:sqlite-jdbc:3.47.1.0")
+    // Gson comes with Paper at runtime; the stats tests need it too.
+    testImplementation("com.google.code.gson:gson:2.11.0")
 }
 
 tasks.test {

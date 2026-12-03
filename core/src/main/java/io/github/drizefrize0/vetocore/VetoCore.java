@@ -13,6 +13,7 @@ import io.github.drizefrize0.vetocore.link.LinkService;
 import io.github.drizefrize0.vetocore.link.LinkStore;
 import io.github.drizefrize0.vetocore.listener.BridgeListener;
 import io.github.drizefrize0.vetocore.season.SeasonInfo;
+import io.github.drizefrize0.vetocore.stats.StatsService;
 import io.github.drizefrize0.vetocore.vote.VoteManager;
 import java.security.SecureRandom;
 import java.sql.SQLException;
@@ -23,10 +24,13 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.logging.Level;
 import org.bukkit.command.CommandExecutor;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -60,7 +64,12 @@ public final class VetoCore extends JavaPlugin {
         register("link", new LinkCommand(this, links, codeMinutes));
         register("unlink", new LinkCommand(this, links, codeMinutes));
         register("season", new SeasonCommand(this::season));
-        VetoCommand veto = new VetoCommand(new VoteManager(this, bot));
+        VoteManager voteManager = new VoteManager(this, bot);
+        VetoCommand veto = new VetoCommand(voteManager);
+        // Stats files live in the main world's folder. Read lazily so a renamed world still works.
+        StatsService stats = new StatsService(
+                () -> getServer().getWorlds().get(0).getWorldFolder().toPath().resolve("stats"),
+                uuid -> getServer().getOfflinePlayer(uuid).getName());
         register("veto", veto);
         Objects.requireNonNull(getCommand("veto")).setTabCompleter(veto);
         getServer().getPluginManager().registerEvents(new BridgeListener(bot), this);
@@ -71,7 +80,8 @@ public final class VetoCore extends JavaPlugin {
             String host = config.getString("api.host", "127.0.0.1");
             int port = config.getInt("api.port", 8765);
             try {
-                apiServer = new ApiServer(this, links, host, port, token);
+                apiServer = new ApiServer(this, links, voteManager, stats, founderStore, this::punishCommands,
+                        host, port, token);
                 apiServer.start();
                 getLogger().info("Bot API listening on " + host + ":" + port);
             } catch (Exception e) {
@@ -113,6 +123,18 @@ public final class VetoCore extends JavaPlugin {
             end = LocalDate.of(2027, 4, 15);
         }
         return new SeasonInfo(number, name, end);
+    }
+
+    /** Console commands for punishments sent from Discord. Read every time so config edits apply on /reload. */
+    private Map<String, String> punishCommands() {
+        Map<String, String> commands = new HashMap<>();
+        ConfigurationSection section = getConfig().getConfigurationSection("punish.commands");
+        if (getConfig().getBoolean("punish.enabled", true) && section != null) {
+            for (String key : section.getKeys(false)) {
+                commands.put(key, section.getString(key, ""));
+            }
+        }
+        return commands;
     }
 
     /** Players who join before founder.until get the Founder tag. */

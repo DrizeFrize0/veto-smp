@@ -1,8 +1,8 @@
 {
   "name": "veto-bot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Veto SMP Discord bot: chat bridge, account linking, tickets and appeals",
+  "description": "Veto SMP Discord bot: server layout, chat bridge, linking, stats, Veto Vote, status, tickets and moderation",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -11,7 +11,6 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
-    "register": "node dist/commands/register.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

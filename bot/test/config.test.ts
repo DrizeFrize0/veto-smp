@@ -6,9 +6,6 @@ const good = {
   DISCORD_TOKEN: "token",
   DISCORD_CLIENT_ID: ID,
   DISCORD_GUILD_ID: ID,
-  BRIDGE_CHANNEL_ID: ID,
-  TICKET_CATEGORY_ID: ID,
-  STAFF_ROLE_ID: ID,
   VETOCORE_TOKEN: "x".repeat(43),
 };
 
@@ -17,7 +14,8 @@ describe("loadConfig", () => {
     const config = loadConfig(good);
     expect(config.vetocoreUrl).toBe("http://127.0.0.1:8765");
     expect(config.eventsPort).toBe(3000);
-    expect(config.linkedRoleId).toBeUndefined();
+    expect(config.dataDir).toBe("data");
+    expect(config.legacyIds.staffRole).toBeUndefined();
   });
 
   it("lists every problem at once", () => {
@@ -31,6 +29,10 @@ describe("loadConfig", () => {
       expect(message).toContain("STAFF_ROLE_ID must be a Discord ID");
       expect(message).toContain("VETOCORE_TOKEN looks too short");
     }
+  });
+
+  it("only needs four settings; old channel IDs are optional", () => {
+    expect(loadConfig({ ...good, STAFF_ROLE_ID: ID }).legacyIds.staffRole).toBe(ID);
   });
 
   it("strips a trailing slash from the VetoCore URL", () => {
