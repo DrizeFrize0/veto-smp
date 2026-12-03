@@ -9,6 +9,8 @@ export interface State {
   channels: Partial<Record<ChannelKey, string>>;
   /** The hidden 📦 Archive category that /cleanup moves old channels into. */
   archiveCategory?: string;
+  /** True once existing members were given Member so they skip the new verify gate. */
+  verifyMigrated?: boolean;
   /** Panel name -> message ID, so a re-run edits the panel instead of posting a new one. */
   messages: Record<string, string>;
   /** Automod settings staff change with /automod. */

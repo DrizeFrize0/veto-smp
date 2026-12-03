@@ -1,5 +1,5 @@
 /**
- * The bot's fixed messages: welcome, rules, how to join, link, roles, support.
+ * The bot's fixed messages: verify, welcome, rules, how to join, link, roles, support.
  * /setup posts them once and edits them on every re-run, so they're never duplicated.
  */
 import { readFileSync } from "node:fs";
@@ -9,6 +9,7 @@ import type { Ctx } from "../context.js";
 import { channelOf } from "../context.js";
 import type { ChannelKey } from "./layout.js";
 import { panelButtons } from "../tickets.js";
+import { verifyPanel } from "../features/verify.js";
 
 type Panel = { key: string; channel: ChannelKey; build: (ctx: Ctx) => MessageCreateOptions };
 
@@ -30,6 +31,7 @@ export function rulesToEmbed(markdown: string): EmbedBuilder {
 }
 
 export const PANELS: Panel[] = [
+  { key: "verify", channel: "verify", build: () => verifyPanel() },
   {
     key: "welcome",
     channel: "welcome",

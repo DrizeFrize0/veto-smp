@@ -1,4 +1,4 @@
-/** New members: Member role, a welcome card in general, a DM with the essentials, goodbyes. Plus ping-role buttons. */
+/** New members: a welcome card in general, a DM with the essentials, goodbyes. Plus ping-role buttons. */
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags,
   type ButtonInteraction, type GuildMember, type MessageCreateOptions, type PartialGuildMember,
@@ -47,11 +47,14 @@ export function welcomeCard(ctx: Ctx, member: GuildMember): MessageCreateOptions
   };
 }
 
+/** On join: only sync linked roles. Everything else waits until they press Verify (see verify.ts). */
 export async function onMemberJoin(ctx: Ctx, member: GuildMember) {
   if (member.user.bot || member.guild.id !== ctx.config.guildId) return;
-  const memberRole = ctx.store.role("member");
-  if (memberRole) await member.roles.add(memberRole, "New member").catch((e) => console.warn("Member role:", (e as Error).message));
   await syncLinkedRoles(ctx, member); // someone who left and came back gets Linked/Founder again
+}
+
+/** After verifying: welcome card in general and the essentials by DM. */
+export async function welcomeVerified(ctx: Ctx, member: GuildMember) {
   await postTo(ctx, "general", welcomeCard(ctx, member));
   if (ctx.store.get().welcome.dm) {
     await member.send({

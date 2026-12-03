@@ -9,7 +9,7 @@ import { StateStore, emptyState } from "../src/setup/state.js";
 import { rulesToEmbed } from "../src/setup/panels.js";
 
 const empty: Snapshot = { roles: [], channels: [] };
-const ids = { everyone: "1", staff: "2", linked: "3", bot: "4" };
+const ids = { everyone: "1", staff: "2", linked: "3", bot: "4", member: "5" };
 
 describe("layout", () => {
   it("has unique keys and names", () => {
@@ -19,7 +19,7 @@ describe("layout", () => {
   });
 
   it("matches old channel names to the new ones", () => {
-    const mcChat = LAYOUT[2]!.channels.find((c) => c.key === "mcChat")!;
+    const mcChat = LAYOUT.find((c) => c.key === "community")!.channels.find((c) => c.key === "mcChat")!;
     expect(matchesName("mc-chat", mcChat)).toBe(true);
     expect(matchesName("🎮・mc-chat", mcChat)).toBe(true);
     expect(matchesName("general", mcChat)).toBe(false);
@@ -70,15 +70,28 @@ describe("makePlan", () => {
 describe("overwritesFor", () => {
   const find = (list: ReturnType<typeof overwritesFor>, id: string) => list.find((o) => o.id === id)!;
 
-  it("readonly: everyone reads, can't post, can still press buttons", () => {
-    const everyone = find(overwritesFor("readonly", ids), "1");
-    expect(everyone.deny).toContain(F.SendMessages);
-    expect(everyone.allow).toContain(F.UseApplicationCommands);
+  it("readonly: members read, can't post, can still press buttons", () => {
+    const member = find(overwritesFor("readonly", ids), "5");
+    expect(member.deny).toContain(F.SendMessages);
+    expect(member.allow).toContain(F.UseApplicationCommands);
+  });
+
+  it("everything but #verify is hidden until you verify", () => {
+    for (const access of ["public", "readonly", "linked", "staff", "hidden"] as const) {
+      expect(find(overwritesFor(access, ids), "1").deny).toContain(F.ViewChannel);
+    }
+    for (const access of ["public", "readonly", "linked"] as const) {
+      expect(find(overwritesFor(access, ids), "5").allow).toContain(F.ViewChannel);
+    }
+    const verify = overwritesFor("verify", ids);
+    expect(find(verify, "1").allow).toContain(F.ViewChannel);
+    expect(find(verify, "1").deny).toContain(F.SendMessages);
+    expect(find(verify, "5").deny).toContain(F.ViewChannel);
   });
 
   it("linked: only linked players talk", () => {
     const o = overwritesFor("linked", ids);
-    expect(find(o, "1").deny).toContain(F.SendMessages);
+    expect(find(o, "5").deny).toContain(F.SendMessages);
     expect(find(o, "3").allow).toContain(F.SendMessages);
   });
 

@@ -18,6 +18,7 @@ import { handleEnter, startGiveawaySweeper } from "./features/giveaways.js";
 import { onMessageForXp } from "./features/levels.js";
 import { onMessageForAfk } from "./features/utility.js";
 import { onPrefixMessage } from "./prefix.js";
+import { handleVerifyButton } from "./features/verify.js";
 import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
@@ -148,6 +149,9 @@ async function route(interaction: Interaction) {
     if (id === "ticket:close") return closeTicket(ctx, interaction);
     if (id === "ticket:claim") return claimTicket(ctx, interaction);
     if (id === "giveaway:enter") return handleEnter(ctx, interaction);
+    if (id === "verify:start") return handleVerifyButton(ctx, interaction, "start");
+    const verifyPick = /^verify:pick:(\d+)$/.exec(id);
+    if (verifyPick) return handleVerifyButton(ctx, interaction, "pick", Number(verifyPick[1]));
     const cleanup = /^cleanup:(archive|delete|delete-confirm)$/.exec(id);
     if (cleanup) return handleCleanupButton(ctx, interaction, cleanup[1]!);
     const review = /^mod:(delete|timeout|ok):(\d+):(\d+):(\d+)$/.exec(id);

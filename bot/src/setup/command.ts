@@ -2,6 +2,7 @@ import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
 import type { Ctx } from "../context.js";
 import { applyLayout, missingPowers, snapshot } from "./apply.js";
 import { publishPanels } from "./panels.js";
+import { grandfatherMembers } from "../features/verify.js";
 import { describePlan, makePlan } from "./plan.js";
 
 function clip(lines: string[], max = 1800): string {
@@ -26,7 +27,9 @@ export async function handleSetup(ctx: Ctx, interaction: ChatInputCommandInterac
   }
   await interaction.editReply("⏳ Building the server… this takes about a minute.");
   const { plan, warnings } = await applyLayout(interaction.guild, ctx.store, `/setup by ${interaction.user.username}`);
+  const grandfathered = await grandfatherMembers(ctx, interaction.guild);
   await publishPanels(ctx);
+  if (grandfathered) warnings.push(`Gave **Member** to ${grandfathered} people who were already here, so they skip verification.`);
   const changes = describePlan(plan);
   await interaction.editReply(
     `✅ **Done.** ${changes.length ? `Changed:\n${clip(changes, 1400)}` : "Everything already matched; permissions and panels refreshed."}` +

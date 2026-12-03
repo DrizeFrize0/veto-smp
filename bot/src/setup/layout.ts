@@ -37,10 +37,14 @@ export const BOOSTER_COLOR = 0xf47fff;
  * - linked: everyone reads, only players with a linked Minecraft account talk
  * - staff: only staff can see it
  * - hidden: nobody but staff and the bot (ticket channels set their own access)
+ * - verify: the only thing new members see. Verifying gives Member, which hides it again
+ *
+ * Everything except "verify" needs the Member role to see, so new people must verify first.
  */
-export type Access = "public" | "readonly" | "linked" | "staff" | "hidden";
+export type Access = "verify" | "public" | "readonly" | "linked" | "staff" | "hidden";
 
 export type ChannelKey =
+  | "verify"
   | "welcome" | "rules" | "howToJoin" | "linkAccount" | "roles"
   | "announcements" | "devlog" | "events" | "vetoVote" | "serverStatus"
   | "changelog"
@@ -49,7 +53,7 @@ export type ChannelKey =
   | "support"
   | "staffChat" | "staffLog" | "modLog" | "serverLog" | "ticketLogs";
 
-export type CategoryKey = "start" | "news" | "community" | "voice" | "support" | "tickets" | "staff";
+export type CategoryKey = "verify" | "start" | "news" | "community" | "voice" | "support" | "tickets" | "staff";
 
 export interface ChannelSpec {
   key: ChannelKey;
@@ -69,6 +73,11 @@ export interface CategorySpec {
 }
 
 export const LAYOUT: CategorySpec[] = [
+  {
+    key: "verify", name: "▬ ✅ VERIFY ▬", access: "verify", channels: [
+      { key: "verify", name: "✅・verify", access: "verify", topic: "Press Verify to unlock the server", aliases: ["verification"] },
+    ],
+  },
   {
     key: "start", name: "▬ ❄ START HERE ▬", access: "readonly", channels: [
       { key: "welcome", name: "👋・welcome", access: "readonly", topic: "Welcome to Veto SMP" },
