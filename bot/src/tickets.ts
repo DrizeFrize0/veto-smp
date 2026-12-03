@@ -17,12 +17,12 @@ import {
   type ModalSubmitInteraction,
   type TextChannel,
 } from "discord.js";
-import type { Config } from "./config.js";
-import type { VetoCoreClient } from "./vetocore.js";
+import { EMBED } from "./brand.js";
+import type { Ctx } from "./context.js";
 
 export type TicketKind = "help" | "appeal";
 
-const BRAND = 0xb3202a; // crimson placeholder until the brand is picked
+const BRAND = EMBED;
 
 /** Ticket channels store their owner in the topic: "ticket:<kind>:<userId>". */
 export function ticketTopic(kind: TicketKind, userId: string): string {
@@ -38,27 +38,6 @@ export function parseTicketTopic(topic: string | null | undefined): { kind: Tick
 export function ticketChannelName(kind: TicketKind, username: string): string {
   const safe = username.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
   return `${kind}-${safe || "user"}`;
-}
-
-export async function postPanel(interaction: ChatInputCommandInteraction) {
-  const embed = new EmbedBuilder()
-    .setColor(BRAND)
-    .setTitle("Need help?")
-    .setDescription(
-      "**Get help**: bugs, griefing reports, questions, lost items.\n" +
-        "**Appeal**: think a ban, mute or warning was wrong? Tell us why.\n\n" +
-        "A private channel opens that only you and staff can see.",
-    );
-  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId("ticket:open:help").setLabel("Get help").setStyle(ButtonStyle.Primary).setEmoji("🛟"),
-    new ButtonBuilder().setCustomId("ticket:open:appeal").setLabel("Appeal").setStyle(ButtonStyle.Secondary).setEmoji("⚖️"),
-  );
-  if (!interaction.channel?.isSendable()) {
-    await interaction.reply({ content: "I can't post in this channel.", flags: MessageFlags.Ephemeral });
-    return;
-  }
-  await interaction.channel.send({ embeds: [embed], components: [row] });
-  await interaction.reply({ content: "Panel posted.", flags: MessageFlags.Ephemeral });
 }
 
 export async function showTicketModal(interaction: ButtonInteraction, kind: TicketKind) {
@@ -89,24 +68,30 @@ function findOpenTicket(guild: Guild, categoryId: string, userId: string, kind: 
   );
 }
 
-export async function createTicket(interaction: ModalSubmitInteraction, kind: TicketKind, config: Config, api: VetoCoreClient) {
+export async function createTicket(ctx: Ctx, interaction: ModalSubmitInteraction, kind: TicketKind) {
   if (!interaction.inCachedGuild()) return;
+  const categoryId = ctx.store.get().categories.support;
+  const staffRoleId = ctx.store.role("staff");
+  if (!categoryId || !staffRoleId) {
+    await interaction.reply({ content: "Tickets aren't set up yet. Ask an admin to run /setup.", flags: MessageFlags.Ephemeral });
+    return;
+  }
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const { guild, user } = interaction;
 
-  const existing = findOpenTicket(guild, config.ticketCategoryId, user.id, kind);
+  const existing = findOpenTicket(guild, categoryId, user.id, kind);
   if (existing) {
     await interaction.editReply(`You already have one open: ${existing}`);
     return;
   }
 
-  const linked = await api.findByDiscord(user.id).catch(() => null);
+  const linked = await ctx.api.findByDiscord(user.id).catch(() => null);
   const answer = (id: string) => interaction.fields.getTextInputValue(id).trim();
 
   const channel = await guild.channels.create({
     name: ticketChannelName(kind, user.username),
     type: ChannelType.GuildText,
-    parent: config.ticketCategoryId,
+    parent: categoryId,
     topic: ticketTopic(kind, user.id),
     permissionOverwrites: [
       { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
@@ -120,7 +105,7 @@ export async function createTicket(interaction: ModalSubmitInteraction, kind: Ti
         ],
       },
       {
-        id: config.staffRoleId,
+        id: staffRoleId,
         allow: [
           PermissionFlagsBits.ViewChannel,
           PermissionFlagsBits.SendMessages,
@@ -151,20 +136,20 @@ export async function createTicket(interaction: ModalSubmitInteraction, kind: Ti
     new ButtonBuilder().setCustomId("ticket:close").setLabel("Close").setStyle(ButtonStyle.Danger).setEmoji("🔒"),
   );
   await channel.send({
-    content: `${user} <@&${config.staffRoleId}>` + (kind === "appeal" ? "\nA staff member who didn't give the punishment will review this." : ""),
+    content: `${user} <@&${staffRoleId}>` + (kind === "appeal" ? "\nA staff member who didn't give the punishment will review this." : ""),
     embeds: [embed],
     components: [close],
-    allowedMentions: { users: [user.id], roles: [config.staffRoleId] },
+    allowedMentions: { users: [user.id], roles: [staffRoleId] },
   });
   await interaction.editReply(`Opened ${channel}.`);
 }
 
-function canClose(member: GuildMember, ownerId: string, config: Config): boolean {
-  return member.id === ownerId || member.roles.cache.has(config.staffRoleId) ||
+function canClose(member: GuildMember, ownerId: string, staffRoleId: string | undefined): boolean {
+  return member.id === ownerId || (!!staffRoleId && member.roles.cache.has(staffRoleId)) ||
     member.permissions.has(PermissionFlagsBits.ManageChannels);
 }
 
-export async function closeTicket(interaction: ButtonInteraction | ChatInputCommandInteraction, config: Config) {
+export async function closeTicket(ctx: Ctx, interaction: ButtonInteraction | ChatInputCommandInteraction) {
   if (!interaction.inCachedGuild()) return;
   const channel = interaction.channel;
   const info = channel?.type === ChannelType.GuildText ? parseTicketTopic(channel.topic) : null;
@@ -172,19 +157,20 @@ export async function closeTicket(interaction: ButtonInteraction | ChatInputComm
     await interaction.reply({ content: "This isn't a ticket channel.", flags: MessageFlags.Ephemeral });
     return;
   }
-  if (!canClose(interaction.member, info.userId, config)) {
+  if (!canClose(interaction.member, info.userId, ctx.store.role("staff"))) {
     await interaction.reply({ content: "Only staff or the ticket owner can close this.", flags: MessageFlags.Ephemeral });
     return;
   }
   await interaction.reply("🔒 Closing in 5 seconds…");
 
-  if (config.staffLogChannelId) {
+  const staffLogId = ctx.store.channel("staffLog");
+  if (staffLogId) {
     try {
       const messages = [...(await channel.messages.fetch({ limit: 100 })).values()].reverse();
       const transcript = messages
         .map((m) => `[${m.createdAt.toISOString()}] ${m.author.tag}: ${m.content}${m.embeds.length ? " [embed]" : ""}`)
         .join("\n");
-      const log = await interaction.guild.channels.fetch(config.staffLogChannelId);
+      const log = await interaction.guild.channels.fetch(staffLogId);
       if (log?.isSendable()) {
         await log.send({
           content: `Closed **${channel.name}** (${info.kind}) opened by <@${info.userId}>, closed by ${interaction.user}.`,

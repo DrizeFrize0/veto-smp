@@ -2,7 +2,7 @@
 
 The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 
-## What it does (v0.2)
+## What it does (v0.3)
 
 | Feature | How |
 | --- | --- |
@@ -12,6 +12,7 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Chat bridge (Discord to game) | The bot POSTs to `/api/chat`, shown as `[Discord] name: message`. |
 | Seasons | `/season` shows the season and days until reset. |
 | Veto Vote | Staff: `/veto start Double ore \| No phantoms \| Keep inventory`. Players: `/veto` shows clickable options, `/veto 2` votes (changeable). Staff: `/veto end` announces the winner. Votes survive restarts (`votes.yml`). Start and end are posted to Discord. |
+| Bot features | Stats, leaderboards, voting from Discord and punishments from Discord, all through the API below. |
 | Founder tag | Everyone who joins before `founder.until` (default 16 Jan 2027) gets the commands in `founder.commands` run once, which adds them to the LuckPerms `founder` group. Stored in `founders.db`, so it carries over every season. |
 
 ## Build
@@ -19,7 +20,7 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 ```bash
 cd core
 ./gradlew build
-# jar: core/build/libs/VetoCore-0.1.0.jar
+# jar: core/build/libs/VetoCore-0.3.0.jar
 ```
 
 Every push also builds the jar on GitHub Actions (Actions tab, then the VetoCore run, then Artifacts).
@@ -43,6 +44,15 @@ Every request needs `Authorization: Bearer <api.token>`.
 | `POST /api/link` | `{"code":"123456","discordId":"…"}` | 200 link, 404 `invalid_code`, 409 `discord_taken` |
 | `DELETE /api/link` | `?discordId=…` | 200 removed link, or 404 |
 | `POST /api/chat` | `{"author":"name","message":"hi"}` | 204 |
+| `GET /api/stats` | `?name=…`, `?uuid=…` or `?discordId=…` | `{"name","uuid","founder","stats":{"playtime","deaths","kills","pvp","mined","walked"}}`, or 404 |
+| `GET /api/top` | `?stat=playtime&limit=10` (stat: playtime, deaths, kills, pvp, mined, walked) | `{"stat","entries":[{"name","uuid","value"}]}` |
+| `GET /api/vote` | | `{"open":false}` or `{"open":true,"options","tally","votes"}` |
+| `POST /api/vote` | `{"discordId":"…","option":2}` | 200 vote + `option`, `previous`; 404 `not_linked`; 409 `no_vote`; 400 `invalid_option` |
+| `POST /api/punish` | `{"action":"tempban","player":"Steve","duration":"7d","reason":"…","staff":"jado"}` | 200 `{"command"}`; 400 `invalid_player`, `invalid_duration`, `action_disabled`; 502 `command_failed` |
+
+Stats come from Minecraft's own `world/stats/<uuid>.json` files, read off the main thread. Minecraft saves them every few minutes, so they can lag a little. Playtime is in minutes, walked in km. Leaderboards are cached for 2 minutes.
+
+Punishments run the console commands in `punish.commands` (AdvancedBan syntax by default). Names must be `[A-Za-z0-9_]{1,16}`, durations like `30m 12h 7d 2w 1mo`, and the reason is stripped of control characters and cut to 180 characters, so nothing from Discord can add extra commands. Set an action to `''` to block it from Discord, or `punish.enabled: false` to block all of them.
 
 A link looks like `{"uuid","name","discordId","linkedAt"}`.
 
@@ -70,6 +80,8 @@ Types: `chat`, `join`, `quit`, `death` (data has `message`), `unlink`, `vote_sta
 | `api/Requests.java` | Token check, input validation |
 | `bot/BotNotifier.java` | Sends events to the bot |
 | `listener/BridgeListener.java` | Listens for chat, joins, leaves, deaths |
+| `stats/*` | Reads stats files, leaderboards |
+| `punish/Punishments.java` | Checks a punishment from Discord and builds the console command |
 | `command/*` | `/link`, `/unlink`, `/season`, `/veto` |
 | `vote/*` | Veto Vote logic and saving |
 | `founder/*` | Founder tag window, storage and join listener |

@@ -1,8 +1,8 @@
-# Run on the Oracle VM next to the Minecraft server:
+# Runs on the same machine as the Minecraft server (the Pi for the demo, the real host at launch):
 #   cp .env.example .env   (fill it in)
 #   docker compose up -d --build
-#   docker compose run --rm bot node dist/commands/register.js   (once, and after changing commands)
 #   docker compose logs -f
+# Slash commands register themselves on start. Then run /setup in Discord once.
 services:
   bot:
     build: .
@@ -11,3 +11,10 @@ services:
     # Host networking so the bot can reach VetoCore on 127.0.0.1:8765,
     # and VetoCore can reach the bot on 127.0.0.1:3000. Neither port is public.
     network_mode: host
+    volumes:
+      - bot-data:/app/data # channel and role IDs from /setup
+      - ../docs/rules.md:/app/content/rules.md:ro # posted in #rules by /setup
+    mem_limit: 256m # plenty for the bot; keeps the Pi's RAM for Minecraft
+
+volumes:
+  bot-data:

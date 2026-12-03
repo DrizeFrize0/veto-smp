@@ -1,0 +1,111 @@
+/**
+ * Works out what /setup has to change, without touching Discord. Pure, so it's unit tested.
+ * The executor (apply.ts) then does the plan.
+ */
+import { PermissionFlagsBits } from "discord.js";
+import { LAYOUT, ROLES, matchesName, type Access, type CategoryKey, type ChannelKey, type RoleKey } from "./layout.js";
+import type { State } from "./state.js";
+
+export interface RoleSnapshot { id: string; name: string; color: number; hoist: boolean; mentionable: boolean; managed: boolean }
+export interface ChannelSnapshot { id: string; name: string; kind: "text" | "voice" | "category" | "other"; parentId: string | null; topic: string | null }
+export interface Snapshot { roles: RoleSnapshot[]; channels: ChannelSnapshot[] }
+
+export interface RolePlan { key: RoleKey; id: string | null; changes: string[] }
+export interface CategoryPlan { key: CategoryKey; id: string | null; changes: string[] }
+export interface ChannelPlan { key: ChannelKey; category: CategoryKey; id: string | null; changes: string[] }
+export interface Plan { roles: RolePlan[]; categories: CategoryPlan[]; channels: ChannelPlan[] }
+
+function pick<T extends { id: string; name: string }>(
+  items: T[], used: Set<string>, savedId: string | undefined, spec: { name: string; aliases?: string[] }, ok: (item: T) => boolean,
+): T | undefined {
+  const byId = savedId ? items.find((i) => i.id === savedId && !used.has(i.id) && ok(i)) : undefined;
+  const found = byId ?? items.find((i) => !used.has(i.id) && ok(i) && matchesName(i.name, spec));
+  if (found) used.add(found.id);
+  return found;
+}
+
+export function makePlan(snapshot: Snapshot, state: State): Plan {
+  const usedRoles = new Set<string>();
+  const roles: RolePlan[] = ROLES.map((spec) => {
+    const found = pick(snapshot.roles, usedRoles, state.roles[spec.key], spec, (r) => !r.managed);
+    if (!found) return { key: spec.key, id: null, changes: ["create"] };
+    const changes: string[] = [];
+    if (found.name !== spec.name) changes.push(`rename "${found.name}" → "${spec.name}"`);
+    if (found.color !== spec.color) changes.push("colour");
+    if (found.hoist !== spec.hoist) changes.push("show separately");
+    if (found.mentionable !== spec.mentionable) changes.push("mentionable");
+    return { key: spec.key, id: found.id, changes };
+  });
+
+  const used = new Set<string>();
+  const categories: CategoryPlan[] = LAYOUT.map((spec) => {
+    const found = pick(snapshot.channels, used, state.categories[spec.key], spec, (c) => c.kind === "category");
+    if (!found) return { key: spec.key, id: null, changes: ["create"] };
+    return { key: spec.key, id: found.id, changes: found.name === spec.name ? [] : [`rename "${found.name}" → "${spec.name}"`] };
+  });
+
+  const channels: ChannelPlan[] = [];
+  for (const [i, category] of LAYOUT.entries()) {
+    const categoryId = categories[i]!.id;
+    for (const spec of category.channels) {
+      const kind = spec.voice ? "voice" : "text";
+      const found = pick(snapshot.channels, used, state.channels[spec.key], spec, (c) => c.kind === kind);
+      if (!found) {
+        channels.push({ key: spec.key, category: category.key, id: null, changes: ["create"] });
+        continue;
+      }
+      const changes: string[] = [];
+      if (found.name !== spec.name) changes.push(`rename "${found.name}" → "${spec.name}"`);
+      if (categoryId === null || found.parentId !== categoryId) changes.push("move");
+      if (!spec.voice && (spec.topic ?? null) !== (found.topic || null) && spec.topic) changes.push("topic");
+      channels.push({ key: spec.key, category: category.key, id: found.id, changes });
+    }
+  }
+  return { roles, categories, channels };
+}
+
+/** Human-readable summary for /setup preview and the final report. */
+export function describePlan(plan: Plan): string[] {
+  const lines: string[] = [];
+  const add = (kind: string, key: string, changes: string[]) => {
+    if (changes.length) lines.push(`${kind} ${key}: ${changes.join(", ")}`);
+  };
+  plan.roles.forEach((r) => add("Role", r.key, r.changes));
+  plan.categories.forEach((c) => add("Category", c.key, c.changes));
+  plan.channels.forEach((c) => add("Channel", c.key, c.changes));
+  return lines;
+}
+
+// ---- Permissions -----------------------------------------------------------
+
+export interface Overwrite { id: string; allow: bigint[]; deny: bigint[] }
+export interface PermissionIds { everyone: string; staff: string; linked: string; bot: string }
+
+const F = PermissionFlagsBits;
+const TALK = [F.SendMessages, F.SendMessagesInThreads, F.CreatePublicThreads, F.CreatePrivateThreads, F.AddReactions];
+const SEE = [F.ViewChannel, F.ReadMessageHistory, F.Connect];
+const STAFF_POWERS = [...SEE, ...TALK, F.ManageMessages, F.Speak];
+const BOT = [...SEE, F.SendMessages, F.EmbedLinks, F.AttachFiles, F.ManageMessages, F.ManageChannels];
+
+/** The permission overwrites for each kind of access. Staff and the bot can always see and post. */
+export function overwritesFor(access: Access, ids: PermissionIds): Overwrite[] {
+  const staff: Overwrite = { id: ids.staff, allow: STAFF_POWERS, deny: [] };
+  const bot: Overwrite = { id: ids.bot, allow: BOT, deny: [] };
+  switch (access) {
+    case "public":
+      return [{ id: ids.everyone, allow: [F.ViewChannel], deny: [] }, staff, bot];
+    case "readonly":
+      // Slash commands and buttons still work: they need Use Application Commands, not Send Messages.
+      return [{ id: ids.everyone, allow: [F.ViewChannel, F.UseApplicationCommands], deny: TALK }, staff, bot];
+    case "linked":
+      return [
+        { id: ids.everyone, allow: [F.ViewChannel], deny: TALK },
+        { id: ids.linked, allow: [F.SendMessages, F.AddReactions], deny: [] },
+        staff,
+        bot,
+      ];
+    case "staff":
+    case "hidden":
+      return [{ id: ids.everyone, allow: [], deny: [F.ViewChannel] }, staff, bot];
+  }
+}
