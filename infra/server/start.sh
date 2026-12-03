@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # Starts Veto SMP. Run inside tmux or screen, or use the systemd unit in this folder.
-# Memory: the Oracle VM has 24 GB. 12 GB for Minecraft leaves room for the bot, backups and the OS.
+# Memory: set MEMORY (e.g. MEMORY=4G) to force a size. Otherwise it uses 60% of the machine's RAM,
+# capped at 12G, which leaves room for the bot, backups and the OS.
+#   Pi 5 4 GB -> ~2.4G   Pi 5 8 GB -> ~4.8G   Pi 5 16 GB -> ~9.6G   Oracle 24 GB -> 12G
 set -euo pipefail
 cd "$(dirname "$0")"
 
-MEMORY=12G
+if [[ -z "${MEMORY:-}" ]]; then
+  total_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+  heap_mb=$(( total_mb * 60 / 100 ))
+  (( heap_mb > 12288 )) && heap_mb=12288
+  (( heap_mb < 1024 )) && heap_mb=1024
+  MEMORY="${heap_mb}M"
+fi
 JAR=purpur.jar
 
 # Aikar's flags, the standard GC tuning for Paper-based servers.

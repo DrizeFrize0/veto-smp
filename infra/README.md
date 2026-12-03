@@ -1,6 +1,8 @@
 # Server infrastructure
 
-Veto SMP runs on one Oracle Cloud Always Free ARM VM (4 cores, 24 GB RAM, Ubuntu). The Raspberry Pi 5 at home only stores backups.
+Veto SMP is planned to run on one Oracle Cloud Always Free ARM VM (4 cores, 24 GB RAM, Ubuntu) at launch. Final hosting gets decided at release.
+
+**Right now (Dec 2026) the demo server runs on jado's Raspberry Pi 5 (8 GB).** The same `infra/setup/install.sh` detects the Pi and switches to demo mode: Java 21 from Temurin if the OS lacks it, no Oracle firewall step, a small demo world. Memory is sized automatically by `start.sh`. To let friends in, see `server/pi-network.md`.
 
 ```
 Oracle VM
