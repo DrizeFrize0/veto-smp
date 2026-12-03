@@ -137,4 +137,8 @@ export const commands = [
     .setDescription("Build or repair the whole Discord layout: roles, channels, permissions, panels (admin)")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addBooleanOption((o) => o.setName("preview").setDescription("Only show what would change")),
+  new SlashCommandBuilder()
+    .setName("cleanup")
+    .setDescription("Find old channels and roles that aren't in the new layout, then archive or delete them (admin)")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 ].map((command) => command.toJSON());

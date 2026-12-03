@@ -24,6 +24,7 @@ import { startStatusLoop } from "./features/status.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
 import { discordToGame, formatEvent, type ServerEvent } from "./format.js";
+import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
 import { claimTicket, closeTicket, createTicket, handleTicketCommand, showTicketModal, startTicketSweeper, type TicketKind } from "./tickets.js";
@@ -138,6 +139,7 @@ async function route(interaction: Interaction) {
       case "top": return handleTop(ctx, interaction);
       case "close": return closeTicket(ctx, interaction);
       case "setup": return handleSetup(ctx, interaction);
+      case "cleanup": return handleCleanup(ctx, interaction);
       case "ticket": return handleTicketCommand(ctx, interaction);
       case "changelog": return handleChangelogCommand(ctx, interaction);
     }
@@ -146,6 +148,8 @@ async function route(interaction: Interaction) {
     if (id === "ticket:close") return closeTicket(ctx, interaction);
     if (id === "ticket:claim") return claimTicket(ctx, interaction);
     if (id === "giveaway:enter") return handleEnter(ctx, interaction);
+    const cleanup = /^cleanup:(archive|delete|delete-confirm)$/.exec(id);
+    if (cleanup) return handleCleanupButton(ctx, interaction, cleanup[1]!);
     const review = /^mod:(delete|timeout|ok):(\d+):(\d+):(\d+)$/.exec(id);
     if (review) return handleReviewButton(ctx, interaction, review[1]!, review[2]!, review[3]!, review[4]!);
     if (id === "link:open") return showLinkModal(interaction);
