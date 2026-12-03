@@ -31,6 +31,8 @@ MANUAL_PLUGINS=(
   "AdvancedBan                         spigotmc.org, search \"AdvancedBan\""
   "AltDetector                         spigotmc.org, search \"AltDetector\""
   "AntiVPN                             spigotmc.org, search \"AntiVPN\" (pick one updated for your version)"
+  "TAB (scoreboard, tab list)          https://github.com/NEZNAMY/TAB/releases"
+  "PlaceholderAPI                      https://hangar.papermc.io/HelpChat/PlaceholderAPI"
   "NuVotifier                          https://github.com/NuVotifier/NuVotifier/releases"
   "VetoCore                            GitHub -> Actions -> latest VetoCore run on main -> Artifacts"
 )
@@ -76,6 +78,7 @@ info "Java: ${JAVA_MAJOR:-not found}. If the server says it needs a newer Java, 
 # ---------------------------------------------------------------------------
 say "3/8  Server files"
 run cp -n "$REPO_DIR/infra/server/start.sh" "$SERVER_DIR/start.sh"
+run cp -n "$REPO_DIR/infra/server/server-icon.png" "$SERVER_DIR/server-icon.png"
 run chmod +x "$SERVER_DIR/start.sh"
 if [[ ! -f "$SERVER_DIR/eula.txt" ]]; then
   info "By running this you accept the Minecraft EULA: https://aka.ms/MinecraftEULA"

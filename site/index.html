@@ -8,18 +8,19 @@
   <meta property="og:title" content="Veto SMP">
   <meta property="og:description" content="Fresh Java SMP. Claims, clans, shops, opt-in PvP, voice chat, and a weekly vote on the rules. Season 1 starts 2 January 2027.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#16161a">
+  <meta name="theme-color" content="#BFE9FF">
+  <meta property="og:image" content="https://vetosmp.net/img/og.jpg">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
   <script src="main.js" defer></script>
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="#top">VETO<span>SMP</span></a>
+    <a class="brand" href="#top"><img src="img/logo-mark.svg" alt="" width="34" height="34">VETO SMP</a>
     <nav>
       <a href="#features">Features</a>
       <a href="#vote">Veto Vote</a>
@@ -31,28 +32,27 @@
 
   <main id="top">
     <section class="hero">
-      <p class="eyebrow">Season 1 · Java Edition</p>
-      <h1>Your server.<br>Your <em>veto</em>.</h1>
-      <p class="lead">A fresh SMP where the players vote on how it runs every week. Claim land, start a clan, open a shop, and only fight when you choose to.</p>
+      <p class="badge">Season 1 · Launches 2 Jan 2027</p>
+      <h1>Claim land. Build a clan. Own the season.</h1>
+      <p class="lead">A fresh Java survival server with land claims, clans, player shops, toggleable PvP and weekly events. And every week, the players vote on the rules.</p>
+
+      <div class="ipbox">
+        <span class="ip-value" data-ip>play.vetosmp.net</span>
+        <button class="btn" type="button" data-copy-ip>Copy IP</button>
+      </div>
+      <p class="ip-hint" data-ip-hint aria-live="polite">&nbsp;</p>
 
       <div class="countdown" data-countdown aria-live="polite">
         <div><b data-d>--</b><span>days</span></div>
         <div><b data-h>--</b><span>hours</span></div>
-        <div><b data-m>--</b><span>min</span></div>
-        <div><b data-s>--</b><span>sec</span></div>
+        <div><b data-m>--</b><span>mins</span></div>
+        <div><b data-s>--</b><span>secs</span></div>
       </div>
-      <p class="launch-note" data-launch-note>Launches Saturday 2 January 2027</p>
-
-      <div class="cta">
-        <button class="ip" type="button" data-copy-ip>
-          <span class="ip-label">Server address</span>
-          <span class="ip-value" data-ip>play.vetosmp.net</span>
-          <span class="ip-hint" data-ip-hint>Click to copy</span>
-        </button>
-        <a class="btn btn-big" data-discord href="#">Join the Discord</a>
-      </div>
+      <p class="launch-note" data-launch-note>Saturday 2 January 2027, 6 PM Amman time</p>
 
       <p class="status" data-status><span class="dot"></span> Checking server…</p>
+      <p><a class="btn btn-ghost" data-discord href="#">Join the Discord</a></p>
+      <div class="ground" aria-hidden="true"></div>
     </section>
 
     <section id="features" class="section">

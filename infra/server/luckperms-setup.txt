@@ -11,13 +11,13 @@ lp group helper parent add default
 lp group mod parent add helper
 lp group owner parent add mod
 
-lp group default meta setprefix 10 "&7"
+lp group default meta setprefix 10 "&#7EE2A8"
 # Founder: added automatically by VetoCore for players who join in the first 2 weeks.
 # Shows as a suffix so it stacks with staff prefixes.
-lp group founder meta setsuffix 10 " &6[F]"
-lp group helper meta setprefix 20 "&a[Helper] "
-lp group mod meta setprefix 30 "&9[Mod] "
-lp group owner meta setprefix 40 "&c[Owner] "
+lp group founder meta setsuffix 10 " &#FFD54F[Founder]"
+lp group helper meta setprefix 20 "&#4FC3F7[Helper] &f"
+lp group mod meta setprefix 30 "&#4FC3F7[Staff] &f"
+lp group owner meta setprefix 40 "&#FF5C7A[Owner] &f"
 
 # Everyone: 3 homes, tpa, kit, shops, claims, clans, pvp toggle
 lp group default permission set essentials.sethome true

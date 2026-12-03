@@ -15,6 +15,8 @@ The install script downloads 12 plugins from Modrinth automatically. These ones 
 | AdvancedBan | spigotmc.org → search "AdvancedBan" | Download button | Yes |
 | AltDetector | spigotmc.org → search "AltDetector" | Download button | Yes |
 | AntiVPN | spigotmc.org → search "AntiVPN" | Pick one updated in the last 6 months with good reviews | Yes |
+| TAB (scoreboard + tab list) | github.com/NEZNAMY/TAB → Releases | `TAB.v<version>.jar` | Yes |
+| PlaceholderAPI | hangar.papermc.io → HelpChat/PlaceholderAPI | Latest release | Yes |
 | NuVotifier | github.com/NuVotifier/NuVotifier → Releases | `nuvotifier.jar` (universal) | Yes |
 | VetoCore | github.com/DrizeFrize0/veto-smp → Actions → "VetoCore" run on `main` → Artifacts | `VetoCore` zip, unzip, use the jar | Ours |
 

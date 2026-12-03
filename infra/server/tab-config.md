@@ -1,0 +1,76 @@
+# Scoreboard and tab list (TAB plugin)
+
+Matches the design in `brand/02-in-game/previews/scoreboard-in-world.png` and `tab-list.png`.
+
+**Plugins needed:** [TAB](https://github.com/NEZNAMY/TAB/releases) and [PlaceholderAPI](https://hangar.papermc.io/HelpChat/PlaceholderAPI), then these PlaceholderAPI expansions in the console:
+
+```
+/papi ecloud download Vault
+/papi ecloud download Player
+/papi ecloud download Server
+/papi reload
+```
+
+SimpleClans, GriefPrevention and PvPManager register their own placeholders when PlaceholderAPI is installed. The names marked **VERIFY** below change between plugin versions: check each with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
+
+The icons (`\ue000`…) come from the Veto resource pack. Paste the lines below into `plugins/TAB/config.yml`, replacing the matching sections. TAB reads `&#RRGGBB` hex colours.
+
+```yaml
+header-footer:
+  enabled: true
+  header:
+    - ""
+    - "&#4FC3F7&l\ue002 &#FFFFFF&lVETO SMP &#4FC3F7&l\ue002"
+    - "&#BFE9FFSeason 1"
+    - ""
+  footer:
+    - ""
+    - "&#FFFFFFOnline &#4FC3F7%online%&#FFFFFF/%maxplayers%   &#FFFFFFPing &#4FC3F7%ping%ms"
+    - "&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFdiscord.gg/Hdzr5E5dHb"
+    - ""
+
+scoreboard:
+  enabled: true
+  toggle-command: /sb
+  remember-toggle-choice: true
+  scoreboards:
+    veto:
+      title: "&#4FC3F7\ue002 &#FFFFFF&lVETO SMP"
+      lines:
+        - "&#0B3B66"
+        - "\ue000 &#BFE9FFBalance &#FFFFFF%vault_eco_balance_formatted%"
+        - "\ue002 &#BFE9FFClan &#FFFFFF%simpleclans_clan_name%"          # VERIFY
+        - "\ue001 &#BFE9FFClaims &#FFFFFF%griefprevention_claims%"        # VERIFY
+        - "\ue009 &#BFE9FFPvP &#FFFFFF%pvpmanager_pvp_status%"            # VERIFY
+        - "\ue00a &#BFE9FFOnline &#FFFFFF%online%"
+        - "\ue004 &#BFE9FFNext event &#FFD54FSat 7 PM"
+        - "&#0B3B66 "
+        - "&#4FC3F7play.vetosmp.net"
+
+# Rank prefix in the tab list, from LuckPerms (see luckperms-setup.txt for the colours).
+tablist-name-formatting:
+  enabled: true
+```
+
+In `plugins/TAB/groups.yml`:
+
+```yaml
+_DEFAULT_:
+  tabprefix: "%luckperms-prefix%"
+  tabsuffix: "%luckperms-suffix%"
+```
+
+## Chat format (EssentialsX Chat)
+
+In `plugins/Essentials/config.yml` under `chat:`:
+
+```yaml
+chat:
+  format: '{PREFIX}{DISPLAYNAME}{SUFFIX}&#4FA3D9 » &f{MESSAGE}'
+```
+
+Result: `[Owner] jado [Founder] » hello` with the brand colours from the Discord roles.
+
+## Quick icon cheat sheet
+
+`\ue000` coin · `\ue001` claim flag · `\ue002` clan shield · `\ue003` vote · `\ue004` event star · `\ue005` home · `\ue006` shop · `\ue007` warning · `\ue008` heart · `\ue009` skull · `\ue00a` player head
