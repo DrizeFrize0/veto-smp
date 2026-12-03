@@ -2,11 +2,12 @@
 
 The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the same machine as the Minecraft server (the Pi for the demo).
 
-## What it does (v0.4)
+## What it does (v0.5)
 
 | Feature | How it works |
 | --- | --- |
 | **/setup** (admin) | Builds the whole Discord server from `src/setup/layout.ts`: 9 roles with brand colours, 7 categories, 26 channels, every permission, and the info panels. Finds and reuses what's already there (even old names like `mc-chat`), so it's safe to run again any time. `/setup preview:true` only shows what would change. |
+| Verify gate | New members only see ✅・verify. They press **Verify** and answer a quick sum (3 wrong = wait 5 min), then get **Member**, which unlocks every other channel and hides #verify. Accounts under 7 days old are flagged in 🧾・server-log as possible alts. The welcome card and DM come after verifying. People already in the server get Member automatically on the first /setup, so they don't have to verify. |
 | **/cleanup** (admin) | After /setup, lists old channels and roles that aren't in the new layout. **Archive** moves the channels into a hidden 📦 Archive category (staff can read, nothing lost, old roles untouched, emptied old categories removed). **Delete** removes the channels and roles for good after a second confirm. Never touches ticket channels, threads, or Discord's required rules/updates channels. |
 | Chat bridge | Game chat, joins, leaves and deaths show in 🎮・mc-chat. Linked players can type there and it shows in game as `[Discord] name: message`. Nobody can ping through it. |
 | Linking | Button in 🔗・link-account (or `/link <code>`). Gives the **Linked** role, plus **Founder** if they're a founder in game. `/unlink` or the Unlink button removes it. |
@@ -15,7 +16,7 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Veto Vote | When staff run `/veto start` in game, a vote with one button per option appears in 🗳・veto-vote and pings **Vote Ping**. Linked players vote from Discord or in game, the bars update live, results show when it ends. |
 | Live status | 📊・server-status always shows online/offline, players and the address, updated every minute. Bot status says "Playing 3/50 on Veto SMP". |
 | Down alerts | If the server doesn't answer for 3 minutes, Staff get pinged in 📋・staff-log, and told again when it's back. |
-| Welcome | New members get the **Member** role and a welcome card in 💬・general with buttons to the rules, how-to-join and link channels. Optional welcome DM and goodbye message. Admins edit them with `/welcome message|dm|goodbye <text>` (use `{user}` `{name}` `{count}` `{server}`), and `/welcome test` previews. |
+| Welcome | After verifying, new members get a welcome card in 💬・general with buttons to the rules, how-to-join and link channels. Optional welcome DM and goodbye message. Admins edit them with `/welcome message|dm|goodbye <text>` (use `{user}` `{name}` `{count}` `{server}`), and `/welcome test` previews. |
 | Prefix commands | Every command also works typed: `!ban @user 7d griefing`, `!kick`, `!purge 20`, `!rank`, `!help`… Quotes keep words together. Change the prefix with `/prefix`. `!help` lists what you can use. |
 | Levels | 15-25 XP per message (once a minute, so spam doesn't help). Level-ups are announced in 🤖・bot-commands. `/rank`, `/levels` (top 10). |
 | Giveaways | `/giveaway start prize:… duration:1d winners:1` posts an Enter button. Ends by itself, `/giveaway end` ends early, `/giveaway reroll` picks again. |
@@ -102,6 +103,7 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/setup/plan.ts` | Works out what to create, rename or move, and the permission rules. Pure, tested |
 | `src/setup/apply.ts` | Does the plan on the real server |
 | `src/setup/panels.ts` | The fixed messages (welcome, rules, how to join, link, roles, support) |
+| `src/features/verify.ts` | Verify button, captcha, alt flag, existing members skip it |
 | `src/setup/cleanup.ts` | `/cleanup`: find leftovers (pure, tested), archive or delete |
 | `src/setup/state.ts` | Saves channel, role and message IDs in `data/state.json` |
 | `src/features/stats.ts` | `/stats` and `/top` |

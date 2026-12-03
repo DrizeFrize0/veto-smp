@@ -79,7 +79,7 @@ export function describePlan(plan: Plan): string[] {
 // ---- Permissions -----------------------------------------------------------
 
 export interface Overwrite { id: string; allow: bigint[]; deny: bigint[] }
-export interface PermissionIds { everyone: string; staff: string; linked: string; bot: string }
+export interface PermissionIds { everyone: string; member: string; staff: string; linked: string; bot: string }
 
 const F = PermissionFlagsBits;
 const TALK = [F.SendMessages, F.SendMessagesInThreads, F.CreatePublicThreads, F.CreatePrivateThreads, F.AddReactions];
@@ -87,25 +87,38 @@ const SEE = [F.ViewChannel, F.ReadMessageHistory, F.Connect];
 const STAFF_POWERS = [...SEE, ...TALK, F.ManageMessages, F.Speak];
 const BOT = [...SEE, F.SendMessages, F.EmbedLinks, F.AttachFiles, F.ManageMessages, F.ManageChannels];
 
-/** The permission overwrites for each kind of access. Staff and the bot can always see and post. */
+/**
+ * The permission overwrites for each kind of access. Staff and the bot can always see and post.
+ * @everyone can't see anything except #verify; the Member role (given by verifying) unlocks the rest.
+ */
 export function overwritesFor(access: Access, ids: PermissionIds): Overwrite[] {
   const staff: Overwrite = { id: ids.staff, allow: STAFF_POWERS, deny: [] };
   const bot: Overwrite = { id: ids.bot, allow: BOT, deny: [] };
+  const locked: Overwrite = { id: ids.everyone, allow: [], deny: [F.ViewChannel] };
   switch (access) {
+    case "verify":
+      // Unverified people read it and press the button. Members don't need to see it any more.
+      return [
+        { id: ids.everyone, allow: [F.ViewChannel, F.ReadMessageHistory, F.UseApplicationCommands], deny: TALK },
+        { id: ids.member, allow: [], deny: [F.ViewChannel] },
+        staff,
+        bot,
+      ];
     case "public":
-      return [{ id: ids.everyone, allow: [F.ViewChannel], deny: [] }, staff, bot];
+      return [locked, { id: ids.member, allow: [F.ViewChannel], deny: [] }, staff, bot];
     case "readonly":
       // Slash commands and buttons still work: they need Use Application Commands, not Send Messages.
-      return [{ id: ids.everyone, allow: [F.ViewChannel, F.UseApplicationCommands], deny: TALK }, staff, bot];
+      return [locked, { id: ids.member, allow: [F.ViewChannel, F.UseApplicationCommands], deny: TALK }, staff, bot];
     case "linked":
       return [
-        { id: ids.everyone, allow: [F.ViewChannel], deny: TALK },
+        locked,
+        { id: ids.member, allow: [F.ViewChannel], deny: TALK },
         { id: ids.linked, allow: [F.SendMessages, F.AddReactions], deny: [] },
         staff,
         bot,
       ];
     case "staff":
     case "hidden":
-      return [{ id: ids.everyone, allow: [], deny: [F.ViewChannel] }, staff, bot];
+      return [locked, staff, bot];
   }
 }

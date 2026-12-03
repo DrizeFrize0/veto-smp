@@ -107,3 +107,18 @@ describe("slash command list", () => {
     expect(names.length).toBeLessThanOrEqual(100);
   });
 });
+
+import { makeChallenge } from "../src/features/verify.js";
+describe("verify captcha", () => {
+  it("always has 4 different options with the right answer among them", () => {
+    let seed = 1;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 200; i++) {
+      const c = makeChallenge(rand);
+      const [a, b] = c.question.split(" + ").map(Number);
+      expect(c.answer).toBe(a! + b!);
+      expect(new Set(c.options).size).toBe(4);
+      expect(c.options).toContain(c.answer);
+    }
+  });
+});

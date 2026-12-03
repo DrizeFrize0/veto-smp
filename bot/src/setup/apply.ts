@@ -73,7 +73,7 @@ export async function applyLayout(guild: Guild, store: StateStore, reason: strin
     await booster.setColor(BOOSTER_COLOR, reason).catch(() => undefined);
   }
 
-  const ids = { everyone: guild.id, staff: roleIds.staff!, linked: roleIds.linked!, bot: me.id };
+  const ids = { everyone: guild.id, member: roleIds.member!, staff: roleIds.staff!, linked: roleIds.linked!, bot: me.id };
 
   // 2. Categories and channels, in layout order
   const categoryIds: Record<string, string> = {};
