@@ -143,7 +143,7 @@ done
 # ---------------------------------------------------------------------------
 if (( IS_PI )); then
 say "5/8  Network (Pi)"
-info "Nothing to open on the Pi itself. Friends join through infra/server/pi-network.md (tunnel or port forward)."
+info "Nothing to open on the Pi itself. Demo is home Wi-Fi only: players join with this Pi's local IP (hostname -I). See infra/server/pi-network.md."
 info "Never forward 8765 (VetoCore API) or 3000 (bot) on your router."
 else
 say "5/8  Firewall on the VM (Oracle images block ports with iptables)"

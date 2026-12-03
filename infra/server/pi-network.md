@@ -1,8 +1,10 @@
 # Letting friends join the Pi demo server
 
-The demo server runs on the Pi at home. Pick one way in.
+The demo server runs on the Pi at home.
 
-## Option A: playit.gg tunnel (recommended)
+**Chosen (3 Dec): home Wi-Fi only.** Players on the same Wi-Fi join with the Pi's local IP (run `hostname -I` on the Pi, use the first address). Nothing is exposed to the internet. Options A and B are here for when remote testers are needed later.
+
+## Option A: playit.gg tunnel (if remote testers are needed)
 
 Free, no router login, and your home IP stays private.
 
@@ -21,7 +23,3 @@ Best ping, but it shares your home IP with everyone who joins. Since cracked acc
 1. Give the Pi a fixed IP in the router (DHCP reservation).
 2. Forward **TCP 25565** and **UDP 24454** to the Pi.
 3. Never forward 8765 (VetoCore API), 3000 (bot) or 22 (SSH).
-
-## Option C: home Wi-Fi only
-
-Nothing to set up. Players on the same Wi-Fi join with the Pi's local IP (`hostname -I` on the Pi).
