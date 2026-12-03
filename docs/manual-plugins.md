@@ -1,14 +1,11 @@
 # Plugins to download by hand
 
-The install script downloads 12 plugins from Modrinth automatically. These ones need a manual download, because they're not on Modrinth or the script can't be sure of the right page.
+The install script downloads most plugins automatically: 14 from Modrinth (including VaultUnlocked and AuthMe ReReloaded) and EssentialsX, Chat and Spawn from EssentialsX's GitHub releases. These ones still need a manual download, because they're not on Modrinth or the script can't be sure of the right page.
 
 **Rule for every plugin:** pick the newest release that lists the Minecraft version the server runs (shown by `/version`). Avoid "dev", "beta" or "snapshot" builds. Download only from the official pages below, never from re-upload sites. They're the number one way servers get backdoored.
 
 | Plugin | Where | Which file | Free? |
 | --- | --- | --- | --- |
-| EssentialsX Chat | essentialsx.net → Downloads | `EssentialsXChat-<version>.jar` (same version as EssentialsX) | Yes |
-| EssentialsX Spawn | essentialsx.net → Downloads | `EssentialsXSpawn-<version>.jar` | Yes |
-| LibreLogin | github.com/kyngs/LibreLogin → Releases | `LibreLogin.jar` from the latest release | Yes |
 | GriefPrevention | github.com/GriefPrevention/GriefPrevention → Releases | `GriefPrevention.jar` | Yes |
 | SimpleClans | spigotmc.org → search "SimpleClans" | Download button on the plugin page | Yes |
 | PvPManager | spigotmc.org → search "PvPManager" (the free "Lite" one) | Download button | Yes |

@@ -13,19 +13,19 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 SERVER_DIR="${SERVER_DIR:-$HOME/vetosmp}"
 MC_VERSION="${MC_VERSION:-}"                 # empty = latest Purpur version
-JAVA_PKG="${JAVA_PKG:-openjdk-21-jre-headless}"
+JAVA_PKG="${JAVA_PKG:-openjdk-25-jre-headless}"  # Minecraft 26.x needs Java 25
 DRY_RUN=0
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
 
 # Plugins downloaded automatically from Modrinth (slug on modrinth.com).
 MODRINTH_PLUGINS=(
-  luckperms essentialsx viaversion viabackwards grimac coreprotect
+  luckperms vaultunlocked authmerereloaded viaversion viabackwards grimac coreprotect
   simple-voice-chat multiverse-core chunky spark skinsrestorer quickshop-hikari worldedit
 )
+# EssentialsX has no 26.x build on Modrinth, so these come from its GitHub releases.
+ESSENTIALS_MODULES=(EssentialsX EssentialsXChat EssentialsXSpawn)
 # Plugins you download by hand (not on Modrinth, or the page isn't certain). Script lists them at the end.
 MANUAL_PLUGINS=(
-  "EssentialsXChat + EssentialsXSpawn  https://essentialsx.net/downloads.html"
-  "LibreLogin                          https://github.com/kyngs/LibreLogin/releases"
   "GriefPrevention                     https://github.com/GriefPrevention/GriefPrevention/releases"
   "SimpleClans                         spigotmc.org, search \"SimpleClans\""
   "PvPManager                          spigotmc.org, search \"PvPManager\""
@@ -58,12 +58,12 @@ if (( IS_PI )); then
   # Older Raspberry Pi OS (Bookworm) has no Java 21 package; use Eclipse Temurin's apt repo then.
   if apt-cache policy "$JAVA_PKG" 2>/dev/null | grep -q 'Candidate: [0-9]'; then
     PKGS+=("$JAVA_PKG")
-  elif ! dpkg -s temurin-21-jre >/dev/null 2>&1; then
+  elif ! dpkg -s temurin-25-jre >/dev/null 2>&1; then
     info "No $JAVA_PKG in this OS, adding the Adoptium (Temurin) repo"
     run sudo mkdir -p /etc/apt/keyrings
     run sh -c "curl -fsSL https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo gpg --dearmor -o /etc/apt/keyrings/adoptium.gpg"
     run sh -c "echo 'deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release; echo "$VERSION_CODENAME") main' | sudo tee /etc/apt/sources.list.d/adoptium.list >/dev/null"
-    PKGS+=(temurin-21-jre)
+    PKGS+=(temurin-25-jre)
   fi
 else
   PKGS=("$JAVA_PKG" curl jq unzip tmux restic iptables-persistent docker.io docker-compose-v2)
@@ -95,7 +95,11 @@ else
   (( DRY_RUN )) || echo "$MC_VERSION" > "$SERVER_DIR/.purpur-version"
 fi
 JAVA_MAJOR="$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -1 || true)"
-info "Java: ${JAVA_MAJOR:-not found}. If the server says it needs a newer Java, rerun with JAVA_PKG=openjdk-25-jre-headless."
+info "Java: ${JAVA_MAJOR:-not found}"
+if [[ "$MC_VERSION" == 26.* ]] && [[ -n "$JAVA_MAJOR" ]] && (( JAVA_MAJOR < 25 )); then
+  info "!! Minecraft $MC_VERSION needs Java 25 but this is Java $JAVA_MAJOR. Install openjdk-25-jre-headless (or temurin-25-jre)"
+  info "!! and pick it with: sudo update-alternatives --config java"
+fi
 
 # ---------------------------------------------------------------------------
 say "3/8  Server files"
@@ -140,11 +144,30 @@ for slug in "${MODRINTH_PLUGINS[@]}"; do
   info "ok $name"
 done
 
+say "4/8  Plugins from GitHub (EssentialsX)"
+ESS_TAG="$(curl -fsS https://api.github.com/repos/EssentialsX/Essentials/releases/latest 2>/dev/null | jq -r .tag_name 2>/dev/null || true)"
+if [[ -z "$ESS_TAG" || "$ESS_TAG" == "null" ]]; then
+  info "!! Couldn't read the latest EssentialsX release. Download EssentialsX, Chat and Spawn from https://github.com/EssentialsX/Essentials/releases"
+else
+  for mod in "${ESSENTIALS_MODULES[@]}"; do
+    name="$mod-$ESS_TAG.jar"
+    if [[ -f "$SERVER_DIR/plugins/$name" ]]; then info "ok $name (already there)"; continue; fi
+    if (( DRY_RUN )); then info "[dry-run] download $name"; continue; fi
+    if curl -fsSL -o "$SERVER_DIR/plugins/$name.part" "https://github.com/EssentialsX/Essentials/releases/download/$ESS_TAG/$name"; then
+      mv "$SERVER_DIR/plugins/$name.part" "$SERVER_DIR/plugins/$name"
+      info "ok $name"
+    else
+      rm -f "$SERVER_DIR/plugins/$name.part"
+      info "!! $name: download failed. Get it from https://github.com/EssentialsX/Essentials/releases"
+    fi
+  done
+fi
+
 # ---------------------------------------------------------------------------
 if (( IS_PI )); then
 say "5/8  Network (Pi)"
 info "Nothing to open on the Pi itself. Demo is home Wi-Fi only: players join with this Pi's local IP (hostname -I). See infra/server/pi-network.md."
-info "Never forward 8765 (VetoCore API) or 3000 (bot) on your router."
+info "Never forward 8765 (VetoCore API) or the bot's EVENTS_PORT (3000 by default) on your router."
 else
 say "5/8  Firewall on the VM (Oracle images block ports with iptables)"
 open_port() { # proto port comment

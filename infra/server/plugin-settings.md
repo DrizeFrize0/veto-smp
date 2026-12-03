@@ -29,11 +29,17 @@ Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hang
 
 Starter kit (in `kits.yml`): stone sword, stone pickaxe, stone axe, 16 bread, 1 golden shovel (for claims). Delay `-1` (once per player).
 
-## LibreLogin
+## AuthMe ReReloaded (`plugins/AuthMe/config.yml`)
 
-- Turn on auto-login for premium accounts (premium players never type a password).
-- Minimum password length 6, session time 24 h for the same IP.
-- Kick after 60 s without logging in.
+| Key | Value | Why |
+| --- | --- | --- |
+| `settings.security.minPasswordLength` | `6` | Short enough to remember, long enough to matter |
+| `settings.sessions.enabled` | `true` | No retyping the password every join |
+| `settings.sessions.timeout` | `1440` | Session lasts 24 h (minutes) for the same IP |
+| `settings.restrictions.timeout` | `60` | Kick after 60 s without logging in |
+| `settings.restrictions.maxRegPerIp` | `2` | Slows down alt accounts |
+
+Keys follow HaHaWTH/AuthMeReReloaded's config. Keep `white-list=true` in `server.properties` until you've registered, logged out, logged back in and checked a wrong password gets kicked. Only then turn the whitelist off.
 
 ## GriefPrevention (`plugins/GriefPreventionData/config.yml`)
 
