@@ -9,10 +9,34 @@ export interface State {
   channels: Partial<Record<ChannelKey, string>>;
   /** Panel name -> message ID, so a re-run edits the panel instead of posting a new one. */
   messages: Record<string, string>;
+  /** Automod settings staff change with /automod. */
+  automod: AutomodSettings;
+  /** Discord-side warnings (automod, AI, /dwarn), newest last. */
+  warnings: Record<string, WarningEntry[]>;
+  tickets: { counter: number; warned: Record<string, number> };
+  changelog: { lastMergedAt: string | null };
+}
+
+export interface AutomodSettings {
+  enabled: boolean;
+  ai: boolean;
+  words: string[];
+}
+
+export interface WarningEntry {
+  at: number;
+  reason: string;
+  by: string; // "automod", "ai" or a staff member's ID
 }
 
 export function emptyState(): State {
-  return { roles: {}, categories: {}, channels: {}, messages: {} };
+  return {
+    roles: {}, categories: {}, channels: {}, messages: {},
+    automod: { enabled: true, ai: true, words: [] },
+    warnings: {},
+    tickets: { counter: 0, warned: {} },
+    changelog: { lastMergedAt: null },
+  };
 }
 
 export class StateStore {
@@ -25,7 +49,14 @@ export class StateStore {
   static read(file: string): State {
     try {
       const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<State>;
-      return { ...emptyState(), ...parsed };
+      const base = emptyState();
+      return {
+        ...base,
+        ...parsed,
+        automod: { ...base.automod, ...parsed.automod },
+        tickets: { ...base.tickets, ...parsed.tickets },
+        changelog: { ...base.changelog, ...parsed.changelog },
+      };
     } catch {
       return emptyState();
     }

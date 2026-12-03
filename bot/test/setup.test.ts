@@ -52,7 +52,7 @@ describe("makePlan", () => {
     const mc = plan.channels.find((c) => c.key === "mcChat")!;
     expect(mc.id).toBe("20");
     expect(mc.changes).toContain('rename "mc-chat" → "🎮・mc-chat"');
-    expect(plan.categories.find((c) => c.key === "support")!.id).toBe("21");
+    expect(plan.categories.find((c) => c.key === "tickets")!.id).toBe("21");
   });
 
   it("prefers the saved ID even if someone renamed the channel", () => {

@@ -3,17 +3,19 @@ import { parseTicketTopic, ticketChannelName, ticketTopic } from "../src/tickets
 
 describe("tickets", () => {
   it("round-trips the owner through the channel topic", () => {
-    const topic = ticketTopic("appeal", "123456789012345678");
-    expect(parseTicketTopic(topic)).toEqual({ kind: "appeal", userId: "123456789012345678" });
+    for (const kind of ["help", "report", "bug", "appeal"] as const) {
+      expect(parseTicketTopic(ticketTopic(kind, "123456789012345678"))).toEqual({ kind, userId: "123456789012345678" });
+    }
   });
 
   it("rejects channels that aren't tickets", () => {
     expect(parseTicketTopic("general chat")).toBeNull();
+    expect(parseTicketTopic("ticket:hack:123456789012345678")).toBeNull();
     expect(parseTicketTopic(null)).toBeNull();
   });
 
-  it("makes safe channel names", () => {
-    expect(ticketChannelName("help", "Cool.Guy__99")).toBe("help-cool-guy-99");
-    expect(ticketChannelName("appeal", "___")).toBe("appeal-user");
+  it("numbers channels", () => {
+    expect(ticketChannelName("help", 7)).toBe("help-0007");
+    expect(ticketChannelName("report", 12345)).toBe("report-12345");
   });
 });

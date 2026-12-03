@@ -11,6 +11,15 @@ export interface Config {
   dataDir: string;
   /** The rules posted in #rules. Docker mounts docs/rules.md here. */
   rulesFile: string;
+  /** Claude API key for smart moderation, ticket summaries and changelogs. Optional: empty = AI off. */
+  anthropicApiKey: string | undefined;
+  /** Max Claude calls per day (UTC). Protects the bill from raids and bugs. */
+  aiDailyLimit: number;
+  /** GitHub repo whose merged pull requests become changelog posts. Empty = off. */
+  changelogRepo: string | undefined;
+  githubToken: string | undefined;
+  /** Our own invite code, so automod doesn't delete links to our server. */
+  inviteCode: string;
   /**
    * Old manual IDs from v0.1. Optional: /setup finds or makes everything now.
    * If set, /setup adopts these channels and roles instead of making new ones.
@@ -57,6 +66,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     eventsPort: Number(env.EVENTS_PORT?.trim() || "3000"),
     dataDir: env.DATA_DIR?.trim() || "data",
     rulesFile: env.RULES_FILE?.trim() || "content/rules.md",
+    anthropicApiKey: env.ANTHROPIC_API_KEY?.trim() || undefined,
+    aiDailyLimit: Number(env.AI_DAILY_LIMIT?.trim() || "1000"),
+    changelogRepo: env.CHANGELOG_REPO === undefined ? "DrizeFrize0/veto-smp" : env.CHANGELOG_REPO.trim() || undefined,
+    githubToken: env.GITHUB_TOKEN?.trim() || undefined,
+    inviteCode: env.INVITE_CODE?.trim() || "Hdzr5E5dHb",
     legacyIds: {
       bridgeChannel: optionalId("BRIDGE_CHANNEL_ID"),
       ticketCategory: optionalId("TICKET_CATEGORY_ID"),
@@ -68,6 +82,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   if (!Number.isInteger(config.eventsPort) || config.eventsPort < 1 || config.eventsPort > 65535) {
     problems.push("EVENTS_PORT must be a port number");
+  }
+  if (!Number.isInteger(config.aiDailyLimit) || config.aiDailyLimit < 0) {
+    problems.push("AI_DAILY_LIMIT must be a whole number (0 turns AI off)");
+  }
+  if (config.anthropicApiKey && !config.anthropicApiKey.startsWith("sk-ant-")) {
+    problems.push("ANTHROPIC_API_KEY should start with sk-ant-. Copy it again from console.anthropic.com");
+  }
+  if (config.changelogRepo && !/^[\w.-]+\/[\w.-]+$/.test(config.changelogRepo)) {
+    problems.push("CHANGELOG_REPO must look like owner/repo");
   }
   if (config.vetocoreToken && config.vetocoreToken.length < 32) {
     problems.push("VETOCORE_TOKEN looks too short. Copy api.token from plugins/VetoCore/config.yml");

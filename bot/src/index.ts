@@ -1,4 +1,5 @@
-import { Client, Events, GatewayIntentBits, MessageFlags, type Interaction } from "discord.js";
+import { Client, Events, GatewayIntentBits, MessageFlags, Partials, type Interaction } from "discord.js";
+import { Ai } from "./ai.js";
 import { join } from "node:path";
 import { handleLink, handleLinkModal, handleOnline, handleUnlink, onGameUnlink, showLinkModal } from "./commands/link.js";
 import { registerCommands } from "./commands/register.js";
@@ -6,7 +7,12 @@ import { ConfigError, loadConfig } from "./config.js";
 import type { Ctx } from "./context.js";
 import { postTo } from "./context.js";
 import { startEventsServer } from "./events-server.js";
+import { handleReviewButton, onMessageForAutomod } from "./features/automod.js";
+import { handleChangelogCommand, startChangelogLoop } from "./features/changelog.js";
+import { onMemberLog, onMessageDelete, onMessageUpdate } from "./features/logs.js";
 import { handlePunish, PUNISH_ACTIONS } from "./features/moderation.js";
+import { handleAnnounceModal, handleStaffCommand, STAFF_COMMANDS } from "./features/staff.js";
+import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
@@ -14,7 +20,7 @@ import { handleRoleButton, onMemberJoin } from "./features/welcome.js";
 import { discordToGame, formatEvent, type ServerEvent } from "./format.js";
 import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
-import { closeTicket, createTicket, showTicketModal, type TicketKind } from "./tickets.js";
+import { claimTicket, closeTicket, createTicket, handleTicketCommand, showTicketModal, startTicketSweeper, type TicketKind } from "./tickets.js";
 import { VetoCoreClient, VetoCoreError } from "./vetocore.js";
 
 const config = (() => {
@@ -35,7 +41,7 @@ store.update((s) => {
   const legacy = config.legacyIds;
   s.channels.mcChat ??= legacy.bridgeChannel;
   s.channels.staffLog ??= legacy.staffLogChannel;
-  s.categories.support ??= legacy.ticketCategory;
+  s.categories.tickets ??= legacy.ticketCategory;
   s.roles.staff ??= legacy.staffRole;
   s.roles.linked ??= legacy.linkedRole;
 });
@@ -45,10 +51,12 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers, // welcome messages and auto roles; turn on Server Members Intent in the Developer Portal
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent, // reads mc-chat for the bridge; turn on Message Content Intent too
+    GatewayIntentBits.MessageContent, // reads messages for the bridge and automod; turn on Message Content Intent too
   ],
+  partials: [Partials.GuildMember], // so "left" logs work for members who weren't cached
 });
-const ctx: Ctx = { config, api: new VetoCoreClient(config.vetocoreUrl, config.vetocoreToken), store, client };
+const ai = new Ai({ apiKey: config.anthropicApiKey, dailyLimit: config.aiDailyLimit });
+const ctx: Ctx = { config, api: new VetoCoreClient(config.vetocoreUrl, config.vetocoreToken), store, client, ai };
 
 // ---- Minecraft -> Discord -------------------------------------------------
 
@@ -75,7 +83,13 @@ async function onServerEvent(event: ServerEvent) {
 
 // ---- Discord -> Minecraft -------------------------------------------------
 
-client.on(Events.MessageCreate, async (message) => {
+client.on(Events.MessageCreate, (message) => {
+  void onMessageForAutomod(ctx, message).catch((e) => console.warn("Automod failed:", e));
+  void onSuggestion(ctx, message).catch((e) => console.warn("Suggestion failed:", e));
+  void bridgeToGame(message).catch((e) => console.warn("Bridge failed:", e));
+});
+
+async function bridgeToGame(message: import("discord.js").Message) {
   if (message.channelId !== store.channel("mcChat") || message.author.bot || message.webhookId) return;
   const text = discordToGame(message.content, message.attachments.size);
   if (!text) return;
@@ -86,9 +100,15 @@ client.on(Events.MessageCreate, async (message) => {
     if (!(error instanceof VetoCoreError)) throw error;
     await message.react("⚠️").catch(() => undefined); // server offline: show it wasn't delivered
   }
-});
+}
 
-client.on(Events.GuildMemberAdd, (member) => void onMemberJoin(ctx, member).catch((e) => console.warn("Welcome failed:", e)));
+client.on(Events.GuildMemberAdd, (member) => {
+  void onMemberJoin(ctx, member).catch((e) => console.warn("Welcome failed:", e));
+  void onMemberLog(ctx, member, true).catch(() => undefined);
+});
+client.on(Events.GuildMemberRemove, (member) => void onMemberLog(ctx, member, false).catch(() => undefined));
+client.on(Events.MessageDelete, (message) => void onMessageDelete(ctx, message).catch(() => undefined));
+client.on(Events.MessageUpdate, (before, after) => void onMessageUpdate(ctx, before, after).catch(() => undefined));
 
 // ---- Slash commands, buttons and forms -----------------------------------
 
@@ -96,6 +116,7 @@ async function route(interaction: Interaction) {
   if (interaction.isChatInputCommand()) {
     const name = interaction.commandName;
     if ((PUNISH_ACTIONS as string[]).includes(name)) return handlePunish(ctx, interaction);
+    if (STAFF_COMMANDS.includes(name)) return handleStaffCommand(ctx, interaction);
     switch (name) {
       case "link": return handleLink(ctx, interaction);
       case "unlink": return handleUnlink(ctx, interaction);
@@ -104,13 +125,18 @@ async function route(interaction: Interaction) {
       case "top": return handleTop(ctx, interaction);
       case "close": return closeTicket(ctx, interaction);
       case "setup": return handleSetup(ctx, interaction);
+      case "ticket": return handleTicketCommand(ctx, interaction);
+      case "changelog": return handleChangelogCommand(ctx, interaction);
     }
   } else if (interaction.isButton()) {
     const id = interaction.customId;
     if (id === "ticket:close") return closeTicket(ctx, interaction);
+    if (id === "ticket:claim") return claimTicket(ctx, interaction);
+    const review = /^mod:(delete|timeout|ok):(\d+):(\d+):(\d+)$/.exec(id);
+    if (review) return handleReviewButton(ctx, interaction, review[1]!, review[2]!, review[3]!, review[4]!);
     if (id === "link:open") return showLinkModal(interaction);
     if (id === "link:unlink") return handleUnlink(ctx, interaction);
-    const ticket = /^ticket:open:(help|appeal)$/.exec(id);
+    const ticket = /^ticket:open:(help|report|bug|appeal)$/.exec(id);
     if (ticket) return showTicketModal(interaction, ticket[1] as TicketKind);
     const vote = /^vote:([1-5])$/.exec(id);
     if (vote) return handleVoteButton(ctx, interaction, Number(vote[1]));
@@ -118,7 +144,9 @@ async function route(interaction: Interaction) {
     if (role) return handleRoleButton(ctx, interaction, role[1]!);
   } else if (interaction.isModalSubmit()) {
     if (interaction.customId === "link:submit") return handleLinkModal(ctx, interaction);
-    const submit = /^ticket:submit:(help|appeal)$/.exec(interaction.customId);
+    const announce = /^announce:(\w+)$/.exec(interaction.customId);
+    if (announce) return handleAnnounceModal(ctx, interaction, announce[1]!);
+    const submit = /^ticket:submit:(help|report|bug|appeal)$/.exec(interaction.customId);
     if (submit) return createTicket(ctx, interaction, submit[1] as TicketKind);
   }
 }
@@ -146,6 +174,9 @@ client.once(Events.ClientReady, async (ready) => {
   console.log(`Listening for VetoCore events on 127.0.0.1:${config.eventsPort}/events`);
   if (!store.channel("welcome")) console.log("Layout not built yet. Run /setup in Discord.");
   startStatusLoop(ctx);
+  startTicketSweeper(ctx);
+  startChangelogLoop(ctx);
+  console.log(ai.enabled ? `AI moderation on (max ${config.aiDailyLimit} calls a day)` : "AI off (no ANTHROPIC_API_KEY in .env)");
   await syncVote(ctx);
 });
 
