@@ -7,6 +7,8 @@ export interface State {
   roles: Partial<Record<RoleKey, string>>;
   categories: Partial<Record<CategoryKey, string>>;
   channels: Partial<Record<ChannelKey, string>>;
+  /** The hidden 📦 Archive category that /cleanup moves old channels into. */
+  archiveCategory?: string;
   /** Panel name -> message ID, so a re-run edits the panel instead of posting a new one. */
   messages: Record<string, string>;
   /** Automod settings staff change with /automod. */

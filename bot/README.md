@@ -7,6 +7,7 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Feature | How it works |
 | --- | --- |
 | **/setup** (admin) | Builds the whole Discord server from `src/setup/layout.ts`: 9 roles with brand colours, 7 categories, 26 channels, every permission, and the info panels. Finds and reuses what's already there (even old names like `mc-chat`), so it's safe to run again any time. `/setup preview:true` only shows what would change. |
+| **/cleanup** (admin) | After /setup, lists old channels and roles that aren't in the new layout. **Archive** moves the channels into a hidden 📦 Archive category (staff can read, nothing lost, old roles untouched, emptied old categories removed). **Delete** removes the channels and roles for good after a second confirm. Never touches ticket channels, threads, or Discord's required rules/updates channels. |
 | Chat bridge | Game chat, joins, leaves and deaths show in 🎮・mc-chat. Linked players can type there and it shows in game as `[Discord] name: message`. Nobody can ping through it. |
 | Linking | Button in 🔗・link-account (or `/link <code>`). Gives the **Linked** role, plus **Founder** if they're a founder in game. `/unlink` or the Unlink button removes it. |
 | `/stats [player] [user]` | Playtime, deaths, mob kills, player kills, blocks mined, distance. Empty = you. |
@@ -101,6 +102,7 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/setup/plan.ts` | Works out what to create, rename or move, and the permission rules. Pure, tested |
 | `src/setup/apply.ts` | Does the plan on the real server |
 | `src/setup/panels.ts` | The fixed messages (welcome, rules, how to join, link, roles, support) |
+| `src/setup/cleanup.ts` | `/cleanup`: find leftovers (pure, tested), archive or delete |
 | `src/setup/state.ts` | Saves channel, role and message IDs in `data/state.json` |
 | `src/features/stats.ts` | `/stats` and `/top` |
 | `src/features/vote.ts` | Veto Vote message and buttons |
