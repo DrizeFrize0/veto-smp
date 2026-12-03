@@ -1,4 +1,5 @@
 import type { Client, Guild, SendableChannels } from "discord.js";
+import type { Ai } from "./ai.js";
 import type { Config } from "./config.js";
 import type { ChannelKey } from "./setup/layout.js";
 import type { StateStore } from "./setup/state.js";
@@ -10,6 +11,7 @@ export interface Ctx {
   api: VetoCoreClient;
   store: StateStore;
   client: Client;
+  ai: Ai;
 }
 
 export function guildOf(ctx: Ctx): Guild | undefined {

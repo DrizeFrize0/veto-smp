@@ -2,11 +2,11 @@
 
 The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the same machine as the Minecraft server (the Pi for the demo).
 
-## What it does (v0.2)
+## What it does (v0.3)
 
 | Feature | How it works |
 | --- | --- |
-| **/setup** (admin) | Builds the whole Discord server from `src/setup/layout.ts`: 9 roles with brand colours, 6 categories, 23 channels, every permission, and the info panels. Finds and reuses what's already there (even old names like `mc-chat`), so it's safe to run again any time. `/setup preview:true` only shows what would change. |
+| **/setup** (admin) | Builds the whole Discord server from `src/setup/layout.ts`: 9 roles with brand colours, 7 categories, 26 channels, every permission, and the info panels. Finds and reuses what's already there (even old names like `mc-chat`), so it's safe to run again any time. `/setup preview:true` only shows what would change. |
 | Chat bridge | Game chat, joins, leaves and deaths show in 🎮・mc-chat. Linked players can type there and it shows in game as `[Discord] name: message`. Nobody can ping through it. |
 | Linking | Button in 🔗・link-account (or `/link <code>`). Gives the **Linked** role, plus **Founder** if they're a founder in game. `/unlink` or the Unlink button removes it. |
 | `/stats [player] [user]` | Playtime, deaths, mob kills, player kills, blocks mined, distance. Empty = you. |
@@ -16,7 +16,14 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Down alerts | If the server doesn't answer for 3 minutes, Staff get pinged in 📋・staff-log, and told again when it's back. |
 | Welcome | New members get the **Member** role and a hello in 💬・general. |
 | Ping roles | Buttons in 🎭・roles toggle Events Ping, Vote Ping and Dev-log Ping. |
-| Tickets | 🎫・support has **Get help** and **Appeal** buttons. Each opens a form, then a private channel for that player and Staff. `/close` saves a transcript to 📋・staff-log. |
+| Tickets | 🎫・support has **Get help**, **Report a player**, **Report a bug** and **Appeal** buttons. Each opens a short form, then a private numbered channel (`report-0012`) in the hidden TICKETS category. Staff press **Claim**, use `/ticket add|remove @user`, and close with the button or `/close reason`. The transcript (plus an AI summary) goes to 🗂・ticket-logs and the player gets a copy by DM. Tickets quiet for 2 days get a warning, then close after 1 more day. Max 3 open per player. |
+| Automod | Free rule checks on every message in the community channels: invite links to other servers, 5+ pings, spam (6 messages in 8s), the same message 3 times, CAPS, and blocked words (with leetspeak, `n00b` = `noob`). The message is deleted, the player gets a 10-second notice, staff get a log in 🔨・mod-log. Staff are never checked. |
+| AI moderation | Optional, needs `ANTHROPIC_API_KEY`. Claude Haiku 5.5 reads each message that passes the rules (about $0.00008 each). Clear rule-breaking (slurs, threats, doxxing, scams) gets double-checked by Claude Opus 5.5 before anything is deleted, so jokes and game trash talk are safe. Borderline stuff is only flagged in mod-log with **Delete + warn / Timeout 1h / It's fine** buttons. Hard daily cap (`AI_DAILY_LIMIT`). |
+| Warnings | Automod, AI and `/dwarn` warnings add up: 3 in 24h = 10 min timeout, 5 = 1 hour, 7 = 1 day. `/history @user`, `/clearwarnings @user`. Forgotten after 30 days. |
+| Discord staff tools | `/purge`, `/timeout`, `/untimeout`, `/slowmode`, `/lock`, `/unlock`, `/announce` (form + optional ping), `/automod status|toggle|ai|addword|removeword`. |
+| Server log | 🧾・server-log shows deleted and edited messages, joins (with account age, new accounts flagged) and leaves. |
+| Changelog | Every 15 min the bot checks for newly merged pull requests and posts them in 📝・changelog, rewritten for players by Claude (internal stuff like tests is skipped). Label a PR `no-changelog` to skip it. `/changelog` posts one by hand. |
+| Suggestions | Every message in 💡・suggestions gets 👍 👎 and its own discussion thread. |
 | Moderation (staff) | `/warn`, `/kick`, `/tempban`, `/ban`, `/unban` run the punishment in game through VetoCore and log it in 🔨・mod-log. `/ban discord:true` also bans their linked Discord. |
 
 ## The layout
@@ -26,11 +33,12 @@ Brand colours from `brand/BRAND-KIT.txt`. Change anything in `src/setup/layout.t
 | Category | Channels | Who can post |
 | --- | --- | --- |
 | ▬ ❄ START HERE ▬ | 👋・welcome, 📜・rules, ❓・how-to-join, 🔗・link-account, 🎭・roles | Staff (bot panels) |
-| ▬ 📣 NEWS ▬ | 📣・announcements, 🛠・dev-log, 🎉・events, 🗳・veto-vote, 📊・server-status | Staff |
-| ▬ 💬 COMMUNITY ▬ | 💬・general, 🎮・mc-chat (linked only), 🛡・clans, 💰・trading, 📸・screenshots, 🤖・bot-commands | Everyone |
+| ▬ 📣 NEWS ▬ | 📣・announcements, 🛠・dev-log, 🎉・events, 📝・changelog, 🗳・veto-vote, 📊・server-status | Staff |
+| ▬ 💬 COMMUNITY ▬ | 💬・general, 🎮・mc-chat (linked only), 💡・suggestions, 🛡・clans, 💰・trading, 📸・screenshots, 🤖・bot-commands | Everyone |
 | ▬ 🔊 VOICE ▬ | 🔊 Hangout, 🎮 Gaming | Everyone |
-| ▬ 🎫 SUPPORT ▬ | 🎫・support + private ticket channels | Staff |
-| ▬ 🛡 STAFF ▬ | 🛡・staff-chat, 📋・staff-log, 🔨・mod-log | Staff only, hidden |
+| ▬ 🎫 SUPPORT ▬ | 🎫・support (ticket buttons) | Staff |
+| ▬ 🎟 TICKETS ▬ | private ticket channels, made by the bot | Hidden; each player sees only their own |
+| ▬ 🛡 STAFF ▬ | 🛡・staff-chat, 📋・staff-log, 🔨・mod-log, 🧾・server-log, 🗂・ticket-logs | Staff only, hidden |
 
 Roles, top to bottom: **Owner** `#FF5C7A`, **Staff** `#4FC3F7`, **Founder** `#FFD54F`, (Server Booster `#F47FFF`, made by Discord), **Clan Leader** `#FFA24C`, **Member** `#7EE2A8`, **Linked**, and the three ping roles.
 
@@ -48,6 +56,14 @@ The Discord is open to everyone. Linking is the perk: it unlocks talking in mc-c
 6. Turn on Developer Mode (User Settings → Advanced), right-click the server icon → **Copy Server ID** into `DISCORD_GUILD_ID`.
 7. Start the bot (below), then type **/setup** in any channel. Done.
 
+## AI (optional)
+
+1. Make a key at https://console.anthropic.com → **API keys** (add a few dollars of credit and set a monthly spend limit there too, as a second safety net).
+2. On the Pi, put it in `.env` as `ANTHROPIC_API_KEY=sk-ant-...`. Never paste it anywhere else.
+3. `docker compose up -d`. The log says `AI moderation on`.
+
+Cost: Haiku 5.5 is $0.10 per million input tokens, so a busy day of 1,000 messages is under 10 cents. Opus 5.5 only runs for double-checks (max 1 per 50 Haiku calls a day), ticket summaries and changelogs. `/automod status` shows today's usage. Without a key, everything except the AI parts still works.
+
 ## Run it
 
 ```bash
@@ -64,7 +80,7 @@ Update after a new merge: `git pull && docker compose up -d --build`.
 
 ```bash
 npm install
-npm test          # 53 tests
+npm test          # 67 tests
 npm run dev       # runs with auto-reload (needs a filled .env)
 ```
 
@@ -85,9 +101,16 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/features/vote.ts` | Veto Vote message and buttons |
 | `src/features/status.ts` | Live status message, bot status line, down alerts |
 | `src/features/welcome.ts` | Member role, hello message, ping-role buttons |
-| `src/features/moderation.ts` | `/warn /kick /tempban /ban /unban` |
+| `src/features/moderation.ts` | `/warn /kick /tempban /ban /unban` (in game) |
+| `src/ai.ts` | Claude calls: moderation, ticket summaries, changelogs, daily cap |
+| `src/features/automod.ts` | Rule checks, AI flags, review buttons |
+| `src/features/warnings.ts` | Discord warnings and auto timeouts |
+| `src/features/staff.ts` | `/purge /timeout /slowmode /lock /announce /dwarn /history /automod` |
+| `src/features/logs.ts` | Server log (deletes, edits, joins, leaves) |
+| `src/features/changelog.ts` | Merged PRs → 📝・changelog |
+| `src/features/suggestions.ts` | Reactions + threads in 💡・suggestions |
 | `src/commands/` | Slash command list, `/link`, `/unlink`, `/online` |
-| `src/tickets.ts` | Help and appeal tickets |
+| `src/tickets.ts` | Tickets: 4 types, claim, add/remove, transcripts, auto-close |
 | `src/vetocore.ts` | Talks to the VetoCore plugin API |
 | `src/events-server.ts` | Receives events from VetoCore (token protected, localhost only) |
 | `src/format.ts` | Turns game events into Discord messages and back, escaping markdown and pings |

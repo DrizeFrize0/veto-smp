@@ -43,12 +43,13 @@ export type Access = "public" | "readonly" | "linked" | "staff" | "hidden";
 export type ChannelKey =
   | "welcome" | "rules" | "howToJoin" | "linkAccount" | "roles"
   | "announcements" | "devlog" | "events" | "vetoVote" | "serverStatus"
-  | "general" | "mcChat" | "clans" | "trading" | "screenshots" | "botCommands"
+  | "changelog"
+  | "general" | "mcChat" | "suggestions" | "clans" | "trading" | "screenshots" | "botCommands"
   | "voiceHangout" | "voiceGaming"
   | "support"
-  | "staffChat" | "staffLog" | "modLog";
+  | "staffChat" | "staffLog" | "modLog" | "serverLog" | "ticketLogs";
 
-export type CategoryKey = "start" | "news" | "community" | "voice" | "support" | "staff";
+export type CategoryKey = "start" | "news" | "community" | "voice" | "support" | "tickets" | "staff";
 
 export interface ChannelSpec {
   key: ChannelKey;
@@ -82,6 +83,7 @@ export const LAYOUT: CategorySpec[] = [
       { key: "announcements", name: "📣・announcements", access: "readonly" },
       { key: "devlog", name: "🛠・dev-log", access: "readonly", topic: "Behind the scenes of the relaunch" },
       { key: "events", name: "🎉・events", access: "readonly", topic: "Weekly events" },
+      { key: "changelog", name: "📝・changelog", access: "readonly", topic: "Every update to the server, in plain words" },
       { key: "vetoVote", name: "🗳・veto-vote", access: "readonly", topic: "Vote on next week's server rule. Link your account to vote." },
       { key: "serverStatus", name: "📊・server-status", access: "readonly", topic: "Live server status" },
     ],
@@ -90,6 +92,7 @@ export const LAYOUT: CategorySpec[] = [
     key: "community", name: "▬ 💬 COMMUNITY ▬", access: "public", channels: [
       { key: "general", name: "💬・general", access: "public" },
       { key: "mcChat", name: "🎮・mc-chat", access: "linked", topic: "Live in-game chat. Link your account to talk here.", aliases: ["mc-chat", "minecraft-chat", "bridge"] },
+      { key: "suggestions", name: "💡・suggestions", access: "public", topic: "One idea per message. Vote with 👍 👎, discuss in the thread." },
       { key: "clans", name: "🛡・clans", access: "public", topic: "Recruit for your clan" },
       { key: "trading", name: "💰・trading", access: "public", topic: "Buy, sell, trade" },
       { key: "screenshots", name: "📸・screenshots", access: "public", topic: "Show off your builds" },
@@ -103,16 +106,21 @@ export const LAYOUT: CategorySpec[] = [
     ],
   },
   {
-    // Ticket channels are created in this category too, each with its own private access.
-    key: "support", name: "▬ 🎫 SUPPORT ▬", access: "readonly", aliases: ["Tickets"], channels: [
+    key: "support", name: "▬ 🎫 SUPPORT ▬", access: "readonly", channels: [
       { key: "support", name: "🎫・support", access: "readonly", topic: "Get help or appeal a punishment" },
     ],
+  },
+  {
+    // Private ticket channels go here. Hidden: each ticket gives its owner access to just their channel.
+    key: "tickets", name: "▬ 🎟 TICKETS ▬", access: "hidden", aliases: ["Tickets"], channels: [],
   },
   {
     key: "staff", name: "▬ 🛡 STAFF ▬", access: "staff", channels: [
       { key: "staffChat", name: "🛡・staff-chat", access: "staff" },
       { key: "staffLog", name: "📋・staff-log", access: "staff", topic: "Ticket transcripts and server alerts", aliases: ["staff-log"] },
-      { key: "modLog", name: "🔨・mod-log", access: "staff", topic: "Every warn, kick and ban from Discord" },
+      { key: "modLog", name: "🔨・mod-log", access: "staff", topic: "Automod, AI flags, warns, timeouts and bans" },
+      { key: "serverLog", name: "🧾・server-log", access: "staff", topic: "Deleted and edited messages, joins and leaves" },
+      { key: "ticketLogs", name: "🗂・ticket-logs", access: "staff", topic: "Closed ticket transcripts and summaries" },
     ],
   },
 ];

@@ -35,6 +35,13 @@ describe("loadConfig", () => {
     expect(loadConfig({ ...good, STAFF_ROLE_ID: ID }).legacyIds.staffRole).toBe(ID);
   });
 
+  it("checks the optional AI and changelog settings", () => {
+    expect(loadConfig(good).anthropicApiKey).toBeUndefined();
+    expect(loadConfig(good).changelogRepo).toBe("DrizeFrize0/veto-smp");
+    expect(loadConfig({ ...good, CHANGELOG_REPO: "" }).changelogRepo).toBeUndefined();
+    expect(() => loadConfig({ ...good, ANTHROPIC_API_KEY: "oops" })).toThrow(/sk-ant-/);
+  });
+
   it("strips a trailing slash from the VetoCore URL", () => {
     expect(loadConfig({ ...good, VETOCORE_URL: "http://127.0.0.1:9000/" }).vetocoreUrl).toBe("http://127.0.0.1:9000");
   });

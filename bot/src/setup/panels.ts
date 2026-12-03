@@ -8,6 +8,7 @@ import { EMBED, SERVER_ADDRESS, WEBSITE } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { channelOf } from "../context.js";
 import type { ChannelKey } from "./layout.js";
+import { panelButtons } from "../tickets.js";
 
 type Panel = { key: string; channel: ChannelKey; build: (ctx: Ctx) => MessageCreateOptions };
 
@@ -102,13 +103,21 @@ export const PANELS: Panel[] = [
     channel: "support",
     build: () => ({
       embeds: [new EmbedBuilder().setColor(EMBED).setTitle("🎫 Need help?").setDescription(
-        "**Get help**: bugs, griefing reports, questions, lost items.\n" +
+        "**Get help**: questions, lost items, anything else.\n" +
+          "**Report a player**: griefing, cheating, harassment.\n" +
+          "**Report a bug**: something broken in game or in Discord.\n" +
           "**Appeal**: think a ban, mute or warning was wrong? Tell us why.\n\n" +
           "A private channel opens that only you and staff can see.",
       )],
-      components: [row(
-        new ButtonBuilder().setCustomId("ticket:open:help").setLabel("Get help").setStyle(ButtonStyle.Primary).setEmoji("🛟"),
-        new ButtonBuilder().setCustomId("ticket:open:appeal").setLabel("Appeal").setStyle(ButtonStyle.Secondary).setEmoji("⚖️"),
+      components: [panelButtons()],
+    }),
+  },
+  {
+    key: "suggestions",
+    channel: "suggestions",
+    build: () => ({
+      embeds: [new EmbedBuilder().setColor(EMBED).setTitle("💡 Suggestions").setDescription(
+        "Post **one idea per message**. Everyone votes with 👍 👎 and you can discuss it in the thread the bot opens.\nThe best ideas end up in the Veto Vote.",
       )],
     }),
   },

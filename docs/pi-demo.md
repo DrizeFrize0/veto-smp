@@ -51,6 +51,7 @@ sudo usermod -aG docker "$USER"   # then log out and back in once
    ```
    then `sudo systemctl restart vetosmp`.
 4. In Discord, type **/setup**. In about a minute every channel, role and panel exists.
+5. Optional, for smarter moderation: add `ANTHROPIC_API_KEY=sk-ant-...` to `.env` (see "AI" in `bot/README.md`), then `docker compose up -d`.
 
 ## 4. Check it works (5 min)
 
@@ -62,6 +63,9 @@ sudo usermod -aG docker "$USER"   # then log out and back in once
 | Type in 🎮・mc-chat | `[Discord] you: …` in game |
 | `/veto start Double ore \| No phantoms` in game | A vote with buttons in 🗳・veto-vote |
 | `/stats` in 🤖・bot-commands | Your stats (they can take ~5 min to appear the first time) |
+| Post `discord.gg/test123` in 💬・general from a non-staff account | Deleted, notice shown, log in 🔨・mod-log |
+| Press **Report a player** in 🎫・support | A private `report-0001` channel |
+| `/automod status` | What's on and AI calls today |
 | `sudo systemctl stop vetosmp`, wait 3 min | Status goes 🔴, Staff get pinged in 📋・staff-log |
 
 ## Updating
