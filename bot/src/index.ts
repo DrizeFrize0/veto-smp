@@ -10,13 +10,19 @@ import { startEventsServer } from "./events-server.js";
 import { handleReviewButton, onMessageForAutomod } from "./features/automod.js";
 import { handleChangelogCommand, startChangelogLoop } from "./features/changelog.js";
 import { onMemberLog, onMessageDelete, onMessageUpdate } from "./features/logs.js";
-import { handlePunish, PUNISH_ACTIONS } from "./features/moderation.js";
+import { handlePunish } from "./features/moderation.js";
 import { handleAnnounceModal, handleStaffCommand, STAFF_COMMANDS } from "./features/staff.js";
+import { startTempbanSweeper } from "./features/discordmod.js";
+import { EVERYONE_COMMANDS, handleEveryoneCommand } from "./features/everyone.js";
+import { handleEnter, startGiveawaySweeper } from "./features/giveaways.js";
+import { onMessageForXp } from "./features/levels.js";
+import { onMessageForAfk } from "./features/utility.js";
+import { onPrefixMessage } from "./prefix.js";
 import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
-import { handleRoleButton, onMemberJoin } from "./features/welcome.js";
+import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
 import { discordToGame, formatEvent, type ServerEvent } from "./format.js";
 import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
@@ -86,6 +92,9 @@ async function onServerEvent(event: ServerEvent) {
 client.on(Events.MessageCreate, (message) => {
   void onMessageForAutomod(ctx, message).catch((e) => console.warn("Automod failed:", e));
   void onSuggestion(ctx, message).catch((e) => console.warn("Suggestion failed:", e));
+  void onPrefixMessage(ctx, message).catch((e) => console.warn("Prefix command failed:", e));
+  void onMessageForXp(ctx, message).catch((e) => console.warn("XP failed:", e));
+  void onMessageForAfk(ctx, message).catch((e) => console.warn("AFK failed:", e));
   void bridgeToGame(message).catch((e) => console.warn("Bridge failed:", e));
 });
 
@@ -106,7 +115,10 @@ client.on(Events.GuildMemberAdd, (member) => {
   void onMemberJoin(ctx, member).catch((e) => console.warn("Welcome failed:", e));
   void onMemberLog(ctx, member, true).catch(() => undefined);
 });
-client.on(Events.GuildMemberRemove, (member) => void onMemberLog(ctx, member, false).catch(() => undefined));
+client.on(Events.GuildMemberRemove, (member) => {
+  void onMemberLog(ctx, member, false).catch(() => undefined);
+  void onMemberLeave(ctx, member).catch(() => undefined);
+});
 client.on(Events.MessageDelete, (message) => void onMessageDelete(ctx, message).catch(() => undefined));
 client.on(Events.MessageUpdate, (before, after) => void onMessageUpdate(ctx, before, after).catch(() => undefined));
 
@@ -115,7 +127,8 @@ client.on(Events.MessageUpdate, (before, after) => void onMessageUpdate(ctx, bef
 async function route(interaction: Interaction) {
   if (interaction.isChatInputCommand()) {
     const name = interaction.commandName;
-    if ((PUNISH_ACTIONS as string[]).includes(name)) return handlePunish(ctx, interaction);
+    if (name === "mc") return handlePunish(ctx, interaction);
+    if (EVERYONE_COMMANDS.includes(name)) return handleEveryoneCommand(ctx, interaction);
     if (STAFF_COMMANDS.includes(name)) return handleStaffCommand(ctx, interaction);
     switch (name) {
       case "link": return handleLink(ctx, interaction);
@@ -132,6 +145,7 @@ async function route(interaction: Interaction) {
     const id = interaction.customId;
     if (id === "ticket:close") return closeTicket(ctx, interaction);
     if (id === "ticket:claim") return claimTicket(ctx, interaction);
+    if (id === "giveaway:enter") return handleEnter(ctx, interaction);
     const review = /^mod:(delete|timeout|ok):(\d+):(\d+):(\d+)$/.exec(id);
     if (review) return handleReviewButton(ctx, interaction, review[1]!, review[2]!, review[3]!, review[4]!);
     if (id === "link:open") return showLinkModal(interaction);
@@ -176,6 +190,8 @@ client.once(Events.ClientReady, async (ready) => {
   startStatusLoop(ctx);
   startTicketSweeper(ctx);
   startChangelogLoop(ctx);
+  startTempbanSweeper(ctx);
+  startGiveawaySweeper(ctx);
   console.log(ai.enabled ? `AI moderation on (max ${config.aiDailyLimit} calls a day)` : "AI off (no ANTHROPIC_API_KEY in .env)");
   await syncVote(ctx);
 });
@@ -183,6 +199,7 @@ client.once(Events.ClientReady, async (ready) => {
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     console.log("Shutting down");
+    store.flush(); // save XP that hasn't been written yet
     void client.destroy().finally(() => process.exit(0));
   });
 }

@@ -2,7 +2,7 @@
 
 The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the same machine as the Minecraft server (the Pi for the demo).
 
-## What it does (v0.3)
+## What it does (v0.4)
 
 | Feature | How it works |
 | --- | --- |
@@ -14,17 +14,22 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Veto Vote | When staff run `/veto start` in game, a vote with one button per option appears in 🗳・veto-vote and pings **Vote Ping**. Linked players vote from Discord or in game, the bars update live, results show when it ends. |
 | Live status | 📊・server-status always shows online/offline, players and the address, updated every minute. Bot status says "Playing 3/50 on Veto SMP". |
 | Down alerts | If the server doesn't answer for 3 minutes, Staff get pinged in 📋・staff-log, and told again when it's back. |
-| Welcome | New members get the **Member** role and a hello in 💬・general. |
+| Welcome | New members get the **Member** role and a welcome card in 💬・general with buttons to the rules, how-to-join and link channels. Optional welcome DM and goodbye message. Admins edit them with `/welcome message|dm|goodbye <text>` (use `{user}` `{name}` `{count}` `{server}`), and `/welcome test` previews. |
+| Prefix commands | Every command also works typed: `!ban @user 7d griefing`, `!kick`, `!purge 20`, `!rank`, `!help`… Quotes keep words together. Change the prefix with `/prefix`. `!help` lists what you can use. |
+| Levels | 15-25 XP per message (once a minute, so spam doesn't help). Level-ups are announced in 🤖・bot-commands. `/rank`, `/levels` (top 10). |
+| Giveaways | `/giveaway start prize:… duration:1d winners:1` posts an Enter button. Ends by itself, `/giveaway end` ends early, `/giveaway reroll` picks again. |
+| Fun and info | `/poll` (real Discord poll), `/afk` (tells people who ping you, cleared when you talk), `/userinfo`, `/serverinfo`, `/avatar`, `/ping`, `/help`. |
 | Ping roles | Buttons in 🎭・roles toggle Events Ping, Vote Ping and Dev-log Ping. |
 | Tickets | 🎫・support has **Get help**, **Report a player**, **Report a bug** and **Appeal** buttons. Each opens a short form, then a private numbered channel (`report-0012`) in the hidden TICKETS category. Staff press **Claim**, use `/ticket add|remove @user`, and close with the button or `/close reason`. The transcript (plus an AI summary) goes to 🗂・ticket-logs and the player gets a copy by DM. Tickets quiet for 2 days get a warning, then close after 1 more day. Max 3 open per player. |
 | Automod | Free rule checks on every message in the community channels: invite links to other servers, 5+ pings, spam (6 messages in 8s), the same message 3 times, CAPS, and blocked words (with leetspeak, `n00b` = `noob`). The message is deleted, the player gets a 10-second notice, staff get a log in 🔨・mod-log. Staff are never checked. |
 | AI moderation | Optional, needs `ANTHROPIC_API_KEY`. Claude Haiku 5.5 reads each message that passes the rules (about $0.00008 each). Clear rule-breaking (slurs, threats, doxxing, scams) gets double-checked by Claude Opus 5.5 before anything is deleted, so jokes and game trash talk are safe. Borderline stuff is only flagged in mod-log with **Delete + warn / Timeout 1h / It's fine** buttons. Hard daily cap (`AI_DAILY_LIMIT`). |
-| Warnings | Automod, AI and `/dwarn` warnings add up: 3 in 24h = 10 min timeout, 5 = 1 hour, 7 = 1 day. `/history @user`, `/clearwarnings @user`. Forgotten after 30 days. |
-| Discord staff tools | `/purge`, `/timeout`, `/untimeout`, `/slowmode`, `/lock`, `/unlock`, `/announce` (form + optional ping), `/automod status|toggle|ai|addword|removeword`. |
+| Warnings | Automod, AI and `/warn` warnings add up: 3 in 24h = 10 min timeout, 5 = 1 hour, 7 = 1 day. `/history @user`, `/clearwarnings @user`. Forgotten after 30 days. |
+| Discord moderation | `/ban` (optional `duration:7d` for a temp ban, auto-unbanned, and `delete_days`), `/unban`, `/kick`, `/softban` (ban + unban = kick that deletes their last day of messages), `/timeout`, `/untimeout`, `/warn`. The bot DMs them first, refuses to touch staff or anyone above you, and logs everything in 🔨・mod-log. |
+| Discord staff tools | `/purge`, `/say`, `/slowmode`, `/lock`, `/unlock`, `/announce` (form + optional ping), `/automod status|toggle|ai|addword|removeword`. |
 | Server log | 🧾・server-log shows deleted and edited messages, joins (with account age, new accounts flagged) and leaves. |
 | Changelog | Every 15 min the bot checks for newly merged pull requests and posts them in 📝・changelog, rewritten for players by Claude (internal stuff like tests is skipped). Label a PR `no-changelog` to skip it. `/changelog` posts one by hand. |
 | Suggestions | Every message in 💡・suggestions gets 👍 👎 and its own discussion thread. |
-| Moderation (staff) | `/warn`, `/kick`, `/tempban`, `/ban`, `/unban` run the punishment in game through VetoCore and log it in 🔨・mod-log. `/ban discord:true` also bans their linked Discord. |
+| Game moderation (staff) | `/mc warn|kick|tempban|ban|unban` run the punishment in game through VetoCore and log it in 🔨・mod-log. `/mc ban discord:true` also bans their linked Discord. |
 
 ## The layout
 
@@ -100,12 +105,18 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/features/stats.ts` | `/stats` and `/top` |
 | `src/features/vote.ts` | Veto Vote message and buttons |
 | `src/features/status.ts` | Live status message, bot status line, down alerts |
-| `src/features/welcome.ts` | Member role, hello message, ping-role buttons |
-| `src/features/moderation.ts` | `/warn /kick /tempban /ban /unban` (in game) |
+| `src/features/welcome.ts` | Member role, welcome card, DM, goodbye, ping-role buttons |
+| `src/features/moderation.ts` | `/mc warn|kick|tempban|ban|unban` (in game) |
+| `src/features/discordmod.ts` | Discord ban, tempban, unban, kick, softban, timeout, warn |
+| `src/prefix.ts` | `!` text commands (parser is pure and tested) |
+| `src/features/everyone.ts` | `/help /ping /rank /levels /userinfo /serverinfo /avatar /afk /poll /welcome /prefix` |
+| `src/features/levels.ts` | XP and levels |
+| `src/features/giveaways.ts` | Giveaways |
+| `src/features/utility.ts` | Info embeds, polls, AFK |
 | `src/ai.ts` | Claude calls: moderation, ticket summaries, changelogs, daily cap |
 | `src/features/automod.ts` | Rule checks, AI flags, review buttons |
 | `src/features/warnings.ts` | Discord warnings and auto timeouts |
-| `src/features/staff.ts` | `/purge /timeout /slowmode /lock /announce /dwarn /history /automod` |
+| `src/features/staff.ts` | `/purge /say /slowmode /lock /announce /history /giveaway /automod` (calls discordmod for bans etc.) |
 | `src/features/logs.ts` | Server log (deletes, edits, joins, leaves) |
 | `src/features/changelog.ts` | Merged PRs → 📝・changelog |
 | `src/features/suggestions.ts` | Reactions + threads in 💡・suggestions |

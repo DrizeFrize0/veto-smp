@@ -15,6 +15,35 @@ export interface State {
   warnings: Record<string, WarningEntry[]>;
   tickets: { counter: number; warned: Record<string, number> };
   changelog: { lastMergedAt: string | null };
+  /** userId -> when their temporary ban ends (ms). */
+  tempbans: Record<string, number>;
+  /** userId -> chat XP. */
+  xp: Record<string, { xp: number; last: number }>;
+  /** userId -> AFK note. */
+  afk: Record<string, { reason: string; since: number }>;
+  /** message ID -> giveaway. */
+  giveaways: Record<string, Giveaway>;
+  welcome: WelcomeSettings;
+  /** Prefix for text commands, like "!" in "!ban". */
+  prefix: string;
+}
+
+export interface Giveaway {
+  channelId: string;
+  prize: string;
+  winners: number;
+  endsAt: number;
+  hostId: string;
+  entrants: string[];
+  ended: boolean;
+  winnerIds: string[];
+}
+
+export interface WelcomeSettings {
+  /** {user} {name} {server} {count} are filled in. */
+  message: string;
+  dm: boolean;
+  goodbye: boolean;
 }
 
 export interface AutomodSettings {
@@ -36,6 +65,16 @@ export function emptyState(): State {
     warnings: {},
     tickets: { counter: 0, warned: {} },
     changelog: { lastMergedAt: null },
+    tempbans: {},
+    xp: {},
+    afk: {},
+    giveaways: {},
+    welcome: {
+      message: "Welcome {user}! You're member **#{count}** of {server}. Grab the server address in how-to-join and say hi 👋",
+      dm: true,
+      goodbye: true,
+    },
+    prefix: "!",
   };
 }
 
@@ -56,6 +95,7 @@ export class StateStore {
         automod: { ...base.automod, ...parsed.automod },
         tickets: { ...base.tickets, ...parsed.tickets },
         changelog: { ...base.changelog, ...parsed.changelog },
+        welcome: { ...base.welcome, ...parsed.welcome },
       };
     } catch {
       return emptyState();
@@ -66,8 +106,22 @@ export class StateStore {
     return this.state;
   }
 
+  private timer: NodeJS.Timeout | null = null;
+
   update(change: (state: State) => void): void {
     change(this.state);
+    this.flush();
+  }
+
+  /** For frequent small changes (XP): saves within 10 seconds instead of on every message. */
+  updateLazy(change: (state: State) => void): void {
+    change(this.state);
+    this.timer ??= setTimeout(() => this.flush(), 10_000).unref();
+  }
+
+  flush(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
     mkdirSync(dirname(this.file), { recursive: true });
     const tmp = `${this.file}.tmp`;
     writeFileSync(tmp, JSON.stringify(this.state, null, 2));

@@ -1,4 +1,4 @@
-/** Discord staff tools: /purge /timeout /untimeout /slowmode /lock /unlock /announce /dwarn /history /clearwarnings /automod */
+/** Discord staff slash commands. The moderation actions themselves live in discordmod.ts (shared with ! commands). */
 import {
   ActionRowBuilder, ChannelType, EmbedBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
   type ChatInputCommandInteraction, type GuildMember, type ModalSubmitInteraction,
@@ -7,18 +7,13 @@ import { COLORS, EMBED } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { isStaffMember } from "./automod.js";
-import { addWarning, clearWarnings, warningsOf } from "./warnings.js";
+import * as mod from "./discordmod.js";
+import { endGiveaway, startGiveaway } from "./giveaways.js";
+import { clearWarnings, warningsOf } from "./warnings.js";
 
-export const STAFF_COMMANDS = ["purge", "timeout", "untimeout", "slowmode", "lock", "unlock", "announce", "dwarn", "history", "clearwarnings", "automod"];
+export const STAFF_COMMANDS = ["purge", "ban", "unban", "kick", "softban", "timeout", "untimeout", "warn", "slowmode", "lock", "unlock", "announce", "history", "clearwarnings", "automod", "say", "giveaway"];
 
-/** "10m" "2h" "1d" -> milliseconds; null if wrong. Discord allows up to 28 days. */
-export function parseDuration(text: string): number | null {
-  const match = /^(\d{1,4})\s*(s|m|h|d|w)$/i.exec(text.trim());
-  if (!match) return null;
-  const unit = { s: 1e3, m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[match[2]!.toLowerCase() as "s"]!;
-  const ms = Number(match[1]) * unit;
-  return ms > 0 && ms <= 28 * 864e5 ? ms : null;
-}
+export { parseDuration } from "./discordmod.js";
 
 async function modLog(ctx: Ctx, interaction: ChatInputCommandInteraction | ModalSubmitInteraction, title: string, fields: { name: string; value: string }[]) {
   await postTo(ctx, "modLog", {
@@ -61,23 +56,43 @@ export async function handleStaffCommand(ctx: Ctx, interaction: ChatInputCommand
       await modLog(ctx, interaction, `🧹 Purged ${deleted.size} messages`, [{ name: "Channel", value: `${channel}` }, ...(user ? [{ name: "From", value: `${user}` }] : [])]);
       return ephemeral(interaction, `🧹 Deleted ${deleted.size} message${deleted.size === 1 ? "" : "s"}. (Discord can't bulk-delete messages older than 14 days.)`);
     }
-    case "timeout": {
-      const member = await targetMember(interaction);
-      const ms = parseDuration(opts.getString("duration", true));
+    case "ban":
+    case "kick":
+    case "softban":
+    case "timeout":
+    case "untimeout":
+    case "warn":
+    case "unban": {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const actor = { member: interaction.member, guild: interaction.guild };
       const reason = opts.getString("reason") ?? "No reason given";
-      if (!member) return ephemeral(interaction, "They're not in the server.");
-      if (!ms) return ephemeral(interaction, "Duration like 10m, 2h, 1d (max 28d).");
-      if (!member.moderatable || isStaffMember(ctx, member)) return ephemeral(interaction, "I can't time out that member (staff, or above my role).");
-      await member.timeout(ms, `${reason} (by ${interaction.user.username})`);
-      await modLog(ctx, interaction, `⏳ Timed out ${member.user.tag}`, [{ name: "For", value: opts.getString("duration", true) }, { name: "Reason", value: reason }]);
-      return ephemeral(interaction, `⏳ ${member} is timed out.`);
+      const name = interaction.commandName;
+      if (name === "unban") return ephemeral(interaction, await mod.unban(ctx, actor, opts.getString("user_id", true), reason));
+      const user = opts.getUser("user", true);
+      const result =
+        name === "ban" ? await mod.ban(ctx, actor, user, reason, { duration: opts.getString("duration"), deleteDays: opts.getInteger("delete_days") ?? 0 })
+          : name === "kick" ? await mod.kick(ctx, actor, user, reason)
+            : name === "softban" ? await mod.softban(ctx, actor, user, reason)
+              : name === "timeout" ? await mod.timeout(ctx, actor, user, opts.getString("duration", true), reason)
+                : name === "untimeout" ? await mod.untimeout(ctx, actor, user)
+                  : await mod.warn(ctx, actor, user, reason);
+      return ephemeral(interaction, result);
     }
-    case "untimeout": {
-      const member = await targetMember(interaction);
-      if (!member) return ephemeral(interaction, "They're not in the server.");
-      await member.timeout(null, `by ${interaction.user.username}`);
-      await modLog(ctx, interaction, `✅ Removed timeout from ${member.user.tag}`, []);
-      return ephemeral(interaction, `✅ ${member} can talk again.`);
+    case "say": {
+      if (!channel?.isSendable()) return ephemeral(interaction, "Can't post here.");
+      await channel.send({ content: opts.getString("text", true), allowedMentions: { parse: [] } });
+      return ephemeral(interaction, "Sent.");
+    }
+    case "giveaway": {
+      const sub = opts.getSubcommand();
+      if (sub === "start") {
+        const ms = mod.parseDuration(opts.getString("duration", true), 30);
+        if (!ms) return ephemeral(interaction, "Duration like 1h, 1d, 7d (max 30d).");
+        if (!channel?.isSendable()) return ephemeral(interaction, "Can't post here.");
+        await startGiveaway(ctx, channel as never, interaction.user.id, opts.getString("prize", true), ms, opts.getInteger("winners") ?? 1);
+        return ephemeral(interaction, "🎁 Giveaway started.");
+      }
+      return ephemeral(interaction, await endGiveaway(ctx, opts.getString("message_id", true), sub === "reroll"));
     }
     case "slowmode": {
       const seconds = opts.getInteger("seconds", true);
@@ -102,16 +117,6 @@ export async function handleStaffCommand(ctx: Ctx, interaction: ChatInputCommand
         new ActionRowBuilder<TextInputBuilder>().addComponents(new TextInputBuilder().setCustomId("body").setLabel("Message").setStyle(TextInputStyle.Paragraph).setMaxLength(3500).setRequired(true)),
       );
       return interaction.showModal(modal);
-    }
-    case "dwarn": {
-      const user = opts.getUser("user", true);
-      const reason = opts.getString("reason", true);
-      const { recent, timeoutMinutes } = addWarning(ctx.store, user.id, { at: Date.now(), reason, by: interaction.user.id });
-      const member = await interaction.guild.members.fetch(user.id).catch(() => null);
-      if (timeoutMinutes && member?.moderatable) await member.timeout(timeoutMinutes * 60_000, `${recent} warnings in 24h`).catch(() => undefined);
-      await user.send(`⚠️ You were warned on Veto SMP's Discord: **${reason}**`).catch(() => undefined);
-      await modLog(ctx, interaction, `⚠️ Warned ${user.tag}`, [{ name: "Reason", value: reason }, { name: "Warnings in 24h", value: String(recent) }]);
-      return ephemeral(interaction, `⚠️ Warned ${user} (${recent} in 24h${timeoutMinutes ? `, auto timeout ${timeoutMinutes} min` : ""}).`);
     }
     case "history": {
       const user = opts.getUser("user", true);

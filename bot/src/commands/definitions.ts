@@ -34,34 +34,44 @@ export const commands = [
     .addStringOption((o) => o.setName("reason").setDescription("Why it's closed (the player sees this)").setMaxLength(300)),
 
   // Staff
-  new SlashCommandBuilder().setName("warn").setDescription("Warn a player in game (staff)").setDefaultMemberPermissions(staffOnly)
-    .addStringOption(playerOption).addStringOption((o) => reasonOption(o).setRequired(true)),
-  new SlashCommandBuilder().setName("kick").setDescription("Kick a player from the server (staff)").setDefaultMemberPermissions(staffOnly)
-    .addStringOption(playerOption).addStringOption(reasonOption),
-  new SlashCommandBuilder().setName("tempban").setDescription("Ban a player for a while (staff)").setDefaultMemberPermissions(staffOnly)
-    .addStringOption(playerOption)
-    .addStringOption((o) => o.setName("duration").setDescription("30m, 12h, 7d, 2w, 1mo").setRequired(true).setMaxLength(6))
-    .addStringOption((o) => reasonOption(o).setRequired(true)),
-  new SlashCommandBuilder().setName("ban").setDescription("Ban a player forever (staff)").setDefaultMemberPermissions(staffOnly)
-    .addStringOption(playerOption).addStringOption((o) => reasonOption(o).setRequired(true))
-    .addBooleanOption((o) => o.setName("discord").setDescription("Also ban their linked Discord account")),
-  new SlashCommandBuilder().setName("unban").setDescription("Lift a ban (staff)").setDefaultMemberPermissions(staffOnly)
-    .addStringOption(playerOption),
+  new SlashCommandBuilder().setName("mc").setDescription("Punish a player in Minecraft (staff)").setDefaultMemberPermissions(staffOnly)
+    .addSubcommand((c) => c.setName("warn").setDescription("Warn a player in game").addStringOption(playerOption).addStringOption((o) => reasonOption(o).setRequired(true)))
+    .addSubcommand((c) => c.setName("kick").setDescription("Kick a player from the server").addStringOption(playerOption).addStringOption(reasonOption))
+    .addSubcommand((c) => c.setName("tempban").setDescription("Ban a player for a while").addStringOption(playerOption)
+      .addStringOption((o) => o.setName("duration").setDescription("30m, 12h, 7d, 2w, 1mo").setRequired(true).setMaxLength(6))
+      .addStringOption((o) => reasonOption(o).setRequired(true)))
+    .addSubcommand((c) => c.setName("ban").setDescription("Ban a player forever").addStringOption(playerOption).addStringOption((o) => reasonOption(o).setRequired(true))
+      .addBooleanOption((o) => o.setName("discord").setDescription("Also ban their linked Discord account")))
+    .addSubcommand((c) => c.setName("unban").setDescription("Lift a game ban").addStringOption(playerOption)),
 
   // Discord staff tools
   new SlashCommandBuilder().setName("purge").setDescription("Delete recent messages in this channel (staff)").setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
     .addIntegerOption((o) => o.setName("amount").setDescription("How many (1-100)").setRequired(true).setMinValue(1).setMaxValue(100))
     .addUserOption((o) => o.setName("user").setDescription("Only this person's messages"))
     .addStringOption((o) => o.setName("contains").setDescription("Only messages containing this text")),
+  new SlashCommandBuilder().setName("ban").setDescription("Ban someone from the Discord (staff)").setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
+    .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
+    .addStringOption((o) => o.setName("reason").setDescription("Why (they get a DM)").setRequired(true).setMaxLength(400))
+    .addStringOption((o) => o.setName("duration").setDescription("For a temp ban: 1h, 7d, 2w (empty = forever)").setMaxLength(6))
+    .addIntegerOption((o) => o.setName("delete_days").setDescription("Delete their messages from the last N days (0-7)").setMinValue(0).setMaxValue(7)),
+  new SlashCommandBuilder().setName("unban").setDescription("Lift a Discord ban (staff)").setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
+    .addStringOption((o) => o.setName("user_id").setDescription("Their user ID").setRequired(true).setMinLength(17).setMaxLength(20))
+    .addStringOption((o) => o.setName("reason").setDescription("Why").setMaxLength(400)),
+  new SlashCommandBuilder().setName("kick").setDescription("Kick someone from the Discord (staff)").setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
+    .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
+    .addStringOption((o) => o.setName("reason").setDescription("Why (they get a DM)").setRequired(true).setMaxLength(400)),
+  new SlashCommandBuilder().setName("softban").setDescription("Kick + delete their last 24h of messages (staff)").setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
+    .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
+    .addStringOption((o) => o.setName("reason").setDescription("Why (they get a DM)").setRequired(true).setMaxLength(400)),
   new SlashCommandBuilder().setName("timeout").setDescription("Mute someone on Discord for a while (staff)").setDefaultMemberPermissions(staffOnly)
     .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
     .addStringOption((o) => o.setName("duration").setDescription("10m, 2h, 1d (max 28d)").setRequired(true).setMaxLength(6))
-    .addStringOption((o) => o.setName("reason").setDescription("Why").setMaxLength(300)),
+    .addStringOption((o) => o.setName("reason").setDescription("Why").setMaxLength(400)),
   new SlashCommandBuilder().setName("untimeout").setDescription("Unmute someone (staff)").setDefaultMemberPermissions(staffOnly)
     .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true)),
-  new SlashCommandBuilder().setName("dwarn").setDescription("Warn someone on Discord; 3+ in a day = auto timeout (staff)").setDefaultMemberPermissions(staffOnly)
+  new SlashCommandBuilder().setName("warn").setDescription("Warn someone on Discord; 3+ in a day = auto timeout (staff)").setDefaultMemberPermissions(staffOnly)
     .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
-    .addStringOption((o) => o.setName("reason").setDescription("Why (they get a DM)").setRequired(true).setMaxLength(300)),
+    .addStringOption((o) => o.setName("reason").setDescription("Why (they get a DM)").setRequired(true).setMaxLength(400)),
   new SlashCommandBuilder().setName("history").setDescription("Someone's Discord warnings from the last 30 days (staff)").setDefaultMemberPermissions(staffOnly)
     .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true)),
   new SlashCommandBuilder().setName("clearwarnings").setDescription("Wipe someone's Discord warnings (staff)").setDefaultMemberPermissions(staffOnly)
@@ -89,7 +99,39 @@ export const commands = [
     .addSubcommand((c) => c.setName("addword").setDescription("Block a word").addStringOption((o) => o.setName("word").setDescription("Word").setRequired(true).setMaxLength(50)))
     .addSubcommand((c) => c.setName("removeword").setDescription("Unblock a word").addStringOption((o) => o.setName("word").setDescription("Word").setRequired(true).setMaxLength(50))),
 
+  new SlashCommandBuilder().setName("say").setDescription("Make the bot say something here (staff)").setDefaultMemberPermissions(staffOnly)
+    .addStringOption((o) => o.setName("text").setDescription("What to say").setRequired(true).setMaxLength(2000)),
+  new SlashCommandBuilder().setName("giveaway").setDescription("Giveaways (staff)").setDefaultMemberPermissions(staffOnly)
+    .addSubcommand((c) => c.setName("start").setDescription("Start a giveaway in this channel")
+      .addStringOption((o) => o.setName("prize").setDescription("What they win").setRequired(true).setMaxLength(200))
+      .addStringOption((o) => o.setName("duration").setDescription("1h, 1d, 7d (max 30d)").setRequired(true).setMaxLength(6))
+      .addIntegerOption((o) => o.setName("winners").setDescription("How many winners (default 1)").setMinValue(1).setMaxValue(10)))
+    .addSubcommand((c) => c.setName("end").setDescription("End a giveaway now").addStringOption((o) => o.setName("message_id").setDescription("The giveaway message's ID").setRequired(true)))
+    .addSubcommand((c) => c.setName("reroll").setDescription("Pick new winners").addStringOption((o) => o.setName("message_id").setDescription("The giveaway message's ID").setRequired(true))),
+
+  // Everyone: fun and info
+  new SlashCommandBuilder().setName("help").setDescription("All bot commands"),
+  new SlashCommandBuilder().setName("ping").setDescription("Is the bot alive?"),
+  new SlashCommandBuilder().setName("rank").setDescription("Your chat level").addUserOption((o) => o.setName("user").setDescription("Someone else")),
+  new SlashCommandBuilder().setName("levels").setDescription("Chat level leaderboard"),
+  new SlashCommandBuilder().setName("userinfo").setDescription("Info about someone").addUserOption((o) => o.setName("user").setDescription("Who (empty = you)")),
+  new SlashCommandBuilder().setName("serverinfo").setDescription("Info about this Discord"),
+  new SlashCommandBuilder().setName("avatar").setDescription("Someone's profile picture").addUserOption((o) => o.setName("user").setDescription("Who (empty = you)")),
+  new SlashCommandBuilder().setName("afk").setDescription("Tell people who ping you that you're away").addStringOption((o) => o.setName("reason").setDescription("Why").setMaxLength(200)),
+  new SlashCommandBuilder().setName("poll").setDescription("Start a poll")
+    .addStringOption((o) => o.setName("question").setDescription("The question").setRequired(true).setMaxLength(300))
+    .addStringOption((o) => o.setName("answers").setDescription("Answers separated by | (2-10)").setRequired(true).setMaxLength(600))
+    .addIntegerOption((o) => o.setName("hours").setDescription("How long (default 24)").setMinValue(1).setMaxValue(168)),
+
   // Admin
+  new SlashCommandBuilder().setName("welcome").setDescription("Welcome settings (admin)").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand((c) => c.setName("message").setDescription("Set the welcome text. Use {user} {name} {server} {count}")
+      .addStringOption((o) => o.setName("text").setDescription("The message").setRequired(true).setMaxLength(1500)))
+    .addSubcommand((c) => c.setName("dm").setDescription("DM new members the essentials").addBooleanOption((o) => o.setName("on").setDescription("On?").setRequired(true)))
+    .addSubcommand((c) => c.setName("goodbye").setDescription("Say when someone leaves").addBooleanOption((o) => o.setName("on").setDescription("On?").setRequired(true)))
+    .addSubcommand((c) => c.setName("test").setDescription("Show the welcome card for yourself")),
+  new SlashCommandBuilder().setName("prefix").setDescription("Change the text command prefix (admin)").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption((o) => o.setName("prefix").setDescription("Like ! or ? or v!").setRequired(true).setMinLength(1).setMaxLength(3)),
   new SlashCommandBuilder()
     .setName("setup")
     .setDescription("Build or repair the whole Discord layout: roles, channels, permissions, panels (admin)")
