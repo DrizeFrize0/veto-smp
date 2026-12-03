@@ -1,4 +1,4 @@
-/** /warn /kick /tempban /ban /unban from Discord, run in game through VetoCore, logged in mod-log. */
+/** /mc warn|kick|tempban|ban|unban from Discord, run in game through VetoCore, logged in mod-log. */
 import { EmbedBuilder, MessageFlags, PermissionFlagsBits, type ChatInputCommandInteraction } from "discord.js";
 import { COLORS } from "../brand.js";
 import type { Ctx } from "../context.js";
@@ -25,7 +25,7 @@ export function isStaff(ctx: Ctx, interaction: ChatInputCommandInteraction): boo
 }
 
 export async function handlePunish(ctx: Ctx, interaction: ChatInputCommandInteraction) {
-  const action = interaction.commandName as PunishAction;
+  const action = interaction.options.getSubcommand() as PunishAction;
   if (!isStaff(ctx, interaction)) {
     await interaction.reply({ content: "Staff only.", flags: MessageFlags.Ephemeral });
     return;
