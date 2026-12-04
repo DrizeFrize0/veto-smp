@@ -30,7 +30,7 @@ function clip(text: string, max = MAX_DISCORD): string {
 export function formatEvent(event: ServerEvent): string | null {
   if (event.type === "vote_start" || event.type === "vote_end") return formatVote(event);
   if (event.type === "end_open") return "🐉 **The End is now open!** Find a stronghold, the dragon is waiting.";
-  if (event.type === "guard" || event.type === "warn") return null; // staff-only, see formatGuard
+  if (event.type === "guard" || event.type === "warn" || event.type === "event") return null; // staff-only, see formatGuard
   const name = escapeMarkdown(str(event.data.name));
   if (!name) return null;
   switch (event.type) {
@@ -47,6 +47,24 @@ export function formatEvent(event: ServerEvent): string | null {
       const message = str(event.data.message);
       return message ? clip(`💀 ${defuseMentions(escapeMarkdown(message))}`) : null;
     }
+    default:
+      return null;
+  }
+}
+
+/** Weekly event reminders for #events. Only the day-before and start reminders go to Discord. */
+export function formatEventReminder(event: ServerEvent): string | null {
+  if (event.type !== "event") return null;
+  const name = escapeMarkdown(str(event.data.name));
+  if (!name) return null;
+  const description = defuseMentions(escapeMarkdown(str(event.data.description)));
+  const meet = defuseMentions(escapeMarkdown(str(event.data.meet)));
+  const start = Math.floor((Number(event.data.start) || 0) / 1000);
+  switch (str(event.data.stage)) {
+    case "day":
+      return clip(`🏆 **Tomorrow: ${name}** at <t:${start}:t> your time (<t:${start}:R>)\n${description}\n${meet}`.trim());
+    case "start":
+      return clip(`🏆 **${name} is starting now!** Join \`play.vetosmp.net\`. ${meet}`.trim());
     default:
       return null;
   }

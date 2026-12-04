@@ -9,6 +9,8 @@ import io.github.drizefrize0.vetocore.founder.FounderListener;
 import io.github.drizefrize0.vetocore.founder.FounderStore;
 import io.github.drizefrize0.vetocore.founder.FounderWindow;
 import io.github.drizefrize0.vetocore.endgate.EndGate;
+import io.github.drizefrize0.vetocore.events.EventAnnouncer;
+import io.github.drizefrize0.vetocore.events.EventSchedule;
 import io.github.drizefrize0.vetocore.guard.AltsCommand;
 import io.github.drizefrize0.vetocore.guard.GuardListener;
 import io.github.drizefrize0.vetocore.guard.GuardStore;
@@ -97,6 +99,10 @@ public final class VetoCore extends JavaPlugin {
         enablePvp(config);
         enableGuard(bot);
         enableWarnings(bot);
+        EventAnnouncer events = new EventAnnouncer(this, bot, this::eventSchedule,
+                () -> getConfig().getString("events.meet-at", "Meet at /warp events."), Clock.systemUTC());
+        register("event", events);
+        Objects.requireNonNull(getCommand("event")).setTabCompleter(events);
         register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands")));
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
@@ -182,6 +188,41 @@ public final class VetoCore extends JavaPlugin {
             Objects.requireNonNull(getCommand(name)).setTabCompleter(warn);
         }
         getServer().getPluginManager().registerEvents(warn, this);
+    }
+
+    private String lastEventError;
+
+    /** Builds the weekly event calendar from config, or null if events are off or the config is broken. */
+    private EventSchedule eventSchedule() {
+        FileConfiguration c = getConfig();
+        if (!c.getBoolean("events.enabled", true)) {
+            return null;
+        }
+        try {
+            List<EventSchedule.Event> rotation = new java.util.ArrayList<>();
+            for (Map<?, ?> entry : c.getMapList("events.rotation")) {
+                Object name = entry.get("name");
+                Object description = entry.get("description");
+                if (name != null) {
+                    rotation.add(new EventSchedule.Event(name.toString(), description == null ? "" : description.toString()));
+                }
+            }
+            EventSchedule schedule = new EventSchedule(
+                    java.time.DayOfWeek.valueOf(c.getString("events.day", "SATURDAY").toUpperCase(java.util.Locale.ROOT)),
+                    java.time.LocalTime.parse(c.getString("events.time", "19:00")),
+                    java.time.ZoneId.of(c.getString("events.zone", "Asia/Amman")),
+                    LocalDate.parse(c.getString("events.first", "2027-01-02")),
+                    rotation);
+            lastEventError = null;
+            return schedule;
+        } catch (RuntimeException e) {
+            String error = e.getMessage();
+            if (!java.util.Objects.equals(error, lastEventError)) {
+                lastEventError = error;
+                getLogger().warning("Weekly events are off: the events section in config.yml is broken (" + error + ")");
+            }
+            return null;
+        }
     }
 
     /** Anti-VPN and alt alerts. */
