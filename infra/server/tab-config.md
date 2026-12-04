@@ -11,7 +11,7 @@ Matches the design in `brand/02-in-game/previews/scoreboard-in-world.png` and `t
 /papi reload
 ```
 
-SimpleClans, GriefPrevention and PvPManager register their own placeholders when PlaceholderAPI is installed. The names marked **VERIFY** below change between plugin versions: check each with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
+SimpleClans, GriefPrevention and VetoCore (`%vetocore_pvp%`, `%vetocore_combat%`) register their own placeholders when PlaceholderAPI is installed. The names marked **VERIFY** below change between plugin versions: check each with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
 
 The icons (`\ue000`…) come from the Veto resource pack. Paste the lines below into `plugins/TAB/config.yml`, replacing the matching sections. TAB reads `&#RRGGBB` hex colours.
 
@@ -41,7 +41,7 @@ scoreboard:
         - "\ue000 &#BFE9FFBalance &#FFFFFF%vault_eco_balance_formatted%"
         - "\ue002 &#BFE9FFClan &#FFFFFF%simpleclans_clan_name%"          # VERIFY
         - "\ue001 &#BFE9FFClaims &#FFFFFF%griefprevention_claims%"        # VERIFY
-        - "\ue009 &#BFE9FFPvP &#FFFFFF%pvpmanager_pvp_status%"            # VERIFY
+        - "\ue009 &#BFE9FFPvP &#FFFFFF%vetocore_pvp%"                    # VetoCore: ON / OFF / ⚔ 12s
         - "\ue00a &#BFE9FFOnline &#FFFFFF%online%"
         - "\ue004 &#BFE9FFNext event &#FFD54FSat 7 PM"
         - "&#0B3B66 "

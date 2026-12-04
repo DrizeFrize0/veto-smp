@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Applies the Veto SMP plugin settings to a server's generated config files.
+
+    python3 infra/setup/configure.py ~/vetosmp            # change the files
+    python3 infra/setup/configure.py ~/vetosmp --check    # only show what would change
+
+Run it with the server STOPPED, after the plugins have started once and written their default configs.
+Safe to run again. It edits values in place, so every comment in the plugin's own file stays.
+
+It never adds a key that isn't in the file: plugins rename settings between versions, and an invented
+key would silently do nothing. A key it can't find is listed at the end so you can set it by hand
+(infra/server/plugin-settings.md explains each one). Before the first change to a file it keeps a
+copy next to it as <name>.veto-backup.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+# ----------------------------------------------------------------------------- settings
+# file -> list of (paths to try, value). The first path that exists in the file wins.
+# Keep this in sync with infra/server/plugin-settings.md.
+SETTINGS: dict[str, list[tuple[list[str], object]]] = {
+    "bukkit.yml": [
+        # The End world exists from day one; VetoCore keeps the portal locked until /endgate open.
+        (["settings.allow-end"], True),
+    ],
+    "plugins/Essentials/config.yml": [
+        (["sethome-multiple.default"], 3),
+        (["tpa-accept-cancellation"], 120),
+        (["teleport-cooldown"], 30),
+        (["teleport-delay"], 3),
+        (["spawn-on-join"], False),
+        (["newbies.spawnpoint"], "newbies"),
+        (["newbies.kit"], "starter"),
+        (["starting-balance"], 100),
+        (["currency-symbol"], "$"),
+    ],
+    "plugins/AuthMe/config.yml": [
+        (["settings.security.minPasswordLength"], 6),
+        (["settings.sessions.enabled"], True),
+        (["settings.sessions.timeout"], 1440),
+        (["settings.restrictions.timeout"], 60),
+        (["settings.restrictions.maxRegPerIp"], 2),
+    ],
+    "plugins/GriefPreventionData/config.yml": [
+        (["GriefPrevention.Claims.InitialBlocks"], 200),
+        (["GriefPrevention.Claims.BlocksAccruedPerHour", "GriefPrevention.Claims.Blocks Accrued Per Hour.Default"], 100),
+        (["GriefPrevention.Claims.MaxAccruedBlocks", "GriefPrevention.Claims.Max Accrued Claim Blocks.Default"], 20000),
+        (["GriefPrevention.Claims.AbandonReturnRatio"], 1.0),
+        (["GriefPrevention.PvP.ProtectPlayersInLandClaims.PlayerOwnedClaims"], True),
+    ],
+    "plugins/QuickShop-Hikari/config.yml": [
+        (["shop.cost"], 50),
+        (["limits.use"], True),
+        (["limits.default"], 10),
+    ],
+    "plugins/SimpleClans/config.yml": [
+        (["tag.max-length", "clan.tag.max-length"], 5),
+        (["settings.global-ff-forced-on", "clan.ff-on-by-default"], False),
+        (["clan.min-size-to-set-rival"], 3),
+    ],
+}
+
+# Essentials starter kit (kits.yml). Added only if there's no "starter" kit yet.
+STARTER_KIT = """  starter:
+    delay: -1
+    items:
+      - stone_sword 1
+      - stone_pickaxe 1
+      - stone_axe 1
+      - bread 16
+      - golden_shovel 1 name:&bClaim_Shovel lore:Right-click_two_corners_to_claim_land
+"""
+
+# ----------------------------------------------------------------------------- yaml line editor
+KEY_LINE = re.compile(r"""^(?P<indent>\s*)(?P<key>"[^"]*"|'[^']*'|[^\s#'"-][^:#]*?)\s*:(?P<sep>\s*)(?P<rest>.*)$""")
+
+
+def format_value(value: object) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    text = str(value).replace("'", "''")
+    return f"'{text}'"
+
+
+def split_comment(rest: str) -> tuple[str, str]:
+    """Splits "3 # homes" into ("3", " # homes"), ignoring # inside quotes."""
+    quote = None
+    for i, ch in enumerate(rest):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "#" and (i == 0 or rest[i - 1] in " \t"):
+            return rest[:i].rstrip(), " " + rest[i:]
+    return rest.rstrip(), ""
+
+
+def key_paths(lines: list[str]) -> dict[str, int]:
+    """Maps dotted key path -> line number, for every 'key: value' line."""
+    stack: list[tuple[int, str]] = []
+    found: dict[str, int] = {}
+    for number, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or stripped.startswith("- "):
+            continue
+        match = KEY_LINE.match(line.rstrip("\n"))
+        if not match:
+            continue
+        indent = len(match["indent"].expandtabs(2))
+        key = match["key"].strip()
+        if key[:1] in "'\"":
+            key = key[1:-1]
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        path = ".".join([k for _, k in stack] + [key])
+        found.setdefault(path, number)
+        stack.append((indent, key))
+    return found
+
+
+@dataclass
+class Result:
+    changed: list[str] = field(default_factory=list)
+    missing: list[str] = field(default_factory=list)
+
+
+def apply(text: str, settings: list[tuple[list[str], object]], result: Result, label: str) -> str:
+    lines = text.splitlines(keepends=True)
+    paths = key_paths(lines)
+    for candidates, value in settings:
+        path = next((p for p in candidates if p in paths), None)
+        if path is None:
+            result.missing.append(f"{label}: {candidates[0]} = {format_value(value)}")
+            continue
+        number = paths[path]
+        line = lines[number]
+        newline = "\n" if line.endswith("\n") else ""
+        match = KEY_LINE.match(line.rstrip("\n"))
+        current, comment = split_comment(match["rest"])
+        if current == "" or current.startswith(("|", ">")):
+            result.missing.append(f"{label}: {path} is a section, not a value. Set it by hand.")
+            continue
+        wanted = format_value(value)
+        if normalise(current) == normalise(wanted):
+            continue
+        lines[number] = f"{match['indent']}{match['key']}:{match['sep'] or ' '}{wanted}{comment}{newline}"
+        result.changed.append(f"{label}: {path}: {current} -> {wanted}")
+    return "".join(lines)
+
+
+def normalise(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        value = value[1:-1]
+    return value.lower()
+
+
+def add_starter_kit(text: str, result: Result) -> str:
+    lines = text.splitlines(keepends=True)
+    if "kits.starter" in key_paths(lines):
+        return text
+    for i, line in enumerate(lines):
+        if line.rstrip() == "kits:" or line.startswith("kits: "):
+            if line.strip() != "kits:":
+                break  # "kits: {}" or similar, leave it alone
+            lines.insert(i + 1, STARTER_KIT)
+            result.changed.append("plugins/Essentials/kits.yml: added the starter kit")
+            return "".join(lines)
+    result.missing.append("plugins/Essentials/kits.yml: no 'kits:' section, add the starter kit by hand")
+    return text
+
+
+def main(argv: list[str]) -> int:
+    args = [a for a in argv if not a.startswith("--")]
+    check = "--check" in argv
+    if len(args) != 1:
+        print(__doc__)
+        return 2
+    server = Path(args[0]).expanduser()
+    if not (server / "server.properties").exists():
+        print(f"{server} doesn't look like the server folder (no server.properties).")
+        return 2
+    if not check and (server / "world" / "session.lock").exists() and _server_running(server):
+        print("The server looks like it's running. Stop it first: sudo systemctl stop vetosmp")
+        return 1
+
+    result = Result()
+    skipped = []
+    jobs = list(SETTINGS.items()) + [("plugins/Essentials/kits.yml", None)]
+    for relative, settings in jobs:
+        file = server / relative
+        if not file.exists():
+            skipped.append(relative)
+            continue
+        before = file.read_text(encoding="utf-8")
+        after = add_starter_kit(before, result) if settings is None else apply(before, settings, result, relative)
+        if after != before and not check:
+            backup = file.with_name(file.name + ".veto-backup")
+            if not backup.exists():
+                shutil.copy2(file, backup)
+            file.write_text(after, encoding="utf-8")
+
+    print(("Would change:" if check else "Changed:") if result.changed else "Nothing to change.")
+    for line in result.changed:
+        print(f"  {line}")
+    if skipped:
+        print("\nNot found (plugin not installed, or the server hasn't started with it yet):")
+        for line in skipped:
+            print(f"  {line}")
+    if result.missing:
+        print("\nSet these by hand (key not in this plugin version, see infra/server/plugin-settings.md):")
+        for line in result.missing:
+            print(f"  {line}")
+    if result.changed and not check:
+        print("\nStart the server again for the changes to apply.")
+    return 0
+
+
+def _server_running(server: Path) -> bool:
+    """Best guess: a java process whose working folder is the server folder."""
+    proc = Path("/proc")
+    if not proc.exists():
+        return False
+    target = server.resolve()
+    for pid in proc.iterdir():
+        if not pid.name.isdigit():
+            continue
+        try:
+            if (pid / "cwd").resolve() == target and b"java" in (pid / "cmdline").read_bytes():
+                return True
+        except OSError:
+            continue
+    return False
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

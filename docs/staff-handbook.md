@@ -48,8 +48,9 @@ Keep the server fun and fair. You're there to help players first and punish seco
 
 ## Alts and VPNs
 
-- AltDetector tells you when an account shares an IP with a banned player. **Don't auto-ban.** Siblings and friends on the same Wi-Fi are real. Ask in a ticket first.
-- Anyone who needs a VPN for a real reason can ask in a ticket. jado adds them to the whitelist.
+- VetoCore warns staff in chat (and in Discord #staff-log) when an account shares an IP with other accounts. "⚠ BANNED ALT?" means one of them is banned. **Don't auto-ban.** Siblings and friends on the same Wi-Fi are real. Check with `/alts Name`, then ask in a ticket.
+- VPNs and proxies are blocked at join. Anyone who needs one for a real reason can ask in a ticket; an admin adds their name to `guard.vpn.bypass` in VetoCore's config.yml.
+- `/pvp off Name` (mods) turns someone's PvP off without the cooldown, e.g. after they were tricked into turning it on.
 
 ## Tickets
 

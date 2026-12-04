@@ -24,18 +24,17 @@ MODRINTH_PLUGINS=(
 )
 # EssentialsX has no 26.x build on Modrinth, so these come from its GitHub releases.
 ESSENTIALS_MODULES=(EssentialsX EssentialsXChat EssentialsXSpawn)
-# Plugins you download by hand (not on Modrinth, or the page isn't certain). Script lists them at the end.
+# Plugins from GitHub releases: "owner/repo  regex-for-the-jar-name". Newest release, no pre-releases.
+GITHUB_PLUGINS=(
+  "GriefPrevention/GriefPrevention     ^GriefPrevention\.jar$"
+  "NEZNAMY/TAB                         ^TAB.*\.jar$"
+  "NuVotifier/NuVotifier               ^nuvotifier.*\.jar$"
+)
+# Plugins you download by hand (SpigotMC pages need a browser). Script lists them at the end.
+# PvP toggle, anti-VPN and alt alerts are built into VetoCore since 0.4, so PvPManager/AntiVPN/AltDetector are gone.
 MANUAL_PLUGINS=(
-  "GriefPrevention                     https://github.com/GriefPrevention/GriefPrevention/releases"
   "SimpleClans                         spigotmc.org, search \"SimpleClans\""
-  "PvPManager                          spigotmc.org, search \"PvPManager\""
   "AdvancedBan                         spigotmc.org, search \"AdvancedBan\""
-  "AltDetector                         spigotmc.org, search \"AltDetector\""
-  "AntiVPN                             spigotmc.org, search \"AntiVPN\" (pick one updated for your version)"
-  "TAB (scoreboard, tab list)          https://github.com/NEZNAMY/TAB/releases"
-  "PlaceholderAPI                      https://hangar.papermc.io/HelpChat/PlaceholderAPI"
-  "NuVotifier                          https://github.com/NuVotifier/NuVotifier/releases"
-  "VetoCore                            GitHub -> Actions -> latest VetoCore run on main -> Artifacts"
 )
 
 say()  { printf '\n\033[1;31m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
@@ -163,6 +162,46 @@ else
   done
 fi
 
+say "4/8  Plugins from GitHub releases"
+# get_jar NAME URL: download to plugins/ unless a file with that name is already there.
+get_jar() {
+  if [[ -f "$SERVER_DIR/plugins/$1" ]]; then info "ok $1 (already there)"; return; fi
+  if (( DRY_RUN )); then info "[dry-run] download $1"; return; fi
+  if curl -fsSL -o "$SERVER_DIR/plugins/$1.part" "$2"; then
+    mv "$SERVER_DIR/plugins/$1.part" "$SERVER_DIR/plugins/$1"; info "ok $1"
+  else
+    rm -f "$SERVER_DIR/plugins/$1.part"; info "!! $1: download failed ($2)"
+  fi
+}
+for entry in "${GITHUB_PLUGINS[@]}"; do
+  read -r gh_repo pattern <<<"$entry"
+  asset="$(curl -fsS "https://api.github.com/repos/$gh_repo/releases/latest" 2>/dev/null \
+    | jq -c --arg re "$pattern" '[.assets[] | select(.name | test($re))][0]' 2>/dev/null || true)"
+  if [[ -z "$asset" || "$asset" == "null" ]]; then
+    info "!! $gh_repo: no matching jar in the latest release. Get it from https://github.com/$gh_repo/releases"
+    continue
+  fi
+  get_jar "$(jq -r .name <<<"$asset")" "$(jq -r .browser_download_url <<<"$asset")"
+done
+# PlaceholderAPI lives on Hangar (PaperMC's plugin site).
+PAPI_VER="$(curl -fsS https://hangar.papermc.io/api/v1/projects/HelpChat/PlaceholderAPI/latestrelease 2>/dev/null || true)"
+if [[ "$PAPI_VER" =~ ^[0-9A-Za-z._-]+$ ]]; then
+  get_jar "PlaceholderAPI-$PAPI_VER.jar" "https://hangar.papermc.io/api/v1/projects/HelpChat/PlaceholderAPI/versions/$PAPI_VER/PAPER/download"
+else
+  info "!! PlaceholderAPI: couldn't read Hangar. Get it from https://hangar.papermc.io/HelpChat/PlaceholderAPI"
+fi
+# VetoCore: CI publishes every main build to the "vetocore-latest" release as VetoCore.jar.
+# Always replaced, so re-running the script updates it.
+if (( DRY_RUN )); then
+  info "[dry-run] download VetoCore.jar"
+elif curl -fsSL -o "$SERVER_DIR/plugins/VetoCore.jar.part" "https://github.com/DrizeFrize0/veto-smp/releases/download/vetocore-latest/VetoCore.jar"; then
+  rm -f "$SERVER_DIR"/plugins/VetoCore-*.jar  # old hand-copied builds
+  mv "$SERVER_DIR/plugins/VetoCore.jar.part" "$SERVER_DIR/plugins/VetoCore.jar"; info "ok VetoCore.jar (latest main build)"
+else
+  rm -f "$SERVER_DIR/plugins/VetoCore.jar.part"
+  info "!! VetoCore: no release yet. GitHub -> Actions -> latest VetoCore run on main -> Artifacts"
+fi
+
 # ---------------------------------------------------------------------------
 if (( IS_PI )); then
 say "5/8  Network (Pi)"
@@ -220,7 +259,8 @@ for line in "${MANUAL_PLUGINS[@]}"; do info "- $line"; done
 
 say "Next"
 info "1. sudo systemctl start vetosmp && journalctl -u vetosmp -f   (first start makes the world)"
-info "2. Follow infra/server/plugin-settings.md, then run infra/server/luckperms-setup.txt in the console"
+info "2. Stop it, then apply our plugin settings: python3 $REPO_DIR/infra/setup/configure.py $SERVER_DIR"
+info "   Start again and run infra/server/luckperms-setup.txt in the console"
 if (( IS_PI )); then
   info "3. Demo world: /worldborder center 0 0, /worldborder set 4000, /chunky radius 2000, /chunky start"
   info "   (small on purpose: a full 20k pregen takes days on a Pi and wears the SD card)"

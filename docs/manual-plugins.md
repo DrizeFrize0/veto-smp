@@ -1,21 +1,13 @@
 # Plugins to download by hand
 
-The install script downloads most plugins automatically: 14 from Modrinth (including VaultUnlocked and AuthMe ReReloaded) and EssentialsX, Chat and Spawn from EssentialsX's GitHub releases. These ones still need a manual download, because they're not on Modrinth or the script can't be sure of the right page.
+The install script downloads almost everything: the Modrinth plugins, EssentialsX (Chat, Spawn), GriefPrevention, TAB and NuVotifier from GitHub releases, PlaceholderAPI from Hangar, and VetoCore from this repo's `vetocore-latest` release. PvPManager, AntiVPN and AltDetector aren't needed any more: VetoCore 0.4 does PvP toggle, VPN blocking and alt alerts itself. Only these two still need a manual download, because SpigotMC pages need a browser.
 
 **Rule for every plugin:** pick the newest release that lists the Minecraft version the server runs (shown by `/version`). Avoid "dev", "beta" or "snapshot" builds. Download only from the official pages below, never from re-upload sites. They're the number one way servers get backdoored.
 
 | Plugin | Where | Which file | Free? |
 | --- | --- | --- | --- |
-| GriefPrevention | github.com/GriefPrevention/GriefPrevention → Releases | `GriefPrevention.jar` | Yes |
 | SimpleClans | spigotmc.org → search "SimpleClans" | Download button on the plugin page | Yes |
-| PvPManager | spigotmc.org → search "PvPManager" (the free "Lite" one) | Download button | Yes |
 | AdvancedBan | spigotmc.org → search "AdvancedBan" | Download button | Yes |
-| AltDetector | spigotmc.org → search "AltDetector" | Download button | Yes |
-| AntiVPN | spigotmc.org → search "AntiVPN" | Pick one updated in the last 6 months with good reviews | Yes |
-| TAB (scoreboard + tab list) | github.com/NEZNAMY/TAB → Releases | `TAB.v<version>.jar` | Yes |
-| PlaceholderAPI | hangar.papermc.io → HelpChat/PlaceholderAPI | Latest release | Yes |
-| NuVotifier | github.com/NuVotifier/NuVotifier → Releases | `nuvotifier.jar` (universal) | Yes |
-| VetoCore | github.com/DrizeFrize0/veto-smp → Actions → "VetoCore" run on `main` → Artifacts | `VetoCore` zip, unzip, use the jar | Ours |
 
 ## How they get onto the server
 

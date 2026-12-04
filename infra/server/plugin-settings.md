@@ -1,6 +1,13 @@
 # Plugin settings for Season 1
 
-Install each plugin, start the server once so it writes its default config, then change only what's listed here. Default configs change between versions, so we don't ship whole files.
+Install each plugin, start the server once so it writes its default config, stop it, then run:
+
+```bash
+python3 ~/vetosmp-repo/infra/setup/configure.py ~/vetosmp --check   # see what it would change
+python3 ~/vetosmp-repo/infra/setup/configure.py ~/vetosmp           # change it
+```
+
+It sets every value below (Essentials, kits, AuthMe, GriefPrevention, QuickShop, SimpleClans, bukkit.yml), keeps the plugins' own comments and backs each file up first. Anything it can't find in your plugin version is listed at the end to set by hand. Default configs change between versions, so we edit in place instead of shipping whole files.
 
 Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hangar.papermc.io) or the plugin's own GitHub. Avoid random re-upload sites.
 
@@ -10,7 +17,7 @@ Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hang
 | --- | --- | --- |
 | World border | 10,000 blocks from spawn each way (20,000 wide, confirmed) | `/worldborder center 0 0` then `/worldborder set 20000` |
 | Nether border | Same command in the Nether, `/worldborder set 2500` | Nether is 1:8 |
-| End | Locked until the opening event | `bukkit.yml`: `settings.allow-end: false`. Set to `true` and restart on event day |
+| End | Locked until the opening event | `bukkit.yml` `settings.allow-end: true` (configure.py sets it). VetoCore blocks End portals until an admin runs `/endgate open` at the event |
 | Pregen | Whole overworld inside the border | Chunky: `/chunky radius 10000` then `/chunky start`. Takes hours, so run it overnight with nobody online |
 
 ## EssentialsX (`plugins/Essentials/config.yml`)
@@ -51,11 +58,15 @@ Keys follow HaHaWTH/AuthMeReReloaded's config. Keep `white-list=true` in `server
 | `Claims.AbandonReturnRatio` | `1.0` |
 | `PvP.ProtectPlayersInLandClaims` | `true` |
 
-## PvPManager
+## PvP toggle and combat tag (VetoCore, `plugins/VetoCore/config.yml` → `pvp`)
 
-- Default PvP state for new players: **off**.
-- Toggle cooldown: 5 minutes (so nobody turns it off mid-fight).
-- Combat tag: 15 s. Logging out while tagged kills the player (matches rule 4.2).
+Built in since VetoCore 0.4, so no PvPManager.
+
+- New players start with PvP **off** (`default-on: false`). `/pvp on` / `/pvp off`.
+- A hit only counts if **both** players have PvP on. Covers melee, arrows, tridents, harmful potions, TNT, tamed wolves, and lava or fire placed within 4 blocks of a protected player.
+- Turning PvP off has a 5 minute cooldown (`toggle-cooldown-seconds: 300`). Turning it on is instant.
+- Combat tag: 15 s (`combat-tag-seconds`). While tagged: no `/pvp off`, no `/spawn /home /tpa /back /warp...` (`blocked-commands-in-combat`), and logging out kills you (rule 4.2). Kicks and server restarts don't count.
+- TAB placeholders: `%vetocore_pvp%` (ON / OFF / ⚔ 12s) and `%vetocore_combat%`.
 
 ## QuickShop-Hikari
 
@@ -72,10 +83,15 @@ Keys follow HaHaWTH/AuthMeReReloaded's config. Keep `white-list=true` in `server
 
 Defaults are good. Set alerts to go to staff only. Keep the default punishment (setbacks, no auto-ban) for the first 2 weeks and watch for false positives on ViaVersion players before turning on auto-ban.
 
-## AntiVPN / AltDetector
+## Anti-VPN and alt alerts (VetoCore, `config.yml` → `guard`)
 
-- AntiVPN: block VPN and proxy joins. Use a free API key. Add friends who need a VPN to the whitelist.
-- AltDetector: alert staff when an account shares an IP with a banned player. Don't auto-ban: siblings on the same Wi-Fi are real.
+Built in since VetoCore 0.4, so no AntiVPN or AltDetector.
+
+- VPN/proxy joins are blocked using proxycheck.io. Works with no key (100 new IPs a day); a free key from proxycheck.io gives 1,000. Put it in `guard.vpn.proxycheck-key`. If the API is down, players get in (fail open). Home Wi-Fi and Tailscale IPs are never checked.
+- Friends who need a VPN: add their name to `guard.vpn.bypass`.
+- Staff with `vetocore.alerts` get a chat alert (and Discord #staff-log) when an account shares an IP with others, marked **BANNED ALT?** if one is banned. Never auto-bans: siblings share Wi-Fi. `/alts Name` lists them.
+- IPs are stored only as salted hashes in `guard.db`, kept 180 days (`keep-days`).
+- "Banned" means the vanilla ban list (what EssentialsX `/ban` uses). AdvancedBan keeps its own list, so its bans don't show as BANNED in alerts.
 
 ## CoreProtect
 

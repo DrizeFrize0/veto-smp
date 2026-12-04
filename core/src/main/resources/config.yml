@@ -48,3 +48,46 @@ punish:
     tempban: 'tempban %player% %duration% %reason%'
     ban: 'ban %player% %reason%'
     unban: 'unban %player%'
+
+pvp:
+  # Built-in PvP toggle and combat tag. Set false if you'd rather use PvPManager.
+  enabled: true
+  # New players start with PvP off. They turn it on with /pvp on.
+  default-on: false
+  # How long after changing it you must wait before turning PvP OFF again (seconds).
+  toggle-cooldown-seconds: 300
+  # Hitting or getting hit puts both players "in combat" for this long (seconds).
+  # In combat: no /pvp off, none of the commands below, and logging out kills you.
+  combat-tag-seconds: 15
+  blocked-commands-in-combat:
+    - spawn
+    - home
+    - homes
+    - tpa
+    - tpahere
+    - tpaccept
+    - tpyes
+    - back
+    - warp
+    - rtp
+    - wild
+
+guard:
+  # Random secret for hashing IPs, so guard.db never holds a real IP. Made on first start.
+  salt: ''
+  # Logins older than this are forgotten (days).
+  keep-days: 180
+  # Tell staff (permission vetocore.alerts) when an account shares an IP with others. Never auto-bans.
+  alt-alerts: true
+  vpn:
+    # Block players who join through a VPN or proxy (checked with proxycheck.io).
+    block: true
+    # Free key from proxycheck.io = 1,000 checks a day (100 without a key). Optional.
+    proxycheck-key: ''
+    # Names allowed to use a VPN anyway (a friend who needs one).
+    bypass: []
+    message: "VPNs and proxies aren't allowed on Veto SMP. Turn it off and rejoin, or ask in Discord."
+
+end:
+  # The End stays locked until staff run /endgate open at the event. Saved here automatically.
+  open: false

@@ -8,6 +8,15 @@ import io.github.drizefrize0.vetocore.command.VetoCommand;
 import io.github.drizefrize0.vetocore.founder.FounderListener;
 import io.github.drizefrize0.vetocore.founder.FounderStore;
 import io.github.drizefrize0.vetocore.founder.FounderWindow;
+import io.github.drizefrize0.vetocore.endgate.EndGate;
+import io.github.drizefrize0.vetocore.guard.AltsCommand;
+import io.github.drizefrize0.vetocore.guard.GuardListener;
+import io.github.drizefrize0.vetocore.guard.GuardStore;
+import io.github.drizefrize0.vetocore.guard.VpnChecker;
+import io.github.drizefrize0.vetocore.pvp.PvpCommand;
+import io.github.drizefrize0.vetocore.pvp.PvpListener;
+import io.github.drizefrize0.vetocore.pvp.PvpRules;
+import io.github.drizefrize0.vetocore.pvp.PvpStore;
 import io.github.drizefrize0.vetocore.link.LinkCodes;
 import io.github.drizefrize0.vetocore.link.LinkService;
 import io.github.drizefrize0.vetocore.link.LinkStore;
@@ -38,6 +47,8 @@ public final class VetoCore extends JavaPlugin {
 
     private LinkStore linkStore;
     private FounderStore founderStore;
+    private PvpStore pvpStore;
+    private GuardStore guardStore;
     private ApiServer apiServer;
 
     @Override
@@ -50,6 +61,8 @@ public final class VetoCore extends JavaPlugin {
             getDataFolder().mkdirs();
             linkStore = new LinkStore(getDataFolder().toPath().resolve("links.db"));
             founderStore = new FounderStore(getDataFolder().toPath().resolve("founders.db"));
+            pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
+            guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
         } catch (SQLException e) {
             getLogger().log(Level.SEVERE, "Could not open the VetoCore database. Disabling VetoCore.", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -76,6 +89,13 @@ public final class VetoCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new FounderListener(this, founderStore, this::founderWindow,
                 () -> getConfig().getStringList("founder.commands"), Clock.systemUTC()), this);
 
+        enablePvp(config);
+        enableGuard(bot);
+        EndGate endGate = new EndGate(this, bot);
+        getServer().getPluginManager().registerEvents(endGate, this);
+        register("endgate", endGate);
+        Objects.requireNonNull(getCommand("endgate")).setTabCompleter(endGate);
+
         if (config.getBoolean("api.enabled", true)) {
             String host = config.getString("api.host", "127.0.0.1");
             int port = config.getInt("api.port", 8765);
@@ -98,7 +118,7 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore}) {
             if (store == null) {
                 continue;
             }
@@ -108,6 +128,55 @@ public final class VetoCore extends JavaPlugin {
                 getLogger().log(Level.WARNING, "Could not close a database cleanly", e);
             }
         }
+    }
+
+    /** /pvp toggle + combat tag. Turn the whole thing off with pvp.enabled: false (e.g. to use PvPManager). */
+    private void enablePvp(FileConfiguration config) {
+        if (!config.getBoolean("pvp.enabled", true)) {
+            getLogger().info("pvp.enabled is false: /pvp and combat tag are off.");
+            return;
+        }
+        PvpRules rules = new PvpRules(
+                config.getBoolean("pvp.default-on", false),
+                Duration.ofSeconds(Math.max(0, config.getInt("pvp.toggle-cooldown-seconds", 300))),
+                Duration.ofSeconds(Math.max(1, config.getInt("pvp.combat-tag-seconds", 15))));
+        Clock clock = Clock.systemUTC();
+        getServer().getPluginManager().registerEvents(new PvpListener(this, rules, pvpStore,
+                () -> getConfig().getStringList("pvp.blocked-commands-in-combat"), clock), this);
+        PvpCommand pvp = new PvpCommand(this, rules, pvpStore, clock);
+        register("pvp", pvp);
+        Objects.requireNonNull(getCommand("pvp")).setTabCompleter(pvp);
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            // Static call into a separate class, so servers without PlaceholderAPI never load it.
+            io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion());
+            getLogger().info("PlaceholderAPI found: %vetocore_pvp% and %vetocore_combat% are ready.");
+        }
+    }
+
+    /** Anti-VPN and alt alerts. */
+    private void enableGuard(BotNotifier bot) {
+        Clock clock = Clock.systemUTC();
+        int keepDays = getConfig().getInt("guard.keep-days", 180);
+        getServer().getScheduler().runTaskAsynchronously(this, () -> {
+            try {
+                int gone = guardStore.forgetBefore(clock.instant().minus(Duration.ofDays(Math.max(1, keepDays))));
+                if (gone > 0) {
+                    getLogger().info("Guard: forgot " + gone + " logins older than " + keepDays + " days.");
+                }
+            } catch (SQLException e) {
+                getLogger().log(Level.WARNING, "Guard cleanup failed", e);
+            }
+        });
+        VpnChecker vpn = new VpnChecker(getConfig().getString("guard.vpn.proxycheck-key", ""), clock);
+        getServer().getPluginManager().registerEvents(new GuardListener(this, guardStore, vpn, bot, () -> {
+            FileConfiguration c = getConfig();
+            return new GuardListener.Settings(
+                    c.getBoolean("guard.vpn.block", true),
+                    c.getStringList("guard.vpn.bypass"),
+                    c.getString("guard.vpn.message", "VPNs and proxies aren't allowed on Veto SMP. Turn it off and rejoin."),
+                    c.getBoolean("guard.alt-alerts", true));
+        }, clock), this);
+        register("alts", new AltsCommand(this, guardStore));
     }
 
     /** Reads the season from config every time, so a /reload or config edit shows up straight away. */
@@ -152,17 +221,30 @@ public final class VetoCore extends JavaPlugin {
 
     /** The bot and the plugin share one secret. Make a strong one on first start. */
     private String ensureApiToken(FileConfiguration config) {
-        String token = config.getString("api.token", "");
-        if (token != null && token.length() >= 32) {
-            return token;
+        boolean fresh = !hasSecret(config, "api.token");
+        String token = ensureSecret(config, "api.token");
+        if (fresh) {
+            getLogger().info("Generated a new api.token in config.yml. Put the same value in the bot's .env.");
+        }
+        return token;
+    }
+
+    private static boolean hasSecret(FileConfiguration config, String path) {
+        String value = config.getString(path, "");
+        return value != null && value.length() >= 32;
+    }
+
+    /** Returns the secret at this path, making and saving a strong random one if it's missing. */
+    private String ensureSecret(FileConfiguration config, String path) {
+        if (hasSecret(config, path)) {
+            return config.getString(path);
         }
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
-        token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        config.set("api.token", token);
+        String secret = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        config.set(path, secret);
         saveConfig();
-        getLogger().info("Generated a new api.token in config.yml. Put the same value in the bot's .env.");
-        return token;
+        return secret;
     }
 
     private void register(String name, CommandExecutor executor) {

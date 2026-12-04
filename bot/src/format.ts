@@ -29,6 +29,8 @@ function clip(text: string, max = MAX_DISCORD): string {
 /** Returns the line to post in the bridge channel, or null for events we don't show. */
 export function formatEvent(event: ServerEvent): string | null {
   if (event.type === "vote_start" || event.type === "vote_end") return formatVote(event);
+  if (event.type === "end_open") return "🐉 **The End is now open!** Find a stronghold, the dragon is waiting.";
+  if (event.type === "guard") return null; // staff-only, see formatGuard
   const name = escapeMarkdown(str(event.data.name));
   if (!name) return null;
   switch (event.type) {
@@ -45,6 +47,24 @@ export function formatEvent(event: ServerEvent): string | null {
       const message = str(event.data.message);
       return message ? clip(`💀 ${defuseMentions(escapeMarkdown(message))}`) : null;
     }
+    default:
+      return null;
+  }
+}
+
+/** VPN blocks and alt alerts from VetoCore, for the staff log. Never shown in public channels. */
+export function formatGuard(event: ServerEvent): string | null {
+  if (event.type !== "guard") return null;
+  const name = escapeMarkdown(str(event.data.name));
+  const detail = defuseMentions(escapeMarkdown(str(event.data.detail)));
+  if (!name) return null;
+  switch (str(event.data.kind)) {
+    case "vpn":
+      return `🛡️ **${name}** was blocked from joining: ${detail || "VPN/proxy"}.`;
+    case "banned_alt":
+      return clip(`⚠️ **${name}** shares an IP with a **banned** account: ${detail}. Check with \`/alts ${name}\`.`);
+    case "alt":
+      return clip(`👥 **${name}** shares an IP with: ${detail}.`);
     default:
       return null;
   }

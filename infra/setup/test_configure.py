@@ -1,0 +1,92 @@
+"""Tests for configure.py. Run: python3 -m unittest infra/setup/test_configure.py"""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import configure  # noqa: E402
+
+ESSENTIALS = """# EssentialsX config
+# Lots of comments here
+teleport-cooldown: 0 # seconds
+teleport-delay: 0
+sethome-multiple:
+  # groups
+  default: 1
+  vip: 2
+newbies:
+  announce-format: '&dWelcome {DISPLAYNAME}'
+  spawnpoint: none
+  kit: ''
+currency-symbol: '$'
+starting-balance: 0
+list:
+  - a: 1
+"""
+
+GP = """GriefPrevention:
+  Claims:
+    InitialBlocks: 100
+    Blocks Accrued Per Hour:
+      Default: 100
+    Max Accrued Claim Blocks:
+      Default: 80000
+    AbandonReturnRatio: 1.0
+"""
+
+
+class ConfigureTest(unittest.TestCase):
+    def test_sets_nested_values_and_keeps_comments(self):
+        result = configure.Result()
+        out = configure.apply(ESSENTIALS, configure.SETTINGS["plugins/Essentials/config.yml"], result, "ess")
+        self.assertIn("teleport-cooldown: 30 # seconds\n", out)
+        self.assertIn("  default: 3\n", out)
+        self.assertIn("  vip: 2\n", out)
+        self.assertIn("  spawnpoint: 'newbies'\n", out)
+        self.assertIn("  kit: 'starter'\n", out)
+        self.assertIn("starting-balance: 100\n", out)
+        self.assertIn("# Lots of comments here\n", out)
+        self.assertIn("currency-symbol: '$'\n", out)  # already right, untouched
+        self.assertNotIn("currency-symbol", " ".join(result.changed))
+        self.assertEqual(
+            sorted(m.split(": ")[1].split(" =")[0] for m in result.missing),
+            ["spawn-on-join", "tpa-accept-cancellation"],
+        )
+
+    def test_second_run_changes_nothing(self):
+        settings = configure.SETTINGS["plugins/Essentials/config.yml"]
+        once = configure.apply(ESSENTIALS, settings, configure.Result(), "ess")
+        again = configure.Result()
+        self.assertEqual(configure.apply(once, settings, again, "ess"), once)
+        self.assertEqual(again.changed, [])
+
+    def test_tries_alternative_paths(self):
+        result = configure.Result()
+        out = configure.apply(GP, configure.SETTINGS["plugins/GriefPreventionData/config.yml"], result, "gp")
+        self.assertIn("    InitialBlocks: 200\n", out)
+        self.assertIn("      Default: 20000\n", out)
+        self.assertIn("    AbandonReturnRatio: 1.0\n", out)
+
+    def test_adds_starter_kit_once(self):
+        kits = "kits:\n  tools:\n    delay: 10\n    items:\n      - '272 1'\n"
+        result = configure.Result()
+        out = configure.add_starter_kit(kits, result)
+        self.assertIn("  starter:\n    delay: -1\n", out)
+        self.assertIn("  tools:\n", out)
+        self.assertEqual(configure.add_starter_kit(out, configure.Result()), out)
+
+    def test_whole_folder_with_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = Path(tmp)
+            (server / "server.properties").write_text("motd=x\n")
+            (server / "bukkit.yml").write_text("settings:\n  allow-end: false\n  allow-nether: true\n")
+            self.assertEqual(configure.main([str(server), "--check"]), 0)
+            self.assertIn("allow-end: false", (server / "bukkit.yml").read_text())
+            self.assertEqual(configure.main([str(server)]), 0)
+            self.assertIn("allow-end: true", (server / "bukkit.yml").read_text())
+            self.assertIn("allow-end: false", (server / "bukkit.yml.veto-backup").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defuseMentions, discordToGame, escapeMarkdown, formatEvent } from "../src/format.js";
+import { defuseMentions, discordToGame, escapeMarkdown, formatEvent, formatGuard } from "../src/format.js";
 
 describe("formatEvent", () => {
   it("formats chat with escaped names", () => {
@@ -89,5 +89,26 @@ describe("Veto Vote events", () => {
 
   it("ignores a vote event without options", () => {
     expect(formatEvent({ type: "vote_start", data: {} })).toBeNull();
+  });
+});
+
+describe("guard and End events", () => {
+  it("keeps guard alerts out of public chat", () => {
+    expect(formatEvent({ type: "guard", data: { kind: "alt", name: "Bob", detail: "Alice" } })).toBeNull();
+  });
+
+  it("formats VPN blocks and alt alerts for staff", () => {
+    expect(formatGuard({ type: "guard", data: { kind: "vpn", name: "Bob", detail: "VPN" } })).toBe(
+      "🛡️ **Bob** was blocked from joining: VPN.",
+    );
+    expect(formatGuard({ type: "guard", data: { kind: "banned_alt", name: "Bob", detail: "Alice (banned)" } })).toContain(
+      "`/alts Bob`",
+    );
+    expect(formatGuard({ type: "guard", data: { kind: "alt", name: "a_b", detail: "@everyone" } })).not.toContain("@everyone");
+    expect(formatGuard({ type: "guard", data: { kind: "nope", name: "Bob" } })).toBeNull();
+  });
+
+  it("announces the End opening in the bridge", () => {
+    expect(formatEvent({ type: "end_open", data: { by: "Nulyx" } })).toContain("The End is now open");
   });
 });

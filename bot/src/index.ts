@@ -24,7 +24,7 @@ import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
-import { discordToGame, formatEvent, type ServerEvent } from "./format.js";
+import { discordToGame, formatEvent, formatGuard, type ServerEvent } from "./format.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
@@ -81,6 +81,17 @@ async function onServerEvent(event: ServerEvent) {
     case "vote_start":
       await onVoteStart(ctx, strings(d.options));
       break; // also announced in mc-chat below
+    case "guard": {
+      const line = formatGuard(event);
+      if (line) await postTo(ctx, "staffLog", line);
+      return; // never in public chat
+    }
+    case "end_open":
+      await postTo(ctx, "announcements", {
+        content: "@everyone 🐉 **The End is now open!** Get to a stronghold, the dragon is waiting.",
+        allowedMentions: { parse: ["everyone"] },
+      });
+      break; // also shown in mc-chat below
     case "vote_end":
       await onVoteEnd(ctx, strings(d.options), Array.isArray(d.tally) ? d.tally.map(Number) : [], String(d.winner ?? ""));
       break;
