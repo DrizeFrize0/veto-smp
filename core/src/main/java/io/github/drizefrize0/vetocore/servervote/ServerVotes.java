@@ -286,7 +286,7 @@ public final class ServerVotes implements Listener, CommandExecutor {
                             .clickEvent(ClickEvent.openUrl(site.url()))
                             .hoverEvent(HoverEvent.showText(Component.text("Click to open " + site.url())))));
         }
-        sender.sendMessage(Component.text("Each vote: " + rewardText(s) + ". Once a day per site.", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Each vote: " + VoteRules.rewardText(s.rewards()) + ". Once a day per site.", NamedTextColor.GRAY));
         if (sender instanceof Player player) {
             UUID uuid = player.getUniqueId();
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
@@ -301,21 +301,6 @@ public final class ServerVotes implements Listener, CommandExecutor {
             });
         }
         return true;
-    }
-
-    /** "money and claim blocks", from what the reward commands look like. Just for the /vote text. */
-    static String rewardText(Settings s) {
-        boolean money = false;
-        boolean blocks = false;
-        for (String r : s.rewards()) {
-            String lower = r.toLowerCase(java.util.Locale.ROOT);
-            money |= lower.contains("eco give");
-            blocks |= lower.contains("claimblocks");
-        }
-        if (money && blocks) {
-            return "money and claim blocks";
-        }
-        return money ? "money" : blocks ? "claim blocks" : "a reward";
     }
 
     private void topVoters(CommandSender sender, Settings s) {

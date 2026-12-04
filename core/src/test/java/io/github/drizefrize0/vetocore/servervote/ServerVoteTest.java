@@ -98,9 +98,9 @@ class ServerVoteTest {
 
     @Test
     void rewardTextMatchesTheCommands() {
-        ServerVotes.Settings both = new ServerVotes.Settings(true, Duration.ofHours(20), AMMAN,
-                List.of("essentials:eco give %player% 250", "griefprevention:adjustbonusclaimblocks %player% 100"),
-                true, List.of(), List.of());
-        assertEquals("money and claim blocks", ServerVotes.rewardText(both));
+        assertEquals("money and claim blocks", VoteRules.rewardText(
+                List.of("essentials:eco give %player% 250", "griefprevention:adjustbonusclaimblocks %player% 100")));
+        assertEquals("money", VoteRules.rewardText(List.of("essentials:eco give %player% 250")));
+        assertEquals("a reward", VoteRules.rewardText(List.of()));
     }
 }

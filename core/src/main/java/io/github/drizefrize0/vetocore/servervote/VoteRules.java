@@ -52,4 +52,19 @@ public final class VoteRules {
         }
         return template.replace("%player%", player).replace("%service%", cleanService(service));
     }
+
+    /** "money and claim blocks", from what the reward commands look like. Only for the /vote text. */
+    public static String rewardText(java.util.List<String> rewards) {
+        boolean money = false;
+        boolean blocks = false;
+        for (String r : rewards) {
+            String lower = r.toLowerCase(java.util.Locale.ROOT);
+            money |= lower.contains("eco give");
+            blocks |= lower.contains("claimblocks");
+        }
+        if (money && blocks) {
+            return "money and claim blocks";
+        }
+        return money ? "money" : blocks ? "claim blocks" : "a reward";
+    }
 }
