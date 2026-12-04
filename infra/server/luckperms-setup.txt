@@ -6,6 +6,7 @@ lp creategroup helper
 lp creategroup mod
 lp creategroup owner
 lp creategroup founder
+lp creategroup creator
 
 lp group helper parent add default
 lp group mod parent add helper
@@ -15,6 +16,8 @@ lp group default meta setprefix 10 "&#7EE2A8"
 # Founder: added automatically by VetoCore for players who join in the first 2 weeks.
 # Shows as a suffix so it stacks with staff prefixes.
 lp group founder meta setsuffix 10 " &#FFD54F[Founder]"
+# Creator: players who post Veto clips. Staff give it by hand: lp user NAME parent add creator
+lp group creator meta setprefix 15 "&#B388FF[Creator] &f"
 lp group helper meta setprefix 20 "&#4FC3F7[Helper] &f"
 lp group mod meta setprefix 30 "&#4FC3F7[Staff] &f"
 lp group owner meta setprefix 40 "&#FF5C7A[Owner] &f"
