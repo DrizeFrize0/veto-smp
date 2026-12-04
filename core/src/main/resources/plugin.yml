@@ -2,7 +2,7 @@ name: VetoCore
 version: '${version}'
 main: io.github.drizefrize0.vetocore.VetoCore
 api-version: '1.21'
-description: Veto SMP core features (Discord linking, bot API, seasons, Veto Vote, Founder tags)
+description: Veto SMP core features (Discord linking, bot API, seasons, Veto Vote, Founder tags, PvP toggle, anti-VPN/alts, End lock)
 author: DrizeFrize0
 website: https://github.com/DrizeFrize0/veto-smp
 
@@ -23,6 +23,18 @@ commands:
     description: The weekly Veto Vote. /veto to see it, /veto <number> to vote
     usage: /veto [number | start A | B | C | end]
     permission: vetocore.veto
+  pvp:
+    description: Turn your PvP on or off. Staff can set it for others
+    usage: /pvp [on|off] [player]
+    permission: vetocore.pvp
+  alts:
+    description: Show accounts that shared an IP with a player
+    usage: /alts <player>
+    permission: vetocore.alerts
+  endgate:
+    description: Open or lock the End for the opening event
+    usage: /endgate <open|close|status>
+    permission: vetocore.endgate
 
 permissions:
   vetocore.link:
@@ -36,4 +48,19 @@ permissions:
     default: true
   vetocore.veto.admin:
     description: Start and end the Veto Vote
+    default: op
+  vetocore.pvp:
+    description: Use /pvp on yourself
+    default: true
+  vetocore.pvp.admin:
+    description: Set other players' PvP with /pvp <on|off> <player>
+    default: op
+  vetocore.alerts:
+    description: See VPN and alt-account alerts, and use /alts
+    default: op
+  vetocore.endgate:
+    description: Open and lock the End
+    default: op
+  vetocore.endgate.bypass:
+    description: Use End portals while the End is locked (for setting up the event)
     default: op
