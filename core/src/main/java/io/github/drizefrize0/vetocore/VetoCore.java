@@ -62,8 +62,10 @@ public final class VetoCore extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        upgradeConfig(getConfig());
+        // Read the upgraded file back, so new defaults (like warn.escalation) apply on this start, not the next.
+        reloadConfig();
         FileConfiguration config = getConfig();
-        upgradeConfig(config);
         String token = ensureApiToken(config);
 
         try {

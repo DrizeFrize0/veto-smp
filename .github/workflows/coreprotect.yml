@@ -29,7 +29,7 @@ jobs:
           cache: maven
       - name: Build
         working-directory: coreprotect
-        run: mvn -B -q -DskipTests package
+        run: mvn -B -q -DskipTests -Dproject.branch=development package  # without a branch the jar refuses to load
       - name: Show what was built
         run: ls -la coreprotect/target/*.jar
       - name: Publish to the coreprotect-dev release
