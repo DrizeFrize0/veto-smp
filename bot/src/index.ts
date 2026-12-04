@@ -5,6 +5,7 @@ import { handleLink, handleLinkModal, handleOnline, handleUnlink, onGameUnlink, 
 import { registerCommands } from "./commands/register.js";
 import { ConfigError, loadConfig } from "./config.js";
 import type { Ctx } from "./context.js";
+import { alertEmbed, parseAntiCheat, punishEmbed } from "./features/anticheat.js";
 import { postTo } from "./context.js";
 import { startEventsServer } from "./events-server.js";
 import { handleReviewButton, onMessageForAutomod } from "./features/automod.js";
@@ -99,6 +100,14 @@ async function onServerEvent(event: ServerEvent) {
         content: role ? `<@&${role}> ${line}` : line,
         allowedMentions: { parse: [], roles: role ? [role] : [] },
       });
+      return;
+    }
+    case "anticheat_alert":
+    case "anticheat_punish": {
+      const data = parseAntiCheat(d);
+      if (!data) return;
+      const embed = event.type === "anticheat_punish" ? punishEmbed(data) : alertEmbed(data);
+      await postTo(ctx, "anticheat", { embeds: [embed] });
       return;
     }
     case "end_open":

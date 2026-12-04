@@ -8,6 +8,8 @@ import io.github.drizefrize0.vetocore.command.VetoCommand;
 import io.github.drizefrize0.vetocore.founder.FounderListener;
 import io.github.drizefrize0.vetocore.founder.FounderStore;
 import io.github.drizefrize0.vetocore.founder.FounderWindow;
+import io.github.drizefrize0.vetocore.anticheat.AlertThrottle;
+import io.github.drizefrize0.vetocore.anticheat.AntiCheatCommand;
 import io.github.drizefrize0.vetocore.endgate.EndGate;
 import io.github.drizefrize0.vetocore.events.EventAnnouncer;
 import io.github.drizefrize0.vetocore.events.EventSchedule;
@@ -99,6 +101,10 @@ public final class VetoCore extends JavaPlugin {
         enablePvp(config);
         enableGuard(bot);
         enableWarnings(bot);
+        register("vetoac", new AntiCheatCommand(bot,
+                new AlertThrottle(Duration.ofSeconds(Math.max(5, config.getInt("anticheat.alert-window-seconds", 60)))),
+                () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
+                Clock.systemUTC(), getLogger()));
         EventAnnouncer events = new EventAnnouncer(this, bot, this::eventSchedule,
                 () -> getConfig().getString("events.meet-at", "Meet at /warp events."), Clock.systemUTC());
         register("event", events);

@@ -79,9 +79,19 @@ Built in since VetoCore 0.4, so no PvPManager.
 - Friendly fire: off by default.
 - Min members to verify a clan: 3.
 
-## Grim
+## Vulcan anti-cheat (`plugins/Vulcan/config.yml`)
 
-Defaults are good. Set alerts to go to staff only. Keep the default punishment (setbacks, no auto-ban) for the first 2 weeks and watch for false positives on ViaVersion players before turning on auto-ban.
+Paid, jado owns it: download from your SpigotMC purchases and drop it in `plugins/`. Replaces Grim (never run two anti-cheats).
+
+`configure.py` wires it up:
+- `alerts.custom-commands` → `vetoac alert ...` so every alert reaches the bot.
+- every check's `punishment-commands` → `vetoac punish ...` (and `broadcast-punishment: false`, no public shaming).
+- Vulcan's own Discord webhook off: the bot posts nicer **Veto Shield** embeds in 🚨・anticheat (run `/setup` once to create the channel). Colour shows confidence (VL / max VL): sky blue low, gold medium, red high. Repeats within 60 s are folded into one message. High ping or low TPS gets a "could be lag" note.
+- Check thresholds (max-violations, buffers) stay at Vulcan's defaults. The dev tunes those against real cheats; guessing them makes detections worse, not better.
+
+Punishments: VetoCore `anticheat.punish` is **false at launch** (alert-only). Week 1: staff watch the alerts and note any check that flags clean players (ViaVersion players on old versions are the usual ones). For those checks set `punishable: false` in Vulcan's config. Then set `anticheat.punish: true` and Vulcan punishments become the rules' 30-day tempban (`anticheat.punish-command`).
+
+**VERIFY on first start:** run `/vulcan reload`, then `vetoac alert YourName Test A 1 10` in the console. An embed should appear in #anticheat. If Vulcan names the alert placeholders differently in your version, fix them in `alerts.custom-commands`.
 
 ## Anti-VPN and alt alerts (VetoCore, `config.yml` → `guard`)
 
@@ -104,6 +114,14 @@ Built in since VetoCore 0.4, so no AntiVPN or AltDetector.
 ## World setup (`/vetosetup world`)
 
 Run once after the spawn is placed (it uses the world spawn as the centre): sets the 20,000-wide border, the Nether border, `playersSleepingPercentage 50`, and Chunky's centre + radius. Then `/chunky start` overnight. The command list is `setup.world-commands` in VetoCore's config.
+
+## Weekly events (VetoCore `events`)
+
+Saturday 7 PM Amman, rotating through the 8 events in `docs/events.md`, starting with the treasure hunt on launch day. Reminders are automatic (Discord the day before + at the start with the Events Ping role, in game 1 h and 10 min before). Players: `/event`, `/event list`. Make `/warp events` with EssentialsX at the event area. Change the order or wording in `events.rotation`.
+
+## Backups (`infra/backup/backup.sh`)
+
+Nightly restic backup. VetoCore flushes the worlds and pauses autosave while it runs, then turns it back on even if the backup fails. Put `BACKUP_WEBHOOK=<Discord webhook URL>` in `~/.veto-backup.env` (make the webhook in a staff channel) to get a message if a backup fails.
 
 ## CoreProtect
 

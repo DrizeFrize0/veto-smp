@@ -51,7 +51,7 @@ export type ChannelKey =
   | "general" | "mcChat" | "suggestions" | "clans" | "trading" | "screenshots" | "botCommands"
   | "voiceHangout" | "voiceGaming"
   | "support"
-  | "staffChat" | "staffLog" | "modLog" | "serverLog" | "ticketLogs";
+  | "staffChat" | "staffLog" | "modLog" | "anticheat" | "serverLog" | "ticketLogs";
 
 export type CategoryKey = "verify" | "start" | "news" | "community" | "voice" | "support" | "tickets" | "staff";
 
@@ -128,6 +128,7 @@ export const LAYOUT: CategorySpec[] = [
       { key: "staffChat", name: "🛡・staff-chat", access: "staff" },
       { key: "staffLog", name: "📋・staff-log", access: "staff", topic: "Ticket transcripts and server alerts", aliases: ["staff-log"] },
       { key: "modLog", name: "🔨・mod-log", access: "staff", topic: "Automod, AI flags, warns, timeouts and bans" },
+      { key: "anticheat", name: "🚨・anticheat", access: "staff", topic: "Vulcan alerts and punishments from the server" },
       { key: "serverLog", name: "🧾・server-log", access: "staff", topic: "Deleted and edited messages, joins and leaves" },
       { key: "ticketLogs", name: "🗂・ticket-logs", access: "staff", topic: "Closed ticket transcripts and summaries" },
     ],

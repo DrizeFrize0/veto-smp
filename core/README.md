@@ -2,7 +2,7 @@
 
 The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 
-## What it does (v0.5)
+## What it does (v0.6)
 
 | Feature | How |
 | --- | --- |
@@ -18,6 +18,9 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Anti-VPN + alt alerts | Blocks VPN/proxy joins via proxycheck.io (fails open). Staff with `vetocore.alerts` see who shares an IP with whom (banned ones flagged) in chat and Discord #staff-log. `/alts Name`. IPs are stored only as salted hashes (`guard.db`). |
 | Warnings | `/warn Name reason`, `/warnings [Name]`, `/unwarn id`. Last 30 days count; 3 = 1 day tempban, 5 = 7 days (config `warn.escalation`). Offline players see it on next join. Posted to Discord #mod-log. Saved in `warns.db`. |
 | World setup | `/vetosetup world` runs `setup.world-commands` around the world spawn: border, Nether border, gamerules, Chunky area. |
+| Weekly events | Rotation in `events.rotation`, Saturdays 7 PM Amman. Discord #events the day before (Events Ping), in game 1 h and 10 min before, title + Discord ping at the start. `/event`, `/event list`. |
+| Anti-cheat bridge | Vulcan runs `vetoac alert/punish` (set up by `infra/setup/configure.py`). Alerts are throttled per player + check and sent to the bot's #anticheat. `anticheat.punish: false` = alert-only. |
+| Backup-safe saving | `POST /api/save {"mode":"pause"/"resume"}`: `backup.sh` flushes worlds and pauses autosave while restic runs. |
 | End lock | End portals do nothing until an admin runs `/endgate open` (title, sound, Discord @everyone). `/endgate close` locks it again. |
 
 ## Build
@@ -99,3 +102,5 @@ Types: `chat`, `join`, `quit`, `death` (data has `message`), `unlink`, `vote_sta
 | `endgate/EndGate.java` | End portal lock and `/endgate` |
 | `warn/*` | Warnings storage, escalation rules, `/warn /warnings /unwarn` |
 | `setup/*` | `/vetosetup world` and its template filler |
+| `events/*` | Weekly event calendar (tested) and reminders, `/event` |
+| `anticheat/*` | `/vetoac` bridge from Vulcan, alert throttle (tested) |

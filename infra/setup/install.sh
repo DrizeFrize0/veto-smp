@@ -19,7 +19,7 @@ DRY_RUN=0
 
 # Plugins downloaded automatically from Modrinth (slug on modrinth.com).
 MODRINTH_PLUGINS=(
-  luckperms vaultunlocked authmerereloaded viaversion viabackwards grimac coreprotect
+  luckperms vaultunlocked authmerereloaded viaversion viabackwards coreprotect
   simple-voice-chat multiverse-core chunky spark skinsrestorer quickshop-hikari worldedit
 )
 # EssentialsX has no 26.x build on Modrinth, so these come from its GitHub releases.
@@ -34,6 +34,7 @@ GITHUB_PLUGINS=(
 # Built into VetoCore instead: PvP toggle, anti-VPN, alt alerts (0.4), warnings (0.5; bans via EssentialsX).
 MANUAL_PLUGINS=(
   "SimpleClans                         spigotmc.org, search \"SimpleClans\""
+  "Vulcan (paid, you own it)           your SpigotMC purchases page. Anti-cheat: replaces Grim"
 )
 
 say()  { printf '\n\033[1;31m==>\033[0m \033[1m%s\033[0m\n' "$*"; }

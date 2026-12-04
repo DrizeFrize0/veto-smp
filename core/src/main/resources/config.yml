@@ -142,3 +142,13 @@ events:
       description: 'Hide anywhere in the spawn town. Last hider found wins.'
     - name: 'Market day'
       description: 'Set up a stall on market street, no shop fees for an hour. Best stall wins a free plot.'
+
+anticheat:
+  # Vulcan sends alerts and punishments here (configure.py sets that up in Vulcan's config).
+  # Discord gets at most one alert per player + check in this many seconds; repeats are counted.
+  alert-window-seconds: 60
+  # false = alert-only: Vulcan punishments are posted to Discord but nobody is banned. Use this for
+  # launch week to check for false flags (laggy players, old versions through ViaVersion), then set true.
+  punish: false
+  # What a Vulcan punishment does. %player%, %check%, %type%. Rules: cheating = ban, appeal in a ticket.
+  punish-command: 'essentials:tempban %player% 30d Cheating detected (%check% %type%). Appeal in a Discord ticket.'

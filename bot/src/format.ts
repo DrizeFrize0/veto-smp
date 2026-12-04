@@ -30,7 +30,7 @@ function clip(text: string, max = MAX_DISCORD): string {
 export function formatEvent(event: ServerEvent): string | null {
   if (event.type === "vote_start" || event.type === "vote_end") return formatVote(event);
   if (event.type === "end_open") return "🐉 **The End is now open!** Find a stronghold, the dragon is waiting.";
-  if (event.type === "guard" || event.type === "warn" || event.type === "event") return null; // staff-only, see formatGuard
+  if (["guard", "warn", "event", "anticheat_alert", "anticheat_punish"].includes(event.type)) return null; // staff-only, see formatGuard
   const name = escapeMarkdown(str(event.data.name));
   if (!name) return null;
   switch (event.type) {
