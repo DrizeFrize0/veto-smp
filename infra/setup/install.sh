@@ -19,7 +19,7 @@ DRY_RUN=0
 
 # Plugins downloaded automatically from Modrinth (slug on modrinth.com).
 MODRINTH_PLUGINS=(
-  luckperms vaultunlocked authmerereloaded viaversion viabackwards coreprotect
+  luckperms vaultunlocked authmerereloaded viaversion viabackwards
   simple-voice-chat multiverse-core chunky skinsrestorer quickshop-hikari worldedit
   griefprevention    # land claims (GitHub releases have no jar, Modrinth does)
   worldguard         # spawn protection (needs worldedit)
@@ -126,7 +126,7 @@ for slug in "${MODRINTH_PLUGINS[@]}"; do
   url="https://api.modrinth.com/v2/project/$slug/version?loaders=%5B%22paper%22%2C%22purpur%22%2C%22bukkit%22%2C%22spigot%22%5D&game_versions=%5B%22$MC_VERSION%22%5D"
   file_json="$(curl -fsS "$url" 2>/dev/null | jq -c '[.[] | select(.version_type=="release")][0].files | (map(select(.primary))[0] // .[0])' 2>/dev/null || true)"
   if [[ -z "$file_json" || "$file_json" == "null" ]]; then
-    # Some plugins (CoreProtect) work on new versions before they're tagged. Use the newest release then.
+    # Some plugins work on new versions before they're tagged. Use the newest release then.
     file_json="$(curl -fsS "${url%%&game_versions=*}" 2>/dev/null | jq -c '[.[] | select(.version_type=="release")][0].files | (map(select(.primary))[0] // .[0])' 2>/dev/null || true)"
     if [[ -z "$file_json" || "$file_json" == "null" ]]; then
       info "!! $slug: no release on Modrinth. Download it by hand."
@@ -196,6 +196,21 @@ for entry in "${GITHUB_PLUGINS[@]}"; do
   fi
   get_jar "$(jq -r .name <<<"$asset")" "$(jq -r .browser_download_url <<<"$asset")"
 done
+# CoreProtect: the official Modrinth build when it supports this Minecraft version, otherwise our
+# CI's unofficial build from CoreProtect's latest source (.github/workflows/coreprotect.yml).
+cp_json="$(curl -fsS "https://api.modrinth.com/v2/project/coreprotect/version?loaders=%5B%22paper%22%2C%22bukkit%22%5D&game_versions=%5B%22$MC_VERSION%22%5D" 2>/dev/null \
+  | jq -c '[.[] | select(.version_type=="release")][0].files | (map(select(.primary))[0] // .[0])' 2>/dev/null || true)"
+if [[ -n "$cp_json" && "$cp_json" != "null" ]]; then
+  rm -f "$SERVER_DIR"/plugins/CoreProtect-dev.jar
+  get_jar "$(jq -r .filename <<<"$cp_json")" "$(jq -r .url <<<"$cp_json")"
+else
+  info "?? CoreProtect has no official build for $MC_VERSION yet: using our unofficial dev build"
+  if (( ! DRY_RUN )); then
+    # Only one CoreProtect at a time, and always the newest dev build.
+    find "$SERVER_DIR/plugins" -maxdepth 1 -iname 'CoreProtect*.jar' -delete
+  fi
+  get_jar "CoreProtect-dev.jar" "https://github.com/DrizeFrize0/veto-smp/releases/download/coreprotect-dev/CoreProtect-dev.jar"
+fi
 # PlaceholderAPI lives on Hangar (PaperMC's plugin site).
 PAPI_VER="$(curl -fsS https://hangar.papermc.io/api/v1/projects/HelpChat/PlaceholderAPI/latestrelease 2>/dev/null || true)"
 if [[ "$PAPI_VER" =~ ^[0-9A-Za-z._-]+$ ]]; then
