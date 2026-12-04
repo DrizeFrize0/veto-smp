@@ -184,6 +184,20 @@ public final class VetoCore extends JavaPlugin {
         if (escalation != null && escalation.getKeys(false).isEmpty()) {
             config.set("warn.escalation", null);
         }
+        // 0.3-0.4 shipped AdvancedBan commands. Swap any that were never edited for the new defaults.
+        Map<String, String> oldDefaults = Map.of(
+                "warn", "warn %player% %reason%",
+                "kick", "kick %player% %reason%",
+                "tempban", "tempban %player% %duration% %reason%",
+                "ban", "ban %player% %reason%",
+                "unban", "unban %player%");
+        oldDefaults.forEach((action, old) -> {
+            String path = "punish.commands." + action;
+            if (old.equals(config.getString(path)) && config.getDefaults() != null) {
+                config.set(path, config.getDefaults().getString(path));
+                getLogger().info("Updated " + path + " to the new default: " + config.getString(path));
+            }
+        });
         config.options().copyDefaults(true);
         saveConfig();
     }
