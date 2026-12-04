@@ -63,6 +63,7 @@ public final class VetoCore extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         FileConfiguration config = getConfig();
+        upgradeConfig(config);
         String token = ensureApiToken(config);
 
         try {
@@ -170,6 +171,21 @@ public final class VetoCore extends JavaPlugin {
             io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion());
             getLogger().info("PlaceholderAPI found: %vetocore_pvp% and %vetocore_combat% are ready.");
         }
+    }
+
+    /**
+     * A config.yml from an older VetoCore keeps only the keys it had. Add every new key from the jar's
+     * config.yml, so updating the plugin turns new features on with their defaults. Bukkit's
+     * getConfigurationSection() also writes an empty section for a missing key, so an empty
+     * warn.escalation (written by 0.5 on an upgraded server) is treated as missing too.
+     */
+    private void upgradeConfig(FileConfiguration config) {
+        ConfigurationSection escalation = config.getConfigurationSection("warn.escalation");
+        if (escalation != null && escalation.getKeys(false).isEmpty()) {
+            config.set("warn.escalation", null);
+        }
+        config.options().copyDefaults(true);
+        saveConfig();
     }
 
     /** /warn, /warnings, /unwarn with automatic tempbans at set counts. */

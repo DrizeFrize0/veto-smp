@@ -53,7 +53,7 @@ Keys follow HaHaWTH/AuthMeReReloaded's config. Keep `white-list=true` in `server
 | Key | Value |
 | --- | --- |
 | `Claims.InitialBlocks` | `200` |
-| `Claims.BlocksAccruedPerHour` | `100` |
+| `Claims.Claim Blocks Accrued Per Hour.Default` (older: `Claims.BlocksAccruedPerHour`) | `100` |
 | `Claims.MaxAccruedBlocks` | `20000` |
 | `Claims.AbandonReturnRatio` | `1.0` |
 | `PvP.ProtectPlayersInLandClaims` | `true` |

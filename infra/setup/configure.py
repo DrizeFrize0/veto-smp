@@ -48,7 +48,7 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
     ],
     "plugins/GriefPreventionData/config.yml": [
         (["GriefPrevention.Claims.InitialBlocks"], 200),
-        (["GriefPrevention.Claims.BlocksAccruedPerHour", "GriefPrevention.Claims.Blocks Accrued Per Hour.Default"], 100),
+        (["GriefPrevention.Claims.BlocksAccruedPerHour", "GriefPrevention.Claims.Blocks Accrued Per Hour.Default", "GriefPrevention.Claims.Claim Blocks Accrued Per Hour.Default"], 100),
         (["GriefPrevention.Claims.MaxAccruedBlocks", "GriefPrevention.Claims.Max Accrued Claim Blocks.Default"], 20000),
         (["GriefPrevention.Claims.AbandonReturnRatio"], 1.0),
         (["GriefPrevention.PvP.ProtectPlayersInLandClaims.PlayerOwnedClaims"], True),

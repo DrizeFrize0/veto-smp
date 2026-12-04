@@ -20,14 +20,18 @@ DRY_RUN=0
 # Plugins downloaded automatically from Modrinth (slug on modrinth.com).
 MODRINTH_PLUGINS=(
   luckperms vaultunlocked authmerereloaded viaversion viabackwards coreprotect
-  simple-voice-chat multiverse-core chunky spark skinsrestorer quickshop-hikari worldedit
+  simple-voice-chat multiverse-core chunky skinsrestorer quickshop-hikari worldedit
+  griefprevention    # land claims (GitHub releases have no jar, Modrinth does)
+  worldguard         # spawn protection (needs worldedit)
+  fancynpcs          # spawn NPCs that send players to warps
+  decentholograms    # floating text at spawn
+  advanced-portals   # walk-through portals at spawn
 )
 # EssentialsX has no 26.x build on Modrinth, so these come from its GitHub releases.
 ESSENTIALS_MODULES=(EssentialsX EssentialsXChat EssentialsXSpawn)
 # Plugins from GitHub releases: "owner/repo  regex-for-the-jar-name". Newest release, no pre-releases.
 GITHUB_PLUGINS=(
-  "GriefPrevention/GriefPrevention     ^GriefPrevention\.jar$"
-  "NEZNAMY/TAB                         ^TAB.*\.jar$"
+  "NEZNAMY/TAB                         ^TAB\.v[0-9.]+\.jar$"
   "NuVotifier/NuVotifier               ^nuvotifier.*\.jar$"
 )
 # Plugins you download by hand (SpigotMC pages need a browser). Script lists them at the end.
@@ -55,7 +59,7 @@ say "1/8  System packages"
 if (( IS_PI )); then
   PKGS=(curl jq unzip tmux restic ca-certificates gnupg)
   # Older Raspberry Pi OS (Bookworm) has no Java 21 package; use Eclipse Temurin's apt repo then.
-  if apt-cache policy "$JAVA_PKG" 2>/dev/null | grep -q 'Candidate: [0-9]'; then
+  if dpkg -s "$JAVA_PKG" >/dev/null 2>&1 || apt-cache policy "$JAVA_PKG" 2>/dev/null | grep -q 'Candidate: [0-9]'; then
     PKGS+=("$JAVA_PKG")
   elif ! dpkg -s temurin-25-jre >/dev/null 2>&1; then
     info "No $JAVA_PKG in this OS, adding the Adoptium (Temurin) repo"
@@ -122,8 +126,13 @@ for slug in "${MODRINTH_PLUGINS[@]}"; do
   url="https://api.modrinth.com/v2/project/$slug/version?loaders=%5B%22paper%22%2C%22purpur%22%2C%22bukkit%22%2C%22spigot%22%5D&game_versions=%5B%22$MC_VERSION%22%5D"
   file_json="$(curl -fsS "$url" 2>/dev/null | jq -c '[.[] | select(.version_type=="release")][0].files | (map(select(.primary))[0] // .[0])' 2>/dev/null || true)"
   if [[ -z "$file_json" || "$file_json" == "null" ]]; then
-    info "!! $slug: no release for $MC_VERSION on Modrinth. Download it by hand."
-    continue
+    # Some plugins (CoreProtect) work on new versions before they're tagged. Use the newest release then.
+    file_json="$(curl -fsS "${url%%&game_versions=*}" 2>/dev/null | jq -c '[.[] | select(.version_type=="release")][0].files | (map(select(.primary))[0] // .[0])' 2>/dev/null || true)"
+    if [[ -z "$file_json" || "$file_json" == "null" ]]; then
+      info "!! $slug: no release on Modrinth. Download it by hand."
+      continue
+    fi
+    info "?? $slug: not tagged for $MC_VERSION yet, using its newest release. Check the log after starting."
   fi
   name="$(jq -r .filename <<<"$file_json")"
   if [[ -f "$SERVER_DIR/plugins/$name" ]]; then
@@ -143,8 +152,12 @@ for slug in "${MODRINTH_PLUGINS[@]}"; do
   info "ok $name"
 done
 
+# GitHub allows 60 API calls an hour without a token. Set GITHUB_TOKEN (any read-only token) if re-runs say "couldn't read".
+gh_api() {
+  if [[ -n "${GITHUB_TOKEN:-}" ]]; then curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" "$1"; else curl -fsS "$1"; fi
+}
 say "4/8  Plugins from GitHub (EssentialsX)"
-ESS_TAG="$(curl -fsS https://api.github.com/repos/EssentialsX/Essentials/releases/latest 2>/dev/null | jq -r .tag_name 2>/dev/null || true)"
+ESS_TAG="$(gh_api https://api.github.com/repos/EssentialsX/Essentials/releases/latest 2>/dev/null | jq -r .tag_name 2>/dev/null || true)"
 if [[ -z "$ESS_TAG" || "$ESS_TAG" == "null" ]]; then
   info "!! Couldn't read the latest EssentialsX release. Download EssentialsX, Chat and Spawn from https://github.com/EssentialsX/Essentials/releases"
 else
@@ -175,7 +188,7 @@ get_jar() {
 }
 for entry in "${GITHUB_PLUGINS[@]}"; do
   read -r gh_repo pattern <<<"$entry"
-  asset="$(curl -fsS "https://api.github.com/repos/$gh_repo/releases/latest" 2>/dev/null \
+  asset="$(gh_api "https://api.github.com/repos/$gh_repo/releases/latest" 2>/dev/null \
     | jq -c --arg re "$pattern" '[.assets[] | select(.name | test($re))][0]' 2>/dev/null || true)"
   if [[ -z "$asset" || "$asset" == "null" ]]; then
     info "!! $gh_repo: no matching jar in the latest release. Get it from https://github.com/$gh_repo/releases"
