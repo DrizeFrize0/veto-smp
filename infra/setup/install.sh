@@ -21,6 +21,7 @@ DRY_RUN=0
 MODRINTH_PLUGINS=(
   luckperms vaultunlocked authmerereloaded viaversion viabackwards
   simple-voice-chat multiverse-core chunky skinsrestorer quickshop-hikari worldedit
+  packetevents       # needed by Vulcan (anti-cheat)
   griefprevention    # land claims (GitHub releases have no jar, Modrinth does)
   worldguard         # spawn protection (needs worldedit)
   fancynpcs          # spawn NPCs that send players to warps
