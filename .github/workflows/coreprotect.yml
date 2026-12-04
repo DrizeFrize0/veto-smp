@@ -6,6 +6,8 @@ name: CoreProtect dev build
 # build for the server's version. Unofficial: switch back as soon as CoreProtect ships one.
 on:
   workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/coreprotect.yml"]   # build only, to check it still compiles
   schedule:
     - cron: "0 6 * * 1"
 
@@ -28,7 +30,10 @@ jobs:
       - name: Build
         working-directory: coreprotect
         run: mvn -B -q -DskipTests package
+      - name: Show what was built
+        run: ls -la coreprotect/target/*.jar
       - name: Publish to the coreprotect-dev release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
