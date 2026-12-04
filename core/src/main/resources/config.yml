@@ -174,3 +174,17 @@ votes:
   sites: []
   # Extra console commands for last month's top voter (run on the 1st). %player% = name. Empty = shout-out only.
   monthly-winner-commands: []
+
+invites:
+  # Bring a friend: the new player types /invitedby <friend> in their first hour. When they've played
+  # 2 hours, both get the rewards below. Invites from the same home network (shared IP) don't count.
+  enabled: true
+  claim-within-minutes: 60
+  required-minutes: 120
+  # Paid-out invites per inviter. Stops one player farming it with throwaway accounts. 0 = no limit.
+  max-per-inviter: 10
+  # Console commands. %player% = name. The inviter is paid next time they're online.
+  inviter-commands:
+    - 'essentials:eco give %player% 500'
+  invitee-commands:
+    - 'essentials:eco give %player% 250'

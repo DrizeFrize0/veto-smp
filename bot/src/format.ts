@@ -49,6 +49,10 @@ export function formatEvent(event: ServerEvent): string | null {
       const count = month > 1 ? ` (${month} this month)` : "";
       return `🗳 **${name}** voted for Veto on ${service}${count}. Type \`/vote\` in game for rewards!`;
     }
+    case "invite_reward": {
+      const inviter = escapeMarkdown(str(event.data.inviter));
+      return inviter ? `🤝 **${inviter}** brought **${name}** to Veto! Invite a friend: they type \`/invitedby <your name>\` in game.` : null;
+    }
     case "death": {
       const message = str(event.data.message);
       return message ? clip(`💀 ${defuseMentions(escapeMarkdown(message))}`) : null;

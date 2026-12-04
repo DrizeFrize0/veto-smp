@@ -143,6 +143,10 @@ NuVotifier receives votes from server lists; VetoCore pays them out. Each vote: 
 
 `/topvoters` shows this month's top 10. On the 1st of each month the bot posts last month's top 3 in #announcements.
 
+## Invite rewards (VetoCore `invites`)
+
+A new player types `/invitedby <friend>` in their first hour. After they've played 2 hours (Minecraft's own play-time stat), the new player gets $250 and the friend gets $500 (paid next time they're online). `/invites` lists who you brought. Same home network (shared IP, from the alt detector) doesn't count, and one player can earn at most 10 invite rewards. Both numbers are in config.
+
 ## Selling to the server (EssentialsX `/sell`)
 
 Prices are in `infra/server/worth.yml`; `configure.py` copies it in. Only farm, mob and fish items, logs and common ores sell, at low prices. Diamonds, emeralds and netherite never sell, so player shops matter. Check a price in game with `/worth hand`. If an item says it can't be sold, its name in the file is wrong (use the item id without underscores).

@@ -160,3 +160,11 @@ describe("server-list votes", () => {
     expect(formatVoteMonth({ type: "vote_month", data: { month: "2027-01", top: [] } })).toBeNull();
   });
 });
+
+describe("invite rewards", () => {
+  it("thanks the inviter in mc-chat", () => {
+    expect(formatEvent({ type: "invite_reward", data: { name: "Bee", inviter: "Alex_1" } }))
+      .toBe("🤝 **Alex\\_1** brought **Bee** to Veto! Invite a friend: they type `/invitedby <your name>` in game.");
+    expect(formatEvent({ type: "invite_reward", data: { name: "Bee" } })).toBeNull();
+  });
+});

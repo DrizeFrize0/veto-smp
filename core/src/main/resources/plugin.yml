@@ -64,12 +64,23 @@ commands:
     description: This month's top voters
     usage: /topvoters
     permission: vetocore.vote
+  invitedby:
+    description: Say which friend invited you (first hour only). You both get a reward after 2 hours of play
+    usage: /invitedby <name>
+    permission: vetocore.invite
+  invites:
+    description: See the friends you invited
+    usage: /invites
+    permission: vetocore.invite
   vetoac:
     description: Used by the anti-cheat (Vulcan) to send alerts and punishments to Discord. Console only
     usage: /vetoac <alert|punish> <player> <check> <type> [vl] [max-vl]
     permission: vetocore.anticheat
 
 permissions:
+  vetocore.invite:
+    description: Use /invitedby and /invites
+    default: true
   vetocore.vote:
     description: Use /vote and /topvoters
     default: true

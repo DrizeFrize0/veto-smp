@@ -40,6 +40,7 @@ lp group default permission set essentials.worth true
 lp group default permission set griefprevention.buysellclaimblocks true
 # /vote and /topvoters (VetoCore, on by default)
 lp group default permission set vetocore.vote true
+lp group default permission set vetocore.invite true
 lp group default permission set essentials.msg true
 lp group default permission set vetocore.pvp true
 lp group default permission set simpleclans.member.* true

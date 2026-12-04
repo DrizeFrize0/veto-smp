@@ -17,6 +17,8 @@ import io.github.drizefrize0.vetocore.guard.AltsCommand;
 import io.github.drizefrize0.vetocore.guard.GuardListener;
 import io.github.drizefrize0.vetocore.guard.GuardStore;
 import io.github.drizefrize0.vetocore.guard.VpnChecker;
+import io.github.drizefrize0.vetocore.invite.InviteStore;
+import io.github.drizefrize0.vetocore.invite.Invites;
 import io.github.drizefrize0.vetocore.pvp.PvpCommand;
 import io.github.drizefrize0.vetocore.pvp.PvpListener;
 import io.github.drizefrize0.vetocore.pvp.PvpRules;
@@ -60,6 +62,7 @@ public final class VetoCore extends JavaPlugin {
     private GuardStore guardStore;
     private WarnStore warnStore;
     private ServerVoteStore serverVoteStore;
+    private InviteStore inviteStore;
     private ApiServer apiServer;
 
     @Override
@@ -77,6 +80,7 @@ public final class VetoCore extends JavaPlugin {
             founderStore = new FounderStore(getDataFolder().toPath().resolve("founders.db"));
             warnStore = new WarnStore(getDataFolder().toPath().resolve("warns.db"));
             serverVoteStore = new ServerVoteStore(getDataFolder().toPath().resolve("votes.db"));
+            inviteStore = new InviteStore(getDataFolder().toPath().resolve("invites.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
             guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
         } catch (SQLException e) {
@@ -109,6 +113,7 @@ public final class VetoCore extends JavaPlugin {
         enableGuard(bot);
         enableWarnings(bot);
         enableServerVotes(bot);
+        enableInvites(bot);
         register("vetoac", new AntiCheatCommand(bot,
                 new AlertThrottle(Duration.ofSeconds(Math.max(5, config.getInt("anticheat.alert-window-seconds", 60)))),
                 () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
@@ -145,7 +150,7 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore}) {
             if (store == null) {
                 continue;
             }
@@ -239,6 +244,25 @@ public final class VetoCore extends JavaPlugin {
         register("vote", votes);
         register("topvoters", votes);
         votes.start();
+    }
+
+    /** /invitedby and /invites: bring a friend, both get a reward after the friend plays 2 hours. */
+    private void enableInvites(BotNotifier bot) {
+        Invites invites = new Invites(this, inviteStore, guardStore, bot, () -> {
+            FileConfiguration c = getConfig();
+            return new Invites.Settings(
+                    c.getBoolean("invites.enabled", true),
+                    Math.max(1, c.getInt("invites.claim-within-minutes", 60)),
+                    Math.max(1, c.getInt("invites.required-minutes", 120)),
+                    Math.max(0, c.getInt("invites.max-per-inviter", 10)),
+                    c.getStringList("invites.inviter-commands"),
+                    c.getStringList("invites.invitee-commands"));
+        }, Clock.systemUTC());
+        for (String name : List.of("invitedby", "invites")) {
+            register(name, invites);
+            Objects.requireNonNull(getCommand(name)).setTabCompleter(invites);
+        }
+        invites.start();
     }
 
     private ServerVotes.Settings serverVoteSettings() {
