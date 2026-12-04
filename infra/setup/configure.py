@@ -52,6 +52,9 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["GriefPrevention.Claims.MaxAccruedBlocks", "GriefPrevention.Claims.Max Accrued Claim Blocks.Default"], 20000),
         (["GriefPrevention.Claims.AbandonReturnRatio"], 1.0),
         (["GriefPrevention.PvP.ProtectPlayersInLandClaims.PlayerOwnedClaims"], True),
+        # Money sink: /buyclaimblocks costs $2 a block. Selling blocks back is off, so it can't be farmed.
+        (["GriefPrevention.Economy.ClaimBlocksPurchaseCost"], 2.0),
+        (["GriefPrevention.Economy.ClaimBlocksSellValue"], 0.0),
     ],
     "plugins/QuickShop-Hikari/config.yml": [
         (["shop.cost"], 50),
@@ -89,6 +92,9 @@ STARTER_KIT = """  starter:
       - bread 16
       - golden_shovel 1 name:&bClaim_Shovel lore:Right-click_two_corners_to_claim_land
 """
+
+# Essentials sell prices (/sell). The whole file is ours, so it's copied in, not edited.
+WORTH_FILE = Path(__file__).resolve().parent.parent / "server" / "worth.yml"
 
 # ----------------------------------------------------------------------------- yaml line editor
 KEY_LINE = re.compile(r"""^(?P<indent>\s*)(?P<key>"[^"]*"|'[^']*'|[^\s#'"-][^:#]*?)\s*:(?P<sep>\s*)(?P<rest>.*)$""")
@@ -226,6 +232,24 @@ def add_starter_kit(text: str, result: Result) -> str:
     return text
 
 
+def install_worth(server: Path, check: bool, result: Result) -> None:
+    """Puts Veto's sell prices in plugins/Essentials/worth.yml once Essentials has made its folder."""
+    folder = server / "plugins" / "Essentials"
+    if not folder.is_dir() or not WORTH_FILE.exists():
+        return
+    target = folder / "worth.yml"
+    wanted = WORTH_FILE.read_text(encoding="utf-8")
+    if target.exists() and target.read_text(encoding="utf-8") == wanted:
+        return
+    result.changed.append("plugins/Essentials/worth.yml: Veto sell prices")
+    if check:
+        return
+    backup = target.with_name("worth.yml.veto-backup")
+    if target.exists() and not backup.exists():
+        shutil.copy2(target, backup)
+    target.write_text(wanted, encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     check = "--check" in argv
@@ -255,6 +279,8 @@ def main(argv: list[str]) -> int:
             if not backup.exists():
                 shutil.copy2(file, backup)
             file.write_text(after, encoding="utf-8")
+
+    install_worth(server, check, result)
 
     print(("Would change:" if check else "Changed:") if result.changed else "Nothing to change.")
     for line in result.changed:

@@ -29,6 +29,8 @@ import io.github.drizefrize0.vetocore.link.LinkService;
 import io.github.drizefrize0.vetocore.link.LinkStore;
 import io.github.drizefrize0.vetocore.listener.BridgeListener;
 import io.github.drizefrize0.vetocore.season.SeasonInfo;
+import io.github.drizefrize0.vetocore.servervote.ServerVoteStore;
+import io.github.drizefrize0.vetocore.servervote.ServerVotes;
 import io.github.drizefrize0.vetocore.stats.StatsService;
 import io.github.drizefrize0.vetocore.vote.VoteManager;
 import java.security.SecureRandom;
@@ -57,6 +59,7 @@ public final class VetoCore extends JavaPlugin {
     private PvpStore pvpStore;
     private GuardStore guardStore;
     private WarnStore warnStore;
+    private ServerVoteStore serverVoteStore;
     private ApiServer apiServer;
 
     @Override
@@ -73,6 +76,7 @@ public final class VetoCore extends JavaPlugin {
             linkStore = new LinkStore(getDataFolder().toPath().resolve("links.db"));
             founderStore = new FounderStore(getDataFolder().toPath().resolve("founders.db"));
             warnStore = new WarnStore(getDataFolder().toPath().resolve("warns.db"));
+            serverVoteStore = new ServerVoteStore(getDataFolder().toPath().resolve("votes.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
             guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
         } catch (SQLException e) {
@@ -104,6 +108,7 @@ public final class VetoCore extends JavaPlugin {
         enablePvp(config);
         enableGuard(bot);
         enableWarnings(bot);
+        enableServerVotes(bot);
         register("vetoac", new AntiCheatCommand(bot,
                 new AlertThrottle(Duration.ofSeconds(Math.max(5, config.getInt("anticheat.alert-window-seconds", 60)))),
                 () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
@@ -140,7 +145,7 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore}) {
             if (store == null) {
                 continue;
             }
@@ -226,6 +231,40 @@ public final class VetoCore extends JavaPlugin {
             Objects.requireNonNull(getCommand(name)).setTabCompleter(warn);
         }
         getServer().getPluginManager().registerEvents(warn, this);
+    }
+
+    /** Server-list votes (NuVotifier): rewards, /vote links, /topvoters, monthly top voter. */
+    private void enableServerVotes(BotNotifier bot) {
+        ServerVotes votes = new ServerVotes(this, serverVoteStore, bot, this::serverVoteSettings, Clock.systemUTC());
+        register("vote", votes);
+        register("topvoters", votes);
+        votes.start();
+    }
+
+    private ServerVotes.Settings serverVoteSettings() {
+        FileConfiguration c = getConfig();
+        java.time.ZoneId zone;
+        try {
+            zone = java.time.ZoneId.of(c.getString("votes.zone", "Asia/Amman"));
+        } catch (java.time.DateTimeException e) {
+            zone = java.time.ZoneId.of("Asia/Amman");
+        }
+        List<ServerVotes.Site> sites = new java.util.ArrayList<>();
+        for (Map<?, ?> entry : c.getMapList("votes.sites")) {
+            Object name = entry.get("name");
+            Object url = entry.get("url");
+            if (name != null && url != null && url.toString().startsWith("https://")) {
+                sites.add(new ServerVotes.Site(name.toString(), url.toString()));
+            }
+        }
+        return new ServerVotes.Settings(
+                c.getBoolean("votes.enabled", true),
+                Duration.ofHours(Math.max(1, c.getInt("votes.cooldown-hours", 20))),
+                zone,
+                c.getStringList("votes.rewards"),
+                c.getBoolean("votes.broadcast", true),
+                sites,
+                c.getStringList("votes.monthly-winner-commands"));
     }
 
     private String lastEventError;

@@ -2,7 +2,7 @@ name: VetoCore
 version: '${version}'
 main: io.github.drizefrize0.vetocore.VetoCore
 api-version: '1.21'
-description: Veto SMP core features (Discord linking, bot API, seasons, Veto Vote, Founder tags, PvP toggle, anti-VPN/alts, End lock)
+description: Veto SMP core features (Discord linking, bot API, seasons, Veto Vote, Founder tags, PvP toggle, anti-VPN/alts, End lock, server-list vote rewards)
 author: DrizeFrize0
 website: https://github.com/DrizeFrize0/veto-smp
 softdepend: [PlaceholderAPI]
@@ -56,12 +56,23 @@ commands:
     description: See the next weekly event and when it starts
     usage: /event [list]
     permission: vetocore.event
+  vote:
+    description: Vote for Veto on server lists and get rewards
+    usage: /vote
+    permission: vetocore.vote
+  topvoters:
+    description: This month's top voters
+    usage: /topvoters
+    permission: vetocore.vote
   vetoac:
     description: Used by the anti-cheat (Vulcan) to send alerts and punishments to Discord. Console only
     usage: /vetoac <alert|punish> <player> <check> <type> [vl] [max-vl]
     permission: vetocore.anticheat
 
 permissions:
+  vetocore.vote:
+    description: Use /vote and /topvoters
+    default: true
   vetocore.link:
     description: Use /link and /unlink
     default: true

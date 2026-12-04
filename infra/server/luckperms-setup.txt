@@ -33,6 +33,13 @@ lp group default permission set essentials.kit true
 lp group default permission set essentials.kits.starter true
 lp group default permission set essentials.balance true
 lp group default permission set essentials.pay true
+# Selling farm and mob items to the server (prices: infra/server/worth.yml)
+lp group default permission set essentials.sell true
+lp group default permission set essentials.worth true
+# /buyclaimblocks ($2 a block, set by configure.py). VERIFY: GriefPrevention gives this to everyone by default
+lp group default permission set griefprevention.buysellclaimblocks true
+# /vote and /topvoters (VetoCore, on by default)
+lp group default permission set vetocore.vote true
 lp group default permission set essentials.msg true
 lp group default permission set vetocore.pvp true
 lp group default permission set simpleclans.member.* true

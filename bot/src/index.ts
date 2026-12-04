@@ -25,7 +25,7 @@ import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
-import { discordToGame, formatEvent, formatEventReminder, formatGuard, formatWarn, type ServerEvent } from "./format.js";
+import { discordToGame, formatEvent, formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
@@ -116,6 +116,11 @@ async function onServerEvent(event: ServerEvent) {
         allowedMentions: { parse: ["everyone"] },
       });
       break; // also shown in mc-chat below
+    case "vote_month": {
+      const line = formatVoteMonth(event);
+      if (line) await postTo(ctx, "announcements", { content: line, allowedMentions: { parse: [] } });
+      return;
+    }
     case "vote_end":
       await onVoteEnd(ctx, strings(d.options), Array.isArray(d.tally) ? d.tally.map(Number) : [], String(d.winner ?? ""));
       break;

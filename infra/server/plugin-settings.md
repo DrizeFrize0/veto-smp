@@ -131,9 +131,23 @@ Defaults. Keep 30 days of data (`/co purge t:30d` monthly) so the database doesn
 
 Open **UDP 24454** in both the Oracle security list and `iptables`/`ufw` on the VM. Without it, voice silently fails.
 
-## NuVotifier
+## NuVotifier and vote rewards (VetoCore `votes`)
 
-Open TCP 8192 only after you list on a server site that needs it. Put the public key on the site.
+NuVotifier receives votes from server lists; VetoCore pays them out. Each vote: **$250 + 100 claim blocks** (jado's pick, 4 Dec). A player who votes while offline gets it the next time they join. The same site re-sending a vote within 20 hours is ignored. Votes for a name that has never joined are dropped.
+
+1. List the server on a site (see `docs/listings-and-announcements.md`).
+2. Open TCP 8192 (Oracle security list + VM firewall).
+3. On the site's Votifier settings: your server IP, port 8192, and the public key from `plugins/Votifier/rsa/public.key` (paste it as one line).
+4. Put the site's **vote page** link in VetoCore `votes.sites` so `/vote` shows it, then `/reload confirm` or restart.
+5. Test: most sites have a "test vote" button. You should see the vote in chat and in Discord #mc-chat.
+
+`/topvoters` shows this month's top 10. On the 1st of each month the bot posts last month's top 3 in #announcements.
+
+## Selling to the server (EssentialsX `/sell`)
+
+Prices are in `infra/server/worth.yml`; `configure.py` copies it in. Only farm, mob and fish items, logs and common ores sell, at low prices. Diamonds, emeralds and netherite never sell, so player shops matter. Check a price in game with `/worth hand`. If an item says it can't be sold, its name in the file is wrong (use the item id without underscores).
+
+Money sink: GriefPrevention `/buyclaimblocks` at $2 a block. Selling claim blocks back is off.
 
 ## Scoreboard, tab list and chat format
 
