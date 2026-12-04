@@ -10,20 +10,49 @@
 # The Pi must be reachable from the VM (Tailscale is the easiest way; see README).
 #
 # Cron (runs at 05:00 server time, the quietest hour):
-#   0 5 * * * /home/ubuntu/vetosmp-infra/backup/backup.sh >> /home/ubuntu/backup.log 2>&1
+#   0 5 * * * $HOME/vetosmp-repo/infra/backup/backup.sh >> $HOME/backup.log 2>&1
+#
+# While it runs, VetoCore writes the worlds to disk and pauses autosave (through its local API),
+# so the backup never catches a half-written chunk. Saving turns back on even if the backup fails.
+# Optional: BACKUP_WEBHOOK=<Discord webhook URL> in ~/.veto-backup.env posts to Discord if it fails.
 set -euo pipefail
 
-SERVER_DIR=/home/ubuntu/vetosmp
-RCON_CMD=${RCON_CMD:-}            # optional: e.g. "mcrcon -p secret" to pause saving during the backup
+[[ -f "$HOME/.veto-backup.env" ]] && source "$HOME/.veto-backup.env"
+SERVER_DIR=${SERVER_DIR:-$HOME/vetosmp}
 export RESTIC_REPOSITORY=${RESTIC_REPOSITORY:-sftp:pi@vetopi:/srv/backups/vetosmp}
 export RESTIC_PASSWORD_FILE=${RESTIC_PASSWORD_FILE:-$HOME/.restic-pass}
+VETOCORE_CONFIG="$SERVER_DIR/plugins/VetoCore/config.yml"
+VETOCORE_URL=${VETOCORE_URL:-http://127.0.0.1:8765}
 
 say() { echo "[$(date '+%F %T')] $*"; }
 
-if [[ -n "$RCON_CMD" ]]; then
-  $RCON_CMD "save-off" "save-all flush" >/dev/null
-  trap '$RCON_CMD "save-on" >/dev/null' EXIT
-fi
+# Reads api.token from VetoCore's config (the line "  token: 'abc'" under api:).
+vetocore_token() {
+  [[ -f "$VETOCORE_CONFIG" ]] || return 0
+  awk '/^api:/{a=1;next} /^[^ #]/{a=0} a && /^[ ]+token:/{gsub(/[^A-Za-z0-9_-]/,"",$2); print $2; exit}' "$VETOCORE_CONFIG"
+}
+saving() { # pause | resume
+  [[ -n "$TOKEN" ]] || return 0
+  curl -fsS -m 130 -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+    -d "{\"mode\":\"$1\"}" "$VETOCORE_URL/api/save" >/dev/null \
+    && say "Saving: $1" || say "Couldn't $1 saving (server off?). Backing up anyway."
+}
+on_exit() {
+  local code=$?
+  saving resume
+  if (( code != 0 )); then
+    say "BACKUP FAILED (exit $code)"
+    if [[ -n "${BACKUP_WEBHOOK:-}" ]]; then
+      curl -fsS -m 15 -H "Content-Type: application/json" \
+        -d "{\"username\":\"Veto Backups\",\"embeds\":[{\"title\":\"Backup failed\",\"description\":\"Nightly backup on $(hostname) failed with exit code $code. Check ~/backup.log.\",\"color\":16735354}]}" \
+        "$BACKUP_WEBHOOK" >/dev/null || true
+    fi
+  fi
+}
+
+TOKEN="$(vetocore_token || true)"
+trap on_exit EXIT
+saving pause
 
 say "Backing up $SERVER_DIR"
 restic backup "$SERVER_DIR" \

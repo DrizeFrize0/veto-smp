@@ -42,7 +42,7 @@ Keep the server fun and fair. You're there to help players first and punish seco
 
 ## Cheating reports
 
-- Grim flags show in staff chat. One flag is not proof. Lag and old clients cause false flags.
+- Vulcan flags show in staff chat and in Discord 🚨・anticheat (red = high confidence). One flag is not proof. Lag and old clients cause false flags: the embed says when ping or TPS was bad.
 - Spectate in vanish (`/vanish`, then follow them) for at least 2 minutes before acting.
 - X-ray: `/co lookup u:Name a:-block b:diamond_ore,deepslate_diamond_ore t:3d` shows if they went straight for diamonds.
 

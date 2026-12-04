@@ -48,6 +48,8 @@ lp group helper permission set essentials.kick true
 lp group helper permission set vetocore.warn true
 lp group helper permission set coreprotect.inspect true
 lp group helper permission set coreprotect.lookup true
+# Vulcan alerts in chat (VERIFY the node with /vulcan help)
+lp group helper permission set vulcan.alerts true
 # VetoCore: VPN/alt alerts in chat and /alts
 lp group helper permission set vetocore.alerts true
 

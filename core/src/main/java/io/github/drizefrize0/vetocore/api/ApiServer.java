@@ -49,6 +49,7 @@ import org.bukkit.plugin.Plugin;
  * GET    /api/vote                        -> {"open":false} or {"open":true,"options","tally","votes"}
  * POST   /api/vote   {"discordId","option"} -> 200 {"option","previous"} | 404 not_linked | 409 no_vote
  * POST   /api/punish {"action","player","duration","reason","staff"} -> 200 {"command"} | 400 error code
+ * POST   /api/save   {"mode":"pause"|"resume"} -> 200 {"saving"}  (backup.sh: flush + pause saving, then resume)
  * </pre>
  */
 public final class ApiServer {
@@ -113,6 +114,7 @@ public final class ApiServer {
                 case "GET /api/vote" -> getVote(exchange);
                 case "POST /api/vote" -> castVote(exchange);
                 case "POST /api/punish" -> punish(exchange);
+                case "POST /api/save" -> save(exchange);
                 default -> send(exchange, 404, error("not_found"));
             }
         } catch (BadRequest e) {
@@ -307,6 +309,23 @@ public final class ApiServer {
             return;
         }
         send(exchange, 200, Map.of("command", command));
+    }
+
+    /** For backups: "pause" writes everything to disk and stops autosave, "resume" turns it back on. */
+    private void save(HttpExchange exchange) throws Exception {
+        String mode = string(readJson(exchange), "mode");
+        List<String> commands = switch (mode == null ? "" : mode) {
+            case "pause" -> List.of("save-all flush", "save-off");
+            case "resume" -> List.of("save-on");
+            default -> throw new BadRequest("invalid_mode");
+        };
+        // save-all flush runs on the main thread and returns once the worlds are on disk.
+        Bukkit.getScheduler().callSyncMethod(plugin, () -> {
+            commands.forEach(c -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c));
+            return null;
+        }).get(120, TimeUnit.SECONDS);
+        plugin.getLogger().info("Backup: saving " + ("pause".equals(mode) ? "paused" : "resumed"));
+        send(exchange, 200, Map.of("saving", !"pause".equals(mode)));
     }
 
     private void sendLink(HttpExchange exchange, Optional<LinkStore.Link> link) {

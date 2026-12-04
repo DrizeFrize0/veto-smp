@@ -114,3 +114,41 @@ setup:
     - 'chunky world %world%'
     - 'chunky center %x% %z%'
     - 'chunky radius 10000'
+
+events:
+  # One event a week. Reminders: Discord the day before, in game 1 hour and 10 minutes before,
+  # then a title for everyone + a Discord ping (Events Ping role) at the start.
+  enabled: true
+  day: SATURDAY
+  time: '19:00'
+  zone: 'Asia/Amman'
+  # Date of the first event (launch day). The rotation below starts here and repeats.
+  first: '2027-01-02'
+  meet-at: 'Meet at /warp events.'
+  rotation:
+    - name: 'Treasure hunt'
+      description: '5 chests hidden around spawn and the wilds. Clues drop in chat every 5 minutes.'
+    - name: 'Build battle'
+      description: '30 minutes to build a theme on a plot. Everyone votes on the best one.'
+    - name: 'PvP tournament'
+      description: '1v1 brackets in the arena with a kit provided. Winner gets the Champion tag for a week.'
+    - name: 'Boat race'
+      description: '3 laps on the ice track. Top 3 win cash.'
+    - name: 'Mob hunt'
+      description: '45 minutes, most mob kills wins.'
+    - name: 'Clan war'
+      description: 'Clans fight to hold the beacon in the arena. 15 minutes held wins.'
+    - name: 'Hide and seek'
+      description: 'Hide anywhere in the spawn town. Last hider found wins.'
+    - name: 'Market day'
+      description: 'Set up a stall on market street, no shop fees for an hour. Best stall wins a free plot.'
+
+anticheat:
+  # Vulcan sends alerts and punishments here (configure.py sets that up in Vulcan's config).
+  # Discord gets at most one alert per player + check in this many seconds; repeats are counted.
+  alert-window-seconds: 60
+  # false = alert-only: Vulcan punishments are posted to Discord but nobody is banned. Use this for
+  # launch week to check for false flags (laggy players, old versions through ViaVersion), then set true.
+  punish: false
+  # What a Vulcan punishment does. %player%, %check%, %type%. Rules: cheating = ban, appeal in a ticket.
+  punish-command: 'essentials:tempban %player% 30d Cheating detected (%check% %type%). Appeal in a Discord ticket.'

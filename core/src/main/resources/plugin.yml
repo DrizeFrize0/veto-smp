@@ -52,6 +52,14 @@ commands:
     description: Set the world border, Nether border, gamerules and pregen area around spawn
     usage: /vetosetup world
     permission: vetocore.setup
+  event:
+    description: See the next weekly event and when it starts
+    usage: /event [list]
+    permission: vetocore.event
+  vetoac:
+    description: Used by the anti-cheat (Vulcan) to send alerts and punishments to Discord. Console only
+    usage: /vetoac <alert|punish> <player> <check> <type> [vl] [max-vl]
+    permission: vetocore.anticheat
 
 permissions:
   vetocore.link:
@@ -89,4 +97,10 @@ permissions:
     default: true
   vetocore.setup:
     description: Run /vetosetup world
+    default: op
+  vetocore.event:
+    description: Use /event
+    default: true
+  vetocore.anticheat:
+    description: Run /vetoac (the console always can)
     default: op

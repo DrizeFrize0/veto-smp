@@ -48,7 +48,7 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
     ],
     "plugins/GriefPreventionData/config.yml": [
         (["GriefPrevention.Claims.InitialBlocks"], 200),
-        (["GriefPrevention.Claims.BlocksAccruedPerHour", "GriefPrevention.Claims.Blocks Accrued Per Hour.Default"], 100),
+        (["GriefPrevention.Claims.BlocksAccruedPerHour", "GriefPrevention.Claims.Blocks Accrued Per Hour.Default", "GriefPrevention.Claims.Claim Blocks Accrued Per Hour.Default"], 100),
         (["GriefPrevention.Claims.MaxAccruedBlocks", "GriefPrevention.Claims.Max Accrued Claim Blocks.Default"], 20000),
         (["GriefPrevention.Claims.AbandonReturnRatio"], 1.0),
         (["GriefPrevention.PvP.ProtectPlayersInLandClaims.PlayerOwnedClaims"], True),
@@ -64,6 +64,20 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["clan.min-size-to-set-rival"], 3),
     ],
 }
+
+# Vulcan (paid anti-cheat, dropped in by hand). Checks live in config.yml too. "*.key" = that key
+# everywhere in the file (every check). Alerts and punishments go through VetoCore (/vetoac) to the
+# Discord bot, which posts branded embeds in #anticheat. Vulcan's own webhook stays off.
+# Whether a punishment really bans is VetoCore's anticheat.punish (alert-only at launch).
+SETTINGS["plugins/Vulcan/config.yml"] = [
+    (["alerts.custom-commands"], ["vetoac alert %player% %check% %type% %vl% %max-vl%"]),
+    (["*.punishment-commands"], ["vetoac punish %player% %check% %type% %vl%"]),
+    (["*.broadcast-punishment"], False),
+    (["discord-webhook.alerts.enabled"], False),
+    (["discord-webhook.punishments.enabled"], False),
+    (["client-brand-alerts.enabled"], True),
+    (["violation-reset.enabled"], True),
+]
 
 # Essentials starter kit (kits.yml). Added only if there's no "starter" kit yet.
 STARTER_KIT = """  starter:
@@ -81,6 +95,8 @@ KEY_LINE = re.compile(r"""^(?P<indent>\s*)(?P<key>"[^"]*"|'[^']*'|[^\s#'"-][^:#]
 
 
 def format_value(value: object) -> str:
+    if isinstance(value, list):
+        return "[" + ", ".join(format_value(v) for v in value) + "]"
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
@@ -134,26 +150,58 @@ class Result:
 
 def apply(text: str, settings: list[tuple[list[str], object]], result: Result, label: str) -> str:
     lines = text.splitlines(keepends=True)
-    paths = key_paths(lines)
     for candidates, value in settings:
+        if candidates[0].startswith("*."):
+            key = candidates[0][2:]
+            hits = 0
+            # Bottom to top, so replacing a block list doesn't shift lines we haven't reached yet.
+            for path, number in sorted(key_paths(lines).items(), key=lambda kv: -kv[1]):
+                if path == key or path.endswith("." + key):
+                    hits += 1
+                    lines = set_value(lines, number, path, value, result, label)
+            if hits == 0:
+                result.missing.append(f"{label}: no '{key}' keys found")
+            continue
+        paths = key_paths(lines)
         path = next((p for p in candidates if p in paths), None)
         if path is None:
             result.missing.append(f"{label}: {candidates[0]} = {format_value(value)}")
             continue
-        number = paths[path]
-        line = lines[number]
-        newline = "\n" if line.endswith("\n") else ""
-        match = KEY_LINE.match(line.rstrip("\n"))
-        current, comment = split_comment(match["rest"])
-        if current == "" or current.startswith(("|", ">")):
-            result.missing.append(f"{label}: {path} is a section, not a value. Set it by hand.")
-            continue
-        wanted = format_value(value)
-        if normalise(current) == normalise(wanted):
-            continue
-        lines[number] = f"{match['indent']}{match['key']}:{match['sep'] or ' '}{wanted}{comment}{newline}"
-        result.changed.append(f"{label}: {path}: {current} -> {wanted}")
+        lines = set_value(lines, paths[path], path, value, result, label)
     return "".join(lines)
+
+
+def set_value(lines: list[str], number: int, path: str, value: object, result: Result, label: str) -> list[str]:
+    line = lines[number]
+    newline = "\n" if line.endswith("\n") else ""
+    match = KEY_LINE.match(line.rstrip("\n"))
+    current, comment = split_comment(match["rest"])
+    wanted = format_value(value)
+    end = number + 1
+    if current == "" and isinstance(value, list):
+        # A block list ("key:" then "- item" lines): swap the whole thing for a one-line list.
+        indent = len(match["indent"].expandtabs(2))
+        while end < len(lines):
+            nxt = lines[end]
+            stripped = nxt.strip()
+            if stripped == "" or (stripped.startswith("- ") or stripped == "-") and len(nxt) - len(nxt.lstrip()) >= indent:
+                end += 1
+                continue
+            break
+        while end > number + 1 and lines[end - 1].strip() == "":
+            end -= 1  # keep blank lines after the list
+        if end == number + 1:
+            result.missing.append(f"{label}: {path} is a section, not a list. Set it by hand.")
+            return lines
+        current = " | ".join(l.strip()[2:] for l in lines[number + 1:end])
+    elif current == "" or current.startswith(("|", ">")):
+        result.missing.append(f"{label}: {path} is a section, not a value. Set it by hand.")
+        return lines
+    if normalise(current) == normalise(wanted):
+        return lines
+    new = f"{match['indent']}{match['key']}:{match['sep'] or ' '}{wanted}{comment}{newline}"
+    result.changed.append(f"{label}: {path}: {current} -> {wanted}")
+    return lines[:number] + [new] + lines[end:]
 
 
 def normalise(value: str) -> str:

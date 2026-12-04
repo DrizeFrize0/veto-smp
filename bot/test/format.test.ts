@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defuseMentions, discordToGame, escapeMarkdown, formatEvent, formatGuard, formatWarn } from "../src/format.js";
+import { defuseMentions, discordToGame, escapeMarkdown, formatEvent, formatEventReminder, formatGuard, formatWarn } from "../src/format.js";
 
 describe("formatEvent", () => {
   it("formats chat with escaped names", () => {
@@ -122,5 +122,20 @@ describe("in-game warnings", () => {
     expect(line).toContain("(3 recent)");
     expect(line).toContain("`essentials:tempban Bob 1d x`");
     expect(line).not.toContain("@everyone");
+  });
+});
+
+describe("weekly event reminders", () => {
+  const base = { name: "Build battle", description: "Build a *castle*", meet: "Meet at /warp events.", start: 1_799_000_000_000 };
+  it("posts the day before with Discord timestamps", () => {
+    const line = formatEventReminder({ type: "event", data: { ...base, stage: "day" } })!;
+    expect(line).toContain("**Tomorrow: Build battle**");
+    expect(line).toContain("<t:1799000000:t>");
+    expect(line).toContain("Build a \\*castle\\*");
+  });
+  it("posts at the start, skips in-game-only stages and never shows in mc-chat", () => {
+    expect(formatEventReminder({ type: "event", data: { ...base, stage: "start" } })).toContain("starting now");
+    expect(formatEventReminder({ type: "event", data: { ...base, stage: "hour" } })).toBeNull();
+    expect(formatEvent({ type: "event", data: { ...base, stage: "start" } })).toBeNull();
   });
 });

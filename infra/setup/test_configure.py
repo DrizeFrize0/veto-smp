@@ -87,6 +87,43 @@ class ConfigureTest(unittest.TestCase):
             self.assertIn("allow-end: true", (server / "bukkit.yml").read_text())
             self.assertIn("allow-end: false", (server / "bukkit.yml.veto-backup").read_text())
 
+    def test_vulcan_routes_every_check_through_vetocore(self):
+        vulcan = """alerts:
+  format: '%prefix% x'
+  custom-commands: []
+checks:
+  combat:
+    aim:
+      a:
+        enabled: true
+        punishable: true
+        broadcast-punishment: true
+        max-violations: 3
+        punishment-commands:
+          - 'kick %player% &c[Vulcan] Unfair Advantage'
+          - 'ban %player% x'
+
+        buffer:
+          max: 3
+  movement:
+    speed:
+      a:
+        punishment-commands:
+        - 'ban %player% x'
+        broadcast-punishment: false
+"""
+        result = configure.Result()
+        out = configure.apply(vulcan, configure.SETTINGS["plugins/Vulcan/config.yml"], result, "vulcan")
+        self.assertIn("  custom-commands: ['vetoac alert %player% %check% %type% %vl% %max-vl%']\n", out)
+        self.assertEqual(out.count("punishment-commands: ['vetoac punish %player% %check% %type% %vl%']"), 2)
+        self.assertNotIn("Unfair Advantage", out)
+        self.assertIn("        broadcast-punishment: false\n", out)
+        self.assertIn("        max-violations: 3\n", out)
+        self.assertIn("\n\n        buffer:\n          max: 3\n", out)
+        once = configure.Result()
+        self.assertEqual(configure.apply(out, configure.SETTINGS["plugins/Vulcan/config.yml"], once, "vulcan"), out)
+        self.assertEqual(once.changed, [])
+
 
 if __name__ == "__main__":
     unittest.main()

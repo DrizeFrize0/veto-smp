@@ -1,0 +1,49 @@
+name: CoreProtect dev build
+
+# CoreProtect (Artistic License 2.0) has no release for our Minecraft version yet. This builds its
+# latest source every Monday (or by hand: Actions -> CoreProtect dev build -> Run workflow) and puts
+# the jar in the "coreprotect-dev" release. install.sh uses it only when Modrinth has no official
+# build for the server's version. Unofficial: switch back as soon as CoreProtect ships one.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/coreprotect.yml"]   # build only, to check it still compiles
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: PlayPro/CoreProtect
+          path: coreprotect
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25" # CoreProtect's source compiles against paper-api 26.3, which needs Java 25
+          cache: maven
+      - name: Build
+        working-directory: coreprotect
+        run: mvn -B -q -DskipTests package
+      - name: Show what was built
+        run: ls -la coreprotect/target/*.jar
+      - name: Publish to the coreprotect-dev release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jar="$(ls coreprotect/target/CoreProtect-*.jar | grep -v -e sources -e javadoc -e original | head -1)"
+          [ -n "$jar" ] || { echo "No jar built"; ls coreprotect/target; exit 1; }
+          commit="$(git -C coreprotect rev-parse --short HEAD)"
+          cp "$jar" CoreProtect-dev.jar
+          gh release view coreprotect-dev -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create coreprotect-dev \
+            -R "$GITHUB_REPOSITORY" --prerelease --title "CoreProtect (unofficial dev build)" \
+            --notes "Built from PlayPro/CoreProtect master by CI. Unofficial. Use the official release once it supports the server's Minecraft version."
+          gh release upload coreprotect-dev CoreProtect-dev.jar -R "$GITHUB_REPOSITORY" --clobber
+          gh release edit coreprotect-dev -R "$GITHUB_REPOSITORY" \
+            --notes "Built from PlayPro/CoreProtect master @ ${commit} on $(date -u +%F). Unofficial. Use the official release once it supports the server's Minecraft version."

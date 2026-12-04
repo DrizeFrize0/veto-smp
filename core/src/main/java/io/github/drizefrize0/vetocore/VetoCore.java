@@ -8,7 +8,11 @@ import io.github.drizefrize0.vetocore.command.VetoCommand;
 import io.github.drizefrize0.vetocore.founder.FounderListener;
 import io.github.drizefrize0.vetocore.founder.FounderStore;
 import io.github.drizefrize0.vetocore.founder.FounderWindow;
+import io.github.drizefrize0.vetocore.anticheat.AlertThrottle;
+import io.github.drizefrize0.vetocore.anticheat.AntiCheatCommand;
 import io.github.drizefrize0.vetocore.endgate.EndGate;
+import io.github.drizefrize0.vetocore.events.EventAnnouncer;
+import io.github.drizefrize0.vetocore.events.EventSchedule;
 import io.github.drizefrize0.vetocore.guard.AltsCommand;
 import io.github.drizefrize0.vetocore.guard.GuardListener;
 import io.github.drizefrize0.vetocore.guard.GuardStore;
@@ -59,6 +63,7 @@ public final class VetoCore extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         FileConfiguration config = getConfig();
+        upgradeConfig(config);
         String token = ensureApiToken(config);
 
         try {
@@ -97,6 +102,14 @@ public final class VetoCore extends JavaPlugin {
         enablePvp(config);
         enableGuard(bot);
         enableWarnings(bot);
+        register("vetoac", new AntiCheatCommand(bot,
+                new AlertThrottle(Duration.ofSeconds(Math.max(5, config.getInt("anticheat.alert-window-seconds", 60)))),
+                () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
+                Clock.systemUTC(), getLogger()));
+        EventAnnouncer events = new EventAnnouncer(this, bot, this::eventSchedule,
+                () -> getConfig().getString("events.meet-at", "Meet at /warp events."), Clock.systemUTC());
+        register("event", events);
+        Objects.requireNonNull(getCommand("event")).setTabCompleter(events);
         register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands")));
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
@@ -160,6 +173,35 @@ public final class VetoCore extends JavaPlugin {
         }
     }
 
+    /**
+     * A config.yml from an older VetoCore keeps only the keys it had. Add every new key from the jar's
+     * config.yml, so updating the plugin turns new features on with their defaults. Bukkit's
+     * getConfigurationSection() also writes an empty section for a missing key, so an empty
+     * warn.escalation (written by 0.5 on an upgraded server) is treated as missing too.
+     */
+    private void upgradeConfig(FileConfiguration config) {
+        ConfigurationSection escalation = config.getConfigurationSection("warn.escalation");
+        if (escalation != null && escalation.getKeys(false).isEmpty()) {
+            config.set("warn.escalation", null);
+        }
+        // 0.3-0.4 shipped AdvancedBan commands. Swap any that were never edited for the new defaults.
+        Map<String, String> oldDefaults = Map.of(
+                "warn", "warn %player% %reason%",
+                "kick", "kick %player% %reason%",
+                "tempban", "tempban %player% %duration% %reason%",
+                "ban", "ban %player% %reason%",
+                "unban", "unban %player%");
+        oldDefaults.forEach((action, old) -> {
+            String path = "punish.commands." + action;
+            if (old.equals(config.getString(path)) && config.getDefaults() != null) {
+                config.set(path, config.getDefaults().getString(path));
+                getLogger().info("Updated " + path + " to the new default: " + config.getString(path));
+            }
+        });
+        config.options().copyDefaults(true);
+        saveConfig();
+    }
+
     /** /warn, /warnings, /unwarn with automatic tempbans at set counts. */
     private void enableWarnings(BotNotifier bot) {
         WarnCommand warn = new WarnCommand(this, warnStore, bot, () -> {
@@ -182,6 +224,41 @@ public final class VetoCore extends JavaPlugin {
             Objects.requireNonNull(getCommand(name)).setTabCompleter(warn);
         }
         getServer().getPluginManager().registerEvents(warn, this);
+    }
+
+    private String lastEventError;
+
+    /** Builds the weekly event calendar from config, or null if events are off or the config is broken. */
+    private EventSchedule eventSchedule() {
+        FileConfiguration c = getConfig();
+        if (!c.getBoolean("events.enabled", true)) {
+            return null;
+        }
+        try {
+            List<EventSchedule.Event> rotation = new java.util.ArrayList<>();
+            for (Map<?, ?> entry : c.getMapList("events.rotation")) {
+                Object name = entry.get("name");
+                Object description = entry.get("description");
+                if (name != null) {
+                    rotation.add(new EventSchedule.Event(name.toString(), description == null ? "" : description.toString()));
+                }
+            }
+            EventSchedule schedule = new EventSchedule(
+                    java.time.DayOfWeek.valueOf(c.getString("events.day", "SATURDAY").toUpperCase(java.util.Locale.ROOT)),
+                    java.time.LocalTime.parse(c.getString("events.time", "19:00")),
+                    java.time.ZoneId.of(c.getString("events.zone", "Asia/Amman")),
+                    LocalDate.parse(c.getString("events.first", "2027-01-02")),
+                    rotation);
+            lastEventError = null;
+            return schedule;
+        } catch (RuntimeException e) {
+            String error = e.getMessage();
+            if (!java.util.Objects.equals(error, lastEventError)) {
+                lastEventError = error;
+                getLogger().warning("Weekly events are off: the events section in config.yml is broken (" + error + ")");
+            }
+            return null;
+        }
     }
 
     /** Anti-VPN and alt alerts. */

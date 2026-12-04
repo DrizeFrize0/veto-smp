@@ -5,6 +5,7 @@ import { handleLink, handleLinkModal, handleOnline, handleUnlink, onGameUnlink, 
 import { registerCommands } from "./commands/register.js";
 import { ConfigError, loadConfig } from "./config.js";
 import type { Ctx } from "./context.js";
+import { alertEmbed, parseAntiCheat, punishEmbed } from "./features/anticheat.js";
 import { postTo } from "./context.js";
 import { startEventsServer } from "./events-server.js";
 import { handleReviewButton, onMessageForAutomod } from "./features/automod.js";
@@ -24,7 +25,7 @@ import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
-import { discordToGame, formatEvent, formatGuard, formatWarn, type ServerEvent } from "./format.js";
+import { discordToGame, formatEvent, formatEventReminder, formatGuard, formatWarn, type ServerEvent } from "./format.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
@@ -89,6 +90,24 @@ async function onServerEvent(event: ServerEvent) {
     case "warn": {
       const line = formatWarn(event);
       if (line) await postTo(ctx, "modLog", line);
+      return;
+    }
+    case "event": {
+      const line = formatEventReminder(event);
+      if (!line) return;
+      const role = ctx.store.role("pingEvents");
+      await postTo(ctx, "events", {
+        content: role ? `<@&${role}> ${line}` : line,
+        allowedMentions: { parse: [], roles: role ? [role] : [] },
+      });
+      return;
+    }
+    case "anticheat_alert":
+    case "anticheat_punish": {
+      const data = parseAntiCheat(d);
+      if (!data) return;
+      const embed = event.type === "anticheat_punish" ? punishEmbed(data) : alertEmbed(data);
+      await postTo(ctx, "anticheat", { embeds: [embed] });
       return;
     }
     case "end_open":
