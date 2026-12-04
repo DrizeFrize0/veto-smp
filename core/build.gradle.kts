@@ -12,12 +12,15 @@ java {
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://repo.extendedclip.com/releases/")
 }
 
 val paperVersion: String by project
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
+    // Optional: %vetocore_...% placeholders for TAB. Only used when PlaceholderAPI is installed.
+    compileOnly("me.clip:placeholderapi:2.11.6")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")

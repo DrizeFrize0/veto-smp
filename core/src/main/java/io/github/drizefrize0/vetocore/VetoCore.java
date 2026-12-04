@@ -146,6 +146,11 @@ public final class VetoCore extends JavaPlugin {
         PvpCommand pvp = new PvpCommand(this, rules, pvpStore, clock);
         register("pvp", pvp);
         Objects.requireNonNull(getCommand("pvp")).setTabCompleter(pvp);
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            // Static call into a separate class, so servers without PlaceholderAPI never load it.
+            io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion());
+            getLogger().info("PlaceholderAPI found: %vetocore_pvp% and %vetocore_combat% are ready.");
+        }
     }
 
     /** Anti-VPN and alt alerts. */

@@ -7,9 +7,14 @@ on:
   pull_request:
     paths: ["core/**", ".github/workflows/core.yml"]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # only used on main, to update the vetocore-latest release
     defaults:
       run:
         working-directory: core
@@ -27,3 +32,15 @@ jobs:
         with:
           name: VetoCore
           path: core/build/libs/VetoCore-*.jar
+      # Every build on main replaces VetoCore.jar in the "vetocore-latest" release,
+      # so install.sh can download it without logging in to GitHub.
+      - name: Publish to the vetocore-latest release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/libs/VetoCore-*.jar build/VetoCore.jar
+          gh release view vetocore-latest >/dev/null 2>&1 || gh release create vetocore-latest \
+            --prerelease --target main --title "VetoCore (latest build)" \
+            --notes "Updated automatically by CI on every merge to main. install.sh downloads VetoCore.jar from here."
+          gh release upload vetocore-latest build/VetoCore.jar --clobber

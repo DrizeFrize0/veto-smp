@@ -5,6 +5,7 @@ api-version: '1.21'
 description: Veto SMP core features (Discord linking, bot API, seasons, Veto Vote, Founder tags, PvP toggle, anti-VPN/alts, End lock)
 author: DrizeFrize0
 website: https://github.com/DrizeFrize0/veto-smp
+softdepend: [PlaceholderAPI]
 
 commands:
   link:

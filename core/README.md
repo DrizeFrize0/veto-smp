@@ -2,7 +2,7 @@
 
 The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 
-## What it does (v0.3)
+## What it does (v0.4)
 
 | Feature | How |
 | --- | --- |
@@ -14,16 +14,19 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Veto Vote | Staff: `/veto start Double ore \| No phantoms \| Keep inventory`. Players: `/veto` shows clickable options, `/veto 2` votes (changeable). Staff: `/veto end` announces the winner. Votes survive restarts (`votes.yml`). Start and end are posted to Discord. |
 | Bot features | Stats, leaderboards, voting from Discord and punishments from Discord, all through the API below. |
 | Founder tag | Everyone who joins before `founder.until` (default 16 Jan 2027) gets the commands in `founder.commands` run once, which adds them to the LuckPerms `founder` group. Stored in `founders.db`, so it carries over every season. |
+| PvP toggle + combat tag | `/pvp on\|off`. New players start OFF; a hit only lands if both have PvP on (melee, arrows, potions, TNT, pets, lava/fire nearby). Turning it off has a 5 min cooldown. A hit tags both players for 15 s: no `/pvp off`, no `/home /spawn /tpa...`, and logging out kills you. Mods: `/pvp off Name`. Saved in `pvp.db`. PlaceholderAPI: `%vetocore_pvp%`, `%vetocore_combat%`. |
+| Anti-VPN + alt alerts | Blocks VPN/proxy joins via proxycheck.io (fails open). Staff with `vetocore.alerts` see who shares an IP with whom (banned ones flagged) in chat and Discord #staff-log. `/alts Name`. IPs are stored only as salted hashes (`guard.db`). |
+| End lock | End portals do nothing until an admin runs `/endgate open` (title, sound, Discord @everyone). `/endgate close` locks it again. |
 
 ## Build
 
 ```bash
 cd core
 ./gradlew build
-# jar: core/build/libs/VetoCore-0.3.0.jar
+# jar: core/build/libs/VetoCore-0.4.0.jar
 ```
 
-Every push also builds the jar on GitHub Actions (Actions tab, then the VetoCore run, then Artifacts).
+Every push also builds the jar on GitHub Actions. Merges to `main` publish it as `VetoCore.jar` in the [`vetocore-latest` release](https://github.com/DrizeFrize0/veto-smp/releases/tag/vetocore-latest), which `install.sh` downloads.
 
 ## Install
 
@@ -85,3 +88,10 @@ Types: `chat`, `join`, `quit`, `death` (data has `message`), `unlink`, `vote_sta
 | `command/*` | `/link`, `/unlink`, `/season`, `/veto` |
 | `vote/*` | Veto Vote logic and saving |
 | `founder/*` | Founder tag window, storage and join listener |
+| `pvp/PvpRules.java` | PvP toggle, cooldown and combat tag rules (pure logic, tested) |
+| `pvp/PvpListener.java` | Blocks hits, potions, lava; combat tag timer; combat-log death |
+| `pvp/PvpCommand.java`, `pvp/PvpStore.java`, `pvp/PvpPlaceholders.java` | `/pvp`, saving to `pvp.db`, TAB placeholders |
+| `guard/GuardStore.java` | Hashed IP history in `guard.db`, alt lookups |
+| `guard/VpnChecker.java` | proxycheck.io call, cache, private-IP skip |
+| `guard/GuardListener.java`, `guard/AltsCommand.java` | Join-time VPN block + alt alerts, `/alts` |
+| `endgate/EndGate.java` | End portal lock and `/endgate` |
