@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defuseMentions, discordToGame, escapeMarkdown, formatEvent, formatGuard } from "../src/format.js";
+import { defuseMentions, discordToGame, escapeMarkdown, formatEvent, formatGuard, formatWarn } from "../src/format.js";
 
 describe("formatEvent", () => {
   it("formats chat with escaped names", () => {
@@ -110,5 +110,17 @@ describe("guard and End events", () => {
 
   it("announces the End opening in the bridge", () => {
     expect(formatEvent({ type: "end_open", data: { by: "Nulyx" } })).toContain("The End is now open");
+  });
+});
+
+describe("in-game warnings", () => {
+  it("goes to mod-log with the auto action, never public chat", () => {
+    const event = { type: "warn", data: { name: "Bob", reason: "caps @everyone", staff: "Nulyx", count: 3, action: "essentials:tempban Bob 1d x" } };
+    expect(formatEvent(event)).toBeNull();
+    const line = formatWarn(event)!;
+    expect(line).toContain("**Nulyx** warned **Bob**");
+    expect(line).toContain("(3 recent)");
+    expect(line).toContain("`essentials:tempban Bob 1d x`");
+    expect(line).not.toContain("@everyone");
   });
 });

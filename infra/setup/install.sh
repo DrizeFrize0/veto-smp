@@ -31,10 +31,9 @@ GITHUB_PLUGINS=(
   "NuVotifier/NuVotifier               ^nuvotifier.*\.jar$"
 )
 # Plugins you download by hand (SpigotMC pages need a browser). Script lists them at the end.
-# PvP toggle, anti-VPN and alt alerts are built into VetoCore since 0.4, so PvPManager/AntiVPN/AltDetector are gone.
+# Built into VetoCore instead: PvP toggle, anti-VPN, alt alerts (0.4), warnings (0.5; bans via EssentialsX).
 MANUAL_PLUGINS=(
   "SimpleClans                         spigotmc.org, search \"SimpleClans\""
-  "AdvancedBan                         spigotmc.org, search \"AdvancedBan\""
 )
 
 say()  { printf '\n\033[1;31m==>\033[0m \033[1m%s\033[0m\n' "$*"; }

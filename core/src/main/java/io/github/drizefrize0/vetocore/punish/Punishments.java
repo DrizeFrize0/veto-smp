@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Turns a punishment from Discord into a console command for the ban plugin (AdvancedBan by default).
+ * Turns a punishment from Discord into a console command (VetoCore /warn and EssentialsX bans by default).
  * Everything is checked first so a Discord user can't sneak extra text into the command.
  * Pure logic, no Minecraft, so it's unit tested.
  */
@@ -15,7 +15,7 @@ public final class Punishments {
 
     /** Minecraft names: letters, numbers, underscore, 1-16 long. Cracked names follow the same rule here. */
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
-    /** AdvancedBan durations: 30m, 12h, 7d, 2w, 1mo. */
+    /** EssentialsX durations: 30m, 12h, 7d, 2w, 1mo. */
     private static final Pattern DURATION = Pattern.compile("[1-9]\\d{0,3}(s|m|h|d|w|mo)");
 
     private Punishments() {

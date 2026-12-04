@@ -2,7 +2,7 @@
 
 The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 
-## What it does (v0.4)
+## What it does (v0.5)
 
 | Feature | How |
 | --- | --- |
@@ -16,6 +16,8 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Founder tag | Everyone who joins before `founder.until` (default 16 Jan 2027) gets the commands in `founder.commands` run once, which adds them to the LuckPerms `founder` group. Stored in `founders.db`, so it carries over every season. |
 | PvP toggle + combat tag | `/pvp on\|off`. New players start OFF; a hit only lands if both have PvP on (melee, arrows, potions, TNT, pets, lava/fire nearby). Turning it off has a 5 min cooldown. A hit tags both players for 15 s: no `/pvp off`, no `/home /spawn /tpa...`, and logging out kills you. Mods: `/pvp off Name`. Saved in `pvp.db`. PlaceholderAPI: `%vetocore_pvp%`, `%vetocore_combat%`. |
 | Anti-VPN + alt alerts | Blocks VPN/proxy joins via proxycheck.io (fails open). Staff with `vetocore.alerts` see who shares an IP with whom (banned ones flagged) in chat and Discord #staff-log. `/alts Name`. IPs are stored only as salted hashes (`guard.db`). |
+| Warnings | `/warn Name reason`, `/warnings [Name]`, `/unwarn id`. Last 30 days count; 3 = 1 day tempban, 5 = 7 days (config `warn.escalation`). Offline players see it on next join. Posted to Discord #mod-log. Saved in `warns.db`. |
+| World setup | `/vetosetup world` runs `setup.world-commands` around the world spawn: border, Nether border, gamerules, Chunky area. |
 | End lock | End portals do nothing until an admin runs `/endgate open` (title, sound, Discord @everyone). `/endgate close` locks it again. |
 
 ## Build
@@ -55,7 +57,7 @@ Every request needs `Authorization: Bearer <api.token>`.
 
 Stats come from Minecraft's own `world/stats/<uuid>.json` files, read off the main thread. Minecraft saves them every few minutes, so they can lag a little. Playtime is in minutes, walked in km. Leaderboards are cached for 2 minutes.
 
-Punishments run the console commands in `punish.commands` (AdvancedBan syntax by default). Names must be `[A-Za-z0-9_]{1,16}`, durations like `30m 12h 7d 2w 1mo`, and the reason is stripped of control characters and cut to 180 characters, so nothing from Discord can add extra commands. Set an action to `''` to block it from Discord, or `punish.enabled: false` to block all of them.
+Punishments run the console commands in `punish.commands` (VetoCore `/warn` and EssentialsX `kick/tempban/ban/unban` by default). Names must be `[A-Za-z0-9_]{1,16}`, durations like `30m 12h 7d 2w 1mo`, and the reason is stripped of control characters and cut to 180 characters, so nothing from Discord can add extra commands. Set an action to `''` to block it from Discord, or `punish.enabled: false` to block all of them.
 
 A link looks like `{"uuid","name","discordId","linkedAt"}`.
 
@@ -95,3 +97,5 @@ Types: `chat`, `join`, `quit`, `death` (data has `message`), `unlink`, `vote_sta
 | `guard/VpnChecker.java` | proxycheck.io call, cache, private-IP skip |
 | `guard/GuardListener.java`, `guard/AltsCommand.java` | Join-time VPN block + alt alerts, `/alts` |
 | `endgate/EndGate.java` | End portal lock and `/endgate` |
+| `warn/*` | Warnings storage, escalation rules, `/warn /warnings /unwarn` |
+| `setup/*` | `/vetosetup world` and its template filler |

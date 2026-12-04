@@ -24,7 +24,7 @@ import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
-import { discordToGame, formatEvent, formatGuard, type ServerEvent } from "./format.js";
+import { discordToGame, formatEvent, formatGuard, formatWarn, type ServerEvent } from "./format.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
@@ -85,6 +85,11 @@ async function onServerEvent(event: ServerEvent) {
       const line = formatGuard(event);
       if (line) await postTo(ctx, "staffLog", line);
       return; // never in public chat
+    }
+    case "warn": {
+      const line = formatWarn(event);
+      if (line) await postTo(ctx, "modLog", line);
+      return;
     }
     case "end_open":
       await postTo(ctx, "announcements", {

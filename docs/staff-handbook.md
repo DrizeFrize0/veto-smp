@@ -31,12 +31,12 @@ Keep the server fun and fair. You're there to help players first and punish seco
 
 | Command | Use |
 | --- | --- |
-| `/warn Name reason` | First small offence |
-| `/tempmute Name 1h reason` | Chat problems |
+| `/warn Name reason` | First small offence. 3 warnings in 30 days = automatic 1 day ban, 5 = 7 days |
+| `/mute Name 1h reason` | Chat problems |
 | `/tempban Name 3d reason` | Griefing, PvP tricks |
 | `/ban Name reason` | Cheating second offence, doxxing |
-| `/ipban Name reason` | Alts and ban evasion |
-| `/history Name` | Check before you punish. Repeat offenders get the next step. |
+| `/banip Name` | Ban evasion you're sure about (check `/alts Name` first) |
+| `/warnings Name` | Check before you punish. Repeat offenders get the next step. `/unwarn <id>` removes a wrong one. |
 
 **Write a clear reason every time.** The player sees it, and so does whoever handles the appeal. "Griefing Steve's house at -200 64 300, rolled back" is good. "griefing" is not.
 

@@ -1,13 +1,12 @@
 # Plugins to download by hand
 
-The install script downloads almost everything: the Modrinth plugins, EssentialsX (Chat, Spawn), GriefPrevention, TAB and NuVotifier from GitHub releases, PlaceholderAPI from Hangar, and VetoCore from this repo's `vetocore-latest` release. PvPManager, AntiVPN and AltDetector aren't needed any more: VetoCore 0.4 does PvP toggle, VPN blocking and alt alerts itself. Only these two still need a manual download, because SpigotMC pages need a browser.
+The install script downloads almost everything: the Modrinth plugins, EssentialsX (Chat, Spawn), GriefPrevention, TAB and NuVotifier from GitHub releases, PlaceholderAPI from Hangar, and VetoCore from this repo's `vetocore-latest` release. PvPManager, AntiVPN, AltDetector and AdvancedBan aren't needed any more: VetoCore does PvP toggle, VPN blocking, alt alerts and warnings itself, and EssentialsX does bans. Only SimpleClans still needs a manual download, because SpigotMC pages need a browser.
 
 **Rule for every plugin:** pick the newest release that lists the Minecraft version the server runs (shown by `/version`). Avoid "dev", "beta" or "snapshot" builds. Download only from the official pages below, never from re-upload sites. They're the number one way servers get backdoored.
 
 | Plugin | Where | Which file | Free? |
 | --- | --- | --- | --- |
 | SimpleClans | spigotmc.org → search "SimpleClans" | Download button on the plugin page | Yes |
-| AdvancedBan | spigotmc.org → search "AdvancedBan" | Download button | Yes |
 
 ## How they get onto the server
 

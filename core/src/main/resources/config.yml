@@ -39,15 +39,16 @@ punish:
   # Lets staff warn, kick and ban from Discord (/warn, /tempban, /ban in the bot).
   # The bot checks the Staff role; this turns the whole thing off if false.
   enabled: true
-  # Console commands for your ban plugin. Defaults are AdvancedBan.
+  # Console commands run for each action. Defaults: VetoCore warnings + EssentialsX bans
+  # (the "plugin:" part makes sure the right plugin runs it, whatever else is installed).
   # %player% = Minecraft name, %duration% = like 7d, %reason% = reason + who did it.
   # Leave one empty ('') to block that action from Discord.
   commands:
-    warn: 'warn %player% %reason%'
-    kick: 'kick %player% %reason%'
-    tempban: 'tempban %player% %duration% %reason%'
-    ban: 'ban %player% %reason%'
-    unban: 'unban %player%'
+    warn: 'vetocore:warn %player% %reason%'
+    kick: 'essentials:kick %player% %reason%'
+    tempban: 'essentials:tempban %player% %duration% %reason%'
+    ban: 'essentials:ban %player% %reason%'
+    unban: 'essentials:unban %player%'
 
 pvp:
   # Built-in PvP toggle and combat tag. Set false if you'd rather use PvPManager.
@@ -91,3 +92,25 @@ guard:
 end:
   # The End stays locked until staff run /endgate open at the event. Saved here automatically.
   open: false
+
+warn:
+  # Only warnings from the last this-many days count towards the totals below.
+  count-days: 30
+  # Reaching exactly this many recent warnings runs the command. %player% = name, %count% = number.
+  escalation:
+    3: 'essentials:tempban %player% 1d Reached 3 warnings. Appeal in a Discord ticket.'
+    5: 'essentials:tempban %player% 7d Reached 5 warnings. Appeal in a Discord ticket.'
+
+setup:
+  # /vetosetup world runs these from the console. %x% %z% = world spawn, %nx% %nz% = same spot in the
+  # Nether, %world% = main world name. Border = 10,000 blocks each way from spawn (20,000 wide).
+  world-commands:
+    - 'worldborder center %x% %z%'
+    - 'worldborder set 20000'
+    - 'execute in minecraft:the_nether run worldborder center %nx% %nz%'
+    - 'execute in minecraft:the_nether run worldborder set 2500'
+    - 'gamerule playersSleepingPercentage 50'
+    - 'gamerule spawnRadius 0'
+    - 'chunky world %world%'
+    - 'chunky center %x% %z%'
+    - 'chunky radius 10000'
