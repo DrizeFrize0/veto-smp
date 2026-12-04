@@ -17,6 +17,9 @@ import io.github.drizefrize0.vetocore.pvp.PvpCommand;
 import io.github.drizefrize0.vetocore.pvp.PvpListener;
 import io.github.drizefrize0.vetocore.pvp.PvpRules;
 import io.github.drizefrize0.vetocore.pvp.PvpStore;
+import io.github.drizefrize0.vetocore.setup.WorldSetupCommand;
+import io.github.drizefrize0.vetocore.warn.WarnCommand;
+import io.github.drizefrize0.vetocore.warn.WarnStore;
 import io.github.drizefrize0.vetocore.link.LinkCodes;
 import io.github.drizefrize0.vetocore.link.LinkService;
 import io.github.drizefrize0.vetocore.link.LinkStore;
@@ -49,6 +52,7 @@ public final class VetoCore extends JavaPlugin {
     private FounderStore founderStore;
     private PvpStore pvpStore;
     private GuardStore guardStore;
+    private WarnStore warnStore;
     private ApiServer apiServer;
 
     @Override
@@ -61,6 +65,7 @@ public final class VetoCore extends JavaPlugin {
             getDataFolder().mkdirs();
             linkStore = new LinkStore(getDataFolder().toPath().resolve("links.db"));
             founderStore = new FounderStore(getDataFolder().toPath().resolve("founders.db"));
+            warnStore = new WarnStore(getDataFolder().toPath().resolve("warns.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
             guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
         } catch (SQLException e) {
@@ -91,6 +96,8 @@ public final class VetoCore extends JavaPlugin {
 
         enablePvp(config);
         enableGuard(bot);
+        enableWarnings(bot);
+        register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands")));
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
         register("endgate", endGate);
@@ -118,7 +125,7 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore}) {
             if (store == null) {
                 continue;
             }
@@ -151,6 +158,30 @@ public final class VetoCore extends JavaPlugin {
             io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion());
             getLogger().info("PlaceholderAPI found: %vetocore_pvp% and %vetocore_combat% are ready.");
         }
+    }
+
+    /** /warn, /warnings, /unwarn with automatic tempbans at set counts. */
+    private void enableWarnings(BotNotifier bot) {
+        WarnCommand warn = new WarnCommand(this, warnStore, bot, () -> {
+            FileConfiguration c = getConfig();
+            Map<Integer, String> steps = new HashMap<>();
+            ConfigurationSection section = c.getConfigurationSection("warn.escalation");
+            if (section != null) {
+                for (String key : section.getKeys(false)) {
+                    try {
+                        steps.put(Integer.parseInt(key), section.getString(key, ""));
+                    } catch (NumberFormatException e) {
+                        getLogger().warning("warn.escalation keys must be numbers, skipped: " + key);
+                    }
+                }
+            }
+            return new WarnCommand.Settings(Math.max(1, c.getInt("warn.count-days", 30)), steps);
+        }, Clock.systemUTC());
+        for (String name : List.of("warn", "warnings", "unwarn")) {
+            register(name, warn);
+            Objects.requireNonNull(getCommand(name)).setTabCompleter(warn);
+        }
+        getServer().getPluginManager().registerEvents(warn, this);
     }
 
     /** Anti-VPN and alt alerts. */

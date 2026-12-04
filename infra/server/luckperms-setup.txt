@@ -40,18 +40,23 @@ lp group default permission set simpleclans.leader.* true
 lp group default permission set vetocore.link true
 lp group default permission set vetocore.season true
 lp group default permission set vetocore.veto true
+lp group default permission set vetocore.warnings true
 
-# Helper: mute, warn, check history, CoreProtect lookups
-lp group helper permission set ab.mute.temp true   # VERIFY
-lp group helper permission set ab.warn.use true    # VERIFY
-lp group helper permission set ab.history true     # VERIFY
+# Helper: mute, kick, warn (VetoCore), CoreProtect lookups
+lp group helper permission set essentials.mute true
+lp group helper permission set essentials.kick true
+lp group helper permission set vetocore.warn true
 lp group helper permission set coreprotect.inspect true
 lp group helper permission set coreprotect.lookup true
 # VetoCore: VPN/alt alerts in chat and /alts
 lp group helper permission set vetocore.alerts true
 
 # Mod: bans and rollbacks
-lp group mod permission set ab.* true   # VERIFY
+lp group mod permission set essentials.ban true
+lp group mod permission set essentials.ban.offline true
+lp group mod permission set essentials.tempban true
+lp group mod permission set essentials.tempban.offline true
+lp group mod permission set essentials.unban true
 lp group mod permission set coreprotect.* true
 lp group mod permission set essentials.vanish true
 lp group mod permission set essentials.invsee true

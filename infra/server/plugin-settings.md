@@ -91,7 +91,19 @@ Built in since VetoCore 0.4, so no AntiVPN or AltDetector.
 - Friends who need a VPN: add their name to `guard.vpn.bypass`.
 - Staff with `vetocore.alerts` get a chat alert (and Discord #staff-log) when an account shares an IP with others, marked **BANNED ALT?** if one is banned. Never auto-bans: siblings share Wi-Fi. `/alts Name` lists them.
 - IPs are stored only as salted hashes in `guard.db`, kept 180 days (`keep-days`).
-- "Banned" means the vanilla ban list (what EssentialsX `/ban` uses). AdvancedBan keeps its own list, so its bans don't show as BANNED in alerts.
+- "Banned" means the vanilla ban list, which EssentialsX `/ban` and `/tempban` use, so every ban we make shows up.
+
+## Warnings and bans (VetoCore + EssentialsX, no AdvancedBan)
+
+- `/warn Name reason` (helpers+). Saved in VetoCore's `warns.db`. The player sees it now, or on next join if offline.
+- `/warnings` shows your own; staff `/warnings Name` shows ids, `/unwarn <id>` removes one.
+- Only the last 30 days count (`warn.count-days`). 3 warnings = 1 day tempban, 5 = 7 days (`warn.escalation`).
+- Mute, kick, tempban, ban, unban: EssentialsX (`/mute Name 1h reason`, `/tempban Name 7d reason`, `/ban Name reason`).
+- Discord `/mc` punishments run the same commands (`punish.commands` in VetoCore's config).
+
+## World setup (`/vetosetup world`)
+
+Run once after the spawn is placed (it uses the world spawn as the centre): sets the 20,000-wide border, the Nether border, `playersSleepingPercentage 50`, and Chunky's centre + radius. Then `/chunky start` overnight. The command list is `setup.world-commands` in VetoCore's config.
 
 ## CoreProtect
 

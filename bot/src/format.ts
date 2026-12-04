@@ -30,7 +30,7 @@ function clip(text: string, max = MAX_DISCORD): string {
 export function formatEvent(event: ServerEvent): string | null {
   if (event.type === "vote_start" || event.type === "vote_end") return formatVote(event);
   if (event.type === "end_open") return "🐉 **The End is now open!** Find a stronghold, the dragon is waiting.";
-  if (event.type === "guard") return null; // staff-only, see formatGuard
+  if (event.type === "guard" || event.type === "warn") return null; // staff-only, see formatGuard
   const name = escapeMarkdown(str(event.data.name));
   if (!name) return null;
   switch (event.type) {
@@ -50,6 +50,19 @@ export function formatEvent(event: ServerEvent): string | null {
     default:
       return null;
   }
+}
+
+/** In-game /warn, for #mod-log. */
+export function formatWarn(event: ServerEvent): string | null {
+  if (event.type !== "warn") return null;
+  const name = escapeMarkdown(str(event.data.name));
+  if (!name) return null;
+  const reason = defuseMentions(escapeMarkdown(str(event.data.reason))) || "No reason";
+  const staff = escapeMarkdown(str(event.data.staff)) || "Staff";
+  const count = Number(event.data.count) || 1;
+  const action = str(event.data.action);
+  const extra = action ? `\n↳ Auto: \`${action.replace(/`/g, "'")}\`` : "";
+  return clip(`⚠️ **${staff}** warned **${name}** in game (${count} recent): ${reason}${extra}`);
 }
 
 /** VPN blocks and alt alerts from VetoCore, for the staff log. Never shown in public channels. */

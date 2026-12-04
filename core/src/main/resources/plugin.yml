@@ -36,6 +36,22 @@ commands:
     description: Open or lock the End for the opening event
     usage: /endgate <open|close|status>
     permission: vetocore.endgate
+  warn:
+    description: Warn a player. Enough warnings give an automatic tempban
+    usage: /warn <player> <reason>
+    permission: vetocore.warn
+  warnings:
+    description: See your warnings (staff can see anyone's)
+    usage: /warnings [player]
+    permission: vetocore.warnings
+  unwarn:
+    description: Remove a warning by its id
+    usage: /unwarn <id>
+    permission: vetocore.warn
+  vetosetup:
+    description: Set the world border, Nether border, gamerules and pregen area around spawn
+    usage: /vetosetup world
+    permission: vetocore.setup
 
 permissions:
   vetocore.link:
@@ -64,4 +80,13 @@ permissions:
     default: op
   vetocore.endgate.bypass:
     description: Use End portals while the End is locked (for setting up the event)
+    default: op
+  vetocore.warn:
+    description: Use /warn, /unwarn and see anyone's /warnings
+    default: op
+  vetocore.warnings:
+    description: See your own warnings
+    default: true
+  vetocore.setup:
+    description: Run /vetosetup world
     default: op
