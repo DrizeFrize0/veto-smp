@@ -148,6 +148,71 @@ events:
     - name: 'Market day'
       description: 'Set up a stall on market street, no shop fees for an hour. Best stall wins a free plot.'
 
+veto-vote:
+  # The weekly Veto Vote runs by itself (jado's pick, 5 Dec): it opens on open-day at open-time with
+  # 'options' picks from the pool, and closes close-after-minutes after the Saturday event starts, so
+  # the result drops right after the event. Times use events.zone. Staff can still /veto start and end.
+  auto: true
+  open-day: SUNDAY
+  open-time: '12:00'
+  close-after-minutes: 90
+  options: 3
+  pool:
+    - 'Double ore drops'
+    - 'No phantoms'
+    - 'Double XP'
+    - 'Keep inventory'
+    - 'Faster crops'
+    - 'Half-price shop fees'
+    - 'PvP arena weekend'
+    - 'Double mob drops'
+    - 'Free /tpa (no cooldown)'
+
+extra-homes:
+  # /buyhome: one more home than your rank gives. Costs base-price, then double each time
+  # ($5k, $10k, $20k, $40k, $80k). Resets each season (wipe.sh archives homes.db).
+  enabled: true
+  base-price: 5000
+  max-extra: 5
+  # Homes each rank gives (must match sethome-multiple in EssentialsX, see configure.py HOME_TIERS).
+  # 'default' is everyone; the others count if the player has essentials.sethome.multiple.<name>.
+  rank-homes:
+    default: 3
+    explorer: 5
+    veteran: 6
+    legend: 8
+
+cosmetics:
+  # /cosmetics: a money sink that isn't pay-to-win. Kept across season wipes.
+  # Trails: any particle that needs no extra data. Colours and tags show through LuckPerms
+  # (configure.py sets LuckPerms meta-formatting so they stack with the rank prefix).
+  # Hats are drawn by the resource pack (vetosmp:hat_<id>, resourcepack/items.py).
+  enabled: true
+  trails:
+    snowflakes: {name: 'Snowflakes', particle: SNOWFLAKE, price: 10000}
+    sparks: {name: 'Sparks', particle: ELECTRIC_SPARK, price: 10000}
+    cherry: {name: 'Cherry petals', particle: CHERRY_LEAVES, price: 12000}
+    soul_fire: {name: 'Soul fire', particle: SOUL_FIRE_FLAME, price: 15000}
+    hearts: {name: 'Hearts', particle: HEART, price: 15000}
+    end_rod: {name: 'Starlight', particle: END_ROD, price: 20000}
+  colours:
+    ice: {name: 'Ice', hex: '#BFE9FF', price: 5000}
+    sky: {name: 'Sky', hex: '#4FC3F7', price: 5000}
+    mint: {name: 'Mint', hex: '#7EE2A8', price: 5000}
+    rose: {name: 'Rose', hex: '#FF8FAB', price: 5000}
+    lavender: {name: 'Lavender', hex: '#B388FF', price: 5000}
+    gold: {name: 'Gold', hex: '#FFD54F', price: 10000}
+  tags:
+    frosty: {name: 'Frosty', text: '❄ Frosty', hex: '#BFE9FF', price: 7500}
+    nomad: {name: 'Nomad', text: 'Nomad', hex: '#80DEEA', price: 7500}
+    grinder: {name: 'Grinder', text: 'Grinder', hex: '#FFB300', price: 7500}
+    night_owl: {name: 'Night Owl', text: '☾ Night Owl', hex: '#B388FF', price: 7500}
+    rich: {name: 'Rich', text: '★ Rich', hex: '#FFD54F', price: 50000}
+  hats:
+    top_hat: {name: 'Top Hat', price: 12000}
+    beanie: {name: 'Ice Beanie', price: 8000}
+    crown: {name: 'Frost Crown', price: 25000}
+
 anticheat:
   # Vulcan sends alerts and punishments here (configure.py sets that up in Vulcan's config).
   # Discord gets at most one alert per player + check in this many seconds; repeats are counted.

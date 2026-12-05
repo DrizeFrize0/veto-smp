@@ -21,6 +21,9 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Weekly events | Rotation in `events.rotation`, Saturdays 7 PM Amman. Discord #events the day before (Events Ping), in game 1 h and 10 min before, title + Discord ping at the start. `/event`, `/event list`. |
 | Anti-cheat bridge | Vulcan runs `vetoac alert/punish` (set up by `infra/setup/configure.py`). Alerts are throttled per player + check and sent to the bot's #anticheat. `anticheat.punish: false` = alert-only. |
 | Backup-safe saving | `POST /api/save {"mode":"pause"/"resume"}`: `backup.sh` flushes worlds and pauses autosave while restic runs. |
+| Veto Vote timer | `veto-vote`: opens by itself Sunday 12 PM with 3 picks from `veto-vote.pool`, closes 90 min after the Saturday event starts (result as a title + Discord). `/veto start` and `/veto end` still work. |
+| Extra homes | `/buyhome`: one more home than your rank gives, $5k then double each time, up to 5 (`extra-homes`). Gives `essentials.sethome.multiple.vh<total>` (tiers added by configure.py). Season-only (`homes.db`). |
+| Cosmetics | `/cosmetics`: trails, name colours, chat tags (LuckPerms meta at priority 200) and hats (pack items worn on the head). Click twice to buy. Kept across seasons (`cosmetics.db`). |
 | End lock | End portals do nothing until an admin runs `/endgate open` (title, sound, Discord @everyone). `/endgate close` locks it again. |
 
 ## Build

@@ -79,6 +79,8 @@ lp group srmod meta setprefix 70 " &#1565C0"
 lp group dev meta setprefix 80 " &#26C6DA"
 lp group admin meta setprefix 90 " &#FF7043"
 lp group owner meta setprefix 100 " &#FF5C7A"
+# /cosmetics name colours and chat tags are the player's own prefix/suffix at priority 200. configure.py
+# sets meta-formatting so they stack with these (rank prefix, then own colour; own tag, then Founder).
 # Founder shows as a suffix so it stacks with any prefix.
 lp group founder meta setsuffix 10 " "
 

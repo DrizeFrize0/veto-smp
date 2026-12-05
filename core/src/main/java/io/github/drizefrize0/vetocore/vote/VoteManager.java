@@ -3,6 +3,7 @@ package io.github.drizefrize0.vetocore.vote;
 import io.github.drizefrize0.vetocore.bot.BotNotifier;
 import java.io.File;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,8 @@ public final class VoteManager {
     private final BotNotifier bot;
     private final File file;
     private VetoVote current;
+    private Instant opened;
+    private Instant lastAutoOpen;
 
     public VoteManager(Plugin plugin, BotNotifier bot) {
         this.plugin = plugin;
@@ -33,19 +36,38 @@ public final class VoteManager {
     }
 
     public synchronized VetoVote start(List<String> options) {
+        return start(options, false);
+    }
+
+    /** Opens a vote. {@code auto} marks it as the weekly automatic one, so it isn't opened twice. */
+    public synchronized VetoVote start(List<String> options, boolean auto) {
         if (current != null) {
             throw new IllegalStateException("A vote is already open. End it with /veto end first.");
         }
         current = new VetoVote(options);
+        opened = Instant.now();
+        if (auto) {
+            lastAutoOpen = opened;
+        }
         save();
         bot.send("vote_start", Map.of("options", current.options()));
         return current;
+    }
+
+    /** When the open vote started, or null if none is open. */
+    public synchronized Instant opened() {
+        return current == null ? null : opened;
+    }
+
+    public synchronized Instant lastAutoOpen() {
+        return lastAutoOpen;
     }
 
     /** Closes the vote and returns it with the final counts, or empty if none was open. */
     public synchronized Optional<VetoVote> end() {
         VetoVote ended = current;
         current = null;
+        opened = null;
         save();
         if (ended != null) {
             Map<String, Object> data = new LinkedHashMap<>();
@@ -73,6 +95,8 @@ public final class VoteManager {
             return;
         }
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        long auto = yaml.getLong("last-auto-open", 0);
+        lastAutoOpen = auto > 0 ? Instant.ofEpochMilli(auto) : null;
         List<String> options = yaml.getStringList("options");
         if (options.isEmpty()) {
             return;
@@ -86,6 +110,8 @@ public final class VoteManager {
         }
         try {
             current = VetoVote.restore(options, saved);
+            long at = yaml.getLong("opened", 0);
+            opened = at > 0 ? Instant.ofEpochMilli(at) : Instant.now(); // older files had no open time
         } catch (IllegalArgumentException e) {
             plugin.getLogger().warning("votes.yml is broken, ignoring it: " + e.getMessage());
         }
@@ -93,7 +119,11 @@ public final class VoteManager {
 
     private void save() {
         YamlConfiguration yaml = new YamlConfiguration();
+        if (lastAutoOpen != null) {
+            yaml.set("last-auto-open", lastAutoOpen.toEpochMilli());
+        }
         if (current != null) {
+            yaml.set("opened", opened.toEpochMilli());
             yaml.set("options", current.options());
             current.export().forEach((uuid, choice) -> yaml.set("votes." + uuid, choice));
         }

@@ -151,6 +151,41 @@ checks:
         self.assertEqual(configure.apply(out, configure.SETTINGS["plugins/Vulcan/config.yml"], once, "vulcan"), out)
         self.assertEqual(once.changed, [])
 
+    def test_luckperms_stacks_cosmetic_colour_and_tag(self):
+        lp = """meta-formatting:
+  prefix:
+    format:
+      - "highest"
+    duplicates: first-only
+    start-spacer: ""
+    middle-spacer: " "
+    end-spacer: ""
+  suffix:
+    format:
+      - "highest"
+    duplicates: first-only
+    start-spacer: ""
+    middle-spacer: " "
+    end-spacer: ""
+"""
+        settings = configure.SETTINGS["plugins/LuckPerms/config.yml"]
+        result = configure.Result()
+        out = configure.apply(lp, settings, result, "lp")
+        self.assertIn("  prefix:\n    format: ['highest_inherited', 'highest_own']\n    duplicates: first-only\n", out)
+        self.assertIn("  suffix:\n    format: ['highest_own', 'highest_inherited']\n", out)
+        self.assertEqual(out.count("middle-spacer: ''"), 2)
+        self.assertEqual(result.missing, [])
+        once = configure.Result()
+        self.assertEqual(configure.apply(out, settings, once, "lp"), out)
+        self.assertEqual(once.changed, [])
+
+    def test_extra_home_tiers(self):
+        result = configure.Result()
+        out = configure.ensure_children("sethome-multiple:\n  default: 3\n", "sethome-multiple",
+                                        configure.EXTRA_HOME_TIERS, result, "ess")
+        self.assertIn("  vh1: 1\n", out)
+        self.assertIn("  vh20: 20\n", out)
+
 
 if __name__ == "__main__":
     unittest.main()

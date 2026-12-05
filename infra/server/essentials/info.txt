@@ -10,6 +10,7 @@
 &b/info quests &7- daily quests and streaks
 &b/info bounty &7- put a price on a head
 &b/info ah &7- auction house and crates
+&b/info cosmetics &7- trails, name colours, tags, hats
 &b/info ranks &7- playtime ranks and perks
 &b/info staff &7- who the staff are
 &b/info commands &7- everything else
@@ -37,6 +38,7 @@
 &7      &b/vote &7daily for $250 + 100 claim blocks.
 &7      Invite a friend: they type &b/invitedby <you>&7.
 &7Shops: put items in a chest, hit it with the item, type a price. $50 per shop.
+&7Spend: &b/cosmetics&7, &b/buyhome &7(one more home), &b/buyclaimblocks&7.
 #pvp
 &b&lPvP
 &7PvP is &aoff &7for everyone at first.
@@ -46,7 +48,7 @@
 &7and logging out kills you.
 #clans
 &b&lClans
-&b/clan create <tag> <name> &7- start one (tag up to 5 letters)
+&b/clan create <tag> <name> &7- start one for &f$2,500 &7(tag up to 5 letters)
 &b/clan invite <name> &7· &b/clan list &7· &b/clan profile
 &7Friendly fire is off inside a clan. Recruit in Discord #clans.
 #discord
@@ -61,6 +63,8 @@
 &b/msg <name> /r /ignore <name>
 &b/season &7- when this season ends · &b/event &7- next event
 &b/veto &7- this week's Veto Vote · &b/warnings &7- your warnings
+&7The Veto Vote opens Sunday and the result drops after Saturday's event.
+&b/buyhome &7- one more home (price doubles each time)
 #quests
 &b&lQuests and streaks
 &7Every day you get &b3 quests&7, every week &b1 big one&7. Type &b/quests&7.
@@ -82,6 +86,16 @@
 &b/crates &7- open crate keys. Every &b/vote &7gives a vote key,
 &7event winners get event keys. &b/crate preview vote &7shows the prizes.
 &7Everything in one place: &b/menu&7.
+#cosmetics
+&b&lCosmetics
+&b/cosmetics &7- spend money on looks, never on power.
+&7Trails: particles behind you as you walk.
+&7Name colours: your name in chat and tab.
+&7Chat tags: a tag after your name.
+&7Hats: wear them in your head slot. Lose it, buy another.
+&7Click once to see the price, click again to buy.
+&7Owned trails, colours and tags switch on and off for free,
+&7and you keep them next season.
 #ranks
 &b&lRanks
 &7Play to rank up. It's automatic: &b/rank &7shows your progress.

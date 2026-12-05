@@ -2,6 +2,7 @@ package io.github.drizefrize0.vetocore.command;
 
 import io.github.drizefrize0.vetocore.vote.VetoVote;
 import io.github.drizefrize0.vetocore.vote.VoteManager;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,6 +13,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -118,6 +120,11 @@ public final class VetoCommand implements TabExecutor {
                     NamedTextColor.RED));
             return;
         }
+        announceOpen();
+    }
+
+    /** Tells everyone a vote is open (staff /veto start and the automatic weekly vote). */
+    public static void announceOpen() {
         Bukkit.getServer().sendMessage(Component.text("A new Veto Vote is open! ", NamedTextColor.GOLD, TextDecoration.BOLD)
                 .append(Component.text("Type /veto or click here to pick next week's rule.", NamedTextColor.YELLOW)
                         .decoration(TextDecoration.BOLD, false))
@@ -130,13 +137,22 @@ public final class VetoCommand implements TabExecutor {
             sender.sendMessage(Component.text("There's no vote open.", NamedTextColor.RED));
             return;
         }
-        VetoVote v = ended.get();
+        String winner = announceResult(ended.get());
+        sender.sendMessage(Component.text("Remember to switch on \"" + winner + "\" for the week.", NamedTextColor.GRAY));
+    }
+
+    /** Shows everyone the winner (chat + title) and returns it. */
+    public static String announceResult(VetoVote v) {
         String winner = v.options().get(v.winner() - 1);
         Bukkit.getServer().sendMessage(Component.text("The Veto Vote is closed! ", NamedTextColor.GOLD, TextDecoration.BOLD)
                 .append(Component.text("This week: ", NamedTextColor.YELLOW).decoration(TextDecoration.BOLD, false))
                 .append(Component.text(winner, NamedTextColor.WHITE, TextDecoration.BOLD))
                 .append(Component.text(" (" + v.totalVotes() + " votes)", NamedTextColor.GRAY).decoration(TextDecoration.BOLD, false)));
-        sender.sendMessage(Component.text("Remember to switch on \"" + winner + "\" for the week.", NamedTextColor.GRAY));
+        Title title = Title.title(Component.text("VETO VOTE", NamedTextColor.GOLD, TextDecoration.BOLD),
+                Component.text("This week: " + winner, NamedTextColor.YELLOW),
+                Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(4), Duration.ofSeconds(1)));
+        Bukkit.getOnlinePlayers().forEach(p -> p.showTitle(title));
+        return winner;
     }
 
     @Override

@@ -21,6 +21,12 @@ import io.github.drizefrize0.vetocore.bounty.Bounties;
 import io.github.drizefrize0.vetocore.crates.CrateRoll;
 import io.github.drizefrize0.vetocore.crates.CrateStore;
 import io.github.drizefrize0.vetocore.crates.Crates;
+import io.github.drizefrize0.vetocore.cosmetics.CosmeticRules;
+import io.github.drizefrize0.vetocore.cosmetics.CosmeticStore;
+import io.github.drizefrize0.vetocore.cosmetics.Cosmetics;
+import io.github.drizefrize0.vetocore.homes.ExtraHomes;
+import io.github.drizefrize0.vetocore.homes.HomeRules;
+import io.github.drizefrize0.vetocore.homes.HomeStore;
 import io.github.drizefrize0.vetocore.items.VetoItems;
 import io.github.drizefrize0.vetocore.bounty.BountyRules;
 import io.github.drizefrize0.vetocore.bounty.BountyStore;
@@ -54,7 +60,9 @@ import io.github.drizefrize0.vetocore.season.SeasonInfo;
 import io.github.drizefrize0.vetocore.servervote.ServerVoteStore;
 import io.github.drizefrize0.vetocore.servervote.ServerVotes;
 import io.github.drizefrize0.vetocore.stats.StatsService;
+import io.github.drizefrize0.vetocore.vote.VoteAutomation;
 import io.github.drizefrize0.vetocore.vote.VoteManager;
+import io.github.drizefrize0.vetocore.vote.VoteTimer;
 import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.time.Clock;
@@ -87,6 +95,8 @@ public final class VetoCore extends JavaPlugin {
     private RankStore rankStore;
     private QuestStore questStore;
     private BountyStore bountyStore;
+    private HomeStore homeStore;
+    private CosmeticStore cosmeticStore;
     private AuctionStore auctionStore;
     private CrateStore crateStore;
     private Quests quests;
@@ -114,6 +124,8 @@ public final class VetoCore extends JavaPlugin {
             bountyStore = new BountyStore(getDataFolder().toPath().resolve("bounties.db"));
             auctionStore = new AuctionStore(getDataFolder().toPath().resolve("auction.db"));
             crateStore = new CrateStore(getDataFolder().toPath().resolve("crates.db"));
+            homeStore = new HomeStore(getDataFolder().toPath().resolve("homes.db"));
+            cosmeticStore = new CosmeticStore(getDataFolder().toPath().resolve("cosmetics.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
             guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
         } catch (SQLException e) {
@@ -151,6 +163,7 @@ public final class VetoCore extends JavaPlugin {
         enableQuests();
         enableBounties();
         enableShopsAndCrates();
+        enableMoneySinks();
         register("vetoac", new AntiCheatCommand(bot,
                 new AlertThrottle(Duration.ofSeconds(Math.max(5, config.getInt("anticheat.alert-window-seconds", 60)))),
                 () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
@@ -158,6 +171,7 @@ public final class VetoCore extends JavaPlugin {
         EventAnnouncer events = new EventAnnouncer(this, bot, this::eventSchedule,
                 () -> getConfig().getString("events.meet-at", "Meet at /warp events."), Clock.systemUTC());
         register("event", events);
+        new VoteAutomation(this, voteManager, this::eventSchedule, this::voteTimerSettings, Clock.systemUTC());
         Objects.requireNonNull(getCommand("event")).setTabCompleter(events);
         // The guide book reads EssentialsX's info.txt, the same file as /info and Discord #guide.
         register("guide", new GuideCommand(() -> getDataFolder().toPath().getParent()
@@ -197,7 +211,7 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore, questStore, bountyStore, auctionStore, crateStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore, questStore, bountyStore, auctionStore, crateStore, homeStore, cosmeticStore}) {
             if (store == null) {
                 continue;
             }
@@ -399,6 +413,71 @@ public final class VetoCore extends JavaPlugin {
         return out;
     }
 
+    /** Money sinks (jado's pick, 5 Dec, all three): /buyhome, /cosmetics, and the clan fee (SimpleClans, configure.py). */
+    private void enableMoneySinks() {
+        ExtraHomes homes = new ExtraHomes(this, homeStore, this::homeSettings);
+        register("buyhome", homes);
+        Objects.requireNonNull(getCommand("buyhome")).setTabCompleter(homes);
+        getServer().getPluginManager().registerEvents(homes, this);
+        Cosmetics cosmetics = new Cosmetics(this, cosmeticStore, this::cosmeticDefs,
+                () -> getConfig().getBoolean("cosmetics.enabled", true),
+                () -> getConfig().getBoolean("menus.pack-backgrounds", false));
+        register("cosmetics", cosmetics);
+        Objects.requireNonNull(getCommand("cosmetics")).setTabCompleter(cosmetics);
+        getServer().getPluginManager().registerEvents(cosmetics, this);
+    }
+
+    private HomeRules.Settings homeSettings() {
+        FileConfiguration c = getConfig();
+        Map<String, Integer> rankHomes = new java.util.LinkedHashMap<>();
+        ConfigurationSection base = c.getConfigurationSection("extra-homes.rank-homes");
+        if (base != null) {
+            for (String key : base.getKeys(false)) {
+                rankHomes.put(key, Math.max(0, base.getInt(key)));
+            }
+        }
+        rankHomes.putIfAbsent("default", 3);
+        return new HomeRules.Settings(c.getBoolean("extra-homes.enabled", true),
+                Math.max(1, c.getLong("extra-homes.base-price", 5000)),
+                Math.max(0, Math.min(HomeRules.MAX_TIER - 3, c.getInt("extra-homes.max-extra", 5))), rankHomes);
+    }
+
+    private String lastCosmeticConfig;
+    private List<CosmeticRules.Def> cosmeticCache = List.of();
+
+    /** Cosmetics from config.yml, re-read only when that section changes. */
+    private List<CosmeticRules.Def> cosmeticDefs() {
+        ConfigurationSection root = getConfig().getConfigurationSection("cosmetics");
+        String fingerprint = root == null ? "" : String.valueOf(root.getValues(true));
+        if (fingerprint.equals(lastCosmeticConfig)) {
+            return cosmeticCache;
+        }
+        List<CosmeticRules.Def> out = new ArrayList<>();
+        for (CosmeticRules.Kind kind : CosmeticRules.Kind.values()) {
+            ConfigurationSection section = root == null ? null : root.getConfigurationSection(kind.configKey);
+            if (section == null) {
+                continue;
+            }
+            for (String id : section.getKeys(false)) {
+                ConfigurationSection d = section.getConfigurationSection(id);
+                if (d == null) {
+                    continue;
+                }
+                String value = kind == CosmeticRules.Kind.TRAIL ? d.getString("particle") : d.getString("text");
+                CosmeticRules.Def def = new CosmeticRules.Def(kind, id, d.getString("name", id), d.getLong("price", 0), value, d.getString("hex"));
+                String problem = CosmeticRules.check(def);
+                if (problem != null) {
+                    getLogger().warning("cosmetics." + kind.configKey + "." + id + " skipped: " + problem);
+                    continue;
+                }
+                out.add(def);
+            }
+        }
+        lastCosmeticConfig = fingerprint;
+        cosmeticCache = List.copyOf(out);
+        return cosmeticCache;
+    }
+
     /** /bounty: money on a player's head, paid to whoever kills them. */
     private void enableBounties() {
         bounties = new Bounties(this, bountyStore, guardStore, () -> {
@@ -476,6 +555,20 @@ public final class VetoCore extends JavaPlugin {
     private String lastEventError;
 
     /** Builds the weekly event calendar from config, or null if events are off or the config is broken. */
+    private VoteTimer.Settings voteTimerSettings() {
+        FileConfiguration c = getConfig();
+        try {
+            return new VoteTimer.Settings(c.getBoolean("veto-vote.auto", true),
+                    java.time.DayOfWeek.valueOf(c.getString("veto-vote.open-day", "SUNDAY").toUpperCase(java.util.Locale.ROOT)),
+                    java.time.LocalTime.parse(c.getString("veto-vote.open-time", "12:00")),
+                    Duration.ofMinutes(Math.max(0, c.getInt("veto-vote.close-after-minutes", 90))),
+                    Math.max(2, c.getInt("veto-vote.options", 3)), c.getStringList("veto-vote.pool"));
+        } catch (RuntimeException e) {
+            getLogger().warning("veto-vote settings are broken, the automatic vote is off: " + e.getMessage());
+            return null;
+        }
+    }
+
     private EventSchedule eventSchedule() {
         FileConfiguration c = getConfig();
         if (!c.getBoolean("events.enabled", true)) {
