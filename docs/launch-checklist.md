@@ -50,7 +50,7 @@ Who: **J** = jado (small, non-technical or needs your hands/accounts). **C** = C
 - [ ] **C** Fix what breaks. Watch spark for lag and Vulcan for false flags
 - [ ] **J** List the server on 2-3 sites (`docs/listings-and-announcements.md`), add each vote link to VetoCore `votes.sites`, press each site's test-vote button
 - [ ] **J** Post beta clips + daily countdown
-- [ ] **C** **30 Dec:** wipe the beta world (keep spawn), re-run pregen, reset stats and votes
+- [ ] **C** **30 Dec:** backup, then `infra/setup/wipe.sh --label beta` (resets worlds, money, claims, shops, votes; keeps accounts, ranks, links, Founder tags). Re-run pregen, paste spawn again
 
 ## Launch day (Sat 2 Jan)
 
