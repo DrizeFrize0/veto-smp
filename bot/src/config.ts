@@ -11,6 +11,8 @@ export interface Config {
   dataDir: string;
   /** The rules posted in #rules. Docker mounts docs/rules.md here. */
   rulesFile: string;
+  /** The guide posted in #guide. Docker mounts infra/server/essentials/info.txt here (same file as in-game /info). */
+  guideFile: string;
   /** Claude API key for smart moderation, ticket summaries and changelogs. Optional: empty = AI off. */
   anthropicApiKey: string | undefined;
   /** Max Claude calls per day (UTC). Protects the bill from raids and bugs. */
@@ -66,6 +68,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     eventsPort: Number(env.EVENTS_PORT?.trim() || "3000"),
     dataDir: env.DATA_DIR?.trim() || "data",
     rulesFile: env.RULES_FILE?.trim() || "content/rules.md",
+    guideFile: env.GUIDE_FILE?.trim() || "content/guide.txt",
     anthropicApiKey: env.ANTHROPIC_API_KEY?.trim() || undefined,
     aiDailyLimit: Number(env.AI_DAILY_LIMIT?.trim() || "1000"),
     changelogRepo: env.CHANGELOG_REPO === undefined ? "DrizeFrize0/veto-smp" : env.CHANGELOG_REPO.trim() || undefined,

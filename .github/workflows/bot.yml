@@ -3,9 +3,9 @@ name: Bot
 on:
   push:
     branches: [main]
-    paths: ["bot/**", ".github/workflows/bot.yml"]
+    paths: ["bot/**", "infra/server/essentials/info.txt", ".github/workflows/bot.yml"]
   pull_request:
-    paths: ["bot/**", ".github/workflows/bot.yml"]
+    paths: ["bot/**", "infra/server/essentials/info.txt", ".github/workflows/bot.yml"]
 
 jobs:
   test:

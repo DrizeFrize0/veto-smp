@@ -4,7 +4,10 @@
  */
 
 export type RoleKey =
-  | "owner" | "staff" | "founder" | "creator" | "clanLeader" | "member" | "linked"
+  | "owner" | "admin" | "dev" | "srMod" | "mod" | "trialMod" | "helper" | "builder" | "staff"
+  | "founder" | "creator"
+  | "legend" | "veteran" | "explorer" | "settler"
+  | "clanLeader" | "member" | "linked"
   | "pingEvents" | "pingVote" | "pingDevlog";
 
 export interface RoleSpec {
@@ -18,10 +21,25 @@ export interface RoleSpec {
 
 /** Top to bottom. Server Booster is made by Discord itself; /setup only recolours it. */
 export const ROLES: RoleSpec[] = [
+  // Staff ladder. Each rank is shown on its own in the member list. Colours match the in-game badges
+  // (resourcepack/badges.py). Rank roles carry no permissions: the Staff role below opens the staff
+  // channels and bot staff commands, so every staff member gets their rank role AND Staff.
   { key: "owner", name: "Owner", color: 0xff5c7a, hoist: true, mentionable: false },
-  { key: "staff", name: "Staff", color: 0x4fc3f7, hoist: true, mentionable: true, aliases: ["Moderator", "Mod"] },
+  { key: "admin", name: "Admin", color: 0xff7043, hoist: true, mentionable: true, aliases: ["Administrator"] },
+  { key: "dev", name: "Developer", color: 0x26c6da, hoist: true, mentionable: false, aliases: ["Dev"] },
+  { key: "srMod", name: "Sr. Moderator", color: 0x1565c0, hoist: true, mentionable: false, aliases: ["Senior Moderator", "Sr Mod"] },
+  { key: "mod", name: "Moderator", color: 0x1e88e5, hoist: true, mentionable: true, aliases: ["Mod"] },
+  { key: "trialMod", name: "Trial Moderator", color: 0x64b5f6, hoist: true, mentionable: false, aliases: ["Trial Mod"] },
+  { key: "helper", name: "Helper", color: 0x4fc3f7, hoist: true, mentionable: true },
+  { key: "builder", name: "Builder", color: 0x66bb6a, hoist: true, mentionable: false },
+  { key: "staff", name: "Staff", color: 0, hoist: false, mentionable: true, aliases: ["Staff Team"] },
   { key: "founder", name: "Founder", color: 0xffd54f, hoist: true, mentionable: false },
   { key: "creator", name: "Creator", color: 0xb388ff, hoist: true, mentionable: false, aliases: ["Content Creator"] },
+  // Playtime ranks, earned in game (VetoCore ranks.playtime). Not shown separately, only coloured.
+  { key: "legend", name: "Legend", color: 0xffb300, hoist: false, mentionable: false },
+  { key: "veteran", name: "Veteran", color: 0x4fa3d9, hoist: false, mentionable: false },
+  { key: "explorer", name: "Explorer", color: 0x80deea, hoist: false, mentionable: false },
+  { key: "settler", name: "Settler", color: 0xb0bec5, hoist: false, mentionable: false },
   { key: "clanLeader", name: "Clan Leader", color: 0xffa24c, hoist: false, mentionable: false },
   { key: "member", name: "Member", color: 0x7ee2a8, hoist: false, mentionable: false },
   { key: "linked", name: "Linked", color: 0, hoist: false, mentionable: false },
@@ -46,7 +64,7 @@ export type Access = "verify" | "public" | "readonly" | "linked" | "staff" | "hi
 
 export type ChannelKey =
   | "verify"
-  | "welcome" | "rules" | "howToJoin" | "linkAccount" | "roles"
+  | "welcome" | "rules" | "guide" | "howToJoin" | "linkAccount" | "roles"
   | "announcements" | "devlog" | "events" | "vetoVote" | "serverStatus"
   | "changelog"
   | "general" | "mcChat" | "suggestions" | "clans" | "trading" | "creators" | "screenshots" | "botCommands"
@@ -83,6 +101,7 @@ export const LAYOUT: CategorySpec[] = [
     key: "start", name: "▬ ❄ START HERE ▬", access: "readonly", channels: [
       { key: "welcome", name: "👋・welcome", access: "readonly", topic: "Welcome to Veto SMP" },
       { key: "rules", name: "📜・rules", access: "readonly", topic: "Read these. Not knowing them is not an excuse." },
+      { key: "guide", name: "📘・guide", access: "readonly", topic: "How everything works. Pick a page from the menu", aliases: ["server-guide", "info"] },
       { key: "howToJoin", name: "❓・how-to-join", access: "readonly", topic: "Server address, versions, first steps" },
       { key: "linkAccount", name: "🔗・link-account", access: "readonly", topic: "Link your Minecraft account for perks", aliases: ["link"] },
       { key: "roles", name: "🎭・roles", access: "readonly", topic: "Pick which pings you want" },

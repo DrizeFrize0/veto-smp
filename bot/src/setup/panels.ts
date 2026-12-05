@@ -10,6 +10,7 @@ import { channelOf } from "../context.js";
 import type { ChannelKey } from "./layout.js";
 import { panelButtons } from "../tickets.js";
 import { verifyPanel } from "../features/verify.js";
+import { guidePanel, loadGuide } from "../features/guide.js";
 
 type Panel = { key: string; channel: ChannelKey; build: (ctx: Ctx) => MessageCreateOptions };
 
@@ -39,7 +40,7 @@ export const PANELS: Panel[] = [
       embeds: [new EmbedBuilder().setColor(EMBED).setTitle("❄ Welcome to Veto SMP").setDescription(
         "A Java survival server where **the players vote on the rules**.\n\n" +
           `**1.** Read <#${ctx.store.channel("rules")}>\n` +
-          `**2.** Join: <#${ctx.store.channel("howToJoin")}>\n` +
+          `**2.** Join: <#${ctx.store.channel("howToJoin")}>, then learn the basics in <#${ctx.store.channel("guide")}>\n` +
           `**3.** Link your account in <#${ctx.store.channel("linkAccount")}> to chat from Discord and vote\n` +
           `**4.** Pick your pings in <#${ctx.store.channel("roles")}>\n\n` +
           `Need help? <#${ctx.store.channel("support")}>`,
@@ -60,6 +61,7 @@ export const PANELS: Panel[] = [
       return { embeds: [rulesToEmbed(markdown)] };
     },
   },
+  { key: "guide", channel: "guide", build: (ctx) => guidePanel(loadGuide(ctx)) },
   {
     key: "howToJoin",
     channel: "howToJoin",

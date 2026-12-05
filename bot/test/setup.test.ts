@@ -37,7 +37,8 @@ describe("makePlan", () => {
   it("adopts existing channels and roles instead of duplicating them", () => {
     const snap: Snapshot = {
       roles: [
-        { id: "10", name: "Staff", color: 0x4fc3f7, hoist: true, mentionable: true, managed: false },
+        { id: "10", name: "Staff", color: 0, hoist: false, mentionable: true, managed: false },
+        { id: "13", name: "Moderator", color: 0x1e88e5, hoist: true, mentionable: true, managed: false },
         { id: "11", name: "Linked", color: 0x123456, hoist: false, mentionable: false, managed: false },
         { id: "12", name: "Veto", color: 0, hoist: false, mentionable: false, managed: true },
       ],
@@ -48,6 +49,8 @@ describe("makePlan", () => {
     };
     const plan = makePlan(snap, emptyState());
     expect(plan.roles.find((r) => r.key === "staff")).toEqual({ key: "staff", id: "10", changes: [] });
+    // the old "Moderator" role is now the Mod rank, not Staff
+    expect(plan.roles.find((r) => r.key === "mod")).toEqual({ key: "mod", id: "13", changes: [] });
     expect(plan.roles.find((r) => r.key === "linked")!.changes).toEqual(["colour"]);
     const mc = plan.channels.find((c) => c.key === "mcChat")!;
     expect(mc.id).toBe("20");

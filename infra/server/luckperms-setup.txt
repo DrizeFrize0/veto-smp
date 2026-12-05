@@ -2,25 +2,99 @@
 # Lines marked VERIFY: plugins rename permissions between versions. Check the plugin's page
 # before running them, and test each rank on an alt before launch (/lp user NAME permission check ...).
 
-lp creategroup helper
-lp creategroup mod
+# ---- Groups -------------------------------------------------------------------------------
+# Staff ladder (top to bottom): owner, admin, dev, srmod, mod, trialmod, helper, builder
+# Playtime ranks (VetoCore gives them, see ranks: in plugins/VetoCore/config.yml): settler, explorer, veteran, legend
+# Tags: founder (auto, first 2 weeks), creator (by hand)
+# Paid ranks: none yet. When a store exists, add cosmetic-only groups with weight 20-29 (below staff).
 lp creategroup owner
+lp creategroup admin
+lp creategroup dev
+lp creategroup srmod
+lp creategroup mod
+lp creategroup trialmod
+lp creategroup helper
+lp creategroup builder
+lp creategroup settler
+lp creategroup explorer
+lp creategroup veteran
+lp creategroup legend
 lp creategroup founder
 lp creategroup creator
 
-lp group helper parent add default
-lp group mod parent add helper
-lp group owner parent add mod
+# Weights decide which prefix shows when someone has several groups (highest wins).
+lp group owner setweight 100
+lp group admin setweight 90
+lp group dev setweight 80
+lp group srmod setweight 70
+lp group mod setweight 60
+lp group trialmod setweight 50
+lp group helper setweight 40
+lp group builder setweight 30
+lp group legend setweight 14
+lp group veteran setweight 13
+lp group explorer setweight 12
+lp group settler setweight 11
 
-lp group default meta setprefix 10 "&#7EE2A8"
-# Founder: added automatically by VetoCore for players who join in the first 2 weeks.
-# Shows as a suffix so it stacks with staff prefixes.
-lp group founder meta setsuffix 10 " &#FFD54F[Founder]"
-# Creator: players who post Veto clips. Staff give it by hand: lp user NAME parent add creator
-lp group creator meta setprefix 15 "&#B388FF[Creator] &f"
-lp group helper meta setprefix 20 "&#4FC3F7[Helper] &f"
-lp group mod meta setprefix 30 "&#4FC3F7[Staff] &f"
-lp group owner meta setprefix 40 "&#FF5C7A[Owner] &f"
+# Inheritance: each rank gets everything from the one below.
+lp group settler parent add default
+lp group explorer parent add settler
+lp group veteran parent add explorer
+lp group legend parent add veteran
+lp group builder parent add default
+lp group helper parent add default
+lp group trialmod parent add helper
+lp group mod parent add trialmod
+lp group srmod parent add mod
+lp group admin parent add srmod
+lp group dev parent add srmod
+lp group owner parent add admin
+
+# Promotion paths: /lp user NAME promote staff  (helper -> trialmod -> mod -> srmod -> admin)
+lp createtrack staff
+lp track staff append helper
+lp track staff append trialmod
+lp track staff append mod
+lp track staff append srmod
+lp track staff append admin
+
+# ---- Prefixes: rank badges ------------------------------------------------------------------
+# The characters below are pixel badges from the resource pack (resourcepack/badges.py):
+#   \ue100 OWNER  \ue101 ADMIN  \ue102 DEV  \ue103 SR.MOD  \ue104 MOD  \ue105 T.MOD  \ue106 HELPER
+#   \ue107 BUILDER  \ue108 FOUNDER  \ue109 CREATOR  \ue10a LEGEND  \ue10b VETERAN  \ue10c EXPLORER  \ue10d SETTLER
+# The lines below contain the real characters (they look like blank boxes in most editors).
+# They only look right in game with the pack.
+# Text fallback: every rank also has meta "rank-text" ([Mod] etc.), used in Discord and the console.
+lp group default meta setprefix 1 "&#7EE2A8"
+lp group settler meta setprefix 11 " &#B0BEC5"
+lp group explorer meta setprefix 12 " &#80DEEA"
+lp group veteran meta setprefix 13 " &#4FA3D9"
+lp group legend meta setprefix 14 " &#FFB300"
+lp group creator meta setprefix 15 " &#B388FF"
+lp group builder meta setprefix 30 " &#66BB6A"
+lp group helper meta setprefix 40 " &#4FC3F7"
+lp group trialmod meta setprefix 50 " &#64B5F6"
+lp group mod meta setprefix 60 " &#1E88E5"
+lp group srmod meta setprefix 70 " &#1565C0"
+lp group dev meta setprefix 80 " &#26C6DA"
+lp group admin meta setprefix 90 " &#FF7043"
+lp group owner meta setprefix 100 " &#FF5C7A"
+# Founder shows as a suffix so it stacks with any prefix.
+lp group founder meta setsuffix 10 " "
+
+lp group settler meta set rank-text "[Settler]"
+lp group explorer meta set rank-text "[Explorer]"
+lp group veteran meta set rank-text "[Veteran]"
+lp group legend meta set rank-text "[Legend]"
+lp group creator meta set rank-text "[Creator]"
+lp group builder meta set rank-text "[Builder]"
+lp group helper meta set rank-text "[Helper]"
+lp group trialmod meta set rank-text "[Trial Mod]"
+lp group mod meta set rank-text "[Mod]"
+lp group srmod meta set rank-text "[Sr. Mod]"
+lp group dev meta set rank-text "[Dev]"
+lp group admin meta set rank-text "[Admin]"
+lp group owner meta set rank-text "[Owner]"
 
 # Everyone: 3 homes, tpa, kit, shops, claims, clans, pvp toggle
 lp group default permission set essentials.sethome true
@@ -57,6 +131,30 @@ lp group default permission set vetocore.season true
 lp group default permission set vetocore.veto true
 lp group default permission set vetocore.warnings true
 
+# ---- Playtime rank perks (small, never pay-to-win) -------------------------------------------
+# Settler (5h): /hat
+lp group settler permission set essentials.hat true
+# Explorer (24h): 5 homes, /workbench
+lp group explorer permission set essentials.sethome.multiple.explorer true
+lp group explorer permission set essentials.workbench true
+# Veteran (72h): 6 homes, portable ender chest
+lp group veteran permission set essentials.sethome.multiple.veteran true
+lp group veteran permission set essentials.enderchest true
+# Legend (200h): 8 homes, /anvil, /ptime (your own time of day)
+lp group legend permission set essentials.sethome.multiple.legend true
+lp group legend permission set essentials.anvil true
+lp group legend permission set essentials.ptime true
+
+# Builder: creative tools for spawn and event builds, no moderation powers
+lp group builder permission set essentials.gamemode true
+lp group builder permission set essentials.gamemode.creative true
+lp group builder permission set essentials.gamemode.survival true
+lp group builder permission set essentials.fly true
+lp group builder permission set worldedit.* true
+lp group builder permission set worldguard.region.* true
+lp group builder permission set essentials.warp true
+lp group builder permission set essentials.setwarp true
+
 # Helper: mute, kick, warn (VetoCore), CoreProtect lookups
 lp group helper permission set essentials.mute true
 lp group helper permission set essentials.kick true
@@ -67,6 +165,13 @@ lp group helper permission set coreprotect.lookup true
 lp group helper permission set vulcan.alerts true
 # VetoCore: VPN/alt alerts in chat and /alts
 lp group helper permission set vetocore.alerts true
+
+# Trial Mod: temp bans and rollbacks on probation (no permanent bans, no unbans)
+lp group trialmod permission set essentials.tempban true
+lp group trialmod permission set essentials.tempban.offline true
+lp group trialmod permission set coreprotect.rollback true
+lp group trialmod permission set coreprotect.restore true
+lp group trialmod permission set essentials.invsee true
 
 # Mod: bans and rollbacks
 lp group mod permission set essentials.ban true
@@ -81,8 +186,34 @@ lp group mod permission set griefprevention.ignoreclaims true
 lp group mod permission set vetocore.veto.admin true
 lp group mod permission set vetocore.pvp.admin true
 
+# Sr. Mod: everything a mod has, plus clan admin, End gate and running the weekly events
+lp group srmod permission set simpleclans.admin.* true
+lp group srmod permission set vetocore.endgate true
+lp group srmod permission set essentials.broadcast true
+lp group srmod permission set essentials.gamemode true
+lp group srmod permission set essentials.gamemode.spectator true
+
+# Admin: runs the server day to day. Can promote staff up to Sr. Mod on the staff track.
+lp group admin permission set essentials.* true
+lp group admin permission set griefprevention.* true
+lp group admin permission set vetocore.* true
+lp group admin permission set luckperms.user.promote true
+lp group admin permission set luckperms.user.demote true
+lp group admin permission set luckperms.user.info true
+
+# Dev: plugin and performance tools (needs no economy or ban powers beyond Sr. Mod)
+lp group dev permission set spark true
+lp group dev permission set spark.* true
+lp group dev permission set vetocore.* true
+lp group dev permission set essentials.gamemode.creative true
+lp group dev permission set worldedit.* true
+
 # Owner: everything
 lp group owner permission set * true
 
 # Give yourself owner (replace the name):
 # lp user YOUR_NAME parent set owner
+
+# ---- Discord ---------------------------------------------------------------------------------
+# /setup in Discord makes a role for every rank above with the same colour. For staff, give BOTH
+# their rank role (e.g. Moderator) AND the Staff role: Staff opens the staff channels and bot commands.

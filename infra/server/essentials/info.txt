@@ -1,12 +1,14 @@
 # Chapters: /info <name>. Lines starting with # are hidden.
 &b&lVeto SMP guide
-&7Pick a page:
+&7Pick a page, or type &b/guide &7for the book:
 &b/info start &7- your first 10 minutes
 &b/info claims &7- protect your base
 &b/info money &7- earn and spend
 &b/info pvp &7- turning PvP on and off
 &b/info clans &7- start or join a clan
 &b/info discord &7- link your account
+&b/info ranks &7- playtime ranks and perks
+&b/info staff &7- who the staff are
 &b/info commands &7- everything else
 #start
 &b&lYour first 10 minutes
@@ -56,3 +58,19 @@
 &b/msg <name> /r /ignore <name>
 &b/season &7- when this season ends · &b/event &7- next event
 &b/veto &7- this week's Veto Vote · &b/warnings &7- your warnings
+#ranks
+&b&lRanks
+&7Play to rank up. It's automatic: &b/rank &7shows your progress.
+&#B0BEC5Settler &7(5h) &f$250&7, /hat
+&#80DEEAExplorer &7(24h) &f$500&7, +500 claim blocks, 5 homes, /workbench
+&#4FA3D9Veteran &7(72h) &f$1000&7, +1000 claim blocks, 6 homes, /enderchest
+&#FFB300Legend &7(200h) &f$2500&7, +2500 claim blocks, 8 homes, /anvil, /ptime
+&7Ranks stay when the season resets.
+&7Tags: &#FFD54FFounder &7(joined in the first 2 weeks), &#B388FFCreator &7(make Veto videos).
+#staff
+&b&lStaff
+&#FF5C7AOwner &7runs Veto. &#FF7043Admin &7runs the server day to day.
+&#26C6DADev &7builds the plugins and bot. &#66BB6ABuilder &7builds spawn and events.
+&#1565C0Sr. Mod&7, &#1E88E5Mod&7, &#64B5F6Trial Mod &7and &#4FC3F7Helper &7keep it fair.
+&7Need help? Ask in chat or open a ticket in Discord #support.
+&7Want to join the team? Apply in Discord when applications open.

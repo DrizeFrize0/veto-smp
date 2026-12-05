@@ -31,6 +31,7 @@ import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
 import { claimTicket, closeTicket, createTicket, handleTicketCommand, showTicketModal, startTicketSweeper, type TicketKind } from "./tickets.js";
 import { VetoCoreClient, VetoCoreError } from "./vetocore.js";
+import { handleGuideSelect } from "./features/guide.js";
 
 const config = (() => {
   try {
@@ -204,6 +205,8 @@ async function route(interaction: Interaction) {
     if (vote) return handleVoteButton(ctx, interaction, Number(vote[1]));
     const role = /^role:(\w+)$/.exec(id);
     if (role) return handleRoleButton(ctx, interaction, role[1]!);
+  } else if (interaction.isStringSelectMenu()) {
+    if (interaction.customId === "guide:page") return handleGuideSelect(ctx, interaction);
   } else if (interaction.isModalSubmit()) {
     if (interaction.customId === "link:submit") return handleLinkModal(ctx, interaction);
     const announce = /^announce:(\w+)$/.exec(interaction.customId);
