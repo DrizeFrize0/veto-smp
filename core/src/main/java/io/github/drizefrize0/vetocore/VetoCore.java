@@ -14,10 +14,26 @@ import io.github.drizefrize0.vetocore.endgate.EndGate;
 import io.github.drizefrize0.vetocore.events.EventAnnouncer;
 import io.github.drizefrize0.vetocore.events.EventSchedule;
 import io.github.drizefrize0.vetocore.guard.AltsCommand;
+import io.github.drizefrize0.vetocore.auction.AuctionHouse;
+import io.github.drizefrize0.vetocore.auction.AuctionRules;
+import io.github.drizefrize0.vetocore.auction.AuctionStore;
+import io.github.drizefrize0.vetocore.bounty.Bounties;
+import io.github.drizefrize0.vetocore.crates.CrateRoll;
+import io.github.drizefrize0.vetocore.crates.CrateStore;
+import io.github.drizefrize0.vetocore.crates.Crates;
+import io.github.drizefrize0.vetocore.items.VetoItems;
+import io.github.drizefrize0.vetocore.bounty.BountyRules;
+import io.github.drizefrize0.vetocore.bounty.BountyStore;
 import io.github.drizefrize0.vetocore.guide.GuideCommand;
+import io.github.drizefrize0.vetocore.menu.HubMenu;
+import io.github.drizefrize0.vetocore.menu.MenuListener;
+import io.github.drizefrize0.vetocore.quests.QuestDef;
+import io.github.drizefrize0.vetocore.quests.QuestStore;
+import io.github.drizefrize0.vetocore.quests.Quests;
 import io.github.drizefrize0.vetocore.ranks.PlaytimeRanks;
 import io.github.drizefrize0.vetocore.ranks.RankService;
 import io.github.drizefrize0.vetocore.ranks.RankStore;
+import io.github.drizefrize0.vetocore.ranks.RankSync;
 import io.github.drizefrize0.vetocore.guard.GuardListener;
 import io.github.drizefrize0.vetocore.guard.GuardStore;
 import io.github.drizefrize0.vetocore.guard.VpnChecker;
@@ -69,6 +85,12 @@ public final class VetoCore extends JavaPlugin {
     private ServerVoteStore serverVoteStore;
     private InviteStore inviteStore;
     private RankStore rankStore;
+    private QuestStore questStore;
+    private BountyStore bountyStore;
+    private AuctionStore auctionStore;
+    private CrateStore crateStore;
+    private Quests quests;
+    private Bounties bounties;
     private ApiServer apiServer;
 
     @Override
@@ -88,6 +110,10 @@ public final class VetoCore extends JavaPlugin {
             serverVoteStore = new ServerVoteStore(getDataFolder().toPath().resolve("votes.db"));
             inviteStore = new InviteStore(getDataFolder().toPath().resolve("invites.db"));
             rankStore = new RankStore(getDataFolder().toPath().resolve("ranks.db"));
+            questStore = new QuestStore(getDataFolder().toPath().resolve("quests.db"));
+            bountyStore = new BountyStore(getDataFolder().toPath().resolve("bounties.db"));
+            auctionStore = new AuctionStore(getDataFolder().toPath().resolve("auction.db"));
+            crateStore = new CrateStore(getDataFolder().toPath().resolve("crates.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
             guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
         } catch (SQLException e) {
@@ -121,7 +147,10 @@ public final class VetoCore extends JavaPlugin {
         enableWarnings(bot);
         enableServerVotes(bot);
         enableInvites(bot);
-        enableRanks();
+        enableRanks(bot);
+        enableQuests();
+        enableBounties();
+        enableShopsAndCrates();
         register("vetoac", new AntiCheatCommand(bot,
                 new AlertThrottle(Duration.ofSeconds(Math.max(5, config.getInt("anticheat.alert-window-seconds", 60)))),
                 () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
@@ -133,6 +162,9 @@ public final class VetoCore extends JavaPlugin {
         // The guide book reads EssentialsX's info.txt, the same file as /info and Discord #guide.
         register("guide", new GuideCommand(() -> getDataFolder().toPath().getParent()
                 .resolve(getConfig().getString("guide.file", "Essentials/info.txt"))));
+        // Menus. Pack backgrounds only once the resource pack is live (menus.pack-backgrounds).
+        getServer().getPluginManager().registerEvents(new MenuListener(), this);
+        register("menu", new HubMenu(() -> getConfig().getBoolean("menus.pack-backgrounds", false)));
         register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands")));
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
@@ -143,7 +175,8 @@ public final class VetoCore extends JavaPlugin {
             String host = config.getString("api.host", "127.0.0.1");
             int port = config.getInt("api.port", 8765);
             try {
-                apiServer = new ApiServer(this, links, voteManager, stats, founderStore, this::punishCommands,
+                apiServer = new ApiServer(this, links, voteManager, stats, founderStore,
+                        new RankSync(rankStore, () -> getConfig().getStringList("ranks.discord-sync-groups")), this::punishCommands,
                         host, port, token);
                 apiServer.start();
                 getLogger().info("Bot API listening on " + host + ":" + port);
@@ -158,10 +191,13 @@ public final class VetoCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (quests != null) {
+            quests.stop();
+        }
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore, questStore, bountyStore, auctionStore, crateStore}) {
             if (store == null) {
                 continue;
             }
@@ -192,7 +228,7 @@ public final class VetoCore extends JavaPlugin {
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             // Static call into a separate class, so servers without PlaceholderAPI never load it.
             io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion(), this::placeholder);
-            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days% are ready.");
+            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days%, %vetocore_bounty% are ready.");
         }
     }
 
@@ -258,8 +294,8 @@ public final class VetoCore extends JavaPlugin {
     }
 
     /** Playtime ranks (Settler, Explorer, Veteran, Legend) and /rank. Off with ranks.enabled: false. */
-    private void enableRanks() {
-        RankService ranks = new RankService(this, rankStore, this::playtimeRanks, Clock.systemUTC());
+    private void enableRanks(BotNotifier bot) {
+        RankService ranks = new RankService(this, rankStore, bot, this::playtimeRanks, Clock.systemUTC());
         register("rank", ranks);
         if (!getConfig().getBoolean("ranks.enabled", true)) {
             getLogger().info("ranks.enabled is false: playtime ranks are not given.");
@@ -267,6 +303,113 @@ public final class VetoCore extends JavaPlugin {
         }
         getServer().getPluginManager().registerEvents(ranks, this);
         ranks.start(getConfig().getInt("ranks.check-minutes", 5));
+    }
+
+    /** Daily + weekly quests and login streaks, /quests. */
+    private void enableQuests() {
+        quests = new Quests(this, questStore, this::questSettings);
+        register("quests", quests);
+        getServer().getPluginManager().registerEvents(quests, this);
+        quests.start();
+    }
+
+    private Quests.Settings questSettings() {
+        FileConfiguration c = getConfig();
+        java.time.ZoneId zone;
+        try {
+            zone = java.time.ZoneId.of(c.getString("quests.zone", "Asia/Amman"));
+        } catch (java.time.DateTimeException e) {
+            zone = java.time.ZoneId.of("Asia/Amman");
+        }
+        return new Quests.Settings(c.getBoolean("quests.enabled", true), zone, Math.max(1, c.getInt("quests.daily-count", 3)),
+                questList("quests.daily"), questList("quests.weekly"),
+                c.getIntegerList("quests.streak.rewards"), c.getStringList("quests.streak.commands"));
+    }
+
+    private List<QuestDef> questList(String path) {
+        List<QuestDef> out = new ArrayList<>();
+        for (Map<?, ?> m : getConfig().getMapList(path)) {
+            try {
+                Object targets = m.get("targets");
+                java.util.Set<String> set = new java.util.HashSet<>();
+                if (targets instanceof List<?> list) {
+                    list.forEach(t -> set.add(String.valueOf(t).toUpperCase(java.util.Locale.ROOT)));
+                }
+                Object rewards = m.get("rewards");
+                List<String> cmds = new ArrayList<>();
+                if (rewards instanceof List<?> list) {
+                    list.forEach(r -> cmds.add(String.valueOf(r)));
+                }
+                out.add(new QuestDef(String.valueOf(m.get("id")),
+                        QuestDef.Type.valueOf(String.valueOf(m.get("type")).toUpperCase(java.util.Locale.ROOT)),
+                        set, Integer.parseInt(String.valueOf(m.get("amount"))), String.valueOf(m.get("name")), cmds));
+            } catch (RuntimeException e) {
+                getLogger().warning(path + ": skipped a broken quest " + m + " (" + e.getMessage() + ")");
+            }
+        }
+        return out;
+    }
+
+    /** /ah auction house, /crates, /vitem custom items. */
+    private void enableShopsAndCrates() {
+        java.util.function.BooleanSupplier pack = () -> getConfig().getBoolean("menus.pack-backgrounds", false);
+        AuctionHouse ah = new AuctionHouse(this, auctionStore, () -> {
+            FileConfiguration c = getConfig();
+            return new AuctionRules.Settings(c.getBoolean("auction.enabled", true), Math.max(1, c.getInt("auction.hours", 48)),
+                    Math.max(1, c.getInt("auction.max-listings", 5)), Math.max(1, c.getLong("auction.min-price", 1)),
+                    Math.max(1, c.getLong("auction.max-price", 1000000)), Math.max(0, c.getInt("auction.tax-percent", 5)));
+        }, pack, Clock.systemUTC());
+        register("ah", ah);
+        Objects.requireNonNull(getCommand("ah")).setTabCompleter(ah);
+        ah.start();
+        Crates crates = new Crates(this, crateStore, this::crateDefs, pack);
+        register("crate", crates);
+        Objects.requireNonNull(getCommand("crate")).setTabCompleter(crates);
+        VetoItems items = new VetoItems(this);
+        register("vitem", items);
+        Objects.requireNonNull(getCommand("vitem")).setTabCompleter(items);
+    }
+
+    private Map<String, CrateRoll.Crate> crateDefs() {
+        Map<String, CrateRoll.Crate> out = new java.util.LinkedHashMap<>();
+        ConfigurationSection section = getConfig().getConfigurationSection("crates");
+        if (section == null) {
+            return out;
+        }
+        for (String id : section.getKeys(false)) {
+            ConfigurationSection c = section.getConfigurationSection(id);
+            if (c == null) {
+                continue;
+            }
+            List<CrateRoll.Reward> rewards = new ArrayList<>();
+            for (Map<?, ?> m : c.getMapList("rewards")) {
+                try {
+                    List<String> cmds = new ArrayList<>();
+                    if (m.get("commands") instanceof List<?> list) {
+                        list.forEach(x -> cmds.add(String.valueOf(x)));
+                    }
+                    rewards.add(new CrateRoll.Reward(String.valueOf(m.get("name")), Integer.parseInt(String.valueOf(m.get("weight"))), cmds));
+                } catch (RuntimeException e) {
+                    getLogger().warning("crates." + id + ": skipped a broken reward " + m);
+                }
+            }
+            String key = id.toLowerCase(java.util.Locale.ROOT);
+            out.put(key, new CrateRoll.Crate(key, c.getString("name", id), c.getString("icon", "CHEST"), rewards));
+        }
+        return out;
+    }
+
+    /** /bounty: money on a player's head, paid to whoever kills them. */
+    private void enableBounties() {
+        bounties = new Bounties(this, bountyStore, guardStore, () -> {
+            FileConfiguration c = getConfig();
+            return new BountyRules.Settings(c.getBoolean("bounties.enabled", true),
+                    Math.max(1, c.getLong("bounties.min", 100)), Math.max(1, c.getLong("bounties.max", 100000)),
+                    Math.max(0, c.getInt("bounties.fee-percent", 10)));
+        }, Clock.systemUTC());
+        register("bounty", bounties);
+        Objects.requireNonNull(getCommand("bounty")).setTabCompleter(bounties);
+        getServer().getPluginManager().registerEvents(bounties, this);
     }
 
     private PlaytimeRanks playtimeRanks() {
@@ -391,10 +534,13 @@ public final class VetoCore extends JavaPlugin {
         register("alts", new AltsCommand(this, guardStore));
     }
 
-    /** Scoreboard placeholders that don't depend on the player. Null = unknown, so PlaceholderAPI shows it raw. */
-    private String placeholder(String key) {
+    /** Extra scoreboard placeholders (event, season, bounty). Null = unknown, so PlaceholderAPI shows it raw. */
+    private String placeholder(org.bukkit.OfflinePlayer player, String key) {
         Instant now = Instant.now();
         switch (key) {
+            case "bounty" -> {
+                return player == null || bounties == null ? "0" : Long.toString(bounties.cachedTotal(player.getUniqueId()));
+            }
             case "event", "event_when" -> {
                 EventSchedule schedule = eventSchedule();
                 if (schedule == null || schedule.rotation().isEmpty()) {

@@ -55,4 +55,14 @@ class PlaytimeRanksTest {
             assertEquals(Set.of("settler"), store.given(id));
         }
     }
+
+    @Test
+    void discordSyncOnlyAllowedGroups() {
+        List<String> allowed = List.of("mod", "helper");
+        assertEquals("lp user Nulyx parent add mod", RankSync.command("Nulyx", "Mod", true, allowed));
+        assertEquals("lp user Nulyx parent remove helper", RankSync.command("Nulyx", "helper", false, allowed));
+        assertNull(RankSync.command("Nulyx", "owner", true, allowed));
+        assertNull(RankSync.command("bad name; op", "mod", true, allowed));
+        assertNull(RankSync.command(null, "mod", true, allowed));
+    }
 }

@@ -68,6 +68,7 @@ export type ChannelKey =
   | "announcements" | "devlog" | "events" | "vetoVote" | "serverStatus"
   | "changelog"
   | "general" | "mcChat" | "suggestions" | "clans" | "trading" | "creators" | "screenshots" | "botCommands"
+  | "counting" | "games" | "apply" | "applications"
   | "voiceHangout" | "voiceGaming"
   | "support"
   | "staffChat" | "staffLog" | "modLog" | "anticheat" | "serverLog" | "ticketLogs";
@@ -126,6 +127,8 @@ export const LAYOUT: CategorySpec[] = [
       { key: "trading", name: "💰・trading", access: "public", topic: "Buy, sell, trade" },
       { key: "creators", name: "🎬・creators", access: "public", topic: "Post your Veto clips. Good ones get the Creator tag and a feature." },
       { key: "screenshots", name: "📸・screenshots", access: "public", topic: "Show off your builds" },
+      { key: "counting", name: "🔢・counting", access: "public", topic: "Count up one number at a time. Same person twice in a row or a wrong number = back to 1." },
+      { key: "games", name: "🎲・games", access: "public", topic: "Daily Minecraft trivia at 6 PM (Amman). /trivia for one now." },
       { key: "botCommands", name: "🤖・bot-commands", access: "public", topic: "/stats, /top, /online" },
     ],
   },
@@ -138,6 +141,7 @@ export const LAYOUT: CategorySpec[] = [
   {
     key: "support", name: "▬ 🎫 SUPPORT ▬", access: "readonly", channels: [
       { key: "support", name: "🎫・support", access: "readonly", topic: "Get help or appeal a punishment" },
+      { key: "apply", name: "📝・apply", access: "readonly", topic: "Apply for Helper, Builder or Developer" },
     ],
   },
   {
@@ -147,6 +151,7 @@ export const LAYOUT: CategorySpec[] = [
   {
     key: "staff", name: "▬ 🛡 STAFF ▬", access: "staff", channels: [
       { key: "staffChat", name: "🛡・staff-chat", access: "staff" },
+      { key: "applications", name: "📥・applications", access: "staff", topic: "Staff applications: Interview, Accept or Deny" },
       { key: "staffLog", name: "📋・staff-log", access: "staff", topic: "Ticket transcripts and server alerts", aliases: ["staff-log"] },
       { key: "modLog", name: "🔨・mod-log", access: "staff", topic: "Automod, AI flags, warns, timeouts and bans" },
       { key: "anticheat", name: "🚨・anticheat", access: "staff", topic: "Vulcan alerts and punishments from the server" },

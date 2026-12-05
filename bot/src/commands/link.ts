@@ -14,6 +14,7 @@ import { guildOf } from "../context.js";
 import { RateLimiter } from "../rate-limit.js";
 import type { RoleKey } from "../setup/layout.js";
 import { VetoCoreError } from "../vetocore.js";
+import { playtimeRoleKeys } from "../features/ranksync.js";
 
 // 5 tries per 10 minutes per Discord user. Guessing a 6-digit code becomes hopeless.
 const linkTries = new RateLimiter(5, 10 * 60 * 1000);
@@ -39,6 +40,7 @@ export async function syncLinkedRoles(ctx: Ctx, member: GuildMember | null | und
   if (profile === undefined) return; // server offline: change nothing
   await setRole(ctx, member, "linked", profile !== null, "Linked Minecraft account");
   if (profile?.founder) await setRole(ctx, member, "founder", true, "Founder in game");
+  for (const key of playtimeRoleKeys(profile?.ranks)) await setRole(ctx, member, key, true, "Playtime rank in game");
 }
 
 export async function memberById(ctx: Ctx, discordId: string) {

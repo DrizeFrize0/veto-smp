@@ -53,6 +53,10 @@ TARGETS=(
   plugins/CoreProtect/database.db
   plugins/VetoCore/votes.db
   plugins/VetoCore/invites.db
+  plugins/VetoCore/quests.db
+  plugins/VetoCore/bounties.db
+  plugins/VetoCore/auction.db
+  plugins/VetoCore/crates.db
 )
 # Chest shops: QuickShop-Hikari keeps them in an H2 or SQLite file whose name changes between versions.
 shopt -s nullglob

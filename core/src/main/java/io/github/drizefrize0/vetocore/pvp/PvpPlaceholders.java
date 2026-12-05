@@ -15,9 +15,9 @@ public final class PvpPlaceholders extends PlaceholderExpansion {
     private final PvpRules rules;
     private final Clock clock;
     private final String version;
-    private final java.util.function.Function<String, String> extra;
+    private final java.util.function.BiFunction<OfflinePlayer, String, String> extra;
 
-    public PvpPlaceholders(PvpRules rules, Clock clock, String version, java.util.function.Function<String, String> extra) {
+    public PvpPlaceholders(PvpRules rules, Clock clock, String version, java.util.function.BiFunction<OfflinePlayer, String, String> extra) {
         this.rules = rules;
         this.clock = clock;
         this.version = version;
@@ -25,7 +25,7 @@ public final class PvpPlaceholders extends PlaceholderExpansion {
     }
 
     /** Registers the placeholders. Call only when PlaceholderAPI is enabled. */
-    public static void hook(PvpRules rules, Clock clock, String version, java.util.function.Function<String, String> extra) {
+    public static void hook(PvpRules rules, Clock clock, String version, java.util.function.BiFunction<OfflinePlayer, String, String> extra) {
         new PvpPlaceholders(rules, clock, version, extra).register();
     }
 
@@ -53,7 +53,7 @@ public final class PvpPlaceholders extends PlaceholderExpansion {
     public String onRequest(OfflinePlayer player, String params) {
         String key = params.toLowerCase(java.util.Locale.ROOT);
         if (!key.equals("pvp") && !key.equals("combat")) {
-            return extra.apply(key);
+            return extra.apply(player, key);
         }
         if (player == null) {
             return "";

@@ -30,6 +30,32 @@ export interface State {
   welcome: WelcomeSettings;
   /** Prefix for text commands, like "!" in "!ban". */
   prefix: string;
+  applications: ApplicationsState;
+  counting: { current: number; lastUser: string | null; record: number };
+  trivia: { lastDaily: string | null };
+}
+
+export type Position = "helper" | "builder" | "dev";
+export type AppStatus = "open" | "interview" | "accepted" | "denied";
+
+export interface Application {
+  userId: string;
+  position: Position;
+  status: AppStatus;
+  at: number;
+  /** The review message in #applications. */
+  messageId?: string;
+  /** The private interview channel, while one is open. */
+  interviewChannelId?: string;
+  decidedBy?: string;
+}
+
+export interface ApplicationsState {
+  open: boolean;
+  counter: number;
+  /** userId -> when they last applied (ms), for the cooldown. */
+  lastBy: Record<string, number>;
+  items: Record<string, Application>;
 }
 
 export interface Giveaway {
@@ -79,6 +105,9 @@ export function emptyState(): State {
       goodbye: true,
     },
     prefix: "!",
+    applications: { open: true, counter: 0, lastBy: {}, items: {} },
+    counting: { current: 0, lastUser: null, record: 0 },
+    trivia: { lastDaily: null },
   };
 }
 
@@ -100,6 +129,9 @@ export class StateStore {
         tickets: { ...base.tickets, ...parsed.tickets },
         changelog: { ...base.changelog, ...parsed.changelog },
         welcome: { ...base.welcome, ...parsed.welcome },
+        applications: { ...base.applications, ...parsed.applications },
+        counting: { ...base.counting, ...parsed.counting },
+        trivia: { ...base.trivia, ...parsed.trivia },
       };
     } catch {
       return emptyState();

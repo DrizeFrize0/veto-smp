@@ -170,6 +170,7 @@ votes:
   rewards:
     - 'essentials:eco give %player% 250'
     - 'griefprevention:adjustbonusclaimblocks %player% 100'
+    - 'vetocore:crate give %player% vote 1'
   # Tell everyone online when someone votes.
   broadcast: true
   # Shown by /vote as clickable links. Put each site's vote page for Veto here after listing (https only).
@@ -205,6 +206,9 @@ ranks:
   # The LuckPerms groups, prefixes (rank badges) and perks are in infra/server/luckperms-setup.txt.
   enabled: true
   check-minutes: 5
+  # Groups the Discord bot may give or take when staff roles change in Discord (rank sync).
+  # Owner is left out on purpose: nobody gets owner through Discord.
+  discord-sync-groups: [admin, dev, srmod, mod, trialmod, helper, builder, creator]
   playtime:
     settler:
       name: 'Settler'
@@ -218,18 +222,104 @@ ranks:
       commands:
         - 'lp user %player% parent add explorer'
         - 'essentials:eco give %player% 500'
-        - 'adjustbonusclaimblocks %player% 500'
+        - 'griefprevention:adjustbonusclaimblocks %player% 500'
     veteran:
       name: 'Veteran'
       hours: 72
       commands:
         - 'lp user %player% parent add veteran'
         - 'essentials:eco give %player% 1000'
-        - 'adjustbonusclaimblocks %player% 1000'
+        - 'griefprevention:adjustbonusclaimblocks %player% 1000'
     legend:
       name: 'Legend'
       hours: 200
       commands:
         - 'lp user %player% parent add legend'
         - 'essentials:eco give %player% 2500'
-        - 'adjustbonusclaimblocks %player% 2500'
+        - 'griefprevention:adjustbonusclaimblocks %player% 2500'
+
+quests:
+  # 3 random daily quests per player (new ones at midnight in this time zone) and 1 weekly quest.
+  # Types: MINE (blocks, placed blocks don't count), KILL (mobs, spawner mobs don't count),
+  # FISH (caught item), HARVEST (fully grown crops), PLAYTIME (minutes online; target is ignored).
+  # targets: Minecraft names in upper case. Leave targets out = anything of that type counts.
+  # rewards: console commands, %player% = name.
+  enabled: true
+  zone: 'Asia/Amman'
+  daily-count: 3
+  daily:
+    - {id: coal, type: MINE, targets: [COAL_ORE, DEEPSLATE_COAL_ORE], amount: 24, name: 'Mine 24 coal ore', rewards: ['essentials:eco give %player% 150']}
+    - {id: iron, type: MINE, targets: [IRON_ORE, DEEPSLATE_IRON_ORE], amount: 16, name: 'Mine 16 iron ore', rewards: ['essentials:eco give %player% 200']}
+    - {id: logs, type: MINE, targets: [OAK_LOG, SPRUCE_LOG, BIRCH_LOG, JUNGLE_LOG, ACACIA_LOG, DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG, PALE_OAK_LOG], amount: 64, name: 'Chop 64 logs', rewards: ['essentials:eco give %player% 150']}
+    - {id: stone, type: MINE, targets: [STONE, DEEPSLATE, COBBLESTONE], amount: 256, name: 'Mine 256 stone', rewards: ['essentials:eco give %player% 150']}
+    - {id: sand, type: MINE, targets: [SAND, RED_SAND], amount: 64, name: 'Dig 64 sand', rewards: ['essentials:eco give %player% 100']}
+    - {id: zombies, type: KILL, targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER], amount: 15, name: 'Kill 15 zombies', rewards: ['essentials:eco give %player% 150']}
+    - {id: skeletons, type: KILL, targets: [SKELETON, STRAY, BOGGED], amount: 12, name: 'Kill 12 skeletons', rewards: ['essentials:eco give %player% 150']}
+    - {id: creepers, type: KILL, targets: [CREEPER], amount: 8, name: 'Kill 8 creepers', rewards: ['essentials:eco give %player% 200']}
+    - {id: spiders, type: KILL, targets: [SPIDER, CAVE_SPIDER], amount: 10, name: 'Kill 10 spiders', rewards: ['essentials:eco give %player% 150']}
+    - {id: fish, type: FISH, amount: 10, name: 'Catch 10 things fishing', rewards: ['essentials:eco give %player% 150']}
+    - {id: wheat, type: HARVEST, targets: [WHEAT], amount: 64, name: 'Harvest 64 wheat', rewards: ['essentials:eco give %player% 100']}
+    - {id: carrots, type: HARVEST, targets: [CARROTS, POTATOES], amount: 64, name: 'Harvest 64 carrots or potatoes', rewards: ['essentials:eco give %player% 100']}
+    - {id: online, type: PLAYTIME, amount: 60, name: 'Play for 1 hour', rewards: ['essentials:eco give %player% 100', 'griefprevention:adjustbonusclaimblocks %player% 50']}
+  weekly:
+    - {id: diamonds, type: MINE, targets: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE], amount: 20, name: 'Mine 20 diamond ore', rewards: ['essentials:eco give %player% 1500', 'griefprevention:adjustbonusclaimblocks %player% 300']}
+    - {id: hunter, type: KILL, amount: 250, name: 'Kill 250 mobs', rewards: ['essentials:eco give %player% 1500', 'griefprevention:adjustbonusclaimblocks %player% 300']}
+    - {id: farmer, type: HARVEST, amount: 1000, name: 'Harvest 1,000 crops', rewards: ['essentials:eco give %player% 1200', 'griefprevention:adjustbonusclaimblocks %player% 300']}
+    - {id: nether, type: MINE, targets: [NETHER_QUARTZ_ORE, NETHER_GOLD_ORE], amount: 128, name: 'Mine 128 Nether ores', rewards: ['essentials:eco give %player% 1200', 'griefprevention:adjustbonusclaimblocks %player% 300']}
+    - {id: grinder, type: PLAYTIME, amount: 600, name: 'Play 10 hours this week', rewards: ['essentials:eco give %player% 1000', 'griefprevention:adjustbonusclaimblocks %player% 300']}
+  streak:
+    # Money for logging in on day 1, 2, 3... of a streak. Missing a day starts over. Past the end, the last value repeats.
+    rewards: [50, 75, 100, 150, 200, 250, 500]
+    commands:
+      - 'essentials:eco give %player% %amount%'
+
+bounties:
+  # /bounty set <player> <amount>. The setter pays the amount plus fee-percent (a money sink).
+  # Whoever kills the target in PvP gets the whole bounty. Kills from the target's alts don't pay.
+  enabled: true
+  min: 100
+  max: 100000
+  fee-percent: 10
+
+menus:
+  # true = menus use the ice-blue backgrounds from the resource pack. Leave false until the pack is
+  # required on this server, or players without it see odd characters in menu titles.
+  pack-backgrounds: false
+
+auction:
+  # /ah: player auction house. Items stay up for `hours`, then go back to the seller (/ah mine).
+  # tax-percent is taken from the seller's money when it sells (a money sink).
+  enabled: true
+  hours: 48
+  max-listings: 5
+  min-price: 1
+  max-price: 1000000
+  tax-percent: 5
+
+crates:
+  # Keys are counted per player (not items), given by console: crate give <player> <crate> [amount].
+  # Votes give a vote key (see votes.rewards). Staff give event keys to event winners.
+  # Each reward: name (shown to the player), weight (higher = more likely), commands (%player% = name).
+  vote:
+    name: 'Vote Crate'
+    icon: CHEST
+    rewards:
+      - {name: '$300', weight: 30, commands: ['essentials:eco give %player% 300']}
+      - {name: '16 iron ingots', weight: 20, commands: ['minecraft:give %player% iron_ingot 16']}
+      - {name: '200 claim blocks', weight: 15, commands: ['griefprevention:adjustbonusclaimblocks %player% 200']}
+      - {name: '4 golden apples', weight: 10, commands: ['minecraft:give %player% golden_apple 4']}
+      - {name: '8 ender pearls', weight: 10, commands: ['minecraft:give %player% ender_pearl 8']}
+      - {name: '$1,000', weight: 8, commands: ['essentials:eco give %player% 1000']}
+      - {name: '3 diamonds', weight: 5, commands: ['minecraft:give %player% diamond 3']}
+      - {name: 'Veto Snow Globe', weight: 2, commands: ['vetocore:vitem give %player% snow_globe']}
+  event:
+    name: 'Event Crate'
+    icon: ENDER_CHEST
+    rewards:
+      - {name: '$2,500', weight: 30, commands: ['essentials:eco give %player% 2500']}
+      - {name: '8 diamonds', weight: 20, commands: ['minecraft:give %player% diamond 8']}
+      - {name: '1,000 claim blocks', weight: 20, commands: ['griefprevention:adjustbonusclaimblocks %player% 1000']}
+      - {name: '2 netherite scrap', weight: 12, commands: ['minecraft:give %player% netherite_scrap 2']}
+      - {name: 'Enchanted golden apple', weight: 8, commands: ['minecraft:give %player% enchanted_golden_apple 1']}
+      - {name: 'Totem of Undying', weight: 8, commands: ['minecraft:give %player% totem_of_undying 1']}
+      - {name: 'Veto Medal', weight: 2, commands: ['vetocore:vitem give %player% veto_medal']}

@@ -189,6 +189,8 @@ lp group mod permission set vetocore.pvp.admin true
 # Sr. Mod: everything a mod has, plus clan admin, End gate and running the weekly events
 lp group srmod permission set simpleclans.admin.* true
 lp group srmod permission set vetocore.endgate true
+lp group srmod permission set vetocore.crates.give true
+lp group srmod permission set vetocore.items true
 lp group srmod permission set essentials.broadcast true
 lp group srmod permission set essentials.gamemode true
 lp group srmod permission set essentials.gamemode.spectator true

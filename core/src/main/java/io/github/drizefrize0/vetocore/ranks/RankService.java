@@ -1,6 +1,8 @@
 package io.github.drizefrize0.vetocore.ranks;
 
+import io.github.drizefrize0.vetocore.bot.BotNotifier;
 import io.github.drizefrize0.vetocore.founder.FounderWindow;
+import java.util.Map;
 import java.time.Clock;
 import java.util.Set;
 import java.util.UUID;
@@ -31,12 +33,14 @@ public final class RankService implements Listener, CommandExecutor {
 
     private final Plugin plugin;
     private final RankStore store;
+    private final BotNotifier bot;
     private final Supplier<PlaytimeRanks> ranks;
     private final Clock clock;
 
-    public RankService(Plugin plugin, RankStore store, Supplier<PlaytimeRanks> ranks, Clock clock) {
+    public RankService(Plugin plugin, RankStore store, BotNotifier bot, Supplier<PlaytimeRanks> ranks, Clock clock) {
         this.plugin = plugin;
         this.store = store;
+        this.bot = bot;
         this.ranks = ranks;
         this.clock = clock;
     }
@@ -89,6 +93,8 @@ public final class RankService implements Listener, CommandExecutor {
                 return;
             }
         }
+        // The bot gives the matching Discord role if the player is linked.
+        bot.send("rank", Map.of("uuid", uuid.toString(), "name", name, "rank", rank.id()));
         plugin.getLogger().info(name + " reached " + rank.name() + " (" + rank.hours() + "h played)");
         Bukkit.broadcast(Component.text("❄ ", NamedTextColor.AQUA)
                 .append(Component.text(name, NamedTextColor.WHITE))
