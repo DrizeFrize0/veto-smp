@@ -9,7 +9,9 @@ Plain HTML, CSS and JS. No build step. Hosted on Cloudflare Pages at vetosmp.net
 | `rules.html` | Season 1 rules |
 | `style.css` | Look. Brand colours are the variables at the top. |
 | `main.js` | Copy-address button, countdown, live server status (from mcsrvstat.us) |
-| `_headers` | Security headers for Cloudflare |
+| `_headers` | Security and cache headers for Cloudflare |
+| `404.html` | Shown for any missing page (Cloudflare Pages uses it automatically) |
+| `robots.txt`, `sitemap.xml` | Help Google find the site. Add new pages to the sitemap |
 
 ## Preview locally
 
@@ -25,3 +27,12 @@ Open `site/index.html` in a browser. That's it.
 6. For the Minecraft address, add a DNS record in Cloudflare: Type **A**, Name **play**, IPv4 **your Oracle VM's public IP**, Proxy status **DNS only (grey cloud)**. Players can then join with `play.vetosmp.net`.
 
 After that, every push to `main` updates the site within a minute.
+
+## Launch-day check (2 minutes)
+
+- [ ] https://vetosmp.net loads on phone and laptop, countdown shows the right time
+- [ ] Copy-address button copies `play.vetosmp.net`
+- [ ] Discord buttons open the invite, and the invite hasn't expired (Discord: invite settings, "Expire after: Never")
+- [ ] https://vetosmp.net/pack/VetoSMP.zip downloads (the server needs it for the resource pack)
+- [ ] https://vetosmp.net/nope shows the "Lost in the snow" page
+- [ ] Share the link in a Discord DM: the preview card shows the logo image
