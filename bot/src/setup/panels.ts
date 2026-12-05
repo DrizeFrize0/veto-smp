@@ -69,6 +69,8 @@ export const PANELS: Panel[] = [
         { name: "Version", value: "Java Edition, latest version. Older versions work too." },
         { name: "First time?", value: "Type `/register <password> <password>` when you join, then `/login <password>` next time." },
         { name: "Voice chat", value: "Install the Simple Voice Chat mod to talk in game. Optional." },
+        { name: "First hour", value: "Claim land with the golden shovel from your starter kit. Invited by a friend? Type `/invitedby <their name>` now: you both get paid after 2 hours." },
+        { name: "Money", value: "`/sell hand` for crops and mob drops, chest shops for everything else, and `/vote` once a day for $250 + 100 claim blocks." },
       )],
     }),
   },
