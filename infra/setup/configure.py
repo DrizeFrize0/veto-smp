@@ -219,6 +219,34 @@ def normalise(value: str) -> str:
     return value.lower()
 
 
+# Homes for the playtime ranks (LuckPerms gives essentials.sethome.multiple.<name>, see luckperms-setup.txt).
+HOME_TIERS = {"explorer": 5, "veteran": 6, "legend": 8}
+
+
+def ensure_children(text: str, section: str, children: dict[str, object], result: Result, label: str) -> str:
+    """Adds "name: value" lines under a top-level section when they're missing. Never changes existing ones."""
+    lines = text.splitlines(keepends=True)
+    paths = key_paths(lines)
+    if section not in paths:
+        result.missing.append(f"{label}: no '{section}:' section, add {', '.join(children)} by hand")
+        return text
+    start = paths[section]
+    indent = "  "
+    for line in lines[start + 1:]:
+        if line.strip() and not line.lstrip().startswith("#"):
+            indent = line[: len(line) - len(line.lstrip())] or "  "
+            break
+    added = []
+    for name, value in children.items():
+        if f"{section}.{name}" in paths:
+            continue
+        lines.insert(start + 1, f"{indent}{name}: {format_value(value)}\n")
+        added.append(name)
+    if added:
+        result.changed.append(f"{label}: {section}: added {', '.join(reversed(added))}")
+    return "".join(lines)
+
+
 def add_starter_kit(text: str, result: Result) -> str:
     lines = text.splitlines(keepends=True)
     if "kits.starter" in key_paths(lines):
@@ -280,6 +308,8 @@ def main(argv: list[str]) -> int:
             continue
         before = file.read_text(encoding="utf-8")
         after = add_starter_kit(before, result) if settings is None else apply(before, settings, result, relative)
+        if relative == "plugins/Essentials/config.yml":
+            after = ensure_children(after, "sethome-multiple", HOME_TIERS, result, relative)
         if after != before and not check:
             backup = file.with_name(file.name + ".veto-backup")
             if not backup.exists():

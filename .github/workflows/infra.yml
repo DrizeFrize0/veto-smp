@@ -3,9 +3,9 @@ name: Infra scripts
 on:
   push:
     branches: [main]
-    paths: ["infra/**", ".github/workflows/infra.yml"]
+    paths: ["infra/**", "site/build_guide.py", ".github/workflows/infra.yml"]
   pull_request:
-    paths: ["infra/**", ".github/workflows/infra.yml"]
+    paths: ["infra/**", "site/build_guide.py", ".github/workflows/infra.yml"]
 
 permissions:
   contents: read
@@ -19,3 +19,5 @@ jobs:
         run: for f in $(git ls-files 'infra/*.sh'); do bash -n "$f"; done
       - name: configure.py and wipe.sh tests
         run: python3 -m unittest infra/setup/test_configure.py infra/setup/test_wipe.py
+      - name: Website guide matches info.txt
+        run: python3 site/build_guide.py --check

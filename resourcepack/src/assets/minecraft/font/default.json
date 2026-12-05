@@ -113,6 +113,132 @@
       "chars": [
         "\ue00a"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/owner.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue100"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/admin.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue101"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/dev.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue102"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/srmod.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue103"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/mod.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue104"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/trialmod.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue105"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/helper.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue106"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/builder.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue107"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/founder.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue108"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/creator.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue109"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/legend.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue10a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/veteran.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue10b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/explorer.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue10c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/badge/settler.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue10d"
+      ]
     }
   ]
 }

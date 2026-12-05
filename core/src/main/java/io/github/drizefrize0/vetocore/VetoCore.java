@@ -14,6 +14,10 @@ import io.github.drizefrize0.vetocore.endgate.EndGate;
 import io.github.drizefrize0.vetocore.events.EventAnnouncer;
 import io.github.drizefrize0.vetocore.events.EventSchedule;
 import io.github.drizefrize0.vetocore.guard.AltsCommand;
+import io.github.drizefrize0.vetocore.guide.GuideCommand;
+import io.github.drizefrize0.vetocore.ranks.PlaytimeRanks;
+import io.github.drizefrize0.vetocore.ranks.RankService;
+import io.github.drizefrize0.vetocore.ranks.RankStore;
 import io.github.drizefrize0.vetocore.guard.GuardListener;
 import io.github.drizefrize0.vetocore.guard.GuardStore;
 import io.github.drizefrize0.vetocore.guard.VpnChecker;
@@ -44,6 +48,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Base64;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +68,7 @@ public final class VetoCore extends JavaPlugin {
     private WarnStore warnStore;
     private ServerVoteStore serverVoteStore;
     private InviteStore inviteStore;
+    private RankStore rankStore;
     private ApiServer apiServer;
 
     @Override
@@ -81,6 +87,7 @@ public final class VetoCore extends JavaPlugin {
             warnStore = new WarnStore(getDataFolder().toPath().resolve("warns.db"));
             serverVoteStore = new ServerVoteStore(getDataFolder().toPath().resolve("votes.db"));
             inviteStore = new InviteStore(getDataFolder().toPath().resolve("invites.db"));
+            rankStore = new RankStore(getDataFolder().toPath().resolve("ranks.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
             guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
         } catch (SQLException e) {
@@ -114,6 +121,7 @@ public final class VetoCore extends JavaPlugin {
         enableWarnings(bot);
         enableServerVotes(bot);
         enableInvites(bot);
+        enableRanks();
         register("vetoac", new AntiCheatCommand(bot,
                 new AlertThrottle(Duration.ofSeconds(Math.max(5, config.getInt("anticheat.alert-window-seconds", 60)))),
                 () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
@@ -122,6 +130,9 @@ public final class VetoCore extends JavaPlugin {
                 () -> getConfig().getString("events.meet-at", "Meet at /warp events."), Clock.systemUTC());
         register("event", events);
         Objects.requireNonNull(getCommand("event")).setTabCompleter(events);
+        // The guide book reads EssentialsX's info.txt, the same file as /info and Discord #guide.
+        register("guide", new GuideCommand(() -> getDataFolder().toPath().getParent()
+                .resolve(getConfig().getString("guide.file", "Essentials/info.txt"))));
         register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands")));
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
@@ -150,7 +161,7 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore}) {
             if (store == null) {
                 continue;
             }
@@ -244,6 +255,34 @@ public final class VetoCore extends JavaPlugin {
         register("vote", votes);
         register("topvoters", votes);
         votes.start();
+    }
+
+    /** Playtime ranks (Settler, Explorer, Veteran, Legend) and /rank. Off with ranks.enabled: false. */
+    private void enableRanks() {
+        RankService ranks = new RankService(this, rankStore, this::playtimeRanks, Clock.systemUTC());
+        register("rank", ranks);
+        if (!getConfig().getBoolean("ranks.enabled", true)) {
+            getLogger().info("ranks.enabled is false: playtime ranks are not given.");
+            return;
+        }
+        getServer().getPluginManager().registerEvents(ranks, this);
+        ranks.start(getConfig().getInt("ranks.check-minutes", 5));
+    }
+
+    private PlaytimeRanks playtimeRanks() {
+        List<PlaytimeRanks.Rank> list = new ArrayList<>();
+        ConfigurationSection section = getConfig().getConfigurationSection("ranks.playtime");
+        if (section != null) {
+            for (String id : section.getKeys(false)) {
+                ConfigurationSection r = section.getConfigurationSection(id);
+                if (r == null || r.getInt("hours", -1) < 0) {
+                    getLogger().warning("ranks.playtime." + id + " needs hours: <number>. Skipped.");
+                    continue;
+                }
+                list.add(new PlaytimeRanks.Rank(id, r.getString("name", id), r.getInt("hours"), r.getStringList("commands")));
+            }
+        }
+        return new PlaytimeRanks(list);
     }
 
     /** /invitedby and /invites: bring a friend, both get a reward after the friend plays 2 hours. */

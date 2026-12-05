@@ -193,3 +193,43 @@ invites:
     - 'essentials:eco give %player% 500'
   invitee-commands:
     - 'essentials:eco give %player% 250'
+
+guide:
+  # /guide opens this file as a book. Path is from the plugins folder. Same file as EssentialsX /info
+  # and the Discord #guide channel, so edit infra/server/essentials/info.txt in the repo.
+  file: 'Essentials/info.txt'
+
+ranks:
+  # Playtime ranks. Checked on join and every check-minutes. Each rank is given once (remembered in
+  # ranks.db, kept across season wipes), and its console commands run then. %player% = name.
+  # The LuckPerms groups, prefixes (rank badges) and perks are in infra/server/luckperms-setup.txt.
+  enabled: true
+  check-minutes: 5
+  playtime:
+    settler:
+      name: 'Settler'
+      hours: 5
+      commands:
+        - 'lp user %player% parent add settler'
+        - 'essentials:eco give %player% 250'
+    explorer:
+      name: 'Explorer'
+      hours: 24
+      commands:
+        - 'lp user %player% parent add explorer'
+        - 'essentials:eco give %player% 500'
+        - 'adjustbonusclaimblocks %player% 500'
+    veteran:
+      name: 'Veteran'
+      hours: 72
+      commands:
+        - 'lp user %player% parent add veteran'
+        - 'essentials:eco give %player% 1000'
+        - 'adjustbonusclaimblocks %player% 1000'
+    legend:
+      name: 'Legend'
+      hours: 200
+      commands:
+        - 'lp user %player% parent add legend'
+        - 'essentials:eco give %player% 2500'
+        - 'adjustbonusclaimblocks %player% 2500'

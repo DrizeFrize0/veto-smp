@@ -68,6 +68,15 @@ class ConfigureTest(unittest.TestCase):
         self.assertIn("      Default: 20000\n", out)
         self.assertIn("    AbandonReturnRatio: 1.0\n", out)
 
+    def test_adds_home_tiers_once(self):
+        text = "sethome-multiple:\n  default: 3\n  vip: 5\n# next\nother: 1\n"
+        result = configure.Result()
+        out = configure.ensure_children(text, "sethome-multiple", configure.HOME_TIERS, result, "x")
+        self.assertIn("  legend: 8\n", out)
+        self.assertIn("  explorer: 5\n", out)
+        self.assertTrue(out.endswith("other: 1\n"))
+        self.assertEqual(configure.ensure_children(out, "sethome-multiple", configure.HOME_TIERS, configure.Result(), "x"), out)
+
     def test_adds_starter_kit_once(self):
         kits = "kits:\n  tools:\n    delay: 10\n    items:\n      - '272 1'\n"
         result = configure.Result()

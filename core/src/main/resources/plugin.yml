@@ -72,12 +72,27 @@ commands:
     description: See the friends you invited
     usage: /invites
     permission: vetocore.invite
+  rank:
+    description: See your playtime rank, how long you've played and the next rank
+    usage: /rank
+    aliases: [playtime]
+    permission: vetocore.rank
+  guide:
+    description: Open the server guide as a book (same pages as /info)
+    usage: /guide
+    permission: vetocore.guide
   vetoac:
     description: Used by the anti-cheat (Vulcan) to send alerts and punishments to Discord. Console only
     usage: /vetoac <alert|punish> <player> <check> <type> [vl] [max-vl]
     permission: vetocore.anticheat
 
 permissions:
+  vetocore.rank:
+    description: Use /rank
+    default: true
+  vetocore.guide:
+    description: Open the guide book with /guide
+    default: true
   vetocore.invite:
     description: Use /invitedby and /invites
     default: true
