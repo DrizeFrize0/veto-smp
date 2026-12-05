@@ -38,6 +38,14 @@ In YAML configs write them as `"\ue000"` (double quotes). In LuckPerms/TAB text 
 LuckPerms prefixes use them (`infra/server/luckperms-setup.txt`), so they show in chat and the tab list.
 To change a colour or add a rank: edit `BADGES` in `badges.py`, run `python3 resourcepack/badges.py`, then build.
 
+## Menu backgrounds and spaces
+
+`menus.py` draws the ice-blue chest backgrounds (`\ue200` 3 rows, `\ue201` 6 rows), adds the Veto logo (`\ue202`) and a "space" font: `\uf800`-`\uf807` move text 1-128 px left, `\uf808`-`\uf80f` move it right. VetoCore's `/menu` puts these in the chest title so the picture covers the menu. If you change the picture size, update `MenuTitle.java` too (its test checks the maths).
+
+## Custom items
+
+`items.py` draws Veto's items and writes their `items/` and `models/` files: `trophy_gold`, `trophy_silver`, `trophy_bronze`, `snow_globe`, `veto_medal`. In game they're paper with the `item_model` set (Minecraft 1.21.4+), given with `/vitem give <player> <id>`. Crates and events hand them out.
+
 ## Build and publish
 
 ```bash

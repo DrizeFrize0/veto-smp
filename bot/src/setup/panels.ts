@@ -11,6 +11,7 @@ import type { ChannelKey } from "./layout.js";
 import { panelButtons } from "../tickets.js";
 import { verifyPanel } from "../features/verify.js";
 import { guidePanel, loadGuide } from "../features/guide.js";
+import { applyPanel } from "../features/applications.js";
 
 type Panel = { key: string; channel: ChannelKey; build: (ctx: Ctx) => MessageCreateOptions };
 
@@ -118,6 +119,7 @@ export const PANELS: Panel[] = [
       components: [panelButtons()],
     }),
   },
+  { key: "apply", channel: "apply", build: (ctx) => applyPanel(ctx.store.get().applications.open) },
   {
     key: "suggestions",
     channel: "suggestions",

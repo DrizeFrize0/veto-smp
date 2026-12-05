@@ -20,8 +20,10 @@ header-footer:
   enabled: true
   header:
     - ""
-    - "&#4FC3F7&l\ue002 &#FFFFFF&lVETO SMP &#4FC3F7&l\ue002"
-    - "&#BFE9FFSeason 1"
+    - "\ue202"
+    - ""
+    - "&#FFFFFF&lVETO SMP"
+    - "&#BFE9FFSeason 1 &#4FA3D9· &#BFE9FF%vetocore_season_days% days left"
     - ""
   footer:
     - ""
@@ -42,6 +44,7 @@ scoreboard:
         - "\ue002 &#BFE9FFClan &#FFFFFF%simpleclans_clan_name%"          # VERIFY
         - "\ue001 &#BFE9FFClaims &#FFFFFF%griefprevention_claims%"        # VERIFY
         - "\ue009 &#BFE9FFPvP &#FFFFFF%vetocore_pvp%"                    # VetoCore: ON / OFF / ⚔ 12s
+        - "\ue009 &#BFE9FFBounty &#FFD54F$%vetocore_bounty%"              # VetoCore: money on your head
         - "\ue00a &#BFE9FFOnline &#FFFFFF%online%"
         - "\ue004 &#BFE9FF%vetocore_event% &#FFD54F%vetocore_event_when%"   # VetoCore: Treasure hunt · Sat 7 PM / in 2h 10m / LIVE
         - "&#BFE9FFSeason ends in &#FFFFFF%vetocore_season_days%d"   # VetoCore
@@ -70,8 +73,12 @@ chat:
   format: '{PREFIX}{DISPLAYNAME}{SUFFIX}&#4FA3D9 » &f{MESSAGE}'
 ```
 
-Result: `[Owner] jado [Founder] » hello` with the brand colours from the Discord roles.
+Result: `<OWNER badge> Nulyx <FOUNDER badge> » hello`. The badges are pictures from the resource pack (`\ue100`-`\ue10d`, see `resourcepack/README.md`).
+
+## Menus
+
+VetoCore's `/menu` uses the ice-blue chest background from the pack once `menus.pack-backgrounds: true` is set in `plugins/VetoCore/config.yml`. Turn it on only when the pack is required (after vetosmp.net is live).
 
 ## Quick icon cheat sheet
 
-`\ue000` coin · `\ue001` claim flag · `\ue002` clan shield · `\ue003` vote · `\ue004` event star · `\ue005` home · `\ue006` shop · `\ue007` warning · `\ue008` heart · `\ue009` skull · `\ue00a` player head
+`\ue000` coin · `\ue001` claim flag · `\ue002` clan shield · `\ue003` vote · `\ue004` event star · `\ue005` home · `\ue006` shop · `\ue007` warning · `\ue008` heart · `\ue009` skull · `\ue00a` player head · `\ue202` Veto logo (tab header)

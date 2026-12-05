@@ -72,6 +72,34 @@ commands:
     description: See the friends you invited
     usage: /invites
     permission: vetocore.invite
+  quests:
+    description: Your daily and weekly quests and login streak
+    usage: /quests
+    aliases: [quest, daily]
+    permission: vetocore.quests
+  bounty:
+    description: Put money on a player's head, or see the most wanted
+    usage: /bounty [set <player> <amount> | list | <player>]
+    aliases: [bounties]
+    permission: vetocore.bounty
+  menu:
+    description: Open the Veto menu (quests, rank, guide, vote, events)
+    usage: /menu
+    permission: vetocore.menu
+  ah:
+    description: The auction house. /ah to browse, /ah sell <price> to sell what you hold
+    usage: /ah [sell <price> | mine]
+    aliases: [auction, auctionhouse]
+    permission: vetocore.ah
+  crate:
+    description: Open crates with keys from voting and events
+    usage: /crates | /crate preview <crate> | /crate give <player> <crate> [amount]
+    aliases: [crates]
+    permission: vetocore.crates
+  vitem:
+    description: Give Veto custom items (trophies, medals)
+    usage: /vitem give <player> <item> [amount]
+    permission: vetocore.items
   rank:
     description: See your playtime rank, how long you've played and the next rank
     usage: /rank
@@ -87,6 +115,27 @@ commands:
     permission: vetocore.anticheat
 
 permissions:
+  vetocore.quests:
+    description: Use /quests
+    default: true
+  vetocore.bounty:
+    description: Use /bounty
+    default: true
+  vetocore.menu:
+    description: Use /menu
+    default: true
+  vetocore.ah:
+    description: Use the auction house
+    default: true
+  vetocore.crates:
+    description: Open crates
+    default: true
+  vetocore.crates.give:
+    description: Give crate keys
+    default: op
+  vetocore.items:
+    description: Give Veto custom items
+    default: op
   vetocore.rank:
     description: Use /rank
     default: true

@@ -8,6 +8,7 @@ import com.sun.net.httpserver.HttpServer;
 import io.github.drizefrize0.vetocore.link.LinkService;
 import io.github.drizefrize0.vetocore.link.LinkStore;
 import io.github.drizefrize0.vetocore.founder.FounderStore;
+import io.github.drizefrize0.vetocore.ranks.RankSync;
 import io.github.drizefrize0.vetocore.punish.Punishments;
 import io.github.drizefrize0.vetocore.stats.PlayerStats;
 import io.github.drizefrize0.vetocore.stats.StatsService;
@@ -44,7 +45,8 @@ import org.bukkit.plugin.Plugin;
  * POST   /api/link   {"code","discordId"} -> 200 link | 404 invalid_code | 409 discord_taken
  * DELETE /api/link?discordId=…            -> 200 removed link, or 404
  * POST   /api/chat   {"author","message"} -> 204, shows "[Discord] author: message" in game
- * GET    /api/stats?name=… | ?uuid=… | ?discordId=… -> {"name","uuid","founder","stats":{…}}, or 404
+ * GET    /api/stats?name=… | ?uuid=… | ?discordId=… -> {"name","uuid","founder","ranks":[…],"stats":{…}}, or 404
+ * POST   /api/rank {uuid, group, add} -> runs "lp user … parent add|remove group" (groups in ranks.discord-sync-groups only)
  * GET    /api/top?stat=playtime&limit=10  -> {"stat","entries":[{"name","uuid","value"}]}
  * GET    /api/vote                        -> {"open":false} or {"open":true,"options","tally","votes"}
  * POST   /api/vote   {"discordId","option"} -> 200 {"option","previous"} | 404 not_linked | 409 no_vote
@@ -61,6 +63,7 @@ public final class ApiServer {
     private final VoteManager votes;
     private final StatsService stats;
     private final FounderStore founders;
+    private final RankSync rankSync;
     private final Supplier<Map<String, String>> punishCommands;
     private final String token;
     private final Gson gson = new Gson();
@@ -68,12 +71,13 @@ public final class ApiServer {
     private final ExecutorService executor;
 
     public ApiServer(Plugin plugin, LinkService links, VoteManager votes, StatsService stats, FounderStore founders,
-            Supplier<Map<String, String>> punishCommands, String host, int port, String token) throws IOException {
+            RankSync rankSync, Supplier<Map<String, String>> punishCommands, String host, int port, String token) throws IOException {
         this.plugin = plugin;
         this.links = links;
         this.votes = votes;
         this.stats = stats;
         this.founders = founders;
+        this.rankSync = rankSync;
         this.punishCommands = punishCommands;
         this.token = token;
         this.server = HttpServer.create(new InetSocketAddress(host, port), 0);
@@ -114,6 +118,7 @@ public final class ApiServer {
                 case "GET /api/vote" -> getVote(exchange);
                 case "POST /api/vote" -> castVote(exchange);
                 case "POST /api/punish" -> punish(exchange);
+                case "POST /api/rank" -> rank(exchange);
                 case "POST /api/save" -> save(exchange);
                 default -> send(exchange, 404, error("not_found"));
             }
@@ -228,6 +233,7 @@ public final class ApiServer {
         body.put("name", name);
         body.put("uuid", uuid.toString());
         body.put("founder", founders.isFounder(uuid));
+        body.put("ranks", List.copyOf(rankSync.given(uuid)));
         body.put("stats", stats.of(uuid).toJson());
         send(exchange, 200, body);
     }
@@ -302,6 +308,26 @@ public final class ApiServer {
             throw new BadRequest(e.getMessage());
         }
         plugin.getLogger().info("Discord punishment: " + command);
+        boolean ran = Bukkit.getScheduler().callSyncMethod(plugin,
+                () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)).get(5, TimeUnit.SECONDS);
+        if (!ran) {
+            send(exchange, 502, error("command_failed"));
+            return;
+        }
+        send(exchange, 200, Map.of("command", command));
+    }
+
+    /** Discord staff role changed: mirror it to the LuckPerms group. */
+    private void rank(HttpExchange exchange) throws Exception {
+        JsonObject body = readJson(exchange);
+        UUID uuid = parseUuid(string(body, "uuid"));
+        boolean add = body.has("add") && body.get("add").getAsBoolean();
+        String name = Bukkit.getOfflinePlayer(uuid).getName();
+        String command = rankSync.command(name, string(body, "group"), add);
+        if (command == null) {
+            throw new BadRequest("group_not_allowed");
+        }
+        plugin.getLogger().info("Discord rank sync: " + command);
         boolean ran = Bukkit.getScheduler().callSyncMethod(plugin,
                 () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)).get(5, TimeUnit.SECONDS);
         if (!ran) {

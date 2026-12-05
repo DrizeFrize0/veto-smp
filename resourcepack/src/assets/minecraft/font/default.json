@@ -1,6 +1,27 @@
 {
   "providers": [
     {
+      "type": "space",
+      "advances": {
+        "\uf800": -1,
+        "\uf801": -2,
+        "\uf802": -4,
+        "\uf803": -8,
+        "\uf804": -16,
+        "\uf805": -32,
+        "\uf806": -64,
+        "\uf807": -128,
+        "\uf808": 1,
+        "\uf809": 2,
+        "\uf80a": 4,
+        "\uf80b": 8,
+        "\uf80c": 16,
+        "\uf80d": 32,
+        "\uf80e": 64,
+        "\uf80f": 128
+      }
+    },
+    {
       "type": "reference",
       "id": "minecraft:include/space"
     },
@@ -238,6 +259,33 @@
       "height": 9,
       "chars": [
         "\ue10d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/menu/chest3.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue200"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/menu/chest6.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue201"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/logo.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": [
+        "\ue202"
       ]
     }
   ]

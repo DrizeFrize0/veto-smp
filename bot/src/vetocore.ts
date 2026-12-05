@@ -24,6 +24,8 @@ export interface PlayerProfile {
   name: string;
   uuid: string;
   founder: boolean;
+  /** Playtime ranks reached in game (settler, explorer, veteran, legend). Missing on VetoCore < 0.8. */
+  ranks?: string[];
   stats: Record<StatKey, number>;
 }
 
@@ -126,6 +128,16 @@ export class VetoCoreClient {
 
   async punish(request: PunishRequest): Promise<PunishResult> {
     const res = await this.request("POST", "/api/punish", request);
+    if (res.status === 400 || res.status === 502) {
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      return { ok: false, error: body.error ?? "command_failed" };
+    }
+    return { ok: true, ...(await this.json<{ command: string }>(res, [200])) };
+  }
+
+  /** Mirrors a Discord staff role to the LuckPerms group in game. */
+  async setRank(uuid: string, group: string, add: boolean): Promise<PunishResult> {
+    const res = await this.request("POST", "/api/rank", { uuid, group, add });
     if (res.status === 400 || res.status === 502) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       return { ok: false, error: body.error ?? "command_failed" };

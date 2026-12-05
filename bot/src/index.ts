@@ -32,6 +32,10 @@ import { StateStore } from "./setup/state.js";
 import { claimTicket, closeTicket, createTicket, handleTicketCommand, showTicketModal, startTicketSweeper, type TicketKind } from "./tickets.js";
 import { VetoCoreClient, VetoCoreError } from "./vetocore.js";
 import { handleGuideSelect } from "./features/guide.js";
+import { handleAppButton, handleApplicationsCommand, showApplyModal, submitApplication } from "./features/applications.js";
+import { onCountingMessage } from "./features/counting.js";
+import { onGameRank, onMemberRolesChanged } from "./features/ranksync.js";
+import { handleTriviaButton, handleTriviaCommand, startDailyTrivia } from "./features/trivia.js";
 
 const config = (() => {
   try {
@@ -122,6 +126,9 @@ async function onServerEvent(event: ServerEvent) {
       if (line) await postTo(ctx, "announcements", { content: line, allowedMentions: { parse: [] } });
       return;
     }
+    case "rank":
+      if (typeof d.uuid === "string" && typeof d.rank === "string") await onGameRank(ctx, d.uuid, d.rank);
+      return;
     case "vote_end":
       await onVoteEnd(ctx, strings(d.options), Array.isArray(d.tally) ? d.tally.map(Number) : [], String(d.winner ?? ""));
       break;
@@ -133,6 +140,7 @@ async function onServerEvent(event: ServerEvent) {
 // ---- Discord -> Minecraft -------------------------------------------------
 
 client.on(Events.MessageCreate, (message) => {
+  void onCountingMessage(ctx, message).catch((e) => console.warn("Counting failed:", e));
   void onMessageForAutomod(ctx, message).catch((e) => console.warn("Automod failed:", e));
   void onSuggestion(ctx, message).catch((e) => console.warn("Suggestion failed:", e));
   void onPrefixMessage(ctx, message).catch((e) => console.warn("Prefix command failed:", e));
@@ -153,6 +161,10 @@ async function bridgeToGame(message: import("discord.js").Message) {
     await message.react("⚠️").catch(() => undefined); // server offline: show it wasn't delivered
   }
 }
+
+client.on(Events.GuildMemberUpdate, (oldMember, newMember) => {
+  void onMemberRolesChanged(ctx, oldMember, newMember).catch((e) => console.warn("Rank sync failed:", e));
+});
 
 client.on(Events.GuildMemberAdd, (member) => {
   void onMemberJoin(ctx, member).catch((e) => console.warn("Welcome failed:", e));
@@ -184,6 +196,8 @@ async function route(interaction: Interaction) {
       case "cleanup": return handleCleanup(ctx, interaction);
       case "ticket": return handleTicketCommand(ctx, interaction);
       case "changelog": return handleChangelogCommand(ctx, interaction);
+      case "trivia": return handleTriviaCommand(ctx, interaction);
+      case "applications": return handleApplicationsCommand(ctx, interaction);
     }
   } else if (interaction.isButton()) {
     const id = interaction.customId;
@@ -198,6 +212,12 @@ async function route(interaction: Interaction) {
     const review = /^mod:(delete|timeout|ok):(\d+):(\d+):(\d+)$/.exec(id);
     if (review) return handleReviewButton(ctx, interaction, review[1]!, review[2]!, review[3]!, review[4]!);
     if (id === "link:open") return showLinkModal(interaction);
+    const apply = /^apply:(helper|builder|dev)$/.exec(id);
+    if (apply) return showApplyModal(ctx, interaction, apply[1]!);
+    const app = /^app:(interview|accept|deny|end):(\d+)$/.exec(id);
+    if (app) return handleAppButton(ctx, interaction, app[1]!, app[2]!);
+    const trivia = /^trivia:([0-3])$/.exec(id);
+    if (trivia) return handleTriviaButton(ctx, interaction, Number(trivia[1]));
     if (id === "link:unlink") return handleUnlink(ctx, interaction);
     const ticket = /^ticket:open:(help|report|bug|appeal)$/.exec(id);
     if (ticket) return showTicketModal(interaction, ticket[1] as TicketKind);
@@ -213,6 +233,8 @@ async function route(interaction: Interaction) {
     if (announce) return handleAnnounceModal(ctx, interaction, announce[1]!);
     const submit = /^ticket:submit:(help|report|bug|appeal)$/.exec(interaction.customId);
     if (submit) return createTicket(ctx, interaction, submit[1] as TicketKind);
+    const applySubmit = /^apply:submit:(helper|builder|dev)$/.exec(interaction.customId);
+    if (applySubmit) return submitApplication(ctx, interaction, applySubmit[1]!);
   }
 }
 
@@ -243,6 +265,7 @@ client.once(Events.ClientReady, async (ready) => {
   startChangelogLoop(ctx);
   startTempbanSweeper(ctx);
   startGiveawaySweeper(ctx);
+  startDailyTrivia(ctx);
   console.log(ai.enabled ? `AI moderation on (max ${config.aiDailyLimit} calls a day)` : "AI off (no ANTHROPIC_API_KEY in .env)");
   await syncVote(ctx);
 });

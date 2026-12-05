@@ -141,4 +141,9 @@ export const commands = [
     .setName("cleanup")
     .setDescription("Find old channels and roles that aren't in the new layout, then archive or delete them (admin)")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+  new SlashCommandBuilder().setName("trivia").setDescription("A Minecraft trivia question. First right answer wins 100 XP"),
+  new SlashCommandBuilder().setName("applications").setDescription("Staff applications (admin)").setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
+    .addSubcommand((c) => c.setName("open").setDescription("Open applications"))
+    .addSubcommand((c) => c.setName("close").setDescription("Close applications"))
+    .addSubcommand((c) => c.setName("status").setDescription("See waiting applications")),
 ].map((command) => command.toJSON());
