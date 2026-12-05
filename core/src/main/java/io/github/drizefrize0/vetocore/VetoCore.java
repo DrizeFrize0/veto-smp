@@ -180,8 +180,8 @@ public final class VetoCore extends JavaPlugin {
         Objects.requireNonNull(getCommand("pvp")).setTabCompleter(pvp);
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             // Static call into a separate class, so servers without PlaceholderAPI never load it.
-            io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion());
-            getLogger().info("PlaceholderAPI found: %vetocore_pvp% and %vetocore_combat% are ready.");
+            io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion(), this::placeholder);
+            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days% are ready.");
         }
     }
 
@@ -350,6 +350,30 @@ public final class VetoCore extends JavaPlugin {
                     c.getBoolean("guard.alt-alerts", true));
         }, clock), this);
         register("alts", new AltsCommand(this, guardStore));
+    }
+
+    /** Scoreboard placeholders that don't depend on the player. Null = unknown, so PlaceholderAPI shows it raw. */
+    private String placeholder(String key) {
+        Instant now = Instant.now();
+        switch (key) {
+            case "event", "event_when" -> {
+                EventSchedule schedule = eventSchedule();
+                if (schedule == null || schedule.rotation().isEmpty()) {
+                    return "-";
+                }
+                // An event counts as "next" until an hour after it starts, so the board shows LIVE meanwhile.
+                EventSchedule.Occurrence next = schedule.next(now.minus(Duration.ofHours(1)));
+                return key.equals("event") ? next.event().name()
+                        : io.github.drizefrize0.vetocore.events.EventText.when(next.start(), now, schedule.zone());
+            }
+            case "season_days" -> {
+                long days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(java.time.ZoneId.of("Asia/Amman")), season().endDate());
+                return Long.toString(Math.max(0, days));
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 
     /** Reads the season from config every time, so a /reload or config edit shows up straight away. */

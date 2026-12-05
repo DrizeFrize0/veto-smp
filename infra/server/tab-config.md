@@ -11,7 +11,7 @@ Matches the design in `brand/02-in-game/previews/scoreboard-in-world.png` and `t
 /papi reload
 ```
 
-SimpleClans, GriefPrevention and VetoCore (`%vetocore_pvp%`, `%vetocore_combat%`) register their own placeholders when PlaceholderAPI is installed. The names marked **VERIFY** below change between plugin versions: check each with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
+SimpleClans, GriefPrevention and VetoCore (`%vetocore_pvp%`, `%vetocore_combat%`, `%vetocore_event%`, `%vetocore_event_when%`, `%vetocore_season_days%`) register their own placeholders when PlaceholderAPI is installed. The names marked **VERIFY** below change between plugin versions: check each with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
 
 The icons (`\ue000`…) come from the Veto resource pack. Paste the lines below into `plugins/TAB/config.yml`, replacing the matching sections. TAB reads `&#RRGGBB` hex colours.
 
@@ -43,7 +43,8 @@ scoreboard:
         - "\ue001 &#BFE9FFClaims &#FFFFFF%griefprevention_claims%"        # VERIFY
         - "\ue009 &#BFE9FFPvP &#FFFFFF%vetocore_pvp%"                    # VetoCore: ON / OFF / ⚔ 12s
         - "\ue00a &#BFE9FFOnline &#FFFFFF%online%"
-        - "\ue004 &#BFE9FFNext event &#FFD54FSat 7 PM"
+        - "\ue004 &#BFE9FF%vetocore_event% &#FFD54F%vetocore_event_when%"   # VetoCore: Treasure hunt · Sat 7 PM / in 2h 10m / LIVE
+        - "&#BFE9FFSeason ends in &#FFFFFF%vetocore_season_days%d"   # VetoCore
         - "&#0B3B66 "
         - "&#4FC3F7play.vetosmp.net"
 
