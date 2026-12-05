@@ -118,9 +118,8 @@ lp group default permission set essentials.balance true
 lp group default permission set essentials.pay true
 # Selling farm and mob items to the server (prices: infra/server/essentials/worth.yml)
 lp group default permission set essentials.sell true
-# In-game guide texts (configure.py installs them): join message, /rules, /info <page>
+# In-game guide texts (configure.py installs them): join message, /info <page>. /rules is Skript (no permission needed)
 lp group default permission set essentials.motd true
-lp group default permission set essentials.rules true
 lp group default permission set essentials.info true
 lp group default permission set essentials.worth true
 # /buyclaimblocks ($2 a block, set by configure.py). VERIFY: GriefPrevention gives this to everyone by default
