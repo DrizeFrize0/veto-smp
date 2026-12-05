@@ -4,7 +4,7 @@
  */
 
 export type RoleKey =
-  | "owner" | "staff" | "founder" | "clanLeader" | "member" | "linked"
+  | "owner" | "staff" | "founder" | "creator" | "clanLeader" | "member" | "linked"
   | "pingEvents" | "pingVote" | "pingDevlog";
 
 export interface RoleSpec {
@@ -21,6 +21,7 @@ export const ROLES: RoleSpec[] = [
   { key: "owner", name: "Owner", color: 0xff5c7a, hoist: true, mentionable: false },
   { key: "staff", name: "Staff", color: 0x4fc3f7, hoist: true, mentionable: true, aliases: ["Moderator", "Mod"] },
   { key: "founder", name: "Founder", color: 0xffd54f, hoist: true, mentionable: false },
+  { key: "creator", name: "Creator", color: 0xb388ff, hoist: true, mentionable: false, aliases: ["Content Creator"] },
   { key: "clanLeader", name: "Clan Leader", color: 0xffa24c, hoist: false, mentionable: false },
   { key: "member", name: "Member", color: 0x7ee2a8, hoist: false, mentionable: false },
   { key: "linked", name: "Linked", color: 0, hoist: false, mentionable: false },
@@ -48,7 +49,7 @@ export type ChannelKey =
   | "welcome" | "rules" | "howToJoin" | "linkAccount" | "roles"
   | "announcements" | "devlog" | "events" | "vetoVote" | "serverStatus"
   | "changelog"
-  | "general" | "mcChat" | "suggestions" | "clans" | "trading" | "screenshots" | "botCommands"
+  | "general" | "mcChat" | "suggestions" | "clans" | "trading" | "creators" | "screenshots" | "botCommands"
   | "voiceHangout" | "voiceGaming"
   | "support"
   | "staffChat" | "staffLog" | "modLog" | "anticheat" | "serverLog" | "ticketLogs";
@@ -104,6 +105,7 @@ export const LAYOUT: CategorySpec[] = [
       { key: "suggestions", name: "💡・suggestions", access: "public", topic: "One idea per message. Vote with 👍 👎, discuss in the thread." },
       { key: "clans", name: "🛡・clans", access: "public", topic: "Recruit for your clan" },
       { key: "trading", name: "💰・trading", access: "public", topic: "Buy, sell, trade" },
+      { key: "creators", name: "🎬・creators", access: "public", topic: "Post your Veto clips. Good ones get the Creator tag and a feature." },
       { key: "screenshots", name: "📸・screenshots", access: "public", topic: "Show off your builds" },
       { key: "botCommands", name: "🤖・bot-commands", access: "public", topic: "/stats, /top, /online" },
     ],

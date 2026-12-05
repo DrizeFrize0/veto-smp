@@ -1,0 +1,58 @@
+# Chapters: /info <name>. Lines starting with # are hidden.
+&b&lVeto SMP guide
+&7Pick a page:
+&b/info start &7- your first 10 minutes
+&b/info claims &7- protect your base
+&b/info money &7- earn and spend
+&b/info pvp &7- turning PvP on and off
+&b/info clans &7- start or join a clan
+&b/info discord &7- link your account
+&b/info commands &7- everything else
+#start
+&b&lYour first 10 minutes
+&f1. &7You got a starter kit with a &bgolden shovel&7.
+&f2. &7Walk out of spawn and find a spot. The world goes 10,000 blocks each way.
+&f3. &7Claim your base right away: &b/info claims
+&f4. &7Set a home: &b/sethome base &7(you get 3).
+&f5. &7Invited by a friend? &b/invitedby <name> &7in your first hour.
+&f6. &7Join the Discord and &b/link &7your account.
+#claims
+&b&lLand claims
+&7Right-click two opposite corners with the &bgolden shovel&7.
+&7You earn more claim blocks every hour you play, and from &b/vote&7.
+&b/claimslist &7- your claims · &b/trust <name> &7- let a friend build
+&b/abandonclaim &7- remove the claim you stand in
+&b/buyclaimblocks <amount> &7- $2 each
+&7Griefing outside claims still breaks the rules. Staff can roll it back.
+#money
+&b&lMoney
+&b/balance &7· &b/pay <name> <amount> &7· &b/baltop
+&7Earn: &b/sell hand &7or &b/sell all &7for crops, mob drops, fish, logs, iron.
+&7      &b/worth hand &7shows a price. Diamonds don't sell: trade them.
+&7      &b/vote &7daily for $250 + 100 claim blocks.
+&7      Invite a friend: they type &b/invitedby <you>&7.
+&7Shops: put items in a chest, hit it with the item, type a price. $50 per shop.
+#pvp
+&b&lPvP
+&7PvP is &aoff &7for everyone at first.
+&b/pvp on &7- fight other players who also have it on.
+&b/pvp off &7- back to safe (5 min after turning it on).
+&7Hitting or getting hit = &ccombat tag &7for 15 s: no teleports,
+&7and logging out kills you.
+#clans
+&b&lClans
+&b/clan create <tag> <name> &7- start one (tag up to 5 letters)
+&b/clan invite <name> &7· &b/clan list &7· &b/clan profile
+&7Friendly fire is off inside a clan. Recruit in Discord #clans.
+#discord
+&b&lDiscord
+&7discord.gg/Hdzr5E5dHb
+&7Type &b/link &7here, then press &bLink account &7in #link-account.
+&7First link pays &a$250&7. Linked players chat with the game from Discord
+&7and vote in the Veto Vote.
+#commands
+&b&lUseful commands
+&b/spawn /home /sethome /tpa <name> /tpaccept /back
+&b/msg <name> /r /ignore <name>
+&b/season &7- when this season ends · &b/event &7- next event
+&b/veto &7- this week's Veto Vote · &b/warnings &7- your warnings

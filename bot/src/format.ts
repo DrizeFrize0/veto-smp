@@ -43,6 +43,16 @@ export function formatEvent(event: ServerEvent): string | null {
       return `🟢 **${name}** joined (${Number(event.data.online) || 0} online)`;
     case "quit":
       return `🔴 **${name}** left (${Math.max(0, Number(event.data.online) || 0)} online)`;
+    case "server_vote": {
+      const service = str(event.data.service).replace(/[^A-Za-z0-9 ._-]/g, "").slice(0, 40).trim().replace(/_/g, "\\_") || "a server list";
+      const month = Number(event.data.month) || 0;
+      const count = month > 1 ? ` (${month} this month)` : "";
+      return `🗳 **${name}** voted for Veto on ${service}${count}. Type \`/vote\` in game for rewards!`;
+    }
+    case "invite_reward": {
+      const inviter = escapeMarkdown(str(event.data.inviter));
+      return inviter ? `🤝 **${inviter}** brought **${name}** to Veto! Invite a friend: they type \`/invitedby <your name>\` in game.` : null;
+    }
     case "death": {
       const message = str(event.data.message);
       return message ? clip(`💀 ${defuseMentions(escapeMarkdown(message))}`) : null;
@@ -130,4 +140,27 @@ export function discordToGame(content: string, attachments: number): string | nu
   if (attachments > 0) text = `${text} [${attachments === 1 ? "image" : `${attachments} files`}]`.trim();
   if (!text) return null;
   return text.length <= 256 ? text : `${text.slice(0, 255)}…`;
+}
+
+/** Last month's top voters, posted once a month in #announcements. */
+export function formatVoteMonth(event: ServerEvent): string | null {
+  if (event.type !== "vote_month") return null;
+  const month = str(event.data.month);
+  const match = /^(\d{4})-(\d{2})$/.exec(month);
+  if (!match) return null;
+  const label = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1))
+    .toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  const rows = Array.isArray(event.data.top) ? event.data.top : [];
+  const medals = ["🥇", "🥈", "🥉"];
+  const lines = rows
+    .slice(0, 3)
+    .map((row, i) => {
+      const r = (row ?? {}) as Record<string, unknown>;
+      const name = escapeMarkdown(str(r.name));
+      const votes = Number(r.votes) || 0;
+      return name ? `${medals[i]} **${name}**: ${votes} vote${votes === 1 ? "" : "s"}` : null;
+    })
+    .filter((line): line is string => line !== null);
+  if (lines.length === 0) return null;
+  return clip(`🗳 **Top voters of ${label}**\n${lines.join("\n")}\nEvery vote helps new players find Veto. Thank you! Vote with \`/vote\` in game.`);
 }

@@ -62,6 +62,20 @@ Keep the server fun and fair. You're there to help players first and punish seco
 
 Each event has a host (one staff member) and a helper. The host announces it in Discord 2 days before, runs it, and hands out prizes. See `events.md`.
 
+## Creator tag
+
+Players who post a Veto clip (TikTok, Shorts, Reels, YouTube) in #🎬・creators can get the Creator tag. Give it when the clip is real, shows Veto by name or IP, and isn't a 3-second repost.
+
+1. In game (console or as staff): `lp user NAME parent add creator`. Shows `[Creator]` before their name.
+2. In Discord: give them the **Creator** role.
+3. Tell jado, so the best clips get reposted on Veto's accounts.
+
+Take it away the same way (`lp user NAME parent remove creator`) if they post something that breaks the rules.
+
+## Invites and votes
+
+Players get money for voting (`/vote`) and for bringing friends (`/invitedby`). If someone asks why their invite didn't count: it only works in the new player's first hour, not from the same home Wi-Fi, and the reward comes after 2 hours of play. `/invites` shows their list.
+
 ## When something is on fire
 
 The server is crashing, a dupe is spreading, or there's a raid of hackers:

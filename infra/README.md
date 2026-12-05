@@ -23,6 +23,7 @@ Oracle VM
 | `server/server.properties` | The settings that matter (cracked, difficulty, view distance) |
 | `server/luckperms-setup.txt` | Console commands that create the ranks |
 | `server/plugin-settings.md` | What to change in each plugin's config, plus firewall ports |
+| `setup/wipe.sh` | Season reset / beta wipe: moves worlds, money, claims, shops and votes to an archive, keeps accounts and ranks. `--dry-run` first |
 | `backup/backup.sh` | Nightly restic backup to the Pi |
 | `backup/RESTORE.md` | How to restore, and how to test it |
 

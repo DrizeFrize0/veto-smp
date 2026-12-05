@@ -17,5 +17,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Shell scripts parse
         run: for f in $(git ls-files 'infra/*.sh'); do bash -n "$f"; done
-      - name: configure.py tests
-        run: python3 -m unittest infra/setup/test_configure.py
+      - name: configure.py and wipe.sh tests
+        run: python3 -m unittest infra/setup/test_configure.py infra/setup/test_wipe.py

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vetosmp.net/sitemap.xml

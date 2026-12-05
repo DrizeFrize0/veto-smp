@@ -1,0 +1,64 @@
+# Veto SMP sell prices for EssentialsX (/sell hand, /sell all, /worth hand).
+# infra/setup/configure.py copies this over plugins/Essentials/worth.yml (keeping a .veto-backup).
+#
+# Idea: low, fixed prices so money keeps entering the economy even with few players, while
+# player shops stay the better deal. Only farm, mob and fish items sell. Diamonds, emeralds,
+# netherite and building blocks never sell to the server, so players trade those with each other.
+#
+# Names are the item's id without underscores (rotten_flesh -> rottenflesh). Test one with /worth hand.
+# Prices are per item. A stack of 64 wheat = $64.
+
+worth:
+  # Crops
+  wheat: 1.0
+  carrot: 0.5
+  potato: 0.5
+  beetroot: 0.5
+  melonslice: 0.2
+  pumpkin: 1.5
+  sugarcane: 0.75
+  cactus: 0.5
+  bamboo: 0.05
+  cocoabeans: 0.5
+  netherwart: 0.5
+  sweetberries: 0.2
+  kelp: 0.05
+  egg: 0.25
+
+  # Mob drops
+  rottenflesh: 0.25
+  bone: 0.5
+  string: 0.5
+  arrow: 0.1
+  gunpowder: 1.5
+  spidereye: 0.75
+  enderpearl: 4.0
+  blazerod: 5.0
+  ghasttear: 10.0
+  slimeball: 1.5
+  magmacream: 2.0
+  phantommembrane: 3.0
+  leather: 1.5
+  feather: 0.2
+  inksac: 0.5
+  prismarineshard: 0.5
+
+  # Fish
+  cod: 0.5
+  salmon: 0.75
+
+  # Logs (sell trees you cleared)
+  oaklog: 0.5
+  sprucelog: 0.5
+  birchlog: 0.5
+  junglelog: 0.5
+  acacialog: 0.5
+  darkoaklog: 0.5
+  mangrovelog: 0.5
+  cherrylog: 0.5
+
+  # Common ores. Kept low because iron and gold farms make thousands an hour.
+  coal: 0.5
+  ironingot: 1.0
+  copperingot: 0.2
+  goldingot: 0.5

@@ -18,6 +18,11 @@ bot:
 link:
   # How long a /link code works, in minutes.
   code-minutes: 5
+  # Console commands run the first time an account links (once per Minecraft account AND once per
+  # Discord account, so unlinking and relinking pays nothing). %player% = name. Empty = no reward.
+  reward-commands:
+    - 'essentials:eco give %player% 250'
+
 
 season:
   number: 1
@@ -152,3 +157,39 @@ anticheat:
   punish: false
   # What a Vulcan punishment does. %player%, %check%, %type%. Rules: cheating = ban, appeal in a ticket.
   punish-command: 'essentials:tempban %player% 30d Cheating detected (%check% %type%). Appeal in a Discord ticket.'
+
+votes:
+  # Rewards for voting on server lists. Needs NuVotifier (installed by install.sh) and the server
+  # listed on the sites below with NuVotifier's public key. Votes for names that never joined are ignored.
+  enabled: true
+  # The same player voting on the same site again within this many hours is ignored (lists re-send votes).
+  cooldown-hours: 20
+  # Month boundaries for /topvoters and the monthly shout-out.
+  zone: 'Asia/Amman'
+  # Console commands run once per vote. %player% = name, %service% = site. Offline voters get them on next join.
+  rewards:
+    - 'essentials:eco give %player% 250'
+    - 'griefprevention:adjustbonusclaimblocks %player% 100'
+  # Tell everyone online when someone votes.
+  broadcast: true
+  # Shown by /vote as clickable links. Put each site's vote page for Veto here after listing (https only).
+  # Example:
+  #   - name: 'minecraft-server-list.com'
+  #     url: 'https://minecraft-server-list.com/server/123456/vote/'
+  sites: []
+  # Extra console commands for last month's top voter (run on the 1st). %player% = name. Empty = shout-out only.
+  monthly-winner-commands: []
+
+invites:
+  # Bring a friend: the new player types /invitedby <friend> in their first hour. When they've played
+  # 2 hours, both get the rewards below. Invites from the same home network (shared IP) don't count.
+  enabled: true
+  claim-within-minutes: 60
+  required-minutes: 120
+  # Paid-out invites per inviter. Stops one player farming it with throwaway accounts. 0 = no limit.
+  max-per-inviter: 10
+  # Console commands. %player% = name. The inviter is paid next time they're online.
+  inviter-commands:
+    - 'essentials:eco give %player% 500'
+  invitee-commands:
+    - 'essentials:eco give %player% 250'

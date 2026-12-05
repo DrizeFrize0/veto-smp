@@ -17,6 +17,8 @@ import io.github.drizefrize0.vetocore.guard.AltsCommand;
 import io.github.drizefrize0.vetocore.guard.GuardListener;
 import io.github.drizefrize0.vetocore.guard.GuardStore;
 import io.github.drizefrize0.vetocore.guard.VpnChecker;
+import io.github.drizefrize0.vetocore.invite.InviteStore;
+import io.github.drizefrize0.vetocore.invite.Invites;
 import io.github.drizefrize0.vetocore.pvp.PvpCommand;
 import io.github.drizefrize0.vetocore.pvp.PvpListener;
 import io.github.drizefrize0.vetocore.pvp.PvpRules;
@@ -29,6 +31,8 @@ import io.github.drizefrize0.vetocore.link.LinkService;
 import io.github.drizefrize0.vetocore.link.LinkStore;
 import io.github.drizefrize0.vetocore.listener.BridgeListener;
 import io.github.drizefrize0.vetocore.season.SeasonInfo;
+import io.github.drizefrize0.vetocore.servervote.ServerVoteStore;
+import io.github.drizefrize0.vetocore.servervote.ServerVotes;
 import io.github.drizefrize0.vetocore.stats.StatsService;
 import io.github.drizefrize0.vetocore.vote.VoteManager;
 import java.security.SecureRandom;
@@ -57,6 +61,8 @@ public final class VetoCore extends JavaPlugin {
     private PvpStore pvpStore;
     private GuardStore guardStore;
     private WarnStore warnStore;
+    private ServerVoteStore serverVoteStore;
+    private InviteStore inviteStore;
     private ApiServer apiServer;
 
     @Override
@@ -73,6 +79,8 @@ public final class VetoCore extends JavaPlugin {
             linkStore = new LinkStore(getDataFolder().toPath().resolve("links.db"));
             founderStore = new FounderStore(getDataFolder().toPath().resolve("founders.db"));
             warnStore = new WarnStore(getDataFolder().toPath().resolve("warns.db"));
+            serverVoteStore = new ServerVoteStore(getDataFolder().toPath().resolve("votes.db"));
+            inviteStore = new InviteStore(getDataFolder().toPath().resolve("invites.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
             guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
         } catch (SQLException e) {
@@ -84,7 +92,7 @@ public final class VetoCore extends JavaPlugin {
         int codeMinutes = Math.max(1, config.getInt("link.code-minutes", 5));
         BotNotifier bot = new BotNotifier(config.getString("bot.url", ""), token, getLogger());
         LinkCodes codes = new LinkCodes(Clock.systemUTC(), Duration.ofMinutes(codeMinutes));
-        LinkService links = new LinkService(this, codes, linkStore, bot);
+        LinkService links = new LinkService(this, codes, linkStore, bot, () -> getConfig().getStringList("link.reward-commands"));
 
         register("link", new LinkCommand(this, links, codeMinutes));
         register("unlink", new LinkCommand(this, links, codeMinutes));
@@ -104,6 +112,8 @@ public final class VetoCore extends JavaPlugin {
         enablePvp(config);
         enableGuard(bot);
         enableWarnings(bot);
+        enableServerVotes(bot);
+        enableInvites(bot);
         register("vetoac", new AntiCheatCommand(bot,
                 new AlertThrottle(Duration.ofSeconds(Math.max(5, config.getInt("anticheat.alert-window-seconds", 60)))),
                 () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
@@ -140,7 +150,7 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore}) {
             if (store == null) {
                 continue;
             }
@@ -170,8 +180,8 @@ public final class VetoCore extends JavaPlugin {
         Objects.requireNonNull(getCommand("pvp")).setTabCompleter(pvp);
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             // Static call into a separate class, so servers without PlaceholderAPI never load it.
-            io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion());
-            getLogger().info("PlaceholderAPI found: %vetocore_pvp% and %vetocore_combat% are ready.");
+            io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion(), this::placeholder);
+            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days% are ready.");
         }
     }
 
@@ -226,6 +236,59 @@ public final class VetoCore extends JavaPlugin {
             Objects.requireNonNull(getCommand(name)).setTabCompleter(warn);
         }
         getServer().getPluginManager().registerEvents(warn, this);
+    }
+
+    /** Server-list votes (NuVotifier): rewards, /vote links, /topvoters, monthly top voter. */
+    private void enableServerVotes(BotNotifier bot) {
+        ServerVotes votes = new ServerVotes(this, serverVoteStore, bot, this::serverVoteSettings, Clock.systemUTC());
+        register("vote", votes);
+        register("topvoters", votes);
+        votes.start();
+    }
+
+    /** /invitedby and /invites: bring a friend, both get a reward after the friend plays 2 hours. */
+    private void enableInvites(BotNotifier bot) {
+        Invites invites = new Invites(this, inviteStore, guardStore, bot, () -> {
+            FileConfiguration c = getConfig();
+            return new Invites.Settings(
+                    c.getBoolean("invites.enabled", true),
+                    Math.max(1, c.getInt("invites.claim-within-minutes", 60)),
+                    Math.max(1, c.getInt("invites.required-minutes", 120)),
+                    Math.max(0, c.getInt("invites.max-per-inviter", 10)),
+                    c.getStringList("invites.inviter-commands"),
+                    c.getStringList("invites.invitee-commands"));
+        }, Clock.systemUTC());
+        for (String name : List.of("invitedby", "invites")) {
+            register(name, invites);
+            Objects.requireNonNull(getCommand(name)).setTabCompleter(invites);
+        }
+        invites.start();
+    }
+
+    private ServerVotes.Settings serverVoteSettings() {
+        FileConfiguration c = getConfig();
+        java.time.ZoneId zone;
+        try {
+            zone = java.time.ZoneId.of(c.getString("votes.zone", "Asia/Amman"));
+        } catch (java.time.DateTimeException e) {
+            zone = java.time.ZoneId.of("Asia/Amman");
+        }
+        List<ServerVotes.Site> sites = new java.util.ArrayList<>();
+        for (Map<?, ?> entry : c.getMapList("votes.sites")) {
+            Object name = entry.get("name");
+            Object url = entry.get("url");
+            if (name != null && url != null && url.toString().startsWith("https://")) {
+                sites.add(new ServerVotes.Site(name.toString(), url.toString()));
+            }
+        }
+        return new ServerVotes.Settings(
+                c.getBoolean("votes.enabled", true),
+                Duration.ofHours(Math.max(1, c.getInt("votes.cooldown-hours", 20))),
+                zone,
+                c.getStringList("votes.rewards"),
+                c.getBoolean("votes.broadcast", true),
+                sites,
+                c.getStringList("votes.monthly-winner-commands"));
     }
 
     private String lastEventError;
@@ -287,6 +350,30 @@ public final class VetoCore extends JavaPlugin {
                     c.getBoolean("guard.alt-alerts", true));
         }, clock), this);
         register("alts", new AltsCommand(this, guardStore));
+    }
+
+    /** Scoreboard placeholders that don't depend on the player. Null = unknown, so PlaceholderAPI shows it raw. */
+    private String placeholder(String key) {
+        Instant now = Instant.now();
+        switch (key) {
+            case "event", "event_when" -> {
+                EventSchedule schedule = eventSchedule();
+                if (schedule == null || schedule.rotation().isEmpty()) {
+                    return "-";
+                }
+                // An event counts as "next" until an hour after it starts, so the board shows LIVE meanwhile.
+                EventSchedule.Occurrence next = schedule.next(now.minus(Duration.ofHours(1)));
+                return key.equals("event") ? next.event().name()
+                        : io.github.drizefrize0.vetocore.events.EventText.when(next.start(), now, schedule.zone());
+            }
+            case "season_days" -> {
+                long days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(java.time.ZoneId.of("Asia/Amman")), season().endDate());
+                return Long.toString(Math.max(0, days));
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 
     /** Reads the season from config every time, so a /reload or config edit shows up straight away. */

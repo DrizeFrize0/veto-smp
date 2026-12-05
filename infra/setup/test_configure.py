@@ -87,6 +87,24 @@ class ConfigureTest(unittest.TestCase):
             self.assertIn("allow-end: true", (server / "bukkit.yml").read_text())
             self.assertIn("allow-end: false", (server / "bukkit.yml.veto-backup").read_text())
 
+    def test_installs_sell_prices_with_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = Path(tmp)
+            (server / "server.properties").write_text("motd=x\n")
+            essentials = server / "plugins" / "Essentials"
+            essentials.mkdir(parents=True)
+            (essentials / "worth.yml").write_text("worth:\n  diamond: 500\n")
+            self.assertEqual(configure.main([str(server), "--check"]), 0)
+            self.assertIn("diamond", (essentials / "worth.yml").read_text())
+            self.assertEqual(configure.main([str(server)]), 0)
+            worth = (essentials / "worth.yml").read_text()
+            self.assertIn("rottenflesh: 0.25", worth)
+            self.assertNotIn("diamond:", worth)
+            self.assertIn("diamond: 500", (essentials / "worth.yml.veto-backup").read_text())
+            self.assertIn("/info start", (essentials / "motd.txt").read_text())
+            self.assertIn("#claims", (essentials / "info.txt").read_text())
+            self.assertTrue((essentials / "rules.txt").exists())
+
     def test_vulcan_routes_every_check_through_vetocore(self):
         vulcan = """alerts:
   format: '%prefix% x'

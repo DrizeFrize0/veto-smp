@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defuseMentions, discordToGame, escapeMarkdown, formatEvent, formatEventReminder, formatGuard, formatWarn } from "../src/format.js";
+import { defuseMentions, discordToGame, escapeMarkdown, formatEvent, formatEventReminder, formatGuard, formatVoteMonth, formatWarn } from "../src/format.js";
 
 describe("formatEvent", () => {
   it("formats chat with escaped names", () => {
@@ -137,5 +137,34 @@ describe("weekly event reminders", () => {
     expect(formatEventReminder({ type: "event", data: { ...base, stage: "start" } })).toContain("starting now");
     expect(formatEventReminder({ type: "event", data: { ...base, stage: "hour" } })).toBeNull();
     expect(formatEvent({ type: "event", data: { ...base, stage: "start" } })).toBeNull();
+  });
+});
+
+describe("server-list votes", () => {
+  it("shows a vote in mc-chat with a clean site name", () => {
+    expect(formatEvent({ type: "server_vote", data: { name: "Steve", service: "minecraft-mp.com", month: 3 } }))
+      .toBe("🗳 **Steve** voted for Veto on minecraft-mp.com (3 this month). Type `/vote` in game for rewards!");
+    expect(formatEvent({ type: "server_vote", data: { name: "Steve", service: "<@&123>", month: 1 } }))
+      .toBe("🗳 **Steve** voted for Veto on 123. Type `/vote` in game for rewards!");
+  });
+
+  it("announces last month's top 3 without pings", () => {
+    const line = formatVoteMonth({
+      type: "vote_month",
+      data: { month: "2027-01", top: [{ name: "Alex", votes: 31 }, { name: "Bee_", votes: 1 }] },
+    });
+    expect(line).toContain("Top voters of January 2027");
+    expect(line).toContain("🥇 **Alex**: 31 votes");
+    expect(line).toContain("🥈 **Bee\\_**: 1 vote\n");
+    expect(formatVoteMonth({ type: "vote_month", data: { month: "nope", top: [] } })).toBeNull();
+    expect(formatVoteMonth({ type: "vote_month", data: { month: "2027-01", top: [] } })).toBeNull();
+  });
+});
+
+describe("invite rewards", () => {
+  it("thanks the inviter in mc-chat", () => {
+    expect(formatEvent({ type: "invite_reward", data: { name: "Bee", inviter: "Alex_1" } }))
+      .toBe("🤝 **Alex\\_1** brought **Bee** to Veto! Invite a friend: they type `/invitedby <your name>` in game.");
+    expect(formatEvent({ type: "invite_reward", data: { name: "Bee" } })).toBeNull();
   });
 });
