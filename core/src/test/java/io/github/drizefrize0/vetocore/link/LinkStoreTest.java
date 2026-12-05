@@ -1,6 +1,7 @@
 package io.github.drizefrize0.vetocore.link;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -66,5 +67,16 @@ class LinkStoreTest {
         store.close();
         store = new LinkStore(dir.resolve("links.db"));
         assertTrue(store.findByUuid(steve).isPresent());
+    }
+
+    @Test
+    void linkRewardOnlyOncePerMinecraftAndDiscordAccount() throws Exception {
+        UUID steve = UUID.randomUUID();
+        UUID alt = UUID.randomUUID();
+        assertTrue(store.claimReward(steve, "111111111111111111"));
+        assertFalse(store.claimReward(steve, "111111111111111111")); // relink
+        assertFalse(store.claimReward(steve, "222222222222222222")); // same player, new Discord
+        assertFalse(store.claimReward(alt, "111111111111111111"));   // same Discord, alt account
+        assertTrue(store.claimReward(alt, "333333333333333333"));
     }
 }

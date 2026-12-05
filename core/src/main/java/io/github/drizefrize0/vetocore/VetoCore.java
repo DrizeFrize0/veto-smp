@@ -92,7 +92,7 @@ public final class VetoCore extends JavaPlugin {
         int codeMinutes = Math.max(1, config.getInt("link.code-minutes", 5));
         BotNotifier bot = new BotNotifier(config.getString("bot.url", ""), token, getLogger());
         LinkCodes codes = new LinkCodes(Clock.systemUTC(), Duration.ofMinutes(codeMinutes));
-        LinkService links = new LinkService(this, codes, linkStore, bot);
+        LinkService links = new LinkService(this, codes, linkStore, bot, () -> getConfig().getStringList("link.reward-commands"));
 
         register("link", new LinkCommand(this, links, codeMinutes));
         register("unlink", new LinkCommand(this, links, codeMinutes));

@@ -48,7 +48,8 @@
 &b&lDiscord
 &7discord.gg/Hdzr5E5dHb
 &7Type &b/link &7here, then press &bLink account &7in #link-account.
-&7Linked players can chat with the game from Discord and vote in the Veto Vote.
+&7First link pays &a$250&7. Linked players chat with the game from Discord
+&7and vote in the Veto Vote.
 #commands
 &b&lUseful commands
 &b/spawn /home /sethome /tpa <name> /tpaccept /back

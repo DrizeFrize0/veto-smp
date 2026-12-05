@@ -23,12 +23,16 @@ public final class LinkService {
     private final LinkCodes codes;
     private final LinkStore store;
     private final BotNotifier bot;
+    private final java.util.function.Supplier<java.util.List<String>> rewardCommands;
 
-    public LinkService(Plugin plugin, LinkCodes codes, LinkStore store, BotNotifier bot) {
+    /** @param rewardCommands console commands run once per account on the first link (%player% = name) */
+    public LinkService(Plugin plugin, LinkCodes codes, LinkStore store, BotNotifier bot,
+                       java.util.function.Supplier<java.util.List<String>> rewardCommands) {
         this.plugin = plugin;
         this.codes = codes;
         this.store = store;
         this.bot = bot;
+        this.rewardCommands = rewardCommands;
     }
 
     public LinkCodes codes() {
@@ -56,6 +60,23 @@ public final class LinkService {
         }
         tell(p.uuid(), Component.text("Your account is now linked to Discord.", NamedTextColor.GREEN));
         plugin.getLogger().info(p.name() + " linked to Discord " + discordId);
+        java.util.List<String> rewards = rewardCommands.get();
+        if (!rewards.isEmpty() && p.name().matches("[A-Za-z0-9_]{1,16}") && store.claimReward(p.uuid(), discordId)) {
+            String name = p.name();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                for (String template : rewards) {
+                    try {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), template.replace("%player%", name));
+                    } catch (RuntimeException e) {
+                        plugin.getLogger().warning("Link reward command failed: " + template + " (" + e.getMessage() + ")");
+                    }
+                }
+                Player player = Bukkit.getPlayer(p.uuid());
+                if (player != null) {
+                    player.sendMessage(Component.text("\u2714 Link reward is in. Thanks for joining the Discord!", NamedTextColor.GREEN));
+                }
+            });
+        }
         return new ConfirmResult(Status.LINKED, link);
     }
 

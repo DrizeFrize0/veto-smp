@@ -79,7 +79,7 @@ export const PANELS: Panel[] = [
     channel: "linkAccount",
     build: () => ({
       embeds: [new EmbedBuilder().setColor(EMBED).setTitle("🔗 Link your Minecraft account").setDescription(
-        "**Why?** Talk in the game chat from Discord, vote in the Veto Vote here, see your /stats, and get your Founder role.\n\n" +
+        "**Why?** $250 in game the first time you link, talk in the game chat from Discord, vote in the Veto Vote here, see your /stats, and get your Founder role.\n\n" +
           "**How:**\n1. Join the server and type `/link` in game. You get a 6-digit code.\n2. Press **Link account** below and paste the code.",
       )],
       components: [row(

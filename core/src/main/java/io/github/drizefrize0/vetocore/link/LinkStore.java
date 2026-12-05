@@ -38,6 +38,12 @@ public final class LinkStore implements AutoCloseable {
                         discord_id TEXT    NOT NULL UNIQUE,
                         linked_at  INTEGER NOT NULL
                     )""");
+            // One link reward per Minecraft account and per Discord account, ever (unlink + relink pays nothing).
+            statement.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS link_rewards (
+                        uuid       TEXT PRIMARY KEY,
+                        discord_id TEXT NOT NULL UNIQUE
+                    )""");
         }
     }
 
@@ -82,6 +88,16 @@ public final class LinkStore implements AutoCloseable {
             delete(link.get());
         }
         return link;
+    }
+
+    /** True the first time this Minecraft account and this Discord account earn the link reward; false after. */
+    public synchronized boolean claimReward(UUID uuid, String discordId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "INSERT OR IGNORE INTO link_rewards (uuid, discord_id) VALUES (?, ?)")) {
+            statement.setString(1, uuid.toString());
+            statement.setString(2, discordId);
+            return statement.executeUpdate() == 1;
+        }
     }
 
     @Override

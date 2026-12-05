@@ -18,6 +18,11 @@ bot:
 link:
   # How long a /link code works, in minutes.
   code-minutes: 5
+  # Console commands run the first time an account links (once per Minecraft account AND once per
+  # Discord account, so unlinking and relinking pays nothing). %player% = name. Empty = no reward.
+  reward-commands:
+    - 'essentials:eco give %player% 250'
+
 
 season:
   number: 1
