@@ -64,7 +64,7 @@ Who: **J** = jado (small, non-technical or needs your hands/accounts). **C** = C
 
 - [ ] **C** Review Vulcan alerts. If no false flags, set `anticheat.punish: true`
 - [ ] **J** Post player highlight clips. Track which hook gets the most views
-- [ ] **J** First Veto Vote on Sunday
+- [ ] **J** First Veto Vote opens by itself Sunday 12 PM; result drops after the Saturday event. Switch the winner on.
 - [ ] **C** Founder window closes 16 Jan: check the Founder count
 
 ## Targets

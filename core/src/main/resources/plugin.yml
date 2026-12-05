@@ -82,6 +82,16 @@ commands:
     usage: /bounty [set <player> <amount> | list | <player>]
     aliases: [bounties]
     permission: vetocore.bounty
+  buyhome:
+    description: Buy one more home (the price doubles each time)
+    usage: /buyhome [confirm]
+    aliases: [buyhomes]
+    permission: vetocore.buyhome
+  cosmetics:
+    description: The cosmetic shop (trails, name colours, chat tags, hats)
+    usage: /cosmetics
+    aliases: [cosmetic, wardrobe]
+    permission: vetocore.cosmetics
   menu:
     description: Open the Veto menu (quests, rank, guide, vote, events)
     usage: /menu
@@ -123,6 +133,12 @@ permissions:
     default: true
   vetocore.menu:
     description: Use /menu
+    default: true
+  vetocore.buyhome:
+    description: Use /buyhome
+    default: true
+  vetocore.cosmetics:
+    description: Use /cosmetics
     default: true
   vetocore.ah:
     description: Use the auction house

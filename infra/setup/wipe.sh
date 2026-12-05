@@ -8,9 +8,11 @@
 # same folder layout, so putting a file back is one mv. Delete the archive yourself once you're sure.
 #
 # Resets: the three worlds (and with them Minecraft's stats), money + homes (Essentials userdata),
-#   warps and spawn point, land claims, CoreProtect history, chest shops, vote counts, invites.
+#   warps and spawn point, land claims, CoreProtect history, chest shops, vote counts, invites,
+#   quests, bounties, auctions, crate keys, bought extra homes.
 # Keeps: accounts + passwords (AuthMe), ranks (LuckPerms), Discord links, Founder tags, warnings,
-#   bans, whitelist, ops, PvP choice, alt history, every plugin's settings. Clans too, unless --reset-clans.
+#   bans, whitelist, ops, PvP choice, alt history, cosmetics (/cosmetics), every plugin's settings.
+#   Clans too, unless --reset-clans.
 #
 # Options: --dry-run   --yes (don't ask)   --label NAME (default: wipe)   --reset-clans
 # The server must be stopped first: sudo systemctl stop vetosmp
@@ -57,6 +59,7 @@ TARGETS=(
   plugins/VetoCore/bounties.db
   plugins/VetoCore/auction.db
   plugins/VetoCore/crates.db
+  plugins/VetoCore/homes.db   # extra homes bought with /buyhome (cosmetics.db is kept)
 )
 # Chest shops: QuickShop-Hikari keeps them in an H2 or SQLite file whose name changes between versions.
 shopt -s nullglob

@@ -65,8 +65,21 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["tag.max-length", "clan.tag.max-length"], 5),
         (["settings.global-ff-forced-on", "clan.ff-on-by-default"], False),
         (["clan.min-size-to-set-rival"], 3),
+        # Money sink: starting a clan costs $2,500 (jado's pick, 5 Dec).
+        (["economy.purchase-clan-create"], True),
+        (["economy.creation-price"], 2500.0),
     ],
 }
+
+# LuckPerms: show the rank prefix AND the player's own prefix (a /cosmetics name colour), and their
+# own suffix (a /cosmetics chat tag) before the group one (the Founder badge). No spacer between them,
+# so a colour code in the own prefix colours the name.
+SETTINGS["plugins/LuckPerms/config.yml"] = [
+    (["meta-formatting.prefix.format"], ["highest_inherited", "highest_own"]),
+    (["meta-formatting.prefix.middle-spacer"], ""),
+    (["meta-formatting.suffix.format"], ["highest_own", "highest_inherited"]),
+    (["meta-formatting.suffix.middle-spacer"], ""),
+]
 
 # Vulcan (paid anti-cheat, dropped in by hand). Checks live in config.yml too. "*.key" = that key
 # everywhere in the file (every check). Alerts and punishments go through VetoCore (/vetoac) to the
@@ -221,6 +234,8 @@ def normalise(value: str) -> str:
 
 # Homes for the playtime ranks (LuckPerms gives essentials.sethome.multiple.<name>, see luckperms-setup.txt).
 HOME_TIERS = {"explorer": 5, "veteran": 6, "legend": 8}
+# Paid extra homes: VetoCore /buyhome gives essentials.sethome.multiple.vh<total> (homes/HomeRules.java).
+EXTRA_HOME_TIERS = {f"vh{n}": n for n in range(1, 21)}
 
 
 def ensure_children(text: str, section: str, children: dict[str, object], result: Result, label: str) -> str:
@@ -310,6 +325,7 @@ def main(argv: list[str]) -> int:
         after = add_starter_kit(before, result) if settings is None else apply(before, settings, result, relative)
         if relative == "plugins/Essentials/config.yml":
             after = ensure_children(after, "sethome-multiple", HOME_TIERS, result, relative)
+            after = ensure_children(after, "sethome-multiple", EXTRA_HOME_TIERS, result, relative)
         if after != before and not check:
             backup = file.with_name(file.name + ".veto-backup")
             if not backup.exists():

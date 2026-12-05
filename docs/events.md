@@ -37,9 +37,9 @@ Prize: [prize]
 Meet at /warp events. See you there!
 ```
 
-## Veto Vote modifiers (pick 3 each Sunday)
+## Veto Vote modifiers (automatic, 3 a week)
 
-Sunday: `/veto start Double ore | No phantoms | Keep inventory`. The next Sunday: `/veto end`, switch on the winner for the week, then start the next vote.
+VetoCore runs the vote by itself (`veto-vote` in config.yml). It opens Sunday 12 PM Amman with 3 random picks from the pool below, and closes 90 minutes after the Saturday event starts (about 8:30 PM), so the result drops right after the event while everyone is still on. Everyone sees the winner as a title, and Discord gets it too. Staff then switch the winner on for the week. `/veto start A | B | C` and `/veto end` still work by hand; a vote opened by hand also closes after the next event.
 
 
 Double ore drops · No phantoms · Double XP · Keep inventory · Faster crops · Half-price shop fees · PvP arena weekend · Peaceful nights (no mob spawns at night near beds) · Double mob drops · Free /tpa (no cooldown)
