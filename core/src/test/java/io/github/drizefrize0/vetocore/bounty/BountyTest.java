@@ -21,7 +21,7 @@ class BountyTest {
         assertNotNull(BountyRules.checkAmount(50, s));
         assertNull(BountyRules.checkAmount(500, s));
         assertEquals(550, BountyRules.cost(500, s));
-        assertEquals(111, BountyRules.cost(101, s)); // fee rounds up
+        assertEquals(112, BountyRules.cost(101, s)); // 10% of 101 = 10.1, rounds up to 11
     }
 
     @Test
