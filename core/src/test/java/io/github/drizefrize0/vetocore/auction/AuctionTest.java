@@ -24,7 +24,7 @@ class AuctionTest {
         assertNull(AuctionRules.checkPrice(10, s));
         assertEquals(1, AuctionRules.pages(0, 45));
         assertEquals(2, AuctionRules.pages(46, 45));
-        assertEquals("in 1d 2h", AuctionHouse.timeLeft(Instant.EPOCH.plus(Duration.ofHours(26)), Instant.EPOCH));
+        assertEquals("in 1d 2h", AuctionRules.timeLeft(Instant.EPOCH.plus(Duration.ofHours(26)), Instant.EPOCH));
     }
 
     @Test

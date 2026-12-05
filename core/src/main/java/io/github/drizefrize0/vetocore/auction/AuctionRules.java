@@ -1,5 +1,8 @@
 package io.github.drizefrize0.vetocore.auction;
 
+import java.time.Duration;
+import java.time.Instant;
+
 /** Plain Java auction house rules. Tested without a server. */
 public final class AuctionRules {
 
@@ -27,5 +30,13 @@ public final class AuctionRules {
 
     public static int pages(int count, int perPage) {
         return Math.max(1, (count + perPage - 1) / perPage);
+    }
+
+    static String timeLeft(Instant end, Instant now) {
+        long minutes = Math.max(0, Duration.between(now, end).toMinutes());
+        if (minutes >= 24 * 60) {
+            return "in " + minutes / (24 * 60) + "d " + (minutes % (24 * 60)) / 60 + "h";
+        }
+        return minutes >= 60 ? "in " + minutes / 60 + "h " + minutes % 60 + "m" : "in " + minutes + "m";
     }
 }

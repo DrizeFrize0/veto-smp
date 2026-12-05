@@ -152,7 +152,7 @@ public final class AuctionHouse implements TabExecutor {
                     for (int i = 0; i < listings.size(); i++) {
                         AuctionStore.Listing l = listings.get(i);
                         ItemStack shown = display(l, List.of("Price: $" + l.price(), "Seller: " + l.sellerName(),
-                                "Ends " + timeLeft(l.expires(), now), "", "Click to buy"));
+                                "Ends " + AuctionRules.timeLeft(l.expires(), now), "", "Click to buy"));
                         menu.setItem(i, shown, pl -> confirm(pl, l));
                     }
                     if (p > 0) {
@@ -244,7 +244,7 @@ public final class AuctionHouse implements TabExecutor {
                         AuctionStore.Listing l = mine.get(i);
                         boolean active = l.status().equals("active");
                         List<String> lore = new ArrayList<>(List.of("Price: $" + l.price()));
-                        lore.add(active ? "For sale, ends " + timeLeft(l.expires(), now) : "Didn't sell");
+                        lore.add(active ? "For sale, ends " + AuctionRules.timeLeft(l.expires(), now) : "Didn't sell");
                         lore.add("");
                         lore.add(active ? "Click to cancel" : "Click to take it back");
                         menu.setItem(i, display(l, lore), pl -> {
@@ -306,14 +306,6 @@ public final class AuctionHouse implements TabExecutor {
         meta.lore(lore);
         item.setItemMeta(meta);
         return item;
-    }
-
-    static String timeLeft(Instant end, Instant now) {
-        long minutes = Math.max(0, Duration.between(now, end).toMinutes());
-        if (minutes >= 24 * 60) {
-            return "in " + minutes / (24 * 60) + "d " + (minutes % (24 * 60)) / 60 + "h";
-        }
-        return minutes >= 60 ? "in " + minutes / 60 + "h " + minutes % 60 + "m" : "in " + minutes + "m";
     }
 
     private static String pretty(ItemStack item) {
