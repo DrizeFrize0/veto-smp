@@ -1,0 +1,4 @@
+&b&l❄ Veto SMP &7- Season 1
+&7Welcome, &f{PLAYER}&7! &f{ONLINE}&7 online.
+&7New here? &b/info start &7· Rules: &b/rules &7· Claims: &b/info claims
+&7Daily: &b/vote &7($250 + claim blocks) · Next event: &b/event

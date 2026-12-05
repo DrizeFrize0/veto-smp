@@ -147,9 +147,13 @@ NuVotifier receives votes from server lists; VetoCore pays them out. Each vote: 
 
 A new player types `/invitedby <friend>` in their first hour. After they've played 2 hours (Minecraft's own play-time stat), the new player gets $250 and the friend gets $500 (paid next time they're online). `/invites` lists who you brought. Same home network (shared IP, from the alt detector) doesn't count, and one player can earn at most 10 invite rewards. Both numbers are in config.
 
+## In-game guide (EssentialsX text files)
+
+`infra/server/essentials/` holds `motd.txt` (shown on join), `rules.txt` (`/rules`) and `info.txt` (`/info`, with pages `start`, `claims`, `money`, `pvp`, `clans`, `discord`, `commands`). `configure.py` copies them in. Edit them in the repo, not on the server, or the next `configure.py` run puts the repo version back (the old file is kept once as `.veto-backup`).
+
 ## Selling to the server (EssentialsX `/sell`)
 
-Prices are in `infra/server/worth.yml`; `configure.py` copies it in. Only farm, mob and fish items, logs and common ores sell, at low prices. Diamonds, emeralds and netherite never sell, so player shops matter. Check a price in game with `/worth hand`. If an item says it can't be sold, its name in the file is wrong (use the item id without underscores).
+Prices are in `infra/server/essentials/worth.yml`; `configure.py` copies it in. Only farm, mob and fish items, logs and common ores sell, at low prices. Diamonds, emeralds and netherite never sell, so player shops matter. Check a price in game with `/worth hand`. If an item says it can't be sold, its name in the file is wrong (use the item id without underscores).
 
 Money sink: GriefPrevention `/buyclaimblocks` at $2 a block. Selling claim blocks back is off.
 

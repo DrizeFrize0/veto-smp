@@ -93,8 +93,10 @@ STARTER_KIT = """  starter:
       - golden_shovel 1 name:&bClaim_Shovel lore:Right-click_two_corners_to_claim_land
 """
 
-# Essentials sell prices (/sell). The whole file is ours, so it's copied in, not edited.
-WORTH_FILE = Path(__file__).resolve().parent.parent / "server" / "worth.yml"
+# Essentials files that are fully ours, so they're copied in, not edited:
+# worth.yml = /sell prices, motd.txt = join message, rules.txt = /rules, info.txt = /info guide.
+ESSENTIALS_FILES_DIR = Path(__file__).resolve().parent.parent / "server" / "essentials"
+ESSENTIALS_FILES = ["worth.yml", "motd.txt", "rules.txt", "info.txt"]
 
 # ----------------------------------------------------------------------------- yaml line editor
 KEY_LINE = re.compile(r"""^(?P<indent>\s*)(?P<key>"[^"]*"|'[^']*'|[^\s#'"-][^:#]*?)\s*:(?P<sep>\s*)(?P<rest>.*)$""")
@@ -232,22 +234,26 @@ def add_starter_kit(text: str, result: Result) -> str:
     return text
 
 
-def install_worth(server: Path, check: bool, result: Result) -> None:
-    """Puts Veto's sell prices in plugins/Essentials/worth.yml once Essentials has made its folder."""
+def install_essentials_files(server: Path, check: bool, result: Result) -> None:
+    """Puts Veto's sell prices and in-game texts in plugins/Essentials/ once Essentials has made its folder."""
     folder = server / "plugins" / "Essentials"
-    if not folder.is_dir() or not WORTH_FILE.exists():
+    if not folder.is_dir():
         return
-    target = folder / "worth.yml"
-    wanted = WORTH_FILE.read_text(encoding="utf-8")
-    if target.exists() and target.read_text(encoding="utf-8") == wanted:
-        return
-    result.changed.append("plugins/Essentials/worth.yml: Veto sell prices")
-    if check:
-        return
-    backup = target.with_name("worth.yml.veto-backup")
-    if target.exists() and not backup.exists():
-        shutil.copy2(target, backup)
-    target.write_text(wanted, encoding="utf-8")
+    for name in ESSENTIALS_FILES:
+        source = ESSENTIALS_FILES_DIR / name
+        if not source.exists():
+            continue
+        target = folder / name
+        wanted = source.read_text(encoding="utf-8")
+        if target.exists() and target.read_text(encoding="utf-8") == wanted:
+            continue
+        result.changed.append(f"plugins/Essentials/{name}: Veto version")
+        if check:
+            continue
+        backup = target.with_name(name + ".veto-backup")
+        if target.exists() and not backup.exists():
+            shutil.copy2(target, backup)
+        target.write_text(wanted, encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
@@ -280,7 +286,7 @@ def main(argv: list[str]) -> int:
                 shutil.copy2(file, backup)
             file.write_text(after, encoding="utf-8")
 
-    install_worth(server, check, result)
+    install_essentials_files(server, check, result)
 
     print(("Would change:" if check else "Changed:") if result.changed else "Nothing to change.")
     for line in result.changed:

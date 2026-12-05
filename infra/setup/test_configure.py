@@ -101,6 +101,9 @@ class ConfigureTest(unittest.TestCase):
             self.assertIn("rottenflesh: 0.25", worth)
             self.assertNotIn("diamond:", worth)
             self.assertIn("diamond: 500", (essentials / "worth.yml.veto-backup").read_text())
+            self.assertIn("/info start", (essentials / "motd.txt").read_text())
+            self.assertIn("#claims", (essentials / "info.txt").read_text())
+            self.assertTrue((essentials / "rules.txt").exists())
 
     def test_vulcan_routes_every_check_through_vetocore(self):
         vulcan = """alerts:
