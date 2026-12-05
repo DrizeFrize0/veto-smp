@@ -27,6 +27,7 @@ MODRINTH_PLUGINS=(
   fancynpcs          # spawn NPCs that send players to warps
   decentholograms    # floating text at spawn
   advanced-portals   # walk-through portals at spawn
+  simpleclans        # clans (scoreboard, Clans guide, $2,500 clan fee)
 )
 # EssentialsX has no 26.x build on Modrinth, so these come from its GitHub releases.
 ESSENTIALS_MODULES=(EssentialsX EssentialsXChat EssentialsXSpawn)
@@ -38,7 +39,6 @@ GITHUB_PLUGINS=(
 # Plugins you download by hand (SpigotMC pages need a browser). Script lists them at the end.
 # Built into VetoCore instead: PvP toggle, anti-VPN, alt alerts (0.4), warnings (0.5; bans via EssentialsX).
 MANUAL_PLUGINS=(
-  "SimpleClans                         spigotmc.org, search \"SimpleClans\""
   "Vulcan (paid, you own it)           your SpigotMC purchases page. Anti-cheat: replaces Grim"
 )
 
@@ -290,9 +290,11 @@ say "Next"
 info "1. sudo systemctl start vetosmp && journalctl -u vetosmp -f   (first start makes the world)"
 info "2. Stop it, then apply our plugin settings: python3 $REPO_DIR/infra/setup/configure.py $SERVER_DIR"
 info "   Start again and run infra/server/luckperms-setup.txt in the console"
+info "   Scoreboard placeholders: papi ecloud download Vault / Player / Server / GriefPrevention, then papi reload"
 if (( IS_PI )); then
   info "3. Demo world: /worldborder center 0 0, /worldborder set 4000, /chunky radius 2000, /chunky start"
   info "   (small on purpose: a full 20k pregen takes days on a Pi and wears the SD card)"
+  info "4. Resource pack from the Pi until vetosmp.net is live: infra/server/pack-server.sh (port 8790), see infra/server/pi-network.md"
 else
   info "3. Set the border and pregen: /worldborder center 0 0, /worldborder set 20000, /chunky radius 10000, /chunky start"
 fi

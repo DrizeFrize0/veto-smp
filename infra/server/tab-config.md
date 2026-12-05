@@ -8,6 +8,7 @@ Matches the design in `brand/02-in-game/previews/scoreboard-in-world.png` and `t
 /papi ecloud download Vault
 /papi ecloud download Player
 /papi ecloud download Server
+/papi ecloud download GriefPrevention
 /papi reload
 ```
 

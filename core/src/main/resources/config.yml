@@ -273,7 +273,7 @@ ranks:
   check-minutes: 5
   # Groups the Discord bot may give or take when staff roles change in Discord (rank sync).
   # Owner is left out on purpose: nobody gets owner through Discord.
-  discord-sync-groups: [admin, dev, srmod, mod, trialmod, helper, builder, creator]
+  discord-sync-groups: [admin, dev, srmod, mod, trialmod, helper, builder, creator, booster]
   playtime:
     settler:
       name: 'Settler'

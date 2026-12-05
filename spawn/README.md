@@ -38,3 +38,11 @@ The generator builds the layout. Making it feel alive is the fun part:
 | Rules + info | north-west corner |
 | Events + Veto Vote | north-east corner |
 | Main pier + lighthouse | south, 20 to 38 |
+
+## Live spawn: Frozen Rotunda (Dec 2026)
+
+The harbour above was replaced by the Frozen Rotunda at 44 94 919 (built over RCON from `~/pi-work/spawnscan` on the Pi). What's set up around it:
+
+- **WorldGuard region `spawn`**: no ice/snow melt, no ice forming, no leaf decay, no item drops, no PvP or mob spawns.
+- **Guides** (FancyNpcs, each on a stone pedestal with a coloured centre): Wild (random teleport), Shop (`/ah`), Clans (`/clan`), Events (`/event`), Rules (`/rules`). Skins come from `skins/make_skins.py`: a vanilla default skin plus a beanie, scarf and mittens in the guide's colour. Copy the PNGs to `plugins/FancyNpcs/skins/` and run `/npc skin guide_wild guide_wild.png`.
+- **Portals** (AdvancedPortals, water curtains in the three deepslate arches): north = Wild (`tpr world`), east = Nether (`tpr world_nether`), west = The End (message only until `/endgate open`; then give it a destination). Random-teleport ranges are in `plugins/Essentials/tpr.yml` under `locations`.

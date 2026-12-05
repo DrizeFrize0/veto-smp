@@ -5,7 +5,7 @@
 # ---- Groups -------------------------------------------------------------------------------
 # Staff ladder (top to bottom): owner, admin, dev, srmod, mod, trialmod, helper, builder
 # Playtime ranks (VetoCore gives them, see ranks: in plugins/VetoCore/config.yml): settler, explorer, veteran, legend
-# Tags: founder (auto, first 2 weeks), creator (by hand)
+# Tags: founder (auto, first 2 weeks), creator (by hand), booster (auto, Discord boosters)
 # Paid ranks: none yet. When a store exists, add cosmetic-only groups with weight 20-29 (below staff).
 lp creategroup owner
 lp creategroup admin
@@ -21,6 +21,7 @@ lp creategroup veteran
 lp creategroup legend
 lp creategroup founder
 lp creategroup creator
+lp creategroup booster
 
 # Weights decide which prefix shows when someone has several groups (highest wins).
 lp group owner setweight 100
@@ -71,6 +72,8 @@ lp group explorer meta setprefix 12 " &#80DEEA"
 lp group veteran meta setprefix 13 " &#4FA3D9"
 lp group legend meta setprefix 14 " &#FFB300"
 lp group creator meta setprefix 15 " &#B388FF"
+# Booster: boosts the Discord. The bot gives and removes it automatically (rank sync)
+lp group booster meta setprefix 16 " &#F47FFF"
 lp group builder meta setprefix 30 " &#66BB6A"
 lp group helper meta setprefix 40 " &#4FC3F7"
 lp group trialmod meta setprefix 50 " &#64B5F6"
@@ -89,6 +92,7 @@ lp group explorer meta set rank-text "[Explorer]"
 lp group veteran meta set rank-text "[Veteran]"
 lp group legend meta set rank-text "[Legend]"
 lp group creator meta set rank-text "[Creator]"
+lp group booster meta set rank-text "[Booster]"
 lp group builder meta set rank-text "[Builder]"
 lp group helper meta set rank-text "[Helper]"
 lp group trialmod meta set rank-text "[Trial Mod]"
