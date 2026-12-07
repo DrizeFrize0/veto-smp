@@ -25,6 +25,7 @@ import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
+import { COLORS, brandEmbed } from "./brand.js";
 import { discordToGame, formatEvent, formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
@@ -102,7 +103,8 @@ async function onServerEvent(event: ServerEvent) {
       if (!line) return;
       const role = ctx.store.role("pingEvents");
       await postTo(ctx, "events", {
-        content: role ? `<@&${role}> ${line}` : line,
+        content: role ? `<@&${role}>` : undefined,
+        embeds: [brandEmbed(COLORS.gold).setDescription(line)],
         allowedMentions: { parse: [], roles: role ? [role] : [] },
       });
       return;
@@ -123,7 +125,7 @@ async function onServerEvent(event: ServerEvent) {
       break; // also shown in mc-chat below
     case "vote_month": {
       const line = formatVoteMonth(event);
-      if (line) await postTo(ctx, "announcements", { content: line, allowedMentions: { parse: [] } });
+      if (line) await postTo(ctx, "announcements", { embeds: [brandEmbed(COLORS.gold).setDescription(line)], allowedMentions: { parse: [] } });
       return;
     }
     case "rank":

@@ -1,6 +1,6 @@
 /** Chat XP and levels: 15-25 XP per message, at most once a minute, level-ups announced in bot-commands. */
 import { EmbedBuilder, type Message, type User } from "discord.js";
-import { EMBED } from "../brand.js";
+import { brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 
@@ -58,7 +58,7 @@ export async function onMessageForXp(ctx: Ctx, message: Message) {
 export function rankEmbed(ctx: Ctx, user: User): EmbedBuilder {
   const { xp, rank, total } = rankOf(ctx, user.id);
   const { level, into, needed } = levelOf(xp);
-  return new EmbedBuilder().setColor(EMBED).setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
+  return brandEmbed().setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
     .setTitle(`Level ${level}`)
     .setDescription(`${progressBar(into, needed)} ${into}/${needed} XP\nTotal **${xp.toLocaleString("en-US")} XP**${rank ? ` · rank **#${rank}** of ${total}` : ""}`);
 }
@@ -67,5 +67,5 @@ export function levelsEmbed(ctx: Ctx): EmbedBuilder {
   const top = Object.entries(ctx.store.get().xp).sort((a, b) => b[1].xp - a[1].xp).slice(0, 10);
   const medals = ["🥇", "🥈", "🥉"];
   const lines = top.map(([id, e], i) => `${medals[i] ?? `**${i + 1}.**`} <@${id}>: level **${levelOf(e.xp).level}** (${e.xp.toLocaleString("en-US")} XP)`);
-  return new EmbedBuilder().setColor(EMBED).setTitle("🏆 Chat levels").setDescription(lines.join("\n") || "Nobody yet. Start chatting!");
+  return brandEmbed().setTitle("🏆 Chat levels").setDescription(lines.join("\n") || "Nobody yet. Start chatting!");
 }

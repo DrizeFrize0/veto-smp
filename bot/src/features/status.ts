@@ -1,6 +1,6 @@
 /** A live status message in the server-status channel, the bot's "Playing 3/50" line, and staff alerts when the server goes down. */
 import { ActivityType, EmbedBuilder, type MessageCreateOptions } from "discord.js";
-import { COLORS, SERVER_ADDRESS } from "../brand.js";
+import { COLORS, SERVER_ADDRESS, brandEmbed, brandFooter } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { upsertMessage } from "../setup/panels.js";
@@ -9,7 +9,7 @@ import type { OnlinePlayers } from "../vetocore.js";
 const DOWN_AFTER = 3; // failed checks in a row (1 per minute) before staff get an alert
 
 export function renderStatus(players: OnlinePlayers | null, now: Date): MessageCreateOptions {
-  const embed = new EmbedBuilder().setTimestamp(now).setFooter({ text: "Updates every minute" });
+  const embed = brandEmbed().setTimestamp(now).setFooter(brandFooter("Updates every minute"));
   if (!players) {
     return { embeds: [embed.setColor(COLORS.red).setTitle("🔴 Veto SMP is offline").setDescription("Probably a restart. Check back in a few minutes.")] };
   }

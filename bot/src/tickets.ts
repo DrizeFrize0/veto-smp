@@ -9,7 +9,7 @@ import {
   PermissionFlagsBits, TextInputBuilder, TextInputStyle,
   type ButtonInteraction, type ChatInputCommandInteraction, type Guild, type GuildMember, type ModalSubmitInteraction, type TextChannel,
 } from "discord.js";
-import { EMBED } from "./brand.js";
+import { brandEmbed } from "./brand.js";
 import type { Ctx } from "./context.js";
 import { guildOf, postTo } from "./context.js";
 
@@ -119,8 +119,7 @@ export async function createTicket(ctx: Ctx, interaction: ModalSubmitInteraction
     ],
   });
 
-  const embed = new EmbedBuilder()
-    .setColor(EMBED)
+  const embed = brandEmbed()
     .setTitle(`${LABELS[kind].emoji} ${LABELS[kind].title} #${number}`)
     .setAuthor({ name: user.tag, iconURL: user.displayAvatarURL() })
     .addFields(
@@ -212,7 +211,7 @@ async function doClose(ctx: Ctx, channel: TextChannel, info: { kind: TicketKind;
   const transcript = await transcriptOf(channel).catch(() => "");
   const summary = transcript ? await ctx.ai.summarizeTicket(transcript) : null;
   const file = () => new AttachmentBuilder(Buffer.from(transcript, "utf8"), { name: `${channel.name}.txt` });
-  const embed = new EmbedBuilder().setColor(EMBED).setTitle(`🔒 ${channel.name} closed`)
+  const embed = brandEmbed().setTitle(`🔒 ${channel.name} closed`)
     .addFields(
       { name: "Opened by", value: `<@${info.userId}>`, inline: true },
       { name: "Closed by", value: closedBy, inline: true },

@@ -1,5 +1,5 @@
-import { EmbedBuilder, type ChatInputCommandInteraction } from "discord.js";
-import { EMBED } from "../brand.js";
+import { type ChatInputCommandInteraction } from "discord.js";
+import { brandEmbed, brandFooter } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { escapeMarkdown } from "../format.js";
 import { VetoCoreError, type StatKey } from "../vetocore.js";
@@ -48,14 +48,13 @@ export async function handleStats(ctx: Ctx, interaction: ChatInputCommandInterac
       );
       return;
     }
-    const embed = new EmbedBuilder()
-      .setColor(EMBED)
+    const embed = brandEmbed()
       .setTitle(`${profile.founder ? "⭐ " : ""}${profile.name}`)
       .setThumbnail(`https://mc-heads.net/avatar/${profile.uuid}/64`)
       .addFields(
         (Object.keys(STAT_LABELS) as StatKey[]).map((k) => ({ name: STAT_LABELS[k], value: formatStat(k, profile.stats[k] ?? 0), inline: true })),
       )
-      .setFooter({ text: profile.founder ? "Founder · updates every few minutes" : "Updates every few minutes" });
+      .setFooter(brandFooter(profile.founder ? "Founder · updates every few minutes" : "Updates every few minutes"));
     await interaction.editReply({ embeds: [embed] });
   } catch (error) {
     if (!(error instanceof VetoCoreError)) throw error;
@@ -68,8 +67,8 @@ export async function handleTop(ctx: Ctx, interaction: ChatInputCommandInteracti
   await interaction.deferReply();
   try {
     const top = await ctx.api.top(stat, 10);
-    const embed = new EmbedBuilder().setColor(EMBED).setTitle(`🏆 Top 10: ${STAT_LABELS[stat]}`)
-      .setDescription(formatTop(stat, top.entries)).setFooter({ text: "Updates every few minutes" });
+    const embed = brandEmbed().setTitle(`🏆 Top 10: ${STAT_LABELS[stat]}`)
+      .setDescription(formatTop(stat, top.entries)).setFooter(brandFooter("Updates every few minutes"));
     await interaction.editReply({ embeds: [embed] });
   } catch (error) {
     if (!(error instanceof VetoCoreError)) throw error;

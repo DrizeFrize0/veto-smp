@@ -5,7 +5,7 @@
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, type ButtonInteraction, type Guild, type GuildMember,
 } from "discord.js";
-import { COLORS, EMBED } from "../brand.js";
+import { COLORS, brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { welcomeVerified } from "./welcome.js";
@@ -41,7 +41,7 @@ const fails = new Map<string, { count: number; until: number }>();
 
 export function verifyPanel() {
   return {
-    embeds: [new EmbedBuilder().setColor(EMBED).setTitle("✅ Verify to get in").setDescription(
+    embeds: [brandEmbed().setTitle("✅ Verify to get in").setDescription(
       "Press **Verify** and answer one quick question. Then the whole server unlocks.\n\nBy verifying you agree to follow the rules.",
     )],
     components: [new ActionRowBuilder<ButtonBuilder>().addComponents(

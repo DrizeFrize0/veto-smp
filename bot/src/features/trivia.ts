@@ -6,7 +6,7 @@ import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags,
   type ButtonInteraction, type ChatInputCommandInteraction,
 } from "discord.js";
-import { EMBED } from "../brand.js";
+import { brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { channelOf } from "../context.js";
 
@@ -52,7 +52,7 @@ export function pickQuestion(random = Math.random): Question {
 }
 
 function build(question: Question, reveal?: { winner?: string }) {
-  const embed = new EmbedBuilder().setColor(EMBED).setTitle("🎲 Minecraft trivia").setDescription(
+  const embed = brandEmbed().setTitle("🎲 Minecraft trivia").setDescription(
     `**${question.q}**\n\n` + question.options.map((o, i) => `${LETTERS[i]}. ${o}`).join("\n") +
       (reveal ? `\n\n✅ Answer: **${LETTERS[question.answer]}. ${question.options[question.answer]}**` +
         (reveal.winner ? `\n🏆 First right: <@${reveal.winner}> (+100 XP)` : "\nNobody got it!")
