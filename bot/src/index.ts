@@ -169,7 +169,12 @@ client.on(Events.GuildMemberUpdate, (oldMember, newMember) => {
 });
 
 client.on(Events.GuildMemberAdd, (member) => {
-  void onMemberJoin(ctx, member).catch((e) => console.warn("Welcome failed:", e));
+  if (member.user.bot) {
+    const bots = ctx.store.role("bots");
+    if (bots) void member.roles.add(bots, "Bot account").catch(() => undefined);
+  } else {
+    void onMemberJoin(ctx, member).catch((e) => console.warn("Welcome failed:", e));
+  }
   void onMemberLog(ctx, member, true).catch(() => undefined);
 });
 client.on(Events.GuildMemberRemove, (member) => {

@@ -59,7 +59,22 @@ export async function applyLayout(guild: Guild, store: StateStore, reason: strin
         role = await role.edit(data);
       }
     }
+    if (spec.perms && role.position < myTop) {
+      const want = spec.perms.reduce((a, b) => a | b, 0n);
+      if (role.permissions.bitfield !== want) {
+        const r0 = role;
+        role = await r0.setPermissions(want, reason).catch((e) => {
+          warnings.push(`Couldn't set permissions on **${r0.name}** (${(e as Error).message}).`);
+          return r0;
+        });
+      }
+    }
     roleIds[spec.key] = role.id;
+  }
+  // Every bot account gets the Bots role so they list separately.
+  const botMembers = await guild.members.fetch().then((m) => m.filter((x) => x.user.bot), () => null);
+  for (const m of botMembers?.values() ?? []) {
+    if (!m.roles.cache.has(roleIds.bots!)) await m.roles.add(roleIds.bots!, reason).catch(() => undefined);
   }
   // Order our roles directly under the bot's own role, top to bottom like layout.ts.
   const movable = ROLES.map((s) => guild.roles.cache.get(roleIds[s.key]!)).filter((r): r is Role => !!r && r.position < myTop);
@@ -93,7 +108,8 @@ export async function applyLayout(guild: Guild, store: StateStore, reason: strin
 
     for (const [position, spec] of category.channels.entries()) {
       const chStep = plan.channels[channelIndex++]!;
-      const permissionOverwrites = overwritesFor(spec.access, ids);
+      const rankIds = spec.ranks?.map((k) => roleIds[k]).filter((x): x is string => !!x);
+      const permissionOverwrites = overwritesFor(spec.access, ids, rankIds);
       const type = spec.voice ? ChannelType.GuildVoice : ChannelType.GuildText;
       const existing = chStep.id ? guild.channels.cache.get(chStep.id) : undefined;
       const fields = { name: spec.name, parent: cat.id, permissionOverwrites, position, reason, ...(spec.voice ? {} : { topic: spec.topic ?? null }) };

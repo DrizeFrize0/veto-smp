@@ -1,3 +1,5 @@
+import { PermissionFlagsBits } from "discord.js";
+
 /**
  * The whole Discord server, written down as data. /setup makes Discord match this.
  * Change a name, colour or channel here, redeploy, run /setup again. That's it.
@@ -5,7 +7,7 @@
 
 export type RoleKey =
   | "owner" | "admin" | "dev" | "srMod" | "mod" | "trialMod" | "helper" | "builder" | "staff"
-  | "founder" | "creator"
+  | "founder" | "creator" | "bots"
   | "legend" | "veteran" | "explorer" | "settler"
   | "clanLeader" | "member" | "linked"
   | "pingEvents" | "pingVote" | "pingDevlog";
@@ -17,7 +19,14 @@ export interface RoleSpec {
   hoist: boolean; // shown separately in the member list
   mentionable: boolean;
   aliases?: string[]; // old names /setup should adopt instead of making a duplicate
+  /** Server-wide Discord permissions. Left out = /setup never touches this role's permissions. */
+  perms?: bigint[];
 }
+
+const P = PermissionFlagsBits;
+// Helper / Trial Mod: timeouts + clean chat. Mods add kick, ban and voice control. Admin gets everything.
+const HELPER_PERMS = [P.ModerateMembers, P.ManageMessages, P.MuteMembers];
+const MOD_PERMS = [...HELPER_PERMS, P.KickMembers, P.BanMembers, P.ManageThreads, P.ManageNicknames, P.MoveMembers, P.DeafenMembers, P.ViewAuditLog];
 
 /** Top to bottom. Server Booster is made by Discord itself; /setup only recolours it. */
 export const ROLES: RoleSpec[] = [
@@ -25,16 +34,18 @@ export const ROLES: RoleSpec[] = [
   // (resourcepack/badges.py). Rank roles carry no permissions: the Staff role below opens the staff
   // channels and bot staff commands, so every staff member gets their rank role AND Staff.
   { key: "owner", name: "Owner", color: 0xff5c7a, hoist: true, mentionable: false },
-  { key: "admin", name: "Admin", color: 0xff7043, hoist: true, mentionable: true, aliases: ["Administrator"] },
-  { key: "dev", name: "Developer", color: 0x26c6da, hoist: true, mentionable: false, aliases: ["Dev"] },
-  { key: "srMod", name: "Sr. Moderator", color: 0x1565c0, hoist: true, mentionable: false, aliases: ["Senior Moderator", "Sr Mod"] },
-  { key: "mod", name: "Moderator", color: 0x1e88e5, hoist: true, mentionable: true, aliases: ["Mod"] },
-  { key: "trialMod", name: "Trial Moderator", color: 0x64b5f6, hoist: true, mentionable: false, aliases: ["Trial Mod"] },
-  { key: "helper", name: "Helper", color: 0x4fc3f7, hoist: true, mentionable: true },
+  { key: "admin", name: "Admin", color: 0xff7043, hoist: true, mentionable: true, aliases: ["Administrator"], perms: [P.Administrator] },
+  { key: "dev", name: "Developer", color: 0x26c6da, hoist: true, mentionable: false, aliases: ["Dev"], perms: [] },
+  { key: "srMod", name: "Sr. Moderator", color: 0x1565c0, hoist: true, mentionable: false, aliases: ["Senior Moderator", "Sr Mod"], perms: MOD_PERMS },
+  { key: "mod", name: "Moderator", color: 0x1e88e5, hoist: true, mentionable: true, aliases: ["Mod"], perms: MOD_PERMS },
+  { key: "trialMod", name: "Trial Moderator", color: 0x64b5f6, hoist: true, mentionable: false, aliases: ["Trial Mod"], perms: HELPER_PERMS },
+  { key: "helper", name: "Helper", color: 0x4fc3f7, hoist: true, mentionable: true, perms: HELPER_PERMS },
   { key: "builder", name: "Builder", color: 0x66bb6a, hoist: true, mentionable: false },
   { key: "staff", name: "Staff", color: 0, hoist: false, mentionable: true, aliases: ["Staff Team"] },
   { key: "founder", name: "Founder", color: 0xffd54f, hoist: true, mentionable: false },
   { key: "creator", name: "Creator", color: 0xb388ff, hoist: true, mentionable: false, aliases: ["Content Creator"] },
+  // Other bot accounts (music, tickets...). The bot gives it to every bot account automatically.
+  { key: "bots", name: "Bots", color: 0x78909c, hoist: true, mentionable: false, aliases: ["Bot"], perms: [] },
   // Playtime ranks, earned in game (VetoCore ranks.playtime). Not shown separately, only coloured.
   { key: "legend", name: "Legend", color: 0xffb300, hoist: false, mentionable: false },
   { key: "veteran", name: "Veteran", color: 0x4fa3d9, hoist: false, mentionable: false },
@@ -71,7 +82,7 @@ export type ChannelKey =
   | "counting" | "games" | "apply" | "applications"
   | "voiceHangout" | "voiceGaming"
   | "support"
-  | "staffChat" | "staffLog" | "modLog" | "anticheat" | "serverLog" | "ticketLogs";
+  | "staffChat" | "rulesHelper" | "rulesMod" | "rulesAdmin" | "rulesDev" | "staffLog" | "modLog" | "anticheat" | "serverLog" | "ticketLogs";
 
 export type CategoryKey = "verify" | "start" | "news" | "community" | "fun" | "voice" | "support" | "tickets" | "staff";
 
@@ -82,6 +93,8 @@ export interface ChannelSpec {
   topic?: string;
   access: Access;
   aliases?: string[];
+  /** Staff channels only: just these ranks see it (read-only), instead of all Staff. */
+  ranks?: RoleKey[];
 }
 
 export interface CategorySpec {
@@ -155,6 +168,11 @@ export const LAYOUT: CategorySpec[] = [
   {
     key: "staff", name: "▬ 🛡 STAFF ▬", access: "staff", channels: [
       { key: "staffChat", name: "🛡・staff-chat", access: "staff" },
+      // Rank rules: each rank sees its own channel plus every one below it. Text: docs/staff-rules/*.md
+      { key: "rulesHelper", name: "📗・helper-rules", access: "staff", topic: "Rules and strikes for Helpers and up", ranks: ["helper", "trialMod", "mod", "srMod", "admin", "owner"] },
+      { key: "rulesMod", name: "📘・mod-rules", access: "staff", topic: "Rules and strikes for Mods", ranks: ["trialMod", "mod", "srMod", "admin", "owner"] },
+      { key: "rulesAdmin", name: "📕・admin-rules", access: "staff", topic: "Rules for Admins", ranks: ["admin", "owner"] },
+      { key: "rulesDev", name: "📙・dev-rules", access: "staff", topic: "Rules for Developers", ranks: ["dev", "admin", "owner"] },
       { key: "applications", name: "📥・applications", access: "staff", topic: "Staff applications: Interview, Accept or Deny" },
       { key: "staffLog", name: "📋・staff-log", access: "staff", topic: "Ticket transcripts and server alerts", aliases: ["staff-log"] },
       { key: "modLog", name: "🔨・mod-log", access: "staff", topic: "Automod, AI flags, warns, timeouts and bans" },
