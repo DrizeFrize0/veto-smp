@@ -3,6 +3,7 @@
  * /setup posts them once and edits them on every re-run, so they're never duplicated.
  */
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, type MessageCreateOptions } from "discord.js";
 import { SERVER_ADDRESS, WEBSITE, brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
@@ -62,6 +63,24 @@ export const PANELS: Panel[] = [
       return { embeds: [rulesToEmbed(markdown)] };
     },
   },
+  ...([
+    ["rulesHelper", "helper"],
+    ["rulesMod", "mod"],
+    ["rulesAdmin", "admin"],
+    ["rulesDev", "dev"],
+  ] as const).map(([channel, file]): Panel => ({
+    key: channel,
+    channel,
+    build: (ctx) => {
+      let markdown: string;
+      try {
+        markdown = readFileSync(join(dirname(ctx.config.rulesFile), "staff-rules", `${file}.md`), "utf8");
+      } catch {
+        markdown = `# ${file} rules\nNot written yet. Ask the owner.`;
+      }
+      return { embeds: [rulesToEmbed(markdown)] };
+    },
+  })),
   { key: "guide", channel: "guide", build: (ctx) => guidePanel(loadGuide(ctx)) },
   {
     key: "howToJoin",

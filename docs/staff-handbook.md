@@ -16,7 +16,7 @@ Keep the server fun and fair. You're there to help players first and punish seco
 
 1. **No evidence, no punishment.** Check CoreProtect, take a screenshot or record before you act.
 2. **Same rules for everyone.** Your friends get the same punishment as strangers.
-3. **Follow the punishment table** in the rules. Going above it needs a second staff member to agree.
+3. **Follow the punishment guide** in #helper-rules (docs/staff-rules/helper.md). Going above it needs a second staff member to agree.
 4. **Never handle an appeal for a punishment you gave.** Someone else does it.
 5. **Staff powers are for staff work.** No /gamemode, /give or vanish for your own survival game. Breaking this means losing rank.
 

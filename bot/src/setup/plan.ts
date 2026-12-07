@@ -91,7 +91,15 @@ const BOT = [...SEE, F.SendMessages, F.EmbedLinks, F.AttachFiles, F.ManageMessag
  * The permission overwrites for each kind of access. Staff and the bot can always see and post.
  * @everyone can't see anything except #verify; the Member role (given by verifying) unlocks the rest.
  */
-export function overwritesFor(access: Access, ids: PermissionIds): Overwrite[] {
+export function overwritesFor(access: Access, ids: PermissionIds, rankRoleIds?: string[]): Overwrite[] {
+  if (rankRoleIds?.length) {
+    // Rank-only channel: those ranks read it, nobody posts but admins and the bot.
+    return [
+      { id: ids.everyone, allow: [], deny: [F.ViewChannel] },
+      ...rankRoleIds.map((id) => ({ id, allow: [F.ViewChannel, F.ReadMessageHistory], deny: TALK })),
+      { id: ids.bot, allow: BOT, deny: [] },
+    ];
+  }
   const staff: Overwrite = { id: ids.staff, allow: STAFF_POWERS, deny: [] };
   const bot: Overwrite = { id: ids.bot, allow: BOT, deny: [] };
   const locked: Overwrite = { id: ids.everyone, allow: [], deny: [F.ViewChannel] };

@@ -36,27 +36,3 @@ Short version: play fair, don't wreck other people's stuff, don't be a jerk. Sta
 ## 7. Staff
 7.1 Staff decisions are final in game. Disagree? Open an appeal in Discord.
 7.2 Don't impersonate staff.
-
----
-
-# Punishment guide (staff only)
-
-| Offence | 1st | 2nd | 3rd |
-| --- | --- | --- | --- |
-| Spam, caps, minor rudeness | Warn | 1 h mute | 24 h mute |
-| Harassment, slurs | 24 h mute | 3 d tempban | Perm ban |
-| Advertising | Warn | 7 d tempban | Perm ban |
-| Griefing or stealing | Rollback + 3 d tempban | 14 d tempban | Perm ban |
-| Lag machines | Remove + warn | 3 d tempban | 14 d tempban |
-| Combat logging, PvP trickery | Warn | 1 d tempban | 7 d tempban |
-| Bug exploiting (not reported) | 7 d tempban + item wipe | Perm ban | |
-| Hacked client, x-ray | 30 d tempban | Perm ban | |
-| Alt or ban evasion | Perm IP ban | | |
-| Doxxing, real threats | Perm IP ban | | |
-
-Rules for staff:
-- Check CoreProtect before punishing griefing. No evidence, no ban.
-- Screenshot or record before you punish.
-- Log every punishment reason clearly (it shows in appeals).
-- Never punish a friend differently from a stranger.
-- Appeals are handled by someone other than the staff who gave the punishment.

@@ -14,6 +14,7 @@ services:
     volumes:
       - bot-data:/app/data # channel and role IDs from /setup
       - ../docs/rules.md:/app/content/rules.md:ro # posted in #rules by /setup
+      - ../docs/staff-rules:/app/content/staff-rules:ro # posted in the staff rank-rules channels
       - ../infra/server/essentials/info.txt:/app/content/guide.txt:ro # posted in #guide by /setup (same as in-game /info)
     mem_limit: 256m # plenty for the bot; keeps the Pi's RAM for Minecraft
 

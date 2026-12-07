@@ -106,6 +106,16 @@ describe("overwritesFor", () => {
   });
 });
 
+describe("rank-only staff channels", () => {
+  it("only the listed ranks see it, read-only; the umbrella Staff role doesn't", () => {
+    const o = overwritesFor("staff", ids, ["r1", "r2"]);
+    expect(o.find((x) => x.id === "1")!.deny).toContain(F.ViewChannel);
+    expect(o.find((x) => x.id === "r1")!.allow).toContain(F.ViewChannel);
+    expect(o.find((x) => x.id === "r2")!.deny).toContain(F.SendMessages);
+    expect(o.find((x) => x.id === "2")).toBeUndefined();
+  });
+});
+
 describe("StateStore", () => {
   it("saves and reloads", () => {
     const file = join(mkdtempSync(join(tmpdir(), "veto-")), "sub", "state.json");
