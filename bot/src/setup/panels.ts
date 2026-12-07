@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, type MessageCreateOptions } from "discord.js";
-import { EMBED, SERVER_ADDRESS, WEBSITE } from "../brand.js";
+import { SERVER_ADDRESS, WEBSITE, brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { channelOf } from "../context.js";
 import type { ChannelKey } from "./layout.js";
@@ -19,7 +19,7 @@ const row = (...buttons: ButtonBuilder[]) => new ActionRowBuilder<ButtonBuilder>
 
 /** Splits rules.md into embed fields: one per "## " section. */
 export function rulesToEmbed(markdown: string): EmbedBuilder {
-  const embed = new EmbedBuilder().setColor(EMBED);
+  const embed = brandEmbed();
   const [intro, ...sections] = markdown.split(/^## /m);
   const title = intro?.match(/^# (.+)$/m)?.[1] ?? "Rules";
   embed.setTitle(`📜 ${title}`);
@@ -38,7 +38,7 @@ export const PANELS: Panel[] = [
     key: "welcome",
     channel: "welcome",
     build: (ctx) => ({
-      embeds: [new EmbedBuilder().setColor(EMBED).setTitle("❄ Welcome to Veto SMP").setDescription(
+      embeds: [brandEmbed().setTitle("❄ Welcome to Veto SMP").setDescription(
         "A Java survival server where **the players vote on the rules**.\n\n" +
           `**1.** Read <#${ctx.store.channel("rules")}>\n` +
           `**2.** Join: <#${ctx.store.channel("howToJoin")}>, then learn the basics in <#${ctx.store.channel("guide")}>\n` +
@@ -67,7 +67,7 @@ export const PANELS: Panel[] = [
     key: "howToJoin",
     channel: "howToJoin",
     build: () => ({
-      embeds: [new EmbedBuilder().setColor(EMBED).setTitle("❓ How to join").addFields(
+      embeds: [brandEmbed().setTitle("❓ How to join").addFields(
         { name: "Address", value: `\`${SERVER_ADDRESS}\`` },
         { name: "Version", value: "Java Edition, latest version. Older versions work too." },
         { name: "First time?", value: "Type `/register <password> <password>` when you join, then `/login <password>` next time." },
@@ -81,7 +81,7 @@ export const PANELS: Panel[] = [
     key: "linkAccount",
     channel: "linkAccount",
     build: () => ({
-      embeds: [new EmbedBuilder().setColor(EMBED).setTitle("🔗 Link your Minecraft account").setDescription(
+      embeds: [brandEmbed().setTitle("🔗 Link your Minecraft account").setDescription(
         "**Why?** $250 in game the first time you link, talk in the game chat from Discord, vote in the Veto Vote here, see your /stats, and get your Founder role.\n\n" +
           "**How:**\n1. Join the server and type `/link` in game. You get a 6-digit code.\n2. Press **Link account** below and paste the code.",
       )],
@@ -95,7 +95,7 @@ export const PANELS: Panel[] = [
     key: "roles",
     channel: "roles",
     build: () => ({
-      embeds: [new EmbedBuilder().setColor(EMBED).setTitle("🎭 Pick your pings").setDescription(
+      embeds: [brandEmbed().setTitle("🎭 Pick your pings").setDescription(
         "Press a button to turn a ping on. Press again to turn it off.",
       )],
       components: [row(
@@ -109,7 +109,7 @@ export const PANELS: Panel[] = [
     key: "support",
     channel: "support",
     build: () => ({
-      embeds: [new EmbedBuilder().setColor(EMBED).setTitle("🎫 Need help?").setDescription(
+      embeds: [brandEmbed().setTitle("🎫 Need help?").setDescription(
         "**Get help**: questions, lost items, anything else.\n" +
           "**Report a player**: griefing, cheating, harassment.\n" +
           "**Report a bug**: something broken in game or in Discord.\n" +
@@ -124,7 +124,7 @@ export const PANELS: Panel[] = [
     key: "suggestions",
     channel: "suggestions",
     build: () => ({
-      embeds: [new EmbedBuilder().setColor(EMBED).setTitle("💡 Suggestions").setDescription(
+      embeds: [brandEmbed().setTitle("💡 Suggestions").setDescription(
         "Post **one idea per message**. Everyone votes with 👍 👎 and you can discuss it in the thread the bot opens.\nThe best ideas end up in the Veto Vote.",
       )],
     }),

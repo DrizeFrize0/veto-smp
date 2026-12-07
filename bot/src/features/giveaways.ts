@@ -1,6 +1,6 @@
 /** Giveaways: a message with an Enter button, ends by itself, picks random winners, can reroll. */
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, type ButtonInteraction, type MessageCreateOptions } from "discord.js";
-import { COLORS } from "../brand.js";
+import { COLORS, brandFooter } from "../brand.js";
 import type { Ctx } from "../context.js";
 import type { Giveaway } from "../setup/state.js";
 
@@ -20,7 +20,7 @@ export function renderGiveaway(g: Giveaway): MessageCreateOptions {
     .setDescription(g.ended
       ? `Ended <t:${ends}:R>\n**Winner${g.winners > 1 ? "s" : ""}:** ${g.winnerIds.length ? g.winnerIds.map((id) => `<@${id}>`).join(", ") : "nobody entered"}`
       : `Press **Enter** to join!\nEnds <t:${ends}:R> (<t:${ends}:f>)\n**${g.winners}** winner${g.winners > 1 ? "s" : ""}`)
-    .setFooter({ text: `${g.entrants.length} entr${g.entrants.length === 1 ? "y" : "ies"} · hosted by staff` });
+    .setFooter(brandFooter(`${g.entrants.length} entr${g.entrants.length === 1 ? "y" : "ies"} · hosted by staff`));
   const button = new ButtonBuilder().setCustomId("giveaway:enter").setLabel(g.ended ? "Ended" : "Enter").setEmoji("🎉")
     .setStyle(ButtonStyle.Primary).setDisabled(g.ended);
   return { embeds: [embed], components: [new ActionRowBuilder<ButtonBuilder>().addComponents(button)] };

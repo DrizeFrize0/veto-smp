@@ -73,7 +73,7 @@ export type ChannelKey =
   | "support"
   | "staffChat" | "staffLog" | "modLog" | "anticheat" | "serverLog" | "ticketLogs";
 
-export type CategoryKey = "verify" | "start" | "news" | "community" | "voice" | "support" | "tickets" | "staff";
+export type CategoryKey = "verify" | "start" | "news" | "community" | "fun" | "voice" | "support" | "tickets" | "staff";
 
 export interface ChannelSpec {
   key: ChannelKey;
@@ -111,11 +111,11 @@ export const LAYOUT: CategorySpec[] = [
   {
     key: "news", name: "▬ 📣 NEWS ▬", access: "readonly", channels: [
       { key: "announcements", name: "📣・announcements", access: "readonly" },
-      { key: "devlog", name: "🛠・dev-log", access: "readonly", topic: "Behind the scenes of the relaunch" },
-      { key: "events", name: "🎉・events", access: "readonly", topic: "Weekly events" },
-      { key: "changelog", name: "📝・changelog", access: "readonly", topic: "Every update to the server, in plain words" },
       { key: "vetoVote", name: "🗳・veto-vote", access: "readonly", topic: "Vote on next week's server rule. Link your account to vote." },
+      { key: "events", name: "🎉・events", access: "readonly", topic: "Weekly events" },
       { key: "serverStatus", name: "📊・server-status", access: "readonly", topic: "Live server status" },
+      { key: "devlog", name: "🛠・dev-log", access: "readonly", topic: "Behind the scenes of the relaunch" },
+      { key: "changelog", name: "📝・changelog", access: "readonly", topic: "Every update to the server, in plain words" },
     ],
   },
   {
@@ -127,6 +127,10 @@ export const LAYOUT: CategorySpec[] = [
       { key: "trading", name: "💰・trading", access: "public", topic: "Buy, sell, trade" },
       { key: "creators", name: "🎬・creators", access: "public", topic: "Post your Veto clips. Good ones get the Creator tag and a feature." },
       { key: "screenshots", name: "📸・screenshots", access: "public", topic: "Show off your builds" },
+    ],
+  },
+  {
+    key: "fun", name: "▬ 🎲 FUN ▬", access: "public", channels: [
       { key: "counting", name: "🔢・counting", access: "public", topic: "Count up one number at a time. Same person twice in a row or a wrong number = back to 1." },
       { key: "games", name: "🎲・games", access: "public", topic: "Daily Minecraft trivia at 6 PM (Amman). /trivia for one now." },
       { key: "botCommands", name: "🤖・bot-commands", access: "public", topic: "/stats, /top, /online" },
@@ -134,8 +138,8 @@ export const LAYOUT: CategorySpec[] = [
   },
   {
     key: "voice", name: "▬ 🔊 VOICE ▬", access: "public", channels: [
-      { key: "voiceHangout", name: "🔊 Hangout", voice: true, access: "public" },
-      { key: "voiceGaming", name: "🎮 Gaming", voice: true, access: "public" },
+      { key: "voiceHangout", name: "🔊・Hangout", voice: true, access: "public" },
+      { key: "voiceGaming", name: "🎮・Gaming", voice: true, access: "public" },
     ],
   },
   {

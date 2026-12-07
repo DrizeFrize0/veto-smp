@@ -3,7 +3,7 @@
  * The prefix is "!" by default; admins change it with /prefix.
  */
 import { EmbedBuilder, type Message } from "discord.js";
-import { EMBED } from "./brand.js";
+import { brandEmbed } from "./brand.js";
 import type { Ctx } from "./context.js";
 import { isStaffMember } from "./features/automod.js";
 import * as mod from "./features/discordmod.js";
@@ -58,7 +58,7 @@ export const COMMANDS: Record<string, Command> = {
       const staff = isStaffMember(ctx, m.member);
       const lines = Object.entries(COMMANDS).filter(([, c]) => staff || !c.staff)
         .map(([, c]) => `\`${p}${c.usage}\` ${c.help}${c.staff ? " 🛡" : ""}`);
-      return new EmbedBuilder().setColor(EMBED).setTitle("Veto bot commands").setDescription(`${lines.join("\n")}\n\nEverything also works as a / command.`);
+      return brandEmbed().setTitle("Veto bot commands").setDescription(`${lines.join("\n")}\n\nEverything also works as a / command.`);
     },
   },
   ping: { usage: "ping", help: "Is the bot alive?", run: async (ctx) => `🏓 Pong! ${Math.round(ctx.client.ws.ping)} ms` },
@@ -80,7 +80,7 @@ export const COMMANDS: Record<string, Command> = {
       const profile = await ctx.api.stats(args[0] ? { name: args[0] } : { discordId: m.author.id }).catch(() => undefined);
       if (profile === undefined) return "🔴 The server is offline.";
       if (!profile) return args[0] ? "Never seen that player." : "You're not linked. Try `stats <name>`.";
-      return new EmbedBuilder().setColor(EMBED).setTitle(profile.name).setThumbnail(`https://mc-heads.net/avatar/${profile.uuid}/64`)
+      return brandEmbed().setTitle(profile.name).setThumbnail(`https://mc-heads.net/avatar/${profile.uuid}/64`)
         .addFields((Object.keys(STAT_LABELS) as StatKey[]).map((k) => ({ name: STAT_LABELS[k], value: formatStat(k, profile.stats[k] ?? 0), inline: true })));
     },
   },
@@ -90,7 +90,7 @@ export const COMMANDS: Record<string, Command> = {
       const stat = (STAT_KEYS as string[]).includes(args[0] ?? "") ? (args[0] as StatKey) : "playtime";
       const top = await ctx.api.top(stat, 10).catch(() => null);
       if (!top) return "🔴 The server is offline.";
-      return new EmbedBuilder().setColor(EMBED).setTitle(`🏆 ${STAT_LABELS[stat]}`).setDescription(formatTop(stat, top.entries));
+      return brandEmbed().setTitle(`🏆 ${STAT_LABELS[stat]}`).setDescription(formatTop(stat, top.entries));
     },
   },
   rank: { usage: "rank [@user]", help: "Chat level", aliases: ["level"], run: async (ctx, m, args) => rankEmbed(ctx, (await userArg(ctx, args[0])) ?? m.author) },
@@ -157,7 +157,7 @@ export const COMMANDS: Record<string, Command> = {
       const id = userIdFrom(args[0]);
       if (!id) return "Who?";
       const list = warningsOf(ctx.store, id).slice(-10).reverse();
-      return new EmbedBuilder().setColor(EMBED).setTitle("Warnings (30 days)")
+      return brandEmbed().setTitle("Warnings (30 days)")
         .setDescription(list.map((w) => `<t:${Math.floor(w.at / 1000)}:R> ${w.reason}`).join("\n") || "Clean.");
     },
   },

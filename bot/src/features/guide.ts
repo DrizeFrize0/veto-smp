@@ -8,7 +8,7 @@ import {
   ActionRowBuilder, EmbedBuilder, MessageFlags, StringSelectMenuBuilder,
   type MessageCreateOptions, type StringSelectMenuInteraction,
 } from "discord.js";
-import { EMBED, SERVER_ADDRESS } from "../brand.js";
+import { SERVER_ADDRESS, brandEmbed, brandFooter } from "../brand.js";
 import type { Ctx } from "../context.js";
 
 export interface GuideChapter { key: string; title: string; body: string }
@@ -80,9 +80,9 @@ const EMOJI: Record<string, string> = {
 
 export function guidePanel(guide: Guide | null): MessageCreateOptions {
   if (!guide || guide.chapters.length === 0) {
-    return { embeds: [new EmbedBuilder().setColor(EMBED).setTitle("📘 Server guide").setDescription("Type `/info` in game for the guide.")] };
+    return { embeds: [brandEmbed().setTitle("📘 Server guide").setDescription("Type `/info` in game for the guide.")] };
   }
-  const embed = new EmbedBuilder().setColor(EMBED).setTitle(`📘 ${guide.title}`).setDescription(
+  const embed = brandEmbed().setTitle(`📘 ${guide.title}`).setDescription(
     `${guide.intro ? `${guide.intro}\n\n` : ""}Pick a page below. Only you see the answer.\n` +
       `In game the same guide is \`/guide\` (a book) or \`/info <page>\`.\n\nServer: \`${SERVER_ADDRESS}\``,
   );
@@ -96,8 +96,8 @@ export function guidePanel(guide: Guide | null): MessageCreateOptions {
 export function chapterEmbed(guide: Guide, key: string): EmbedBuilder | null {
   const c = guide.chapters.find((ch) => ch.key === key);
   if (!c) return null;
-  return new EmbedBuilder().setColor(EMBED).setTitle(`${EMOJI[c.key] ?? "📄"} ${c.title}`).setDescription(c.body.slice(0, 4000))
-    .setFooter({ text: `In game: /info ${c.key}` });
+  return brandEmbed().setTitle(`${EMOJI[c.key] ?? "📄"} ${c.title}`).setDescription(c.body.slice(0, 4000))
+    .setFooter(brandFooter(`In game: /info ${c.key}`));
 }
 
 export async function handleGuideSelect(ctx: Ctx, interaction: StringSelectMenuInteraction): Promise<void> {

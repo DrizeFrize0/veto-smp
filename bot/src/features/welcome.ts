@@ -3,7 +3,7 @@ import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags,
   type ButtonInteraction, type GuildMember, type MessageCreateOptions, type PartialGuildMember,
 } from "discord.js";
-import { EMBED, SERVER_ADDRESS, WEBSITE } from "../brand.js";
+import { SERVER_ADDRESS, WEBSITE, brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { syncLinkedRoles } from "../commands/link.js";
@@ -31,7 +31,7 @@ export function welcomeCard(ctx: Ctx, member: GuildMember): MessageCreateOptions
   const text = fillWelcome(ctx.store.get().welcome.message, {
     mention: `${member}`, name: member.displayName, server: member.guild.name, count: member.guild.memberCount,
   });
-  const embed = new EmbedBuilder().setColor(EMBED)
+  const embed = brandEmbed()
     .setAuthor({ name: `${member.user.username} joined`, iconURL: member.user.displayAvatarURL() })
     .setThumbnail(member.user.displayAvatarURL({ size: 256 }))
     .setDescription(text)
@@ -58,7 +58,7 @@ export async function welcomeVerified(ctx: Ctx, member: GuildMember) {
   await postTo(ctx, "general", welcomeCard(ctx, member));
   if (ctx.store.get().welcome.dm) {
     await member.send({
-      embeds: [new EmbedBuilder().setColor(EMBED).setTitle("❄ Welcome to Veto SMP!").setDescription(
+      embeds: [brandEmbed().setTitle("❄ Welcome to Veto SMP!").setDescription(
         `**Join:** \`${SERVER_ADDRESS}\` (Java, latest version)\n` +
           "**First time:** `/register <password> <password>` in game\n" +
           "**Link your account:** type `/link` in game, then press Link account in the Discord\n" +

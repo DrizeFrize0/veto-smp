@@ -1,6 +1,6 @@
 /** The Veto Vote in Discord: one message with a button per option, live tally, results when it closes. */
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, type ButtonInteraction, type MessageCreateOptions } from "discord.js";
-import { COLORS, EMBED } from "../brand.js";
+import { COLORS, EMBED, brandEmbed, brandFooter } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { escapeMarkdown } from "../format.js";
@@ -19,14 +19,13 @@ export function bar(count: number, total: number, width = 10): string {
 export function renderVote(options: string[], tally: number[], closed: { winner: string } | null): MessageCreateOptions {
   const total = tally.reduce((a, b) => a + b, 0);
   const lines = options.map((o, i) => `**${i + 1}. ${escapeMarkdown(o)}**\n${bar(tally[i] ?? 0, total)} · ${tally[i] ?? 0}`);
-  const embed = new EmbedBuilder()
-    .setColor(closed ? COLORS.gold : EMBED)
+  const embed = brandEmbed(closed ? COLORS.gold : EMBED)
     .setTitle(closed ? `🏆 Veto Vote closed: ${closed.winner}` : "🗳 Veto Vote is open")
     .setDescription(
       (closed ? "This rule is on for the week.\n\n" : "Pick next week's server rule. Linked players only. You can change your vote.\n\n") +
         lines.join("\n\n"),
     )
-    .setFooter({ text: `${total} vote${total === 1 ? "" : "s"}${closed ? "" : " · also /veto in game"}` });
+    .setFooter(brandFooter(`${total} vote${total === 1 ? "" : "s"}${closed ? "" : " · also /veto in game"}`));
   if (closed) return { embeds: [embed], components: [] };
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     options.slice(0, 5).map((o, i) =>

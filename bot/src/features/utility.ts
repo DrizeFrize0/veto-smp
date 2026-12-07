@@ -1,6 +1,6 @@
 /** Info and fun: userinfo, serverinfo, avatar, ping, poll, say, AFK. */
 import { EmbedBuilder, type Guild, type GuildMember, type Message, type User } from "discord.js";
-import { EMBED } from "../brand.js";
+import { EMBED, brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { levelOf } from "./levels.js";
 import { warningsOf } from "./warnings.js";
@@ -30,7 +30,7 @@ export function userInfo(ctx: Ctx, user: User, member: GuildMember | null, showW
 
 export function serverInfo(guild: Guild): EmbedBuilder {
   const humans = guild.members.cache.filter((m) => !m.user.bot).size;
-  return new EmbedBuilder().setColor(EMBED).setTitle(guild.name).setThumbnail(guild.iconURL())
+  return brandEmbed().setTitle(guild.name).setThumbnail(guild.iconURL())
     .addFields(
       { name: "Members", value: guild.memberCount.toLocaleString("en-US"), inline: true },
       { name: "Humans (cached)", value: String(humans), inline: true },
@@ -42,7 +42,7 @@ export function serverInfo(guild: Guild): EmbedBuilder {
 }
 
 export function avatarEmbed(user: User): EmbedBuilder {
-  return new EmbedBuilder().setColor(EMBED).setTitle(`${user.username}'s avatar`).setImage(user.displayAvatarURL({ size: 1024 }));
+  return brandEmbed().setTitle(`${user.username}'s avatar`).setImage(user.displayAvatarURL({ size: 1024 }));
 }
 
 /** "Pizza or tacos? | Pizza | Tacos" -> { question, answers }. Pure, tested. */

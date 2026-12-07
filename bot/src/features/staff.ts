@@ -3,7 +3,7 @@ import {
   ActionRowBuilder, ChannelType, EmbedBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
   type ChatInputCommandInteraction, type GuildMember, type ModalSubmitInteraction,
 } from "discord.js";
-import { COLORS, EMBED } from "../brand.js";
+import { COLORS, brandEmbed, brandFooter } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { isStaffMember } from "./automod.js";
@@ -123,7 +123,7 @@ export async function handleStaffCommand(ctx: Ctx, interaction: ChatInputCommand
       const list = warningsOf(ctx.store, user.id);
       const lines = list.slice(-15).reverse().map((w) => `<t:${Math.floor(w.at / 1000)}:R> ${w.by === "automod" ? "🤖" : w.by === "ai" ? "🧠" : `<@${w.by}>`}: ${w.reason}`);
       return interaction.reply({
-        embeds: [new EmbedBuilder().setColor(EMBED).setTitle(`History: ${user.tag}`).setDescription(lines.join("\n") || "Clean. No warnings in 30 days.").setFooter({ text: `${list.length} warning(s) in the last 30 days` })],
+        embeds: [brandEmbed().setTitle(`History: ${user.tag}`).setDescription(lines.join("\n") || "Clean. No warnings in 30 days.").setFooter({ text: `${list.length} warning(s) in the last 30 days` })],
         flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] },
       });
     }
@@ -160,8 +160,8 @@ export async function handleAnnounceModal(ctx: Ctx, interaction: ModalSubmitInte
   const pingRoles: Record<string, string | undefined> = { events: ctx.store.role("pingEvents"), vote: ctx.store.role("pingVote"), devlog: ctx.store.role("pingDevlog") };
   const roleId = pingRoles[ping];
   const everyone = ping === "everyone" && interaction.member.permissions.has(PermissionFlagsBits.MentionEveryone);
-  const embed = new EmbedBuilder().setColor(EMBED).setTitle(interaction.fields.getTextInputValue("title"))
-    .setDescription(interaction.fields.getTextInputValue("body")).setFooter({ text: `— ${interaction.member.displayName}` }).setTimestamp();
+  const embed = brandEmbed().setTitle(interaction.fields.getTextInputValue("title"))
+    .setDescription(interaction.fields.getTextInputValue("body")).setFooter(brandFooter(`Posted by ${interaction.member.displayName}`)).setTimestamp();
   await postTo(ctx, "announcements", {
     content: everyone ? "@everyone" : roleId ? `<@&${roleId}>` : undefined,
     embeds: [embed],

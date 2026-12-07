@@ -1,6 +1,6 @@
 /** Slash versions of the info and fun commands (/help /ping /rank /levels /userinfo /serverinfo /avatar /afk /poll) and admin /welcome /prefix. */
-import { EmbedBuilder, MessageFlags, type ChatInputCommandInteraction } from "discord.js";
-import { EMBED } from "../brand.js";
+import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
+import { brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { COMMANDS } from "../prefix.js";
 import { isStaffMember } from "./automod.js";
@@ -20,7 +20,7 @@ export async function handleEveryoneCommand(ctx: Ctx, interaction: ChatInputComm
       const staff = isStaffMember(ctx, interaction.member);
       const lines = Object.values(COMMANDS).filter((c) => staff || !c.staff).map((c) => `\`${p}${c.usage}\` ${c.help}${c.staff ? " 🛡" : ""}`);
       return interaction.reply({
-        embeds: [new EmbedBuilder().setColor(EMBED).setTitle("Veto bot commands").setDescription(
+        embeds: [brandEmbed().setTitle("Veto bot commands").setDescription(
           `Type them with **${p}** or use the / version.\n\n${lines.join("\n")}\n\nAlso: /link, /unlink, /close${staff ? ", /mc (game punishments), /setup, /automod, /announce, /changelog, /ticket, /welcome, /prefix" : ""}`,
         )],
         flags: MessageFlags.Ephemeral,

@@ -13,7 +13,7 @@ import {
   type ButtonInteraction, type ChatInputCommandInteraction, type GuildMember, type MessageCreateOptions,
   type ModalSubmitInteraction, type TextChannel,
 } from "discord.js";
-import { EMBED } from "../brand.js";
+import { brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { channelOf, postTo } from "../context.js";
 import type { RoleKey } from "../setup/layout.js";
@@ -54,7 +54,7 @@ export function canApply(apps: { open: boolean; lastBy: Record<string, number>; 
 }
 
 export function applyPanel(open: boolean): MessageCreateOptions {
-  const embed = new EmbedBuilder().setColor(EMBED).setTitle("📝 Join the Veto team").setDescription(
+  const embed = brandEmbed().setTitle("📝 Join the Veto team").setDescription(
     (open ? "Applications are **open**." : "Applications are **closed** right now.") + "\n\n" +
       "🛟 **Helper**: answer questions, keep chat friendly. First step to Moderator.\n" +
       "🧱 **Builder**: build spawn, event arenas and season areas.\n" +
@@ -133,7 +133,7 @@ export async function submitApplication(ctx: Ctx, interaction: ModalSubmitIntera
   });
   const p = POSITIONS[position];
   const linked = await ctx.api.findByDiscord(interaction.user.id).catch(() => null);
-  const embed = new EmbedBuilder().setColor(EMBED)
+  const embed = brandEmbed()
     .setTitle(`${p.emoji} ${p.label} application #${id}`)
     .setAuthor({ name: interaction.user.tag, iconURL: interaction.user.displayAvatarURL() })
     .addFields(
@@ -213,7 +213,7 @@ export async function handleAppButton(ctx: Ctx, interaction: ButtonInteraction, 
     });
     await channel.send({
       content: `${applicant} ${interaction.user}`,
-      embeds: [new EmbedBuilder().setColor(EMBED).setTitle(`🎙 ${p.label} interview`).setDescription(
+      embeds: [brandEmbed().setTitle(`🎙 ${p.label} interview`).setDescription(
         `Hi ${applicant}! Staff liked your application and want to ask a few questions. ` +
           "Answer in your own words, take your time. Only you and staff can see this channel.",
       )],
