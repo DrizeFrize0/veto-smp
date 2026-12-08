@@ -115,6 +115,9 @@ ESSENTIALS_FILES = ["worth.yml", "motd.txt", "info.txt"]
 
 # Skript scripts, copied to plugins/Skript/scripts/veto/ when Skript is installed.
 SKRIPT_DIR = Path(__file__).resolve().parent.parent / "skript" / "veto"
+# NPCs, holograms, leaderboards and warps for the spawn hub, written by the spawn generator.
+# Copied to plugins/VetoCore/ and run in game with /vetosetup hub.
+HUB_COMMANDS = Path(__file__).resolve().parent.parent.parent / "spawn" / "hub-commands.txt"
 
 # ----------------------------------------------------------------------------- yaml line editor
 KEY_LINE = re.compile(r"""^(?P<indent>\s*)(?P<key>"[^"]*"|'[^']*'|[^\s#'"-][^:#]*?)\s*:(?P<sep>\s*)(?P<rest>.*)$""")
@@ -320,6 +323,20 @@ def install_skript_scripts(server: Path, check: bool, result: "Result") -> None:
             dest.write_text(new, encoding="utf-8")
 
 
+def install_hub_commands(server: Path, check: bool, result: "Result", source: Path = HUB_COMMANDS) -> None:
+    """Copies the spawn generator's hub-commands.txt for /vetosetup hub. Skipped until VetoCore has run once."""
+    folder = server / "plugins" / "VetoCore"
+    if not folder.is_dir() or not source.exists():
+        return
+    dest = folder / "hub-commands.txt"
+    new = source.read_text(encoding="utf-8")
+    if dest.exists() and dest.read_text(encoding="utf-8") == new:
+        return
+    result.changed.append(f"plugins/VetoCore/hub-commands.txt: {'updated' if dest.exists() else 'added'}")
+    if not check:
+        dest.write_text(new, encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     check = "--check" in argv
@@ -355,6 +372,7 @@ def main(argv: list[str]) -> int:
 
     install_essentials_files(server, check, result)
     install_skript_scripts(server, check, result)
+    install_hub_commands(server, check, result)
 
     print(("Would change:" if check else "Changed:") if result.changed else "Nothing to change.")
     for line in result.changed:

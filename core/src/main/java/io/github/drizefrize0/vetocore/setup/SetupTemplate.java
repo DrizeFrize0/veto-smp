@@ -1,7 +1,14 @@
 package io.github.drizefrize0.vetocore.setup;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /** Fills in /vetosetup command templates. No Minecraft code, so it's unit tested. */
 public final class SetupTemplate {
+
+    private static final Pattern OFFSET = Pattern.compile("%([xyz])([+-]\\d+)?%");
 
     private SetupTemplate() {
     }
@@ -16,5 +23,38 @@ public final class SetupTemplate {
                 .replace("%z%", Integer.toString(z))
                 .trim();
         return line.startsWith("/") ? line.substring(1) : line;
+    }
+
+    /**
+     * Fills a hub setup line: %world%, and %x% %y% %z% = the paste point, with an optional offset such as
+     * %x+12% or %z-30%. The generator writes these, so NPCs and holograms land on the right blocks.
+     */
+    public static String fillHub(String template, String world, int x, int y, int z) {
+        Matcher m = OFFSET.matcher(template.replace("%world%", world));
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            int base = switch (m.group(1)) {
+                case "x" -> x;
+                case "y" -> y;
+                default -> z;
+            };
+            int offset = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
+            m.appendReplacement(out, Integer.toString(base + offset));
+        }
+        m.appendTail(out);
+        String line = out.toString().trim();
+        return line.startsWith("/") ? line.substring(1) : line;
+    }
+
+    /** The command lines of a hub file: blank lines and # comments are skipped. */
+    public static List<String> lines(List<String> file) {
+        List<String> out = new ArrayList<>();
+        for (String line : file) {
+            String t = line.trim();
+            if (!t.isEmpty() && !t.startsWith("#")) {
+                out.add(t);
+            }
+        }
+        return out;
     }
 }

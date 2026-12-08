@@ -17,6 +17,7 @@ public final class Money {
     private final Method withdraw;
     private final Method deposit;
     private final Method success;
+    private final Method balance;
 
     private Money(Object economy) throws ReflectiveOperationException {
         Class<?> type = Class.forName("net.milkbowl.vault.economy.Economy");
@@ -24,6 +25,7 @@ public final class Money {
         this.has = type.getMethod("has", OfflinePlayer.class, double.class);
         this.withdraw = type.getMethod("withdrawPlayer", OfflinePlayer.class, double.class);
         this.deposit = type.getMethod("depositPlayer", OfflinePlayer.class, double.class);
+        this.balance = type.getMethod("getBalance", OfflinePlayer.class);
         this.success = Class.forName("net.milkbowl.vault.economy.EconomyResponse").getMethod("transactionSuccess");
     }
 
@@ -52,6 +54,15 @@ public final class Money {
             return has(player, amount) && (boolean) success.invoke(withdraw.invoke(economy, player, amount));
         } catch (ReflectiveOperationException e) {
             return false;
+        }
+    }
+
+    /** The player's balance, 0 if the economy can't say. */
+    public double balance(OfflinePlayer player) {
+        try {
+            return (double) balance.invoke(economy, player);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return 0;
         }
     }
 

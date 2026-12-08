@@ -187,5 +187,20 @@ checks:
         self.assertIn("  vh20: 20\n", out)
 
 
+    def test_hub_commands_copied_once_vetocore_ran(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server, src = Path(tmp) / "server", Path(tmp) / "hub-commands.txt"
+            src.write_text("npc create guide_wild --position %x% %y% %z%\n", encoding="utf-8")
+            result = configure.Result()
+            configure.install_hub_commands(server, False, result, src)
+            self.assertEqual(result.changed, [])            # VetoCore folder not there yet
+            (server / "plugins" / "VetoCore").mkdir(parents=True)
+            configure.install_hub_commands(server, False, result, src)
+            self.assertEqual((server / "plugins" / "VetoCore" / "hub-commands.txt").read_text(encoding="utf-8"),
+                             src.read_text(encoding="utf-8"))
+            again = configure.Result()
+            configure.install_hub_commands(server, False, again, src)
+            self.assertEqual(again.changed, [])
+
 if __name__ == "__main__":
     unittest.main()

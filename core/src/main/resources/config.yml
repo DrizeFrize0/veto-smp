@@ -119,6 +119,9 @@ setup:
     - 'chunky world %world%'
     - 'chunky center %x% %z%'
     - 'chunky radius 10000'
+  # /vetosetup hub runs the lines in this file (in plugins/VetoCore/) around the paste point: NPC guides,
+  # holograms, leaderboards, warps and the spawn region. The spawn generator writes it; configure.py copies it.
+  hub-file: 'hub-commands.txt'
 
 events:
   # One event a week. Reminders: Discord the day before, in game 1 hour and 10 minutes before,

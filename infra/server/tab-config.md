@@ -65,6 +65,35 @@ _DEFAULT_:
   tabsuffix: "%luckperms-suffix%"
 ```
 
+## Christmas look (December to ~10 January)
+
+Same board with red and gold holiday accents and a countdown line. `%vetocore_holiday%` (VetoCore 0.11) shows "Christmas in 17 days", "Merry Christmas!", then "Happy New Year!" until 7 January, and nothing after, so the line goes blank by itself. Swap these in for the `title`, the first two `lines` and the header, and put the normal ones back after the holidays.
+
+```yaml
+      title: "&#FF5252❄ &#FFFFFF&lVETO SMP &#4CAF50❄"
+      lines:
+        - "&#0B3B66"
+        - "&#FFD54F✦ &#FF8A80%vetocore_holiday%"
+        - "\ue000 &#BFE9FFBalance &#FFFFFF%vault_eco_balance_formatted%"
+        # ...the rest of the normal lines
+```
+
+Header for the tab list:
+
+```yaml
+  header:
+    - ""
+    - "\ue202"
+    - ""
+    - "&#FF5252❄ &#FFFFFF&lVETO SMP &#4CAF50❄"
+    - "&#FFD54F%vetocore_holiday%"
+    - ""
+```
+
+## Spawn leaderboards (VetoCore 0.11)
+
+The holograms at spawn read `%vetocore_top_<board>_<n>%`, for example `%vetocore_top_playtime_1%` = `Nulyx · 12h 30m`. Add `_name` or `_value` to get one part. Boards: `playtime`, `kills` (player kills), `mobs`, `deaths`, `mined`, `coins`; `n` is 1 to 10. An empty place shows `---`. They refresh every 2 minutes (stats files are saved by Minecraft every few minutes, so new numbers can take ~5 minutes to show).
+
 ## Chat format (EssentialsX Chat)
 
 In `plugins/Essentials/config.yml` under `chat:`:

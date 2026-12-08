@@ -101,6 +101,7 @@ public final class VetoCore extends JavaPlugin {
     private CrateStore crateStore;
     private Quests quests;
     private Bounties bounties;
+    private io.github.drizefrize0.vetocore.leaderboard.Leaderboards leaderboards;
     private ApiServer apiServer;
 
     @Override
@@ -150,6 +151,10 @@ public final class VetoCore extends JavaPlugin {
                 uuid -> getServer().getOfflinePlayer(uuid).getName());
         register("veto", veto);
         Objects.requireNonNull(getCommand("veto")).setTabCompleter(veto);
+        // Spawn leaderboards (%vetocore_top_playtime_1% ...), refreshed every 2 minutes.
+        leaderboards = new io.github.drizefrize0.vetocore.leaderboard.Leaderboards(stats,
+                io.github.drizefrize0.vetocore.economy.Money::find);
+        leaderboards.start(this);
         getServer().getPluginManager().registerEvents(new BridgeListener(bot), this);
         getServer().getPluginManager().registerEvents(new FounderListener(this, founderStore, this::founderWindow,
                 () -> getConfig().getStringList("founder.commands"), Clock.systemUTC()), this);
@@ -179,7 +184,8 @@ public final class VetoCore extends JavaPlugin {
         // Menus. Pack backgrounds only once the resource pack is live (menus.pack-backgrounds).
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         register("menu", new HubMenu(() -> getConfig().getBoolean("menus.pack-backgrounds", false)));
-        register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands")));
+        register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands"),
+                () -> getDataFolder().toPath().resolve(getConfig().getString("setup.hub-file", "hub-commands.txt"))));
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
         register("endgate", endGate);
@@ -242,7 +248,7 @@ public final class VetoCore extends JavaPlugin {
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             // Static call into a separate class, so servers without PlaceholderAPI never load it.
             io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion(), this::placeholder);
-            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days%, %vetocore_bounty% are ready.");
+            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days%, %vetocore_bounty%, %vetocore_holiday%, %vetocore_top_<board>_<n>% are ready.");
         }
     }
 
@@ -644,12 +650,16 @@ public final class VetoCore extends JavaPlugin {
                 return key.equals("event") ? next.event().name()
                         : io.github.drizefrize0.vetocore.events.EventText.when(next.start(), now, schedule.zone());
             }
+            case "holiday" -> {
+                return io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.holiday(
+                        LocalDate.now(java.time.ZoneId.of("Asia/Amman")));
+            }
             case "season_days" -> {
                 long days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(java.time.ZoneId.of("Asia/Amman")), season().endDate());
                 return Long.toString(Math.max(0, days));
             }
             default -> {
-                return null;
+                return leaderboards == null ? null : leaderboards.placeholder(key);
             }
         }
     }

@@ -50,7 +50,7 @@ commands:
     permission: vetocore.warn
   vetosetup:
     description: Set the world border, Nether border, gamerules and pregen area around spawn
-    usage: /vetosetup world
+    usage: /vetosetup world | /vetosetup hub [x y z]
     permission: vetocore.setup
   event:
     description: See the next weekly event and when it starts
