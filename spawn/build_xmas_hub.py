@@ -100,7 +100,7 @@ def holo(id_, x, y, z, lines, rng_=48):
 
 
 # Re-paste one area without the rest of the square: x0 z0 x1 z1 from the tree, full height.
-PATCHES = {"notice-board": (-68, -52, -34, -18), "hall-of-fame": (26, -52, 84, -18)}
+PATCHES = {"notice-board": (-71, -52, -31, -15), "hall-of-fame": (23, -52, 87, -15)}   # VIEW_CLEAR + 5 (tree crowns)
 VIEW_CLEAR = [(-66, -40, -36, -20), (28, -38, 82, -20)]   # no trees between these boards and the square
 RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
 SHOWCASE = []    # VetoCore display entities (showcase.yml): (id, type, x, y, z, options{})
