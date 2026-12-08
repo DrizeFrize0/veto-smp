@@ -21,3 +21,4 @@ bot/data/
 .DS_Store
 Thumbs.db
 __pycache__/
+spawn/__pycache__/

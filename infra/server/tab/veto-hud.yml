@@ -1,0 +1,50 @@
+# Veto SMP scoreboard + tab list for the TAB plugin, drawn by the resource pack (resourcepack/hud.py).
+# infra/setup/configure.py copies these two sections into plugins/TAB/config.yml (it keeps a backup).
+#
+# Rules if you edit this (or the picture stops lining up):
+#  - The scoreboard must have exactly 14 lines (hud.py LINES). Use "" for a blank one.
+#  - Never make a line that is ONLY a placeholder: TAB hides it when it's empty and everything shifts.
+#  - Keep lines short (about 22 letters). Long names: add _short to a VetoCore placeholder.
+#  - \uf8xx characters are invisible spaces from the pack (\uf809 = 2 px right, \uf808 = 1 px right).
+# Christmas or winter look switches by itself (VetoCore hud.theme: auto).
+
+header-footer:
+  enabled: true
+  header:
+    - "%vetocore_hud_tab%"
+    - ""
+    - ""
+    - ""
+    - ""
+    - "&#BFE9FFSeason 1 &#4FA3D9· &#BFE9FF%vetocore_season_days% days left"
+    - "\ue00b &#BFE9FFMayor &#FFD54F%vetocore_mayor% &#4FA3D9· \ue00d &#FFFFFF%vetocore_rule_active%"
+    - "&#FF8A80%vetocore_hud_holiday%"
+    - ""
+  footer:
+    - ""
+    - "\ue000 &#FFFFFF%vault_eco_balance_formatted%   \ue00c &#FFFFFF%vetocore_playtime%   &#BFE9FFOnline &#4FC3F7%online%   &#BFE9FFPing &#4FC3F7%ping%ms"
+    - "&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFdiscord.gg/Hdzr5E5dHb"
+    - "%vetocore_hud_tab_footer%"
+
+scoreboard:
+  enabled: true
+  toggle-command: /sb
+  remember-toggle-choice: true
+  scoreboards:
+    veto:
+      title: "%vetocore_hud_board%"
+      lines:
+        - ""   # garland row (the lights are in the picture)
+        - "&#FFD54F&lYOU"   # section 1 (dotted divider is in the picture)
+        - "\ue000 &#BFE9FFCoins &#FFFFFF%vault_eco_balance_formatted%"
+        - "\ue00c &#BFE9FFPlaytime &#FFFFFF%vetocore_playtime%"
+        - "\ue009 &#BFE9FFPvP &#FFFFFF%vetocore_pvp%"   # ON / OFF / combat timer
+        - "&#FFD54F&lTOWN"   # section 2
+        - "\ue00b &#BFE9FFMayor &#FFD54F%vetocore_mayor_short%"   # mayor system (PR 27)
+        - "\ue00e &#BFE9FFVetoes left &#FFFFFF%vetocore_vetoes_left%"
+        - "\ue00d &#BFE9FFRule &#FFFFFF%vetocore_rule_active_short%"   # cut to 15 letters (hud.max-chars)
+        - "\ue003 &#BFE9FFElection &#FFFFFF%vetocore_election_when_short%"
+        - "&#FFD54F&lEVENT"   # section 3
+        - "\ue004 &#BFE9FF%vetocore_event_short% &#FFFFFF%vetocore_event_when%"
+        - "%vetocore_hud_holiday_icon% &#FF8A80%vetocore_hud_holiday%"   # Christmas countdown, or season countdown
+        - "&#4FC3F7play.vetosmp.net"   # pushed right to the middle

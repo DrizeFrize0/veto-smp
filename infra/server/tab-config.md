@@ -1,84 +1,50 @@
 # Scoreboard and tab list (TAB plugin)
 
-Matches the design in `brand/02-in-game/previews/scoreboard-in-world.png` and `tab-list.png`.
-
 **Plugins needed:** [TAB](https://github.com/NEZNAMY/TAB/releases) and [PlaceholderAPI](https://hangar.papermc.io/HelpChat/PlaceholderAPI), then these PlaceholderAPI expansions in the console:
 
 ```
 /papi ecloud download Vault
 /papi ecloud download Player
 /papi ecloud download Server
+/papi ecloud download GriefPrevention
 /papi reload
 ```
 
-SimpleClans, GriefPrevention and VetoCore (`%vetocore_pvp%`, `%vetocore_combat%`, `%vetocore_event%`, `%vetocore_event_when%`, `%vetocore_season_days%`) register their own placeholders when PlaceholderAPI is installed. The names marked **VERIFY** below change between plugin versions: check each with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
+SimpleClans, GriefPrevention and VetoCore (`%vetocore_pvp%`, `%vetocore_combat%`, `%vetocore_event%`, `%vetocore_event_when%`, `%vetocore_season_days%`) register their own placeholders when PlaceholderAPI is installed. Check any placeholder with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
 
-The icons (`\ue000`…) come from the Veto resource pack. Paste the lines below into `plugins/TAB/config.yml`, replacing the matching sections. TAB reads `&#RRGGBB` hex colours.
+**The Veto layout is in [`tab/veto-hud.yml`](tab/veto-hud.yml)** and `infra/setup/configure.py` copies its
+`header-footer` and `scoreboard` sections into `plugins/TAB/config.yml` (it keeps a `.veto-backup`). The
+pictures come from the resource pack (`resourcepack/hud.py`): a framed scoreboard panel with a VETO SMP sign,
+a tab list banner and a strip of lights. Christmas from 1 December to 10 January, plain winter after, by
+itself (VetoCore `hud.theme: auto`; set `christmas` or `winter` to force one).
 
-```yaml
-header-footer:
-  enabled: true
-  header:
-    - ""
-    - "\ue202"
-    - ""
-    - "&#FFFFFF&lVETO SMP"
-    - "&#BFE9FFSeason 1 &#4FA3D9· &#BFE9FF%vetocore_season_days% days left"
-    - ""
-  footer:
-    - ""
-    - "&#FFFFFFOnline &#4FC3F7%online%&#FFFFFF/%maxplayers%   &#FFFFFFPing &#4FC3F7%ping%ms"
-    - "&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFdiscord.gg/Hdzr5E5dHb"
-    - ""
+What the board shows: coins, playtime, PvP; mayor, vetoes left, this week's rule, next election; the
+weekly event and the Christmas (or season) countdown. The mayor lines need the mayor system (VetoCore with
+`town/`); until it's installed they show the raw `%vetocore_mayor_short%` text.
 
-scoreboard:
-  enabled: true
-  toggle-command: /sb
-  remember-toggle-choice: true
-  scoreboards:
-    veto:
-      title: "&#4FC3F7\ue002 &#FFFFFF&lVETO SMP"
-      lines:
-        - "&#0B3B66"
-        - "\ue000 &#BFE9FFBalance &#FFFFFF%vault_eco_balance_formatted%"
-        - "\ue002 &#BFE9FFClan &#FFFFFF%simpleclans_clan_name%"          # VERIFY
-        - "\ue001 &#BFE9FFClaims &#FFFFFF%griefprevention_claims%"        # VERIFY
-        - "\ue009 &#BFE9FFPvP &#FFFFFF%vetocore_pvp%"                    # VetoCore: ON / OFF / ⚔ 12s
-        - "\ue009 &#BFE9FFBounty &#FFD54F$%vetocore_bounty%"              # VetoCore: money on your head
-        - "\ue00a &#BFE9FFOnline &#FFFFFF%online%"
-        - "\ue004 &#BFE9FF%vetocore_event% &#FFD54F%vetocore_event_when%"   # VetoCore: Treasure hunt · Sat 7 PM / in 2h 10m / LIVE
-        - "&#BFE9FFSeason ends in &#FFFFFF%vetocore_season_days%d"   # VetoCore
-        - "&#0B3B66 "
-        - "&#4FC3F7play.vetosmp.net"
+VetoCore placeholders used here: `%vetocore_hud_board%`, `%vetocore_hud_tab%`, `%vetocore_hud_tab_footer%`,
+`%vetocore_hud_holiday%`, `%vetocore_hud_holiday_icon%`, `%vetocore_playtime%`, and `_short` on the end of any
+VetoCore placeholder to cut it to `hud.max-chars` letters (15).
 
-# Rank prefix in the tab list, from LuckPerms (see luckperms-setup.txt for the colours).
-tablist-name-formatting:
-  enabled: true
-```
+## Rules for editing the scoreboard
 
-In `plugins/TAB/groups.yml`:
+- Exactly 14 lines, because the panel picture is drawn for 14. Blank line = `""`.
+- Never a line that is only a placeholder: TAB hides it when it's empty and everything below moves up.
+- Keep each line short (about 22 letters, 124 px). A longer line makes Minecraft's box wider than the panel.
+- Score numbers: hidden on 1.20.3+ clients. Players on older clients through ViaVersion see red numbers.
+
+## Checking it in game
+
+1. `python3 infra/setup/configure.py ~/vetosmp` with the server stopped, then start it.
+2. Join, look at the sidebar. The text should be bright on the navy panel and the sign should sit on top.
+3. If text looks faded (the panel drew over it), set `PANEL_ALPHA = 0` in `resourcepack/hud.py`, rebuild the
+   pack and update `resource-pack-sha1`. If the panel is a few pixels off, tell Claude which way.
+
+LuckPerms rank badges in the tab list stay as they were:
 
 ```yaml
+# plugins/TAB/groups.yml
 _DEFAULT_:
   tabprefix: "%luckperms-prefix%"
   tabsuffix: "%luckperms-suffix%"
 ```
-
-## Chat format (EssentialsX Chat)
-
-In `plugins/Essentials/config.yml` under `chat:`:
-
-```yaml
-chat:
-  format: '{PREFIX}{DISPLAYNAME}{SUFFIX}&#4FA3D9 » &f{MESSAGE}'
-```
-
-Result: `<OWNER badge> Nulyx <FOUNDER badge> » hello`. The badges are pictures from the resource pack (`\ue100`-`\ue10d`, see `resourcepack/README.md`).
-
-## Menus
-
-VetoCore's `/menu` uses the ice-blue chest background from the pack once `menus.pack-backgrounds: true` is set in `plugins/VetoCore/config.yml`. Turn it on only when the pack is required (after vetosmp.net is live).
-
-## Quick icon cheat sheet
-
-`\ue000` coin · `\ue001` claim flag · `\ue002` clan shield · `\ue003` vote · `\ue004` event star · `\ue005` home · `\ue006` shop · `\ue007` warning · `\ue008` heart · `\ue009` skull · `\ue00a` player head · `\ue202` Veto logo (tab header)

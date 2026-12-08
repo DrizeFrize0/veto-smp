@@ -137,6 +137,33 @@
     },
     {
       "type": "bitmap",
+      "file": "vetosmp:font/menu/chest3.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue200"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/menu/chest6.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue201"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/logo.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": [
+        "\ue202"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "vetosmp:font/badge/owner.png",
       "ascent": 7,
       "height": 9,
@@ -227,6 +254,15 @@
     },
     {
       "type": "bitmap",
+      "file": "vetosmp:font/badge/booster.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue10e"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "vetosmp:font/badge/legend.png",
       "ascent": 7,
       "height": 9,
@@ -263,29 +299,110 @@
     },
     {
       "type": "bitmap",
-      "file": "vetosmp:font/menu/chest3.png",
-      "ascent": 13,
-      "height": 168,
+      "file": "vetosmp:font/hud/scoreboard_christmas.png",
+      "ascent": 22,
+      "height": 158,
       "chars": [
-        "\ue200"
+        "\ue300"
       ]
     },
     {
       "type": "bitmap",
-      "file": "vetosmp:font/menu/chest6.png",
-      "ascent": 13,
-      "height": 222,
+      "file": "vetosmp:font/hud/scoreboard_winter.png",
+      "ascent": 22,
+      "height": 158,
       "chars": [
-        "\ue201"
+        "\ue301"
       ]
     },
     {
       "type": "bitmap",
-      "file": "vetosmp:font/logo.png",
-      "ascent": 12,
-      "height": 16,
+      "file": "vetosmp:font/hud/tab_christmas.png",
+      "ascent": 8,
+      "height": 44,
       "chars": [
-        "\ue202"
+        "\ue310"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/tab_winter.png",
+      "ascent": 8,
+      "height": 44,
+      "chars": [
+        "\ue311"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/tab_footer_christmas.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue312"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/tab_footer_winter.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue313"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/icon_crown.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue00b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/icon_clock.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue00c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/icon_scroll.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue00d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/icon_stamp.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue00e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/icon_gift.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue00f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/hud/icon_snowflake.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue010"
       ]
     }
   ]

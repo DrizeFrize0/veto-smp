@@ -63,7 +63,19 @@ commands:
     permission: vetocore.warn
   vetosetup:
     description: Set the world border, Nether border, gamerules and pregen area around spawn
-    usage: /vetosetup world
+    usage: /vetosetup world | /vetosetup hub [x y z] | /vetosetup fireworks
+    permission: vetocore.setup
+  music:
+    description: Turn the Christmas music at the hub off or on for yourself
+    usage: /music
+    permission: vetocore.music
+  presents:
+    description: See how many hidden presents you found at spawn
+    usage: /presents | /presents add <world> <x> <y> <z> | /presents clear
+    permission: vetocore.presents
+  hubportal:
+    description: Set up the walk-through portals at the hub
+    usage: /hubportal add <name> <world> <x1> <y1> <z1> <x2> <y2> <z2> <command or say:message> | clear | list
     permission: vetocore.setup
   event:
     description: See the next weekly event and when it starts
@@ -138,6 +150,12 @@ commands:
     permission: vetocore.anticheat
 
 permissions:
+  vetocore.music:
+    description: Use /music
+    default: true
+  vetocore.presents:
+    description: Use /presents (adding presents also needs vetocore.setup)
+    default: true
   vetocore.quests:
     description: Use /quests
     default: true

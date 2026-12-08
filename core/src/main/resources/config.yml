@@ -119,6 +119,36 @@ setup:
     - 'chunky world %world%'
     - 'chunky center %x% %z%'
     - 'chunky radius 10000'
+  # /vetosetup hub runs the lines in this file (in plugins/VetoCore/) around the paste point: NPC guides,
+  # holograms, leaderboards, warps and the spawn region. The spawn generator writes it; configure.py copies it.
+  hub-file: 'hub-commands.txt'
+
+hub:
+  # Set by /vetosetup hub (the paste point). Music, fireworks and the present hunt use it.
+  center: ''
+  # Carols on note-block bells for everyone within music-radius blocks. Players turn it off with /music.
+  music: true
+  music-radius: 110
+  # A firework show over the tree when the weekly event starts. /vetosetup fireworks to test.
+  event-fireworks: true
+  # Walk-through portals ("name;world;x1;y1;z1;x2;y2;z2;action"). hub-commands.txt sets them with /hubportal add.
+  # action = a command the player runs, or say:<message>.
+  portals: []
+
+hud:
+  # Resource-pack scoreboard and tab list (%vetocore_hud_board% etc., see infra/server/tab/).
+  # auto = Christmas look 1 Dec - 10 Jan, plain winter the rest of the year. Or force: christmas / winter.
+  theme: auto
+  # %vetocore_<name>_short% cuts names to this many letters so they fit inside the scoreboard panel.
+  max-chars: 15
+
+hunt:
+  # Hidden presents (world,x,y,z). /vetosetup hub adds them from hub-commands.txt; /presents clear empties it.
+  presents: []
+  # Run once when a player finds every present. %player% = their name.
+  reward-commands:
+    - 'essentials:eco give %player% 5000'
+    - 'crate give %player% vote 3'
 
 events:
   # One event a week. Reminders: Discord the day before, in game 1 hour and 10 minutes before,
@@ -326,7 +356,7 @@ ranks:
   check-minutes: 5
   # Groups the Discord bot may give or take when staff roles change in Discord (rank sync).
   # Owner is left out on purpose: nobody gets owner through Discord.
-  discord-sync-groups: [admin, dev, srmod, mod, trialmod, helper, builder, creator]
+  discord-sync-groups: [admin, dev, srmod, mod, trialmod, helper, builder, creator, booster]
   playtime:
     settler:
       name: 'Settler'

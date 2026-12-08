@@ -103,6 +103,7 @@ public final class VetoCore extends JavaPlugin {
     private CrateStore crateStore;
     private Quests quests;
     private Bounties bounties;
+    private io.github.drizefrize0.vetocore.leaderboard.Leaderboards leaderboards;
     private ApiServer apiServer;
     private TownService town;
 
@@ -149,6 +150,10 @@ public final class VetoCore extends JavaPlugin {
         StatsService stats = new StatsService(
                 () -> getServer().getWorlds().get(0).getWorldFolder().toPath().resolve("stats"),
                 uuid -> getServer().getOfflinePlayer(uuid).getName());
+        // Spawn leaderboards (%vetocore_top_playtime_1% ...), refreshed every 2 minutes.
+        leaderboards = new io.github.drizefrize0.vetocore.leaderboard.Leaderboards(stats,
+                io.github.drizefrize0.vetocore.economy.Money::find);
+        leaderboards.start(this);
         getServer().getPluginManager().registerEvents(new BridgeListener(bot), this);
         getServer().getPluginManager().registerEvents(new FounderListener(this, founderStore, this::founderWindow,
                 () -> getConfig().getStringList("founder.commands"), Clock.systemUTC()), this);
@@ -169,7 +174,12 @@ public final class VetoCore extends JavaPlugin {
                 () -> getConfig().getBoolean("anticheat.punish", false) ? getConfig().getString("anticheat.punish-command", "") : "",
                 Clock.systemUTC(), getLogger()));
         EventAnnouncer events = new EventAnnouncer(this, bot, this::eventSchedule,
-                () -> getConfig().getString("events.meet-at", "Meet at /warp events."), Clock.systemUTC());
+                () -> getConfig().getString("events.meet-at", "Meet at /warp events."), Clock.systemUTC(),
+                () -> {
+                    if (getConfig().getBoolean("hub.event-fireworks", true)) {
+                        io.github.drizefrize0.vetocore.hub.HubFireworks.show(this, hubCenter());
+                    }
+                });
         register("event", events);
         Objects.requireNonNull(getCommand("event")).setTabCompleter(events);
         // The guide book reads EssentialsX's info.txt, the same file as /info and Discord #guide.
@@ -178,7 +188,14 @@ public final class VetoCore extends JavaPlugin {
         // Menus. Pack backgrounds only once the resource pack is live (menus.pack-backgrounds).
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         register("menu", new HubMenu(() -> getConfig().getBoolean("menus.pack-backgrounds", false)));
-        register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands")));
+        register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands"),
+                () -> getDataFolder().toPath().resolve(getConfig().getString("setup.hub-file", "hub-commands.txt")),
+                at -> {
+                    getConfig().set("hub.center", at.getWorld().getName() + "," + at.getBlockX() + "," + at.getBlockY() + "," + at.getBlockZ());
+                    saveConfig();
+                },
+                () -> io.github.drizefrize0.vetocore.hub.HubFireworks.show(this, hubCenter())));
+        enableHub();
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
         register("endgate", endGate);
@@ -241,7 +258,7 @@ public final class VetoCore extends JavaPlugin {
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             // Static call into a separate class, so servers without PlaceholderAPI never load it.
             io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion(), this::placeholder);
-            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days%, %vetocore_bounty%, %vetocore_mayor%, %vetocore_vetoes_left%, %vetocore_election_when%, %vetocore_rule_active%, %vetocore_rule_next%, %vetocore_rules_active% are ready.");
+            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days%, %vetocore_bounty%, %vetocore_holiday%, %vetocore_top_<board>_<n>%, %vetocore_mayor%, %vetocore_vetoes_left%, %vetocore_election_when%, %vetocore_rule_active%, %vetocore_rule_next%, %vetocore_rules_active% are ready.");
         }
     }
 
@@ -722,6 +739,10 @@ public final class VetoCore extends JavaPlugin {
 
     /** Extra scoreboard placeholders (event, season, bounty). Null = unknown, so PlaceholderAPI shows it raw. */
     private String placeholder(org.bukkit.OfflinePlayer player, String key) {
+        String hud = hudPlaceholder(player, key);
+        if (hud != null) {
+            return hud;
+        }
         Instant now = Instant.now();
         switch (key) {
             case "bounty" -> {
@@ -737,13 +758,80 @@ public final class VetoCore extends JavaPlugin {
                 return key.equals("event") ? next.event().name()
                         : io.github.drizefrize0.vetocore.events.EventText.when(next.start(), now, schedule.zone());
             }
+            case "holiday" -> {
+                return io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.holiday(
+                        LocalDate.now(java.time.ZoneId.of("Asia/Amman")));
+            }
             case "season_days" -> {
                 long days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(java.time.ZoneId.of("Asia/Amman")), season().endDate());
                 return Long.toString(Math.max(0, days));
             }
             default -> {
-                return town == null ? null : town.placeholder(key);
+                String board = leaderboards == null ? null : leaderboards.placeholder(key);
+                return board != null || town == null ? board : town.placeholder(key);
             }
+        }
+    }
+
+    /** Resource-pack scoreboard and tab list placeholders (hud.HudText). Null = not one of them. */
+    private String hudPlaceholder(org.bukkit.OfflinePlayer player, String key) {
+        if (key.endsWith("_short") && key.length() > 6) {
+            String full = placeholder(player, key.substring(0, key.length() - 6));
+            return full == null ? null : io.github.drizefrize0.vetocore.hud.HudText.shorten(full, getConfig().getInt("hud.max-chars", 15));
+        }
+        if (!key.startsWith("hud_") && !key.equals("playtime")) {
+            return null;
+        }
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Amman"));
+        io.github.drizefrize0.vetocore.hud.HudText.Theme theme =
+                io.github.drizefrize0.vetocore.hud.HudText.theme(getConfig().getString("hud.theme", "auto"), today);
+        return switch (key) {
+            case "hud_board" -> io.github.drizefrize0.vetocore.hud.HudText.board(theme);
+            case "hud_tab" -> io.github.drizefrize0.vetocore.hud.HudText.tab(theme);
+            case "hud_tab_footer" -> io.github.drizefrize0.vetocore.hud.HudText.tabFooter(theme);
+            case "hud_holiday_icon" -> io.github.drizefrize0.vetocore.hud.HudText.holidayIcon(
+                    io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.holiday(today));
+            case "hud_holiday" -> io.github.drizefrize0.vetocore.hud.HudText.holidayLine(
+                    io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.holiday(today),
+                    java.time.temporal.ChronoUnit.DAYS.between(today, season().endDate()));
+            case "playtime" -> {
+                org.bukkit.entity.Player online = player == null ? null : player.getPlayer();
+                yield online == null ? "-" : io.github.drizefrize0.vetocore.hud.HudText.playtime(
+                        online.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE));
+            }
+            default -> null;
+        };
+    }
+
+    /** Hub music (/music) and the present hunt (/presents). Both use hub.center, set by /vetosetup hub. */
+    private void enableHub() {
+        io.github.drizefrize0.vetocore.hub.HubMusic music = new io.github.drizefrize0.vetocore.hub.HubMusic(this,
+                this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110),
+                () -> getConfig().getBoolean("hub.music", true));
+        register("music", music);
+        io.github.drizefrize0.vetocore.hub.PresentHunt hunt = new io.github.drizefrize0.vetocore.hub.PresentHunt(this,
+                () -> getConfig().getStringList("hunt.reward-commands"));
+        getServer().getPluginManager().registerEvents(hunt, this);
+        register("presents", hunt);
+        io.github.drizefrize0.vetocore.hub.HubPortals portals = new io.github.drizefrize0.vetocore.hub.HubPortals(this);
+        getServer().getPluginManager().registerEvents(portals, this);
+        register("hubportal", portals);
+        getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SnowballFun(
+                this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110)), this);
+    }
+
+    /** hub.center ("world,x,y,z"), or null before /vetosetup hub has run. */
+    private org.bukkit.Location hubCenter() {
+        String[] p = getConfig().getString("hub.center", "").split(",");
+        if (p.length != 4) {
+            return null;
+        }
+        org.bukkit.World world = getServer().getWorld(p[0]);
+        try {
+            return world == null ? null : new org.bukkit.Location(world, Integer.parseInt(p[1]) + 0.5,
+                    Integer.parseInt(p[2]), Integer.parseInt(p[3]) + 0.5);
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
