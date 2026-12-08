@@ -1,0 +1,21 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "functions/**", "tests/site/**", ".github/workflows/site.yml"]
+  pull_request:
+    paths: ["site/**", "functions/**", "tests/site/**", ".github/workflows/site.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Live data function tests
+        run: node --test tests/site/live.test.mjs
+      - name: Page scripts parse
+        run: node --check site/main.js && node --check site/config.js
