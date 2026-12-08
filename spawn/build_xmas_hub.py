@@ -383,6 +383,441 @@ def giant_tree():
 MX0, MX1, MZ0, MZ1 = -30, 30, -88, -52    # front wall at z = -52
 
 
+# --- Inside the mansion: every floor furnished ---------------------------------------------------------
+# Ground floor (f1): lobby + reception + grand stairs, mayor's office (north), food court + banquet hall (west),
+#                    fireplace lounge (east).
+# First floor (f2):  gallery over the lobby with the chandelier, Hall of Mayors (north), Council Chamber with
+#                    voting booths (west), ballroom + library (east).
+# Top floor (f3):    mayor's suite (north), games room (middle), Santa's workshop (north-west), hot tub (north-east),
+#                    four guest rooms (south). A hatch in the games room leads up into the clock tower.
+def chair(x, y, z, looks):
+    """A stair seat; looks = the way you face when sitting on it."""
+    back = {"north": "south", "south": "north", "east": "west", "west": "east"}[looks]
+    put(x, y, z, f"dark_oak_stairs[facing={back}]")
+
+
+def sofa(x0, z0, x1, z1, y, looks):
+    back = {"north": "south", "south": "north", "east": "west", "west": "east"}[looks]
+    fill(x0, y, z0, x1, y, z1, f"mangrove_stairs[facing={back}]")
+
+
+def table(x0, z0, x1, z1, y, top="dark_oak_slab[type=top]"):
+    fill(x0, y, z0, x1, y, z1, top)
+
+
+def hang(x, y_ceiling, z, drop=1, light="lantern"):
+    """A lantern hanging on a chain under the ceiling block at y_ceiling."""
+    for y in range(y_ceiling - drop, y_ceiling):
+        if air(x, y, z):
+            put(x, y, z, "chain")
+    if air(x, y_ceiling - drop - 1, z):
+        put(x, y_ceiling - drop - 1, z, f"{light}[hanging=true]")
+
+
+def chandelier(x, z, y_ceiling, drop=2, r=2):
+    for y in range(y_ceiling - drop, y_ceiling):
+        put(x, y, z, "chain")
+    yb = y_ceiling - drop - 1
+    put(x, yb, z, "gold_block")
+    for dx, dz in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        for i in range(1, r + 1):
+            put(x + dx * i, yb, z + dz * i, "dark_oak_fence")
+        put(x + dx * r, yb + 1, z + dz * r, "candle[candles=3,lit=true]")
+        put(x + dx * r, yb - 1, z + dz * r, "lantern[hanging=true]")
+
+
+def rug(x0, z0, x1, z1, y, inner, border, check=None):
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            edge = x in (x0, x1) or z in (z0, z1)
+            c = border if edge else (check if check and (x + z) % 2 else inner)
+            put(x, y, z, f"{c}_carpet")
+
+
+def wall_x(x, z0, z1, y0, y1, b="spruce_planks", trim="dark_oak_log"):
+    for z in range(z0, z1 + 1):
+        for y in range(y0, y1 + 1):
+            put(x, y, z, trim if (z - z0) % 6 == 0 or z == z1 else b)
+
+
+def wall_z(z, x0, x1, y0, y1, b="spruce_planks", trim="dark_oak_log"):
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            put(x, y, z, trim if (x - x0) % 6 == 0 or x == x1 else b)
+
+
+def doorway(x0, z0, x1, z1, y, h=3):
+    clear(x0, y, z0, x1, y + h - 1, z1)
+
+
+def mini_tree(x, z, y, h=5):
+    fill(x, y, z, x, y + h - 1, z, "spruce_log")
+    for i in range(1, h + 1):
+        r = max(0, (h - i) // 2 + (1 if i < h - 1 else 0))
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                if (dx or dz) and abs(dx) + abs(dz) <= r + 1 and air(x + dx, y + i, z + dz):
+                    put(x + dx, y + i, z + dz, "spruce_leaves[persistent=true]")
+    put(x, y + h, z, "spruce_leaves[persistent=true]")
+    put(x, y + h + 1, z, "gold_block")
+    for k, (dx, dz) in enumerate([(1, 0), (-1, 1), (0, -1), (1, 1), (-1, -1), (0, 1)]):
+        yy = y + 1 + k % 3
+        if get(x + dx, yy, z + dz).startswith("minecraft:spruce_leaves"):
+            put(x + dx, yy, z + dz, ["red_concrete", "gold_block", "light_blue_concrete"][k % 3])
+    for k, (dx, dz) in enumerate([(2, 1), (-2, 0), (1, -2), (-1, 2)]):
+        present(x + dx, y, z + dz, PRESENT_COLOURS[k])
+
+
+def bed(x, z, y, colour, head_to):
+    dz = {"north": -1, "south": 1}[head_to]
+    put(x, y, z, f"{colour}_bed[facing={head_to},part=foot]")
+    put(x, y, z + dz, f"{colour}_bed[facing={head_to},part=head]")
+
+
+def mansion_inside(f1, f2, f3, eave, cz):
+    x0, x1, z0, z1 = MX0 + 1, MX1 - 1, MZ0 + 1, MZ1 - 1      # -29..29, -87..-53
+    c1, c2, c3 = f2 - 1, f3 - 1, eave                          # ceiling blocks of each floor
+
+    # ===== GROUND FLOOR =====================================================================
+    # walls: wings at x = +-10, office at z = -73
+    for x in (-10, 10):
+        wall_x(x, z0, z1, f1, c1 - 1, "quartz_bricks", "quartz_pillar")
+        doorway(x, -58, x, -56, f1)                   # lobby -> wings
+    wall_z(-73, -9, 9, f1, c1 - 1, "quartz_bricks", "quartz_pillar")
+    doorway(-1, -73, 1, -73, f1, 4)
+    fill(-2, f1 + 4, -72, 2, f1 + 4, -72, "gold_block")
+    # lobby: chequered marble, red carpet from the door to the office, reception, tree, benches, grand stairs
+    for x in range(-9, 10):
+        for z in range(-72, z1 + 1):
+            put(x, f1 - 1, z, "quartz_block" if (x + z) % 2 else "polished_blackstone")
+    fill(-1, f1, -72, 1, f1, z1, "red_carpet")
+    fill(4, f1, -61, 8, f1, -61, "spruce_planks")                       # reception desk
+    fill(4, f1 + 1, -61, 8, f1 + 1, -61, "dark_oak_slab[type=bottom]")
+    put(8, f1, -62, "spruce_planks"); put(8, f1 + 1, -62, "dark_oak_slab[type=bottom]")
+    put(5, f1 + 2, -61, "lantern"); put(7, f1 + 2, -61, "candle[candles=2,lit=true]")
+    put(6, f1 + 2, -61, "bell[attachment=floor,facing=south]")
+    fill(4, f1, -64, 8, f1 + 3, -64, "bookshelf")                         # behind the desk
+    if XMAS:
+        mini_tree(-5, -57, f1, 6)
+    for (x, z) in [(-4, -61), (-4, -67), (4, -67)]:
+        sofa(x, z, x, z + 1, f1, "east" if x < 0 else "west")
+    for i in range(7):                                                      # grand double staircase, rising north
+        for xs in ((-9, -7), (7, 9)):
+            fill(xs[0], f1 + i, -64 - i, xs[1], f1 + i, -64 - i, "dark_oak_stairs[facing=north]")
+            if i:
+                fill(xs[0], f1, -64 - i, xs[1], f1 + i - 1, -64 - i, "dark_oak_planks")
+        for xs in ((-9, -7), (7, 9)):
+            if i < 6:
+                clear(xs[0], c1, -64 - i, xs[1], c1, -64 - i)              # headroom through the first floor
+    for x in (-6, 6):
+        for i in range(7):
+            put(x, f1 + i, -64 - i, "dark_oak_fence")
+    for x in (-8, 8):
+        put(x, f1 - 1, -63, "gold_block")
+    # mayor's office: desk, chair, bookshelves, rug, flags, guest chairs. The vault trapdoor is behind the chair.
+    for x in range(-9, 10):
+        for z in range(z0, -73):
+            put(x, f1 - 1, z, "dark_oak_planks")
+    rug(-6, -86, 6, -76, f1, "blue", "yellow")
+    fill(-5, f1, -83, 5, f1, -83, "dark_oak_planks")                     # the desk
+    fill(-5, f1 + 1, -83, 5, f1 + 1, -83, "air")
+    put(-3, f1 + 1, -83, "lantern"); put(3, f1 + 1, -83, "lectern[facing=north]")
+    put(0, f1 + 1, -83, "gold_block")                                     # the VETO stamp
+    put(0, f1, -85, "air")
+    chair(0, f1, -85, "south")                                            # the mayor's chair
+    put(0, f1, -86, "air")                                                # (trapdoor is in the floor here)
+    for x in (-2, 2):
+        chair(x, f1, -80, "north")
+    fill(-9, f1, z0, 9, f1 + 4, z0, "bookshelf")
+    for x in (-9, 9):
+        fill(x, f1, -86, x, f1 + 3, -76, "bookshelf")
+    for x in (-7, 7):
+        fill(x, f1, -86, x, f1 + 4, -86, "red_wool")                    # flags behind the desk
+        put(x, f1 + 5, -86, "gold_block")
+    holo("room_office", 0.5, f1 + 4.6, -74.5, ["<#FFD54F><b>MAYOR'S OFFICE</b>", "<gray>Knock first."], 10)
+    # west wing: banquet hall (south) + food court with 4 stalls and a kitchen (north)
+    for x in range(x0, -10):
+        for z in range(z0, z1 + 1):
+            put(x, f1 - 1, z, "dark_oak_planks" if x in (x0, -11) or z in (z0, z1) else "spruce_planks")
+    table(-26, -64, -14, -63, f1)
+    for x in range(-26, -13):
+        chair(x, f1, -65, "south")
+        chair(x, f1, -62, "north")
+        k = x % 4
+        put(x, f1 + 1, -64 if x % 2 else -63, ["cake", "lantern", "candle[candles=4,lit=true]", "candle_cake[lit=true]"][k])
+    chair(-27, f1, -64, "east"); chair(-13, f1, -63, "west")
+    for x in (-24, -20, -16):
+        chandelier(x, -63, c1, 1, 1)
+    stalls = [("Gingerbread", "red_wool", -27), ("Mince Pies", "green_wool", -23),
+              ("Roast Feast", "orange_wool", -19), ("Cocoa Bar", "brown_wool", -15)]
+    for name, colour, sx in stalls:
+        fill(sx - 1, f1, -80, sx + 2, f1, -80, "barrel[facing=up]")        # counter
+        fill(sx - 1, f1 + 1, -80, sx + 2, f1 + 1, -80, "spruce_slab[type=bottom]")
+        for x in range(sx - 1, sx + 3):
+            for z in (-80, -79):
+                put(x, f1 + 3, z, colour if (x + z) % 2 else "white_wool")
+        put(sx - 1, f1 + 2, -80, "dark_oak_fence"); put(sx + 2, f1 + 2, -80, "dark_oak_fence")
+        put(sx, f1 + 2, -80, "cake" if name != "Cocoa Bar" else "lantern")
+        fill(sx - 1, f1, z0, sx + 2, f1, z0, "smoker[facing=south,lit=true]" if name != "Cocoa Bar"
+             else "water_cauldron[level=3]")
+        fill(sx - 1, f1 + 1, z0, sx + 2, f1 + 1, z0, "barrel[facing=south]")
+        holo(f"stall_{name.split()[0].lower()}", sx + 1.0, f1 + 4.7, -78.5, [f"<#FFD54F>{name}"], 12)
+    fill(x0, f1, z0, x0, f1 + 2, -82, "furnace[facing=east,lit=true]")
+    for (tx, tz) in [(-25, -74), (-19, -74), (-13, -74), (-22, -70), (-16, -70)]:
+        put(tx, f1, tz, "dark_oak_fence"); put(tx, f1 + 1, tz, "dark_oak_pressure_plate")
+        chair(tx - 1, f1, tz, "east"); chair(tx + 1, f1, tz, "west")
+    for x in (-25, -19, -13):
+        hang(x, c1, -77)
+    holo("room_food", -19.5, f1 + 4.4, -68.5, ["<#FF8A65><b>FOOD COURT</b>", "<gray>Grab a plate. It's all free."], 14)
+    if XMAS:
+        put(-28, f1, -86, "barrel[facing=up]")
+        hidden_present(-28, f1 + 1, -86, "green_wool")        # hiding behind the kitchen counter
+    # east wing: fireplace lounge
+    for x in range(11, x1 + 1):
+        for z in range(z0, z1 + 1):
+            put(x, f1 - 1, z, "dark_oak_planks")
+    fill(25, f1, -74, x1, c1 - 1, -66, "bricks")                        # the fireplace
+    clear(26, f1, -72, 27, f1 + 3, -68)
+    fill(27, f1 - 1, -72, 28, f1 - 1, -68, "netherrack")
+    for z in range(-72, -67):
+        put(27, f1, z, "campfire[lit=true,facing=west]")
+    clear(25, f1, -71, 25, f1 + 2, -69)
+    fill(24, f1 + 4, -74, 24, f1 + 4, -66, "dark_oak_slab[type=top]")   # mantelpiece
+    for z in range(-74, -65, 2):
+        put(24, f1 + 5, z, "candle[candles=3,lit=true]" if z % 4 else "lantern")
+    for z in (-73, -72, -68, -67):
+        put(24, f1 + 3, z, "red_wall_banner[facing=west]")             # stockings
+    fill(22, f1 - 1, -73, 24, f1 - 1, -67, "polished_blackstone")
+    rug(15, -74, 21, -66, f1, "red", "white", "green")
+    sofa(14, -73, 14, -67, f1, "east")
+    sofa(16, -75, 20, -75, f1, "south")
+    sofa(16, -65, 20, -65, f1, "north")
+    table(17, -71, 19, -69, f1)
+    put(18, f1 + 1, -70, "candle[candles=4,lit=true]")
+    if XMAS:
+        mini_tree(20, -58, f1, 6)
+    for x in range(12, x1 + 1):
+        if air(x, f1, z0):
+            fill(x, f1, z0, x, f1 + 4, z0, "bookshelf")
+    for i, x in enumerate(range(13, 21)):                                # piano: white/black keys
+        put(x, f1, -84, "black_concrete")
+        put(x, f1 + 1, -84, "quartz_slab[type=bottom]" if i % 3 else "black_carpet")
+    chair(16, f1, -82, "north"); chair(17, f1, -82, "north")
+    put(26, f1, -84, "dark_oak_planks"); fill(26, f1 + 1, -84, 26, f1 + 1, -84, "white_carpet")    # chess table
+    put(27, f1, -84, "dark_oak_planks"); put(27, f1 + 1, -84, "black_carpet")
+    chair(25, f1, -84, "east"); chair(28, f1, -84, "west")
+    for (x, z) in [(14, -58), (26, -58), (14, -80), (24, -80)]:
+        chair(x, f1, z, "south" if z < -70 else "north")
+        put(x + 1, f1, z, "dark_oak_fence"); put(x + 1, f1 + 1, z, "lantern")
+    for (x, z) in [(14, -62), (24, -62), (17, -78), (24, -78), (12, -70)]:
+        hang(x, c1, z, 1)
+    chandelier(18, -70, c1, 1, 2)
+    holo("room_lounge", 18.5, f1 + 4.4, -61.5, ["<#FF7043><b>FIRESIDE LOUNGE</b>", "<gray>Warm your hands. Stay a while."], 14)
+    for (x, z) in [(-6, -68), (6, -68), (-6, -55), (6, -55)]:
+        hang(x, c1, z, 0)
+
+    # ===== FIRST FLOOR ====================================================================
+    for x in (-10, 10):
+        wall_x(x, z0, z1, f2, c2 - 1)
+        doorway(x, -58, x, -56, f2)
+    wall_z(-73, -9, 9, f2, c2 - 1)
+    doorway(-1, -73, 1, -73, f2)
+    # gallery: atrium over the lobby with the big chandelier, railings round every hole
+    clear(-3, c1, -66, 3, c1, -58)
+    for x in range(-4, 5):
+        for z in range(-67, -56):
+            if x in (-4, 4) or z in (-67, -57):
+                put(x, f2, z, "dark_oak_fence")
+    for z in range(-70, -63):
+        put(-6, f2, z, "dark_oak_fence"); put(6, f2, z, "dark_oak_fence")
+    for x in list(range(-9, -6)) + list(range(7, 10)):
+        put(x, f2, -63, "dark_oak_fence")
+    fill(-1, f2, -56, 1, f2, z1, "red_carpet")
+    chandelier(0, -62, c2, 3, 3)
+    for i in range(7):                                                      # stairs to the top floor, rising south
+        for xs in ((-9, -7), (7, 9)):
+            fill(xs[0], f2 + i, -60 + i, xs[1], f2 + i, -60 + i, "dark_oak_stairs[facing=south]")
+            if i < 6:
+                clear(xs[0], c2, -60 + i, xs[1], c2, -60 + i)
+    # Hall of Mayors: portraits of past mayors, trophies, a crown on a pedestal
+    rug(-2, -86, 2, -74, f2, "red", "yellow")
+    for k, x in enumerate((-8, -4, 4, 8)):
+        fill(x - 1, f2 + 1, z0, x + 1, f2 + 4, z0, "dark_oak_planks")
+        fill(x, f2 + 2, z0, x, f2 + 3, z0, ["red_concrete", "blue_concrete", "green_concrete", "purple_concrete"][k])
+        put(x, f2, z0 + 1, "quartz_pillar"); put(x, f2 + 1, z0 + 1, "lantern")
+    put(0, f2, -80, "quartz_pillar"); put(0, f2 + 1, -80, "gold_block")
+    for x in (-9, 9):
+        for z in range(-85, -74, 3):
+            put(x if x < 0 else x, f2, z, "quartz_pillar"); put(x, f2 + 1, z, "gold_block" if z % 2 else "diamond_block")
+    holo("room_mayors", 0.5, f2 + 3.4, -80.5, ["<#FFD54F><b>HALL OF MAYORS</b>", "<gray>Every mayor gets a portrait.",
+                                               "<white>Next one: <#FFD54F>%vetocore_mayor%"], 12)
+    hang(-5, c2, -80); hang(5, c2, -80)
+    # Council Chamber (west): podium, tiered seats, voting booths, ballot box
+    for x in range(x0, -10):
+        for z in range(z0, z1 + 1):
+            put(x, f2 - 1, z, "dark_oak_planks" if (x + z) % 2 else "spruce_planks")
+    fill(x0, f2, -74, -26, f2, -66, "quartz_block")                     # the podium
+    fill(x0, f2 + 1, -74, x0, f2 + 5, -66, "red_wool")                  # VETO wall
+    fill(x0, f2 + 5, -74, x0, f2 + 5, -66, "gold_block")
+    for z in (-73, -71, -69, -67):
+        put(x0, f2 + 3, z, "gold_block")
+    put(-28, f2 + 1, -70, "gold_block"); put(-28, f2 + 2, -70, "dark_oak_stairs[facing=west]")
+    put(-26, f2 + 1, -70, "lectern[facing=east]")
+    for k, x in enumerate((-22, -19, -16, -13)):                          # tiered benches facing the podium
+        for z in range(-77, -62):
+            if k:
+                fill(x, f2, z, x + 2, f2 + k - 1, z, "dark_oak_planks")
+            if z != -70:
+                put(x + 1, f2 + k, z, "spruce_stairs[facing=east]")
+    for x in range(-23, -11):
+        put(x, f2 - 1, -70, "red_wool")
+    for k, bx in enumerate((-27, -23, -19, -15)):                         # voting booths
+        fill(bx - 1, f2, z0, bx - 1, f2 + 2, z0 + 3, "spruce_planks")
+        fill(bx + 1, f2, z0, bx + 1, f2 + 2, z0 + 3, "spruce_planks")
+        fill(bx - 1, f2 + 3, z0, bx + 1, f2 + 3, z0 + 3, "white_wool")
+        put(bx, f2, z0, "lectern[facing=south]")
+    put(-12, f2, -83, "barrel[facing=up]"); put(-12, f2 + 1, -83, "gold_block")
+    holo("room_council", -20.5, f2 + 4.6, -66.5, ["<#FF5252><b>COUNCIL CHAMBER</b>", "<white>This month: <#FFD54F>%vetocore_rule_active%",
+                                                   "<gray>Election: %vetocore_election_when%"], 16)
+    holo("booths", -21.5, f2 + 4.3, -83.5, ["<white>Voting booths", "<gray>/mayor to vote"], 8)
+    for x in (-24, -16):
+        chandelier(x, -70, c2, 1, 1)
+    hang(-21, c2, -57); hang(-15, c2, -57)
+    for x in (-26, -20, -14):
+        put(x, f2, -54, "dark_oak_fence"); put(x, f2 + 1, -54, "dark_oak_slab[type=bottom]")  # campaign desks
+        chair(x, f2, -55, "south")
+        put(x, f2 + 2, -54, "candle[candles=1,lit=true]")
+    # east: ballroom (south) + library (north)
+    wall_z(-73, 11, x1, f2, c2 - 1)
+    doorway(18, -73, 20, -73, f2)
+    fill(27, f2, -72, x1, c2 - 1, -68, "bricks")                          # chimney breast from the lounge
+    for x in range(11, x1 + 1):
+        for z in range(-72, z1 + 1):
+            put(x, f2 - 1, z, "quartz_block" if (x + z) % 2 else "polished_blackstone")
+    fill(25, f2, -66, x1, f2, -58, "dark_oak_planks")                     # stage
+    for z in (-65, -63, -61, -59):
+        put(26, f2 + 1, z, "note_block")
+    put(27, f2 + 1, -62, "jukebox")
+    for z in range(-72, -66):
+        if air(26, f2, z):
+            chair(26, f2, z, "west")
+    chandelier(18, -63, c2, 1, 2)
+    if XMAS:
+        put(13, c2 - 1, -55, "spruce_leaves[persistent=true]"); put(13, c2 - 2, -55, "red_wool")
+        holo("egg_mistletoe", 13.5, f2 + 2.6, -54.5, ["<#7CB342>Mistletoe.", "<gray>Don't look up. Too late."], 4)
+    holo("room_ballroom", 18.5, f2 + 4.6, -56.5, ["<#B39DDB><b>BALLROOM</b>", "<gray>New Year's Eve party here."], 14)
+    for x in range(11, x1 + 1):
+        for z in range(z0, -73):
+            put(x, f2 - 1, z, "dark_oak_planks")
+    fill(11, f2, z0, x1, f2 + 4, z0, "bookshelf")
+    for z in (-84, -81, -78):
+        fill(12, f2, z, 16, f2 + 2, z, "bookshelf")
+        fill(22, f2, z, 28, f2 + 2, z, "bookshelf")
+        put(17, f2 + 3, z, "air")
+    rug(17, -86, 21, -74, f2, "brown", "red")
+    put(19, f2, -80, "enchanting_table")
+    for (x, z) in [(13, -75), (27, -75)]:
+        chair(x, f2, z, "east" if x < 20 else "west")
+        put(x + (1 if x < 20 else -1), f2, z, "dark_oak_fence"); put(x + (1 if x < 20 else -1), f2 + 1, z, "lantern")
+    put(21, f2, -76, "lectern[facing=west]")
+    holo("egg_codex", 21.5, f2 + 2.6, -75.5, ["<#FFD54F>The Veto Codex, vol. 1", "<gray>Rule 1: the mayor is always right.",
+                                              "<gray>Rule 2: see rule 1. Vetoed."], 5)
+    holo("room_library", 19.5, f2 + 4.2, -76.5, ["<#8D6E63><b>LIBRARY</b>"], 10)
+    for x in (14, 25):
+        hang(x, c2, -79)
+    if XMAS:
+        hidden_present(28, f2 + 3, -84, "light_blue_wool")     # on top of a bookshelf
+        put(28, f2 + 2, -84, "bookshelf")
+
+    # ===== TOP FLOOR ======================================================================
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if get(x, f3 - 1, z) == "minecraft:dark_oak_planks":
+                put(x, f3 - 1, z, "spruce_planks")
+    fill(-29, f3 - 1, -70, 29, f3 - 1, -66, "dark_oak_planks")         # corridor
+    fill(-28, f3, -68, 28, f3, -68, "red_carpet")
+    for z in (-71, -65):
+        wall_z(z, x0, -10, f3, f3 + 4)
+        wall_z(z, 10, x1, f3, f3 + 4)
+    wall_z(-71, -9, 9, f3, f3 + 4)
+    for x in (-20, 20):
+        wall_x(x, -64, z1, f3, f3 + 4)
+    for x in (-10, 10):
+        wall_x(x, z0, -72, f3, f3 + 4)
+        wall_x(x, -64, z1, f3, f3 + 4)
+    for x in range(-28, 29, 8):
+        put(x, f3, -66 if x % 16 else -70, "dark_oak_fence"); put(x, f3 + 1, -66 if x % 16 else -70, "lantern")
+    # guest rooms
+    names = ["Guest Room 1", "Guest Room 2", "Guest Room 3", "Room 4: Booked by Santa"]
+    for k, (rx0, rx1) in enumerate([(-29, -21), (-19, -11), (11, 19), (21, 29)]):
+        cx_ = (rx0 + rx1) // 2
+        doorway(cx_, -65, cx_, -65, f3)
+        colour = ["red", "green", "light_blue", "red"][k]
+        bed(cx_ - 1, -55, f3, colour, "south"); bed(cx_ + 1, -55, f3, colour, "south")
+        put(cx_, f3, -54, "barrel[facing=up]"); put(cx_, f3 + 1, -54, "lantern")
+        rug(cx_ - 2, -61, cx_ + 2, -57, f3, "white", colour)
+        fill(rx0, f3, -63, rx0, f3 + 2, -62, "barrel[facing=east]")        # wardrobe
+        put(rx1, f3, -62, "chest[facing=west]")
+        chair(rx1, f3, -58, "west")
+        holo(f"room_guest{k + 1}", cx_ + 0.5, f3 + 4.3, -63.5, [f"<white>{names[k]}"], 6)
+    holo("egg_room4", 25.5, f3 + 2.4, -58.5, ["<gray>Santa has booked this room", "<gray>every year since 1822.", "<gray>He has never shown up."], 4)
+    if XMAS:
+        hidden_present(21, f3 + 3, -63, "red_wool")                   # on top of the wardrobe in Santa's room
+    # games room in the middle: pool table, darts, arcade, and the secret hatch to the clock room
+    fill(-2, f3, -63, 2, f3, -61, "dark_oak_planks")
+    fill(-2, f3 + 1, -63, 2, f3 + 1, -61, "green_carpet")
+    for (x, z) in [(-2, -63), (2, -63), (-2, -61), (2, -61), (0, -63), (0, -61)]:
+        put(x, f3 + 1, z, "black_carpet")
+    for x in (-5, 5):
+        put(x, f3, -63, "jukebox" if x < 0 else "note_block"); put(x, f3 + 1, -63, "lantern")
+    fill(-4, f3, -64, 4, f3, -64, "air")
+    chandelier(0, -62, c3 - 2, 3, 1)
+    # hatch: a quartz column with a ladder up into the clock tower
+    fill(0, f3, -55, 0, eave - 1, -55, "quartz_pillar")
+    for y in range(f3, eave + 1):
+        put(0, y, -56, "ladder[facing=north]")
+    put(0, eave, -56, "ladder[facing=north]")
+    holo("room_games", 0.5, f3 + 3.6, -59.5, ["<#4FC3F7><b>GAMES ROOM</b>"], 10)
+    holo("egg_hatch", 1.5, f3 + 2.2, -56.5, ["<gray>Is that a ladder?", "<gray>Where does it go?"], 3)
+    # mayor's suite
+    doorway(-1, -71, 1, -71, f3)
+    rug(-6, -86, 6, -74, f3, "purple", "yellow")
+    bed(-1, -85, f3, "red", "north"); bed(0, -85, f3, "red", "north"); bed(1, -85, f3, "red", "north")
+    for x in (-3, 3):
+        put(x, f3, z0, "barrel[facing=up]"); put(x, f3 + 1, z0, "lantern")
+    fill(-9, f3, -86, -8, f3 + 2, -84, "barrel[facing=east]")            # wardrobe
+    put(8, f3, -78, "ender_chest[facing=west]")
+    put(-8, f3, -78, "dark_oak_planks"); chair(-8, f3, -77, "north"); put(-8, f3 + 1, -78, "lantern")
+    fill(7, f3, z0, 9, f3 + 3, z0, "bricks")
+    put(8, f3, z0, "campfire[lit=true,facing=south]")
+    holo("room_suite", 0.5, f3 + 4.2, -72.5, ["<#FFD54F><b>MAYOR'S SUITE</b>", "<gray>Do not disturb. Napping since the election."], 8)
+    # Santa's workshop (north-west)
+    doorway(-20, -71, -18, -71, f3)
+    for x in range(-28, -11, 3):
+        put(x, f3, -86, "crafting_table")
+        put(x + 1, f3, -86, "loom[facing=south]")
+    fill(-27, f3, -80, -13, f3, -80, "rail[shape=east_west]")             # toy conveyor
+    for k, x in enumerate(range(-26, -12, 3)):
+        put(x, f3 + 1, -80, "air")
+        present(x, f3, -78, PRESENT_COLOURS[k % len(PRESENT_COLOURS)], big=(k % 2 == 0))
+    for (x, z) in [(-27, -75), (-15, -75)]:
+        present(x, f3, z, "red_wool", big=True)
+    holo("room_workshop", -19.5, f3 + 4.2, -76.5, ["<#7CB342><b>SANTA'S WORKSHOP</b>", "<gray>Elves only. (You're an elf now.)"], 10)
+    hang(-24, eave, -80, 3); hang(-16, eave, -80, 3)
+    # hot tub (north-east)
+    doorway(18, -71, 20, -71, f3)
+    fill(14, f3, -84, 22, f3, -78, "quartz_block")
+    fill(15, f3, -83, 21, f3, -79, "water")
+    fill(15, f3 - 1, -83, 21, f3 - 1, -79, "sea_lantern")
+    for x in (14, 22):
+        put(x, f3 + 1, -84, "lantern"); put(x, f3 + 1, -78, "lantern")
+    fill(26, f3, -86, 28, f3 + 2, -86, "white_wool")                     # towels
+    for (x, z) in [(25, -76), (27, -76)]:
+        chair(x, f3, z, "north")
+    holo("egg_hottub", 18.5, f3 + 2.6, -81.5, ["<#4FC3F7>Hot tub", "<gray>It's warm. (It is not. It's December.)"], 6)
+    hang(18, eave, -81, 3)
+
+
 def mansion():
     f1, f2, f3, eave = G, G + 7, G + 14, G + 21
     fill(MX0 - 2, SURF, MZ0 - 2, MX1 + 2, SURF, MZ1 + 2, "polished_deepslate")
@@ -494,30 +929,16 @@ def mansion():
     put(0, ridge + 13, cz, "gold_block")
     hidden_present(0, eave + 1, cz, "purple_wool")
     holo("egg_clock", 0.5, eave + 2.6, cz + 0.5, ["<#B39DDB>Tick tock.", "<gray>The mayor is always late."], 5)
-    fill(1, eave, cz - 3, 1, eave + 1, cz - 3, "air")      # a way in from the attic
     # chimneys with smoke, a present hidden behind the east one
     for x in (MX0 + 5, MX1 - 5):
         fill(x, eave, -80, x + 1, ridge + 3, -79, "bricks")
         put(x, ridge + 4, -80, "campfire[lit=true,signal_fire=true]")
     hidden_present(MX1 - 3, ridge - 3, -79, "red_wool")
-    # inside: open hall, red carpet to the mayor's desk, stairs, lights
+    # inside: every floor fully furnished (see mansion_inside below)
     fill(MX0 + 1, f1, MZ0 + 1, MX1 - 1, eave - 1, MZ1 - 1, "air")
     for fy in (f2, f3):
         fill(MX0 + 1, fy - 1, MZ0 + 1, MX1 - 1, fy - 1, MZ1 - 1, "dark_oak_planks")
-    fill(-2, f1 - 1, MZ0 + 3, 2, f1 - 1, MZ1 - 1, "red_wool")
-    fill(-5, f1, MZ0 + 5, 5, f1, MZ0 + 5, "dark_oak_planks")          # the desk
-    put(0, f1, MZ0 + 3, "dark_oak_stairs[facing=south]")            # the mayor's chair
-    fill(-5, f1, MZ0 + 1, 5, f1 + 4, MZ0 + 1, "bookshelf")
-    for x in (-5, 5):
-        put(x, f1 + 1, MZ0 + 5, "soul_lantern")
-    for fy, z0 in ((f1, MZ1 - 3), (f2, MZ1 - 3)):
-        for i in range(7):                                         # staircases along the west wall
-            fill(MX0 + 1, fy + i, z0 - i, MX0 + 3, fy + i, z0 - i, "dark_oak_stairs[facing=north]")
-            fill(MX0 + 1, fy + 6, z0 - i, MX0 + 3, fy + 6, z0 - i, "air")
-    for x in range(MX0 + 4, MX1 - 2, 6):
-        for z in (-76, -64):
-            for fy in (f2, f3, eave):
-                put(x, fy - 2, z, "soul_lantern[hanging=true]")
+    mansion_inside(f1, f2, f3, eave, cz)
     # secret vault under the desk: trapdoor behind the chair, ladder down (Easter egg)
     vy = G - 7
     fill(-6, vy - 1, MZ0 + 1, 6, vy + 4, MZ0 + 9, "polished_deepslate")
@@ -540,16 +961,6 @@ def mansion():
             for (dx, dy) in [(-1, 0), (1, 0), (0, 1), (0, -1), (-1, 1), (1, 1), (-1, -1), (1, -1)]:
                 put(x + dx, f1 + 3 + dy, MZ1 + 1, "spruce_leaves[persistent=true]")
             put(x, f1 + 2, MZ1 + 1, "red_wool")
-        tx, tz = MX1 - 5, MZ0 + 5
-        fill(tx, f1, tz, tx, f1 + 4, tz, "spruce_log")
-        for y, r in [(f1 + 1, 2), (f1 + 2, 2), (f1 + 3, 1), (f1 + 4, 1), (f1 + 5, 0)]:
-            for dx in range(-r, r + 1):
-                for dz in range(-r, r + 1):
-                    if (dx or dz or y == f1 + 5) and abs(dx) + abs(dz) <= r + 1:
-                        put(tx + dx, y, tz + dz, "spruce_leaves[persistent=true]")
-        put(tx + 1, f1 + 2, tz, "red_concrete")
-        put(tx - 1, f1 + 3, tz, "gold_block")
-        put(tx, f1 + 6, tz, "gold_block")
         sleigh(ridge)
     return ridge
 
@@ -1030,7 +1441,7 @@ def write_commands(path):
                         ("snow-melt", "deny"), ("ice-form", "deny"), ("snow-fall", "deny"), ("leaf-decay", "deny"),
                         ("water-flow", "deny"), ("fire-spread", "deny"), ("creeper-explosion", "deny"),
                         ("other-explosion", "deny"), ("vehicle-place", "allow"), ("vehicle-destroy", "allow"),
-                        ("time-lock", "18000"), ("weather-lock", "rain"), ("fall-damage", "deny"),
+                        ("time-lock", "18000"), ("weather-lock", "clear"), ("fall-damage", "deny"),
                         ("greeting-title", "❄ Mayor's Square ❄")]:
         out.append(f"rg flag -w %world% spawn {flag} {value}")
     out += ["", "# --- Hub centre for music, fireworks and snowballs is saved automatically. Warps: ---"]
@@ -1044,7 +1455,7 @@ def write_commands(path):
     for (nid, x, y, z, display, ntype, skin, actions, yaw) in NPCS:
         out.append(f"npc remove {nid}")
         type_arg = "" if ntype == "PLAYER" else f" --type {ntype}"
-        out.append(f"npc create {nid} --position {rel(x, 'x')} {rel(y, 'y')} {rel(z, 'z')} --world %world%{type_arg}")
+        out.append(f"npc create {nid} --location {rel(x, 'x')} {rel(y, 'y')} {rel(z, 'z')} --world %world%{type_arg}")
         out.append(f"npc displayname {nid} {display}")
         out.append(f"npc turn_to_player {nid} true")
         if skin:
@@ -1053,6 +1464,7 @@ def write_commands(path):
             out.append(f"npc action {nid} any_click add {kind} {value}".rstrip())
     out += ["", "# --- Holograms (DecentHolograms): leaderboards, notice board, signs, Easter egg notes ---"]
     for (hid, x, y, z, lines, view) in HOLOS:
+        y = lift(x, y, z, len(lines))
         out.append(f"dh h delete {hid}")
         out.append(f"dh h create {hid} -l:%world%:{rel(x, 'x')}:{rel(y, 'y')}:{rel(z, 'z')} {dh(lines[0])}")
         for line in lines[1:]:
@@ -1067,6 +1479,24 @@ def write_commands(path):
         out.append(f"presents add %world% {rel(x, 'x')} {rel(y, 'y')} {rel(z, 'z')}")
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     return len(out)
+
+
+SEE_THROUGH = ("carpet", "pressure_plate", "lantern", "chain", "candle", "torch", "rail", "banner")
+
+
+def lift(x, y, z, n_lines):
+    """DecentHolograms hangs lines DOWN from the top line, 0.3 apart. Raise a hologram whose lowest line would
+    sit in or on a block so every line floats at least 1.4 above the surface under it."""
+    bx, bz = math.floor(x), math.floor(z)
+    low = y - 0.3 * (n_lines - 1)
+    yy = math.floor(low)
+    while yy > 0 and (air(bx, yy, bz) or any(w in get(bx, yy, bz) for w in SEE_THROUGH)
+                      or get(bx, yy, bz).startswith("minecraft:snow[")):
+        yy -= 1
+    surface = yy + 1
+    if low < surface + 1.4:
+        y = round(y + (surface + 1.4 - low), 2)
+    return y
 
 
 def dh(text):

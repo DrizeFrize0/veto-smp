@@ -26,6 +26,7 @@ MODRINTH_PLUGINS=(
   worldguard         # spawn protection (needs worldedit)
   fancynpcs          # spawn NPCs that send players to warps
   decentholograms    # floating text at spawn
+  gmusic             # Christmas songs (.nbs) from a jukebox at the spawn tree
   advanced-portals   # walk-through portals at spawn
   skript             # quick features in .sk files (infra/skript), e.g. /rules
 )

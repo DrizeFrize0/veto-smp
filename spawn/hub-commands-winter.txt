@@ -23,7 +23,7 @@ rg flag -w %world% spawn other-explosion deny
 rg flag -w %world% spawn vehicle-place allow
 rg flag -w %world% spawn vehicle-destroy allow
 rg flag -w %world% spawn time-lock 18000
-rg flag -w %world% spawn weather-lock rain
+rg flag -w %world% spawn weather-lock clear
 rg flag -w %world% spawn fall-damage deny
 rg flag -w %world% spawn greeting-title ❄ Mayor's Square ❄
 
@@ -54,83 +54,83 @@ setworldspawn %x+0% %y+0% %z+0%
 
 # --- NPC guides, helpers, carolers and pets (FancyNpcs) ---
 npc remove guide_wild
-npc create guide_wild --position %x-8.5% %y+1% %z+3.5% --world %world%
+npc create guide_wild --location %x-8.5% %y+1% %z+3.5% --world %world%
 npc displayname guide_wild <#7CB342><b>WILD</b>
 npc turn_to_player guide_wild true
 npc skin guide_wild guide_wild.png
 npc action guide_wild any_click add player_command tpr
 npc remove guide_shop
-npc create guide_shop --position %x-8.5% %y+1% %z-3.5% --world %world%
+npc create guide_shop --location %x-8.5% %y+1% %z-3.5% --world %world%
 npc displayname guide_shop <#FFD54F><b>SHOP</b>
 npc turn_to_player guide_shop true
 npc skin guide_shop guide_shop.png
 npc action guide_shop any_click add player_command ah
 npc remove guide_clans
-npc create guide_clans --position %x-3.5% %y+1% %z-8.5% --world %world%
+npc create guide_clans --location %x-3.5% %y+1% %z-8.5% --world %world%
 npc displayname guide_clans <#FF5252><b>CLANS</b>
 npc turn_to_player guide_clans true
 npc skin guide_clans guide_clans.png
 npc action guide_clans any_click add player_command clan
 npc remove guide_events
-npc create guide_events --position %x+4.5% %y+1% %z-8.5% --world %world%
+npc create guide_events --location %x+4.5% %y+1% %z-8.5% --world %world%
 npc displayname guide_events <#B39DDB><b>EVENTS</b>
 npc turn_to_player guide_events true
 npc skin guide_events guide_events.png
 npc action guide_events any_click add player_command event
 npc remove guide_rules
-npc create guide_rules --position %x+9.5% %y+1% %z-3.5% --world %world%
+npc create guide_rules --location %x+9.5% %y+1% %z-3.5% --world %world%
 npc displayname guide_rules <#4FC3F7><b>RULES</b>
 npc turn_to_player guide_rules true
 npc skin guide_rules guide_rules.png
 npc action guide_rules any_click add player_command rules
 npc remove guide_santa
-npc create guide_santa --position %x+9.5% %y+1% %z+3.5% --world %world%
+npc create guide_santa --location %x+9.5% %y+1% %z+3.5% --world %world%
 npc displayname guide_santa <#FF5252><b>SANTA</b>
 npc turn_to_player guide_santa true
 npc skin guide_santa guide_santa.png
 npc action guide_santa any_click add player_command quests
 npc remove mayor
-npc create mayor --position %x-7.5% %y+0% %z-77.5% --world %world%
+npc create mayor --location %x-7.5% %y+0% %z-77.5% --world %world%
 npc displayname mayor <#FFD54F><b>THE MAYOR</b>
 npc turn_to_player mayor true
 npc skin mayor Nulyx
 npc action mayor any_click add player_command mayor
 npc remove banker
-npc create banker --position %x+30.5% %y+0% %z-69.5% --world %world%
+npc create banker --location %x+30.5% %y+0% %z-69.5% --world %world%
 npc displayname banker <#FFD54F><b>BANKER</b>
 npc turn_to_player banker true
 npc action banker any_click add player_command balance
 npc action banker any_click add message <gold>Richest players are on the boards behind me.
 npc remove crate_elf
-npc create crate_elf --position %x+6.5% %y+0% %z-8.5% --world %world%
+npc create crate_elf --location %x+6.5% %y+0% %z-8.5% --world %world%
 npc displayname crate_elf <#7CB342><b>CRATE ELF</b>
 npc turn_to_player crate_elf true
 npc action crate_elf any_click add player_command crates
 npc remove cocoa
-npc create cocoa --position %x-12.5% %y+0% %z+40.5% --world %world%
+npc create cocoa --location %x-12.5% %y+0% %z+40.5% --world %world%
 npc displayname cocoa <#D7A27A><b>HOT CHOCOLATE</b>
 npc turn_to_player cocoa true
 npc action cocoa any_click add message <#D7A27A>Here you go! <gray>(It's very hot. And very pretend.)
 npc action cocoa any_click add console_command effect give {player} minecraft:speed 30 0 true
 npc remove postie
-npc create postie --position %x+11.5% %y+0% %z+17.5% --world %world%
+npc create postie --location %x+11.5% %y+0% %z+17.5% --world %world%
 npc displayname postie <#FF5252><b>SANTA'S POSTIE</b>
 npc turn_to_player postie true
 npc action postie any_click add message <white>Post your ideas in <#4FC3F7>#suggestions</#4FC3F7> on Discord: <u>discord.gg/Hdzr5E5dHb</u>
 npc remove snowball_elf
-npc create snowball_elf --position %x+39.5% %y+0% %z+37.5% --world %world%
+npc create snowball_elf --location %x+39.5% %y+0% %z+37.5% --world %world%
 npc displayname snowball_elf <white><b>SNOWBALL ELF</b>
 npc turn_to_player snowball_elf true
 npc action snowball_elf any_click add console_command minecraft:give {player} snowball 16
 npc action snowball_elf any_click add message <white>16 snowballs. Aim for the hat!
 npc remove toboggan_elf
-npc create toboggan_elf --position %x-58.5% %y+0% %z+4.5% --world %world%
+npc create toboggan_elf --location %x-58.5% %y+0% %z+4.5% --world %world%
 npc displayname toboggan_elf <#4FC3F7><b>TOBOGGAN ELF</b>
 npc turn_to_player toboggan_elf true
 npc action toboggan_elf any_click add console_command minecraft:give {player} spruce_boat 1
 npc action toboggan_elf any_click add message <white>Climb the hill, hop in, hold on!
 npc remove caroler_1
-npc create caroler_1 --position %x-24.5% %y+0% %z-7.5% --world %world%
+npc create caroler_1 --location %x-24.5% %y+0% %z-7.5% --world %world%
 npc displayname caroler_1 <#FFD54F>Caroler
 npc turn_to_player caroler_1 true
 npc action caroler_1 any_click add execute_random_action
@@ -140,7 +140,7 @@ npc action caroler_1 any_click add message <#FFD54F>♪ We wish you a merry Chri
 npc action caroler_1 any_click add message <#4FC3F7>♪ Silent night... <gray>shh, the mayor is sleeping.
 npc action caroler_1 any_click add message <gray>Have you found all the hidden presents yet? <white>/presents
 npc remove caroler_2
-npc create caroler_2 --position %x-26.5% %y+0% %z-9.5% --world %world%
+npc create caroler_2 --location %x-26.5% %y+0% %z-9.5% --world %world%
 npc displayname caroler_2 <#FFD54F>Caroler
 npc turn_to_player caroler_2 true
 npc action caroler_2 any_click add execute_random_action
@@ -150,7 +150,7 @@ npc action caroler_2 any_click add message <#FFD54F>♪ We wish you a merry Chri
 npc action caroler_2 any_click add message <#4FC3F7>♪ Silent night... <gray>shh, the mayor is sleeping.
 npc action caroler_2 any_click add message <gray>Have you found all the hidden presents yet? <white>/presents
 npc remove caroler_3
-npc create caroler_3 --position %x-22.5% %y+0% %z-9.5% --world %world%
+npc create caroler_3 --location %x-22.5% %y+0% %z-9.5% --world %world%
 npc displayname caroler_3 <#FFD54F>Caroler
 npc turn_to_player caroler_3 true
 npc action caroler_3 any_click add execute_random_action
@@ -160,49 +160,49 @@ npc action caroler_3 any_click add message <#FFD54F>♪ We wish you a merry Chri
 npc action caroler_3 any_click add message <#4FC3F7>♪ Silent night... <gray>shh, the mayor is sleeping.
 npc action caroler_3 any_click add message <gray>Have you found all the hidden presents yet? <white>/presents
 npc remove pet_fox
-npc create pet_fox --position %x+9.5% %y+0% %z-12.5% --world %world% --type FOX
+npc create pet_fox --location %x+9.5% %y+0% %z-12.5% --world %world% --type FOX
 npc displayname pet_fox <#FFA040>Pip the fox
 npc turn_to_player pet_fox true
 npc action pet_fox any_click add message <#FFA040>Pip sniffs the presents. He thinks one of them is a chicken.
 npc action pet_fox any_click add play_sound entity.experience_orb.pickup
 npc remove pet_wolf
-npc create pet_wolf --position %x-9.5% %y+0% %z-3.5% --world %world% --type WOLF
+npc create pet_wolf --location %x-9.5% %y+0% %z-3.5% --world %world% --type WOLF
 npc displayname pet_wolf <white>Biscuit
 npc turn_to_player pet_wolf true
 npc action pet_wolf any_click add message <white>Biscuit wags. Good boy. Best boy.
 npc action pet_wolf any_click add play_sound entity.experience_orb.pickup
 npc remove pet_cat
-npc create pet_cat --position %x-51.5% %y+0% %z-66.5% --world %world% --type CAT
+npc create pet_cat --location %x-51.5% %y+0% %z-66.5% --world %world% --type CAT
 npc displayname pet_cat <gray>Mayor Whiskers
 npc turn_to_player pet_cat true
 npc action pet_cat any_click add message <gray>Mayor Whiskers won the last election. Nobody knows how.
 npc action pet_cat any_click add play_sound entity.experience_orb.pickup
 npc remove pet_bear
-npc create pet_bear --position %x-66.5% %y+0% %z-60.5% --world %world% --type POLAR_BEAR
+npc create pet_bear --location %x-66.5% %y+0% %z-60.5% --world %world% --type POLAR_BEAR
 npc displayname pet_bear <white>Frost
 npc turn_to_player pet_bear true
 npc action pet_bear any_click add message <white>Frost is the rink's lifeguard. Very serious.
 npc action pet_bear any_click add play_sound entity.experience_orb.pickup
 npc remove pet_parrot
-npc create pet_parrot --position %x+6.5% %y+0% %z-75.5% --world %world% --type PARROT
+npc create pet_parrot --location %x+6.5% %y+0% %z-75.5% --world %world% --type PARROT
 npc displayname pet_parrot <#7CB342>Polly
 npc turn_to_player pet_parrot true
 npc action pet_parrot any_click add message <#7CB342>Polly: "VETO! VETO!"
 npc action pet_parrot any_click add play_sound entity.experience_orb.pickup
 npc remove pet_rabbit
-npc create pet_rabbit --position %x+30.5% %y+0% %z+0.5% --world %world% --type RABBIT
+npc create pet_rabbit --location %x+30.5% %y+0% %z+0.5% --world %world% --type RABBIT
 npc displayname pet_rabbit <white>Snowdrop
 npc turn_to_player pet_rabbit true
 npc action pet_rabbit any_click add message <white>Snowdrop hops away. Then hops back.
 npc action pet_rabbit any_click add play_sound entity.experience_orb.pickup
 npc remove pet_golem
-npc create pet_golem --position %x+14.5% %y+0% %z+10.5% --world %world% --type SNOW_GOLEM
+npc create pet_golem --location %x+14.5% %y+0% %z+10.5% --world %world% --type SNOW_GOLEM
 npc displayname pet_golem <#4FC3F7>Mr. Flurry
 npc turn_to_player pet_golem true
 npc action pet_golem any_click add message <#4FC3F7>Mr. Flurry is melting? No. He's fine. Probably.
 npc action pet_golem any_click add play_sound entity.experience_orb.pickup
 npc remove pet_panda
-npc create pet_panda --position %x+52.5% %y+0% %z+22.5% --world %world% --type PANDA
+npc create pet_panda --location %x+52.5% %y+0% %z+22.5% --world %world% --type PANDA
 npc displayname pet_panda <white>Bamboo
 npc turn_to_player pet_panda true
 npc action pet_panda any_click add message <white>Bamboo came for the snowball fight. Stayed for the snacks.
@@ -210,11 +210,97 @@ npc action pet_panda any_click add play_sound entity.experience_orb.pickup
 
 # --- Holograms (DecentHolograms): leaderboards, notice board, signs, Easter egg notes ---
 dh h delete egg_clock
-dh h create egg_clock -l:%world%:%x+0.5%:%y+23.6%:%z-85.5% <#B39DDB>Tick tock.
+dh h create egg_clock -l:%world%:%x+0.5%:%y+24.7%:%z-85.5% <#B39DDB>Tick tock.
 dh lines add egg_clock 1 &7The mayor is always late.
 dh h setdisplayrange egg_clock 5
+dh h delete room_office
+dh h create room_office -l:%world%:%x+0.5%:%y+4.6%:%z-104.5% <#FFD54F>&lMAYOR'S OFFICE
+dh lines add room_office 1 &7Knock first.
+dh h setdisplayrange room_office 10
+dh h delete stall_gingerbread
+dh h create stall_gingerbread -l:%world%:%x-26%:%y+5.4%:%z-108.5% <#FFD54F>Gingerbread
+dh h setdisplayrange stall_gingerbread 12
+dh h delete stall_mince
+dh h create stall_mince -l:%world%:%x-22%:%y+5.4%:%z-108.5% <#FFD54F>Mince Pies
+dh h setdisplayrange stall_mince 12
+dh h delete stall_roast
+dh h create stall_roast -l:%world%:%x-18%:%y+5.4%:%z-108.5% <#FFD54F>Roast Feast
+dh h setdisplayrange stall_roast 12
+dh h delete stall_cocoa
+dh h create stall_cocoa -l:%world%:%x-14%:%y+5.4%:%z-108.5% <#FFD54F>Cocoa Bar
+dh h setdisplayrange stall_cocoa 12
+dh h delete room_food
+dh h create room_food -l:%world%:%x-19.5%:%y+4.4%:%z-98.5% <#FF8A65>&lFOOD COURT
+dh lines add room_food 1 &7Grab a plate. It's all free.
+dh h setdisplayrange room_food 14
+dh h delete room_lounge
+dh h create room_lounge -l:%world%:%x+18.5%:%y+4.4%:%z-91.5% <#FF7043>&lFIRESIDE LOUNGE
+dh lines add room_lounge 1 &7Warm your hands. Stay a while.
+dh h setdisplayrange room_lounge 14
+dh h delete room_mayors
+dh h create room_mayors -l:%world%:%x+0.5%:%y+10.4%:%z-110.5% <#FFD54F>&lHALL OF MAYORS
+dh lines add room_mayors 1 &7Every mayor gets a portrait.
+dh lines add room_mayors 1 &fNext one: <#FFD54F>%vetocore_mayor%
+dh h setdisplayrange room_mayors 12
+dh h delete room_council
+dh h create room_council -l:%world%:%x-20.5%:%y+11.6%:%z-96.5% <#FF5252>&lCOUNCIL CHAMBER
+dh lines add room_council 1 &fThis month: <#FFD54F>%vetocore_rule_active%
+dh lines add room_council 1 &7Election: %vetocore_election_when%
+dh h setdisplayrange room_council 16
+dh h delete booths
+dh h create booths -l:%world%:%x-21.5%:%y+12.7%:%z-113.5% &fVoting booths
+dh lines add booths 1 &7/mayor to vote
+dh h setdisplayrange booths 8
+dh h delete room_ballroom
+dh h create room_ballroom -l:%world%:%x+18.5%:%y+11.6%:%z-86.5% <#B39DDB>&lBALLROOM
+dh lines add room_ballroom 1 &7New Year's Eve party here.
+dh h setdisplayrange room_ballroom 14
+dh h delete egg_codex
+dh h create egg_codex -l:%world%:%x+21.5%:%y+10%:%z-105.5% <#FFD54F>The Veto Codex, vol. 1
+dh lines add egg_codex 1 &7Rule 1: the mayor is always right.
+dh lines add egg_codex 1 &7Rule 2: see rule 1. Vetoed.
+dh h setdisplayrange egg_codex 5
+dh h delete room_library
+dh h create room_library -l:%world%:%x+19.5%:%y+11.2%:%z-106.5% <#8D6E63>&lLIBRARY
+dh h setdisplayrange room_library 10
+dh h delete room_guest1
+dh h create room_guest1 -l:%world%:%x-24.5%:%y+18.3%:%z-93.5% &fGuest Room 1
+dh h setdisplayrange room_guest1 6
+dh h delete room_guest2
+dh h create room_guest2 -l:%world%:%x-14.5%:%y+18.3%:%z-93.5% &fGuest Room 2
+dh h setdisplayrange room_guest2 6
+dh h delete room_guest3
+dh h create room_guest3 -l:%world%:%x+15.5%:%y+18.3%:%z-93.5% &fGuest Room 3
+dh h setdisplayrange room_guest3 6
+dh h delete room_guest4
+dh h create room_guest4 -l:%world%:%x+25.5%:%y+18.3%:%z-93.5% &fRoom 4: Booked by Santa
+dh h setdisplayrange room_guest4 6
+dh h delete egg_room4
+dh h create egg_room4 -l:%world%:%x+25.5%:%y+16.4%:%z-88.5% &7Santa has booked this room
+dh lines add egg_room4 1 &7every year since 1822.
+dh lines add egg_room4 1 &7He has never shown up.
+dh h setdisplayrange egg_room4 4
+dh h delete room_games
+dh h create room_games -l:%world%:%x+0.5%:%y+17.6%:%z-89.5% <#4FC3F7>&lGAMES ROOM
+dh h setdisplayrange room_games 10
+dh h delete egg_hatch
+dh h create egg_hatch -l:%world%:%x+1.5%:%y+16.2%:%z-86.5% &7Is that a ladder?
+dh lines add egg_hatch 1 &7Where does it go?
+dh h setdisplayrange egg_hatch 3
+dh h delete room_suite
+dh h create room_suite -l:%world%:%x+0.5%:%y+18.2%:%z-102.5% <#FFD54F>&lMAYOR'S SUITE
+dh lines add room_suite 1 &7Do not disturb. Napping since the election.
+dh h setdisplayrange room_suite 8
+dh h delete room_workshop
+dh h create room_workshop -l:%world%:%x-19.5%:%y+18.2%:%z-106.5% <#7CB342>&lSANTA'S WORKSHOP
+dh lines add room_workshop 1 &7Elves only. (You're an elf now.)
+dh h setdisplayrange room_workshop 10
+dh h delete egg_hottub
+dh h create egg_hottub -l:%world%:%x+18.5%:%y+16.7%:%z-111.5% <#4FC3F7>Hot tub
+dh lines add egg_hottub 1 &7It's warm. (It is not. It's December.)
+dh h setdisplayrange egg_hottub 6
 dh h delete egg_vault
-dh h create egg_vault -l:%world%:%x+0.5%:%y-4.6%:%z-112.5% <#FFD54F>The Mayor's secret archive
+dh h create egg_vault -l:%world%:%x+0.5%:%y-4%:%z-112.5% <#FFD54F>The Mayor's secret archive
 dh lines add egg_vault 1 &7Nothing to see here. Really.
 dh lines add egg_vault 1 &8(Every veto ever cast is filed in here.)
 dh h setdisplayrange egg_vault 6
@@ -278,7 +364,7 @@ dh h delete portal_end
 dh h create portal_end -l:%world%:%x+84.5%:%y+12.5%:%z-5.5% <#B39DDB>&lTHE END
 dh h setdisplayrange portal_end 40
 dh h delete egg_portal
-dh h create egg_portal -l:%world%:%x+88.5%:%y+2.2%:%z+3.5% &7You looked behind the portal.
+dh h create egg_portal -l:%world%:%x+88.5%:%y+2.7%:%z+3.5% &7You looked behind the portal.
 dh lines add egg_portal 1 &7Nobody looks behind the portal.
 dh h setdisplayrange egg_portal 5
 dh h delete rink
