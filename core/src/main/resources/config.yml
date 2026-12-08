@@ -135,6 +135,13 @@ hub:
   # action = a command the player runs, or say:<message>.
   portals: []
 
+hud:
+  # Resource-pack scoreboard and tab list (%vetocore_hud_board% etc., see infra/server/tab/).
+  # auto = Christmas look 1 Dec - 10 Jan, plain winter the rest of the year. Or force: christmas / winter.
+  theme: auto
+  # %vetocore_<name>_short% cuts names to this many letters so they fit inside the scoreboard panel.
+  max-chars: 15
+
 hunt:
   # Hidden presents (world,x,y,z). /vetosetup hub adds them from hub-commands.txt; /presents clear empties it.
   presents: []

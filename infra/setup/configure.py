@@ -118,6 +118,9 @@ SKRIPT_DIR = Path(__file__).resolve().parent.parent / "skript" / "veto"
 # NPCs, holograms, leaderboards and warps for the spawn hub, written by the spawn generator.
 # Copied to plugins/VetoCore/ and run in game with /vetosetup hub.
 HUB_COMMANDS = Path(__file__).resolve().parent.parent.parent / "spawn" / "hub-commands.txt"
+# The resource-pack scoreboard and tab list: these top-level sections replace TAB's own.
+TAB_LAYOUT = Path(__file__).resolve().parent.parent / "server" / "tab" / "veto-hud.yml"
+TAB_SECTIONS = ("header-footer", "scoreboard")
 
 # ----------------------------------------------------------------------------- yaml line editor
 KEY_LINE = re.compile(r"""^(?P<indent>\s*)(?P<key>"[^"]*"|'[^']*'|[^\s#'"-][^:#]*?)\s*:(?P<sep>\s*)(?P<rest>.*)$""")
@@ -337,6 +340,54 @@ def install_hub_commands(server: Path, check: bool, result: "Result", source: Pa
         dest.write_text(new, encoding="utf-8")
 
 
+def top_level_blocks(text: str) -> dict[str, tuple[int, int]]:
+    """Top-level YAML keys -> (first line, line after the block). Comment lines between blocks go with the next key."""
+    lines = text.splitlines(keepends=True)
+    starts = [(i, m.group(1)) for i, line in enumerate(lines) if (m := re.match(r"^([A-Za-z0-9_-]+):", line))]
+    blocks = {}
+    for n, (i, key) in enumerate(starts):
+        end = starts[n + 1][0] if n + 1 < len(starts) else len(lines)
+        while end > i + 1 and (lines[end - 1].startswith("#") or not lines[end - 1].strip()):
+            end -= 1  # leave the next section's leading comments and blank lines alone
+        blocks[key] = (i, end)
+    return blocks
+
+
+def replace_tab_sections(current: str, layout: str) -> str:
+    """Puts our header-footer and scoreboard sections in place of TAB's, keeping everything else."""
+    ours_lines = layout.splitlines(keepends=True)
+    ours = top_level_blocks(layout)
+    out = current
+    for key in TAB_SECTIONS:
+        a, b = ours[key]
+        block = "".join(ours_lines[a:b]).rstrip("\n") + "\n"
+        lines = out.splitlines(keepends=True)
+        where = top_level_blocks(out).get(key)
+        if where is None:
+            out = out.rstrip("\n") + "\n\n" + block
+        else:
+            out = "".join(lines[:where[0]]) + block + "".join(lines[where[1]:])
+    return out
+
+
+def install_tab_layout(server: Path, check: bool, result: "Result", source: Path = TAB_LAYOUT) -> None:
+    """Applies infra/server/tab/veto-hud.yml to plugins/TAB/config.yml. Skipped until TAB has run once."""
+    target = server / "plugins" / "TAB" / "config.yml"
+    if not target.exists() or not source.exists():
+        return
+    before = target.read_text(encoding="utf-8")
+    after = replace_tab_sections(before, source.read_text(encoding="utf-8"))
+    if after == before:
+        return
+    result.changed.append("plugins/TAB/config.yml: Veto scoreboard + tab list")
+    if check:
+        return
+    backup = target.with_name("config.yml.veto-backup")
+    if not backup.exists():
+        shutil.copy2(target, backup)
+    target.write_text(after, encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     check = "--check" in argv
@@ -373,6 +424,7 @@ def main(argv: list[str]) -> int:
     install_essentials_files(server, check, result)
     install_skript_scripts(server, check, result)
     install_hub_commands(server, check, result)
+    install_tab_layout(server, check, result)
 
     print(("Would change:" if check else "Changed:") if result.changed else "Nothing to change.")
     for line in result.changed:
