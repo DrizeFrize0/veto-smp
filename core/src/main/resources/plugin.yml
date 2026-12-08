@@ -2,7 +2,7 @@ name: VetoCore
 version: '${version}'
 main: io.github.drizefrize0.vetocore.VetoCore
 api-version: '1.21'
-description: Veto SMP core features (Discord linking, bot API, seasons, Veto Vote, Founder tags, PvP toggle, anti-VPN/alts, End lock, server-list vote rewards)
+description: Veto SMP core features (Discord linking, bot API, seasons, mayor elections + monthly rules, Founder tags, PvP toggle, anti-VPN/alts, End lock, server-list vote rewards)
 author: DrizeFrize0
 website: https://github.com/DrizeFrize0/veto-smp
 softdepend: [PlaceholderAPI]
@@ -20,9 +20,22 @@ commands:
     description: Show the current season and when it resets
     usage: /season
     permission: vetocore.season
+  mayor:
+    description: The town's mayor, the monthly election and mayor powers
+    usage: /mayor [run <slogan> | sign <name> | vote <name> | rally <msg> | announce | tax | weather | time | mansion | admin]
+    permission: vetocore.veto
+    aliases: [town, election]
   veto:
-    description: The weekly Veto Vote. /veto to see it, /veto <number> to vote
-    usage: /veto [number | start A | B | C | end]
+    description: This month's rules. The mayor vetoes one with /veto <rule>
+    usage: /veto [rule]
+    permission: vetocore.veto
+  laws:
+    description: Rule ideas from players. Suggest one or vote
+    usage: /laws [suggest <name> | <what it does>] [vote <number>]
+    permission: vetocore.veto
+  recall:
+    description: Remove the mayor. Sign the petition, then vote
+    usage: /recall [sign | yes | no]
     permission: vetocore.veto
   pvp:
     description: Turn your PvP on or off. Staff can set it for others
@@ -171,10 +184,10 @@ permissions:
     description: Use /season
     default: true
   vetocore.veto:
-    description: See and vote in the Veto Vote
+    description: Take part in the town (run, sign, vote, veto as mayor, recall, suggest rules)
     default: true
   vetocore.veto.admin:
-    description: Start and end the Veto Vote
+    description: Staff town tools (/mayor admin), approve rule ideas
     default: op
   vetocore.pvp:
     description: Use /pvp on yourself

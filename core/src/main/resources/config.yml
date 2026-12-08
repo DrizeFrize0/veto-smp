@@ -148,25 +148,78 @@ events:
     - name: 'Market day'
       description: 'Set up a stall on market street, no shop fees for an hour. Best stall wins a free plot.'
 
-veto-vote:
-  # The weekly Veto Vote runs by itself (jado's pick, 5 Dec): it opens on open-day at open-time with
-  # 'options' picks from the pool, and closes close-after-minutes after the Saturday event starts, so
-  # the result drops right after the event. Times use events.zone. Staff can still /veto start and end.
-  auto: true
-  open-day: SUNDAY
-  open-time: '12:00'
-  close-after-minutes: 90
-  options: 3
-  pool:
-    - 'Double ore drops'
-    - 'No phantoms'
-    - 'Double XP'
-    - 'Keep inventory'
-    - 'Faster crops'
-    - 'Half-price shop fees'
-    - 'PvP arena weekend'
-    - 'Double mob drops'
-    - 'Free /tpa (no cooldown)'
+town:
+  # The heart of Veto SMP (jado's concept): a mayor elected every month, a new rule every week that the mayor
+  # can veto, player rule ideas, and recalls. Lesson: learn/17-mayor-and-monthly-rules.md. Times use 'zone'.
+  enabled: true
+  zone: 'Asia/Amman'
+  # A new rule is announced on these days of the month at rule-time. It goes live veto-hours later unless the
+  # mayor vetoes it, and stays on until the month ends.
+  rule-days: [1, 8, 15, 22]
+  rule-time: '12:00'
+  veto-hours: 48
+  vetoes-per-month: 2
+  # Election: nominations (signatures + campaigning) from nominations-day, voting from voting-day to the month's
+  # end. The winner takes office at midnight on the 1st.
+  nominations-day: 22
+  voting-day: 26
+  signatures-needed: 5
+  # How many candidates one player may sign for.
+  signatures-per-player: 2
+  # Playtime needed to run, sign, vote or suggest (stops fresh alts deciding elections; cracked accounts are allowed).
+  min-playtime-minutes: 60
+  # 0 = no limit.
+  max-terms-in-row: 2
+  rally-cooldown-hours: 24
+  recall:
+    signatures: 10
+    petition-days: 3
+    vote-hours: 48
+    yes-percent: 60
+    # After a failed recall, how long until the next can start.
+    cooldown-days: 7
+  mayor:
+    pay: 1000
+    pay-time: '12:00'
+    # The mayor sets an extra /ah sales tax (0 to this) that is paid to them on every sale.
+    max-tax-percent: 5
+    announce-cooldown-hours: 24
+    weather-cooldown-minutes: 60
+    # Console commands when someone becomes mayor / stops being mayor. The 'mayor' group gives the gold tag
+    # (infra/server/luckperms-setup.txt).
+    on-elect:
+      - 'lp user %player% parent add mayor'
+    on-leave:
+      - 'lp user %player% parent remove mayor'
+  # Where /mayor mansion teleports the mayor. Set it in game with /mayor admin setmansion.
+  mansion: ''
+  suggestions:
+    # Which weekly rule (1-4) is the top-voted player idea, if one has votes.
+    slot: 2
+    votes-per-player: 3
+  # The rule pool. kind: good or bad (drawn alternately so each month is a mix). effect: a built-in effect
+  # (see RuleEffects.java). Rules can also run console commands instead: start-commands / end-commands.
+  rules:
+    - {id: no_food_regen, name: 'Starving Season', kind: bad, effect: no_food_regen, description: 'Full hunger no longer heals you. Potions, golden apples and beacons still do.'}
+    - {id: double_hunger, name: 'Hungry Month', kind: bad, effect: double_hunger, description: 'Hunger drains twice as fast.'}
+    - {id: no_ender_pearls, name: 'Pearl Ban', kind: bad, effect: no_ender_pearls, description: 'Ender pearls cannot be thrown.'}
+    - {id: no_elytra, name: 'Grounded', kind: bad, effect: no_elytra, description: 'Elytras do not open.'}
+    - {id: fragile_tools, name: 'Cheap Steel', kind: bad, effect: fragile_tools, description: 'Tools and armour wear out twice as fast.'}
+    - {id: strong_mobs, name: 'Monster Gym', kind: bad, effect: strong_mobs, description: 'Hostile mobs hit 50% harder.'}
+    - {id: heavy_falls, name: 'Heavy Gravity', kind: bad, effect: heavy_falls, description: 'Fall damage is doubled.'}
+    - {id: half_xp, name: 'Slow Learners', kind: bad, effect: half_xp, description: 'You get half the XP.'}
+    - {id: no_sleeping, name: 'Insomnia', kind: bad, effect: no_sleeping, description: 'Nobody can sleep. Survive the nights.'}
+    - {id: mob_swarm, name: 'The Swarm', kind: bad, effect: mob_swarm, description: 'One in four hostile mobs spawns with a twin.'}
+    - {id: double_xp, name: 'Double XP', kind: good, effect: double_xp, description: 'All XP is doubled.'}
+    - {id: double_ore, name: 'Gold Rush', kind: good, effect: double_ore, description: 'Ores drop double (not with Silk Touch).'}
+    - {id: double_crops, name: 'Harvest Festival', kind: good, effect: double_crops, description: 'Fully grown crops drop double.'}
+    - {id: double_mob_drops, name: 'Hunting Season', kind: good, effect: double_mob_drops, description: 'Mobs killed by players drop double.'}
+    - {id: keep_inventory, name: 'Safety Net', kind: good, effect: keep_inventory, description: 'You keep your items and XP when you die.'}
+    - {id: fishing_frenzy, name: 'Fishing Frenzy', kind: good, effect: fishing_frenzy, description: 'Every catch is doubled.'}
+    - {id: no_phantoms, name: 'Peaceful Skies', kind: good, effect: no_phantoms, description: 'Phantoms do not spawn.'}
+    - {id: tough_tools, name: 'Dwarven Steel', kind: good, effect: tough_tools, description: 'Tools and armour wear out half as fast.'}
+    - {id: soft_falls, name: 'Feather Fall', kind: good, effect: soft_falls, description: 'Fall damage is halved.'}
+    - {id: tax_free_ah, name: 'Free Market', kind: good, effect: tax_free_ah, description: 'No auction house tax at all, not even the mayor''s.'}
 
 extra-homes:
   # /buyhome: one more home than your rank gives. Costs base-price, then double each time
