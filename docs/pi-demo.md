@@ -61,7 +61,7 @@ sudo usermod -aG docker "$USER"   # then log out and back in once
 | Join the server, type in chat | Your message in 🎮・mc-chat |
 | `/link` in game, press **Link account** in 🔗・link-account, paste the code | ✅ Linked, you get the Linked role |
 | Type in 🎮・mc-chat | `[Discord] you: …` in game |
-| `/veto start Double ore \| No phantoms` in game | A vote with buttons in 🗳・veto-vote |
+| `/mayor admin draw` in game | A new rule in 🏛・town-hall, ping for Town Ping. `/mayor admin appoint Nulyx` makes you mayor so you can try `/veto` |
 | `/stats` in 🤖・bot-commands | Your stats (they can take ~5 min to appear the first time) |
 | Post `discord.gg/test123` in 💬・general from a non-staff account | Deleted, notice shown, log in 🔨・mod-log |
 | Press **Report a player** in 🎫・support | A private `report-0001` channel |

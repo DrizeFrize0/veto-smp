@@ -56,14 +56,22 @@
 &7discord.gg/Hdzr5E5dHb
 &7Type &b/link &7here, then press &bLink account &7in #link-account.
 &7First link pays &a$250&7. Linked players chat with the game from Discord
-&7and vote in the Veto Vote.
+&7and run, vote and veto in #town-hall.
+#mayor
+&6&lThe Mayor
+&7Every month Veto elects a &6Mayor&7. Days &f22-25&7: run with &b/mayor run <slogan>
+&7and get &f5 signatures &7(&b/mayor sign <name>&7). Days &f26-end&7: &b/mayor vote <name>&7.
+&7A &fnew rule &7drops every week (good or bad) and starts &f48h &7later.
+&7The mayor has &f2 vetoes &7a month to stop one: &b/veto&7. Rules end with the month.
+&7Hate the mayor? &b/recall sign&7: 10 signatures start a vote, 60% yes kicks them out.
+&7Got a rule idea? &b/laws suggest <name> | <what it does>
 #commands
 &b&lUseful commands
 &b/spawn /home /sethome /tpa <name> /tpaccept /back
 &b/msg <name> /r /ignore <name>
 &b/season &7- when this season ends · &b/event &7- next event
-&b/veto &7- this week's Veto Vote · &b/warnings &7- your warnings
-&7The Veto Vote opens Sunday and the result drops after Saturday's event.
+&b/mayor &7- the mayor and election · &b/veto &7- this month's rules
+&b/laws &7- suggest rules · &b/recall &7- remove the mayor · &b/warnings
 &b/buyhome &7- one more home (price doubles each time)
 #quests
 &b&lQuests and streaks
