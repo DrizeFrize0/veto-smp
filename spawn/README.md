@@ -2,7 +2,7 @@
 
 ![Night render](renders/mayors-square-night.png)
 
-A 195 x 195 winter town built around the mayor. You arrive on the spawn point facing north: six guides in a half ring around you, a 46-block Christmas tree, and the Mayor's Mansion behind it with a speech balcony and Santa's sleigh flying over the roof. It's always midnight and snowing there.
+A 195 x 195 winter town built around the mayor. You arrive on the spawn point facing north: six guides in a half ring around you, a 46-block Christmas tree, and the Mayor's Mansion behind it with a speech balcony and Santa's sleigh flying over the roof. It's always midnight there, under a clear sky with snow on the ground.
 
 `mayors-square.schem` and `hub-commands.txt` are made by `build_xmas_hub.py`. Change the script, run `python3 spawn/build_xmas_hub.py`, and the schematic, the setup commands and the renders in `renders/` all update. `--plain` makes the winter version (no tree, lights, candy canes or sleigh) for after the holidays.
 

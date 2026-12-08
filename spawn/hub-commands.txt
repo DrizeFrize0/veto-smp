@@ -23,7 +23,7 @@ rg flag -w %world% spawn other-explosion deny
 rg flag -w %world% spawn vehicle-place allow
 rg flag -w %world% spawn vehicle-destroy allow
 rg flag -w %world% spawn time-lock 18000
-rg flag -w %world% spawn weather-lock rain
+rg flag -w %world% spawn weather-lock clear
 rg flag -w %world% spawn fall-damage deny
 rg flag -w %world% spawn greeting-title ❄ Mayor's Square ❄
 
