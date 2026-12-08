@@ -9,7 +9,8 @@ PARTIAL = {  # block name keyword -> (height 0..1, width 0..1)
     "snow": (0.15, 1), "carpet": (0.08, 1), "slab": (0.5, 1), "pressure_plate": (0.08, 0.8),
     "fence": (1, 0.3), "wall": (1, 0.55), "lantern": (0.5, 0.45), "chain": (1, 0.15), "trapdoor": (0.2, 1),
     "lectern": (0.9, 0.7), "campfire": (0.4, 1), "torch": (0.6, 0.2), "rail": (0.06, 1),
-    "candle": (0.4, 0.25), "end_rod": (1, 0.2), "button": (0.1, 0.4),
+    "candle": (0.4, 0.25), "end_rod": (1, 0.2), "button": (0.1, 0.4), "_bed": (0.56, 1), "cake": (0.5, 0.85),
+    "wall_banner": (0.9, 0.15), "enchanting_table": (0.75, 1), "bell": (0.6, 0.5), "ladder": (1, 0.15),
 }
 
 COLOURS = {
@@ -58,6 +59,13 @@ COLOURS = {
     "prismarine_bricks": (99, 171, 158), "dark_prismarine": (51, 91, 75), "tinted_glass": (44, 38, 46),
     "white_glazed_terracotta": (188, 212, 202), "verdant_froglight": (229, 244, 228),
     "pearlescent_froglight": (245, 240, 239), "ochre_froglight": (251, 245, 207),
+    "furnace": (110, 110, 110), "smoker": (95, 85, 75), "cake": (240, 225, 215), "candle_cake": (240, 225, 215),
+    "dark_oak_pressure_plate": (66, 43, 20), "blue_carpet": (53, 57, 157), "purple_carpet": (122, 42, 173),
+    "brown_carpet": (114, 72, 41), "mangrove_stairs": (140, 50, 45), "bell": (250, 210, 70),
+    "note_block": (90, 60, 40), "jukebox": (95, 64, 46), "enchanting_table": (120, 30, 40),
+    "ender_chest": (20, 40, 45), "loom": (150, 120, 90), "red_bed": (161, 39, 34), "green_bed": (84, 109, 27),
+    "light_blue_bed": (58, 175, 217), "red_wall_banner": (161, 39, 34), "netherrack": (110, 50, 50),
+    "polished_blackstone": (53, 48, 56), "light_blue_wool": (58, 175, 217),
 }
 GLOW = ("sea_lantern", "glowstone", "shroomlight", "soul_lantern", "lantern", "froglight", "redstone_lamp",
         "end_rod", "campfire", "candle")

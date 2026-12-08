@@ -84,6 +84,10 @@ public final class HubMusic implements CommandExecutor {
             sender.sendMessage("Players only.");
             return true;
         }
+        if (Bukkit.getPluginManager().isPluginEnabled("GMusic")) {
+            p.performCommand("gmusic toggle");      // the real songs: GMusic's own on/off switch
+            return true;
+        }
         var data = p.getPersistentDataContainer();
         if (data.has(mutedKey, PersistentDataType.BYTE)) {
             data.remove(mutedKey);
