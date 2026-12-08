@@ -1,0 +1,26 @@
+# /rules for Veto SMP. This file is the one place the in-game rules live.
+# Full rules (with the punishment table): docs/rules.md and vetosmp.net/rules.html. Keep them matching.
+#
+# Edit, then in game: /sk reload veto/rules.sk   (or /sk reload all)
+# Colours: &b aqua, &f white, &7 grey. Hex works too: <##4FC3F7>text
+
+options:
+    title: &b&lVeto SMP rules
+    link: https://vetosmp.net/rules.html
+
+command /rules:
+    aliases: /serverrules
+    description: Read the Veto SMP rules
+    trigger:
+        send "{@title} &7(full rules: <link:{@link}>&b&nvetosmp.net/rules.html<reset>&7)"
+        send "&f1. &7No cheats, x-ray, auto-clickers, macros or dupes."
+        send "&f2. &7One account each. No alts, no VPNs, no ban evasion."
+        send "&f3. &7No griefing or stealing, claimed or not."
+        send "&f4. &7No lag machines. Max 1 iron farm + 1 mob farm each."
+        send "&f5. &7PvP is opt-in (/pvp). No combat logging, no spawn killing."
+        send "&f6. &7No slurs, harassment, spam or advertising. English in chat."
+        send "&f7. &7No scamming in trades or shops."
+        send "&f8. &7Staff decisions are final. Appeal in a Discord ticket."
+        send "&7Not knowing the rules is not an excuse."
+        if sender is a player:
+            play sound "block.note_block.chime" to player

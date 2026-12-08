@@ -137,6 +137,33 @@
     },
     {
       "type": "bitmap",
+      "file": "vetosmp:font/menu/chest3.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue200"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/menu/chest6.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue201"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/logo.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": [
+        "\ue202"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "vetosmp:font/badge/owner.png",
       "ascent": 7,
       "height": 9,
@@ -227,6 +254,15 @@
     },
     {
       "type": "bitmap",
+      "file": "vetosmp:font/badge/booster.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        "\ue10e"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "vetosmp:font/badge/legend.png",
       "ascent": 7,
       "height": 9,
@@ -259,33 +295,6 @@
       "height": 9,
       "chars": [
         "\ue10d"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "vetosmp:font/menu/chest3.png",
-      "ascent": 13,
-      "height": 168,
-      "chars": [
-        "\ue200"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "vetosmp:font/menu/chest6.png",
-      "ascent": 13,
-      "height": 222,
-      "chars": [
-        "\ue201"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "vetosmp:font/logo.png",
-      "ascent": 12,
-      "height": 16,
-      "chars": [
-        "\ue202"
       ]
     }
   ]

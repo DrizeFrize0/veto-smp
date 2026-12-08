@@ -149,7 +149,7 @@ A new player types `/invitedby <friend>` in their first hour. After they've play
 
 ## In-game guide (EssentialsX text files)
 
-`infra/server/essentials/` holds `motd.txt` (shown on join), `rules.txt` (`/rules`) and `info.txt` (`/info`, with pages `start`, `claims`, `money`, `pvp`, `clans`, `discord`, `commands`). `configure.py` copies them in. Edit them in the repo, not on the server, or the next `configure.py` run puts the repo version back (the old file is kept once as `.veto-backup`).
+`infra/server/essentials/` holds `motd.txt` (shown on join) and `info.txt` (`/info`, with pages `start`, `claims`, `money`, `pvp`, `clans`, `discord`, `commands`). `configure.py` copies them in. `/rules` is a Skript script now: `infra/skript/veto/rules.sk` (see `infra/skript/README.md`). Turn off the EssentialsX one by hand, since configure.py can't edit that list: in `plugins/Essentials/config.yml` put `- rules` under `disabled-commands:`. Edit them in the repo, not on the server, or the next `configure.py` run puts the repo version back (the old file is kept once as `.veto-backup`).
 
 ## Selling to the server (EssentialsX `/sell`)
 

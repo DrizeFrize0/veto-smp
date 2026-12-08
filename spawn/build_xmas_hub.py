@@ -1,0 +1,1155 @@
+#!/usr/bin/env python3
+"""Generates the Christmas hub: "Mayor's Square" (Season 1 spawn, 195 x 195).
+
+    python3 spawn/build_xmas_hub.py            # Christmas version
+    python3 spawn/build_xmas_hub.py --plain    # winter version, Christmas-only pieces left out
+
+Writes:
+    spawn/mayors-square.schem      Sponge schematic v2 for WorldEdit, with a snowy biome
+    spawn/hub-commands.txt         NPCs, pets, holograms, leaderboards, presents, region: run by /vetosetup hub
+    spawn/renders/*.png            isometric renders + labelled map (needs Pillow)
+
+The paste point is the SPAWN POINT (the sea lantern south of the tree), so you stand on the spot where
+players should arrive, paste, then run /vetosetup hub from the same spot. Players arrive facing north.
+
+Layout, in blocks from the tree (north is -z):
+    spawn point         0, +30   6 guides in a half ring around it
+    giant tree          0, 0     46 tall, garland, star, presents, parkour to the star, elf room in the trunk
+    Mayor's Mansion     0, -68   3 floors, speech balcony, clock tower, secret vault, Santa's sleigh above
+    notice board        -50, -44 mayor, election, this month's rule
+    Hall of Fame        +38..+68, -44   playtime, kills, coins leaderboards
+    portals             +84      Wild, Nether, End arches
+    ice rink            -64, 0   benches, polar bear
+    toboggan hill       -62, +64 spiral ice chute you ride in a boat
+    snowball arena      +60, +60 snow forts
+    Christmas market    main path south, hot chocolate stand, Letters to Santa
+Every Christmas-only piece checks XMAS, so --plain keeps the town and drops the festive bits.
+"""
+import gzip
+import io
+import math
+import random
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+XMAS = "--plain" not in sys.argv
+NAME = "mayors-square" if XMAS else "mayors-square-winter"
+
+R = 97                        # half size: 195 x 195
+H = 78
+SURF = 6                      # ground surface y in the schematic
+G = SURF + 1                  # where players stand
+DATA_VERSION = 4189           # 1.21.4; WorldEdit upgrades it for newer servers
+SPAWN = (0, 30)
+rng = random.Random(1225)
+
+blocks = {}                   # (dx, y, dz) -> block state; dx/dz from the tree
+
+
+def mc(b):
+    return b if ":" in b else "minecraft:" + b
+
+
+def put(x, y, z, b):
+    if -R <= x <= R and -R <= z <= R and 0 <= y < H:
+        blocks[(x, y, z)] = mc(b)
+
+
+def get(x, y, z):
+    return blocks.get((x, y, z), "minecraft:air")
+
+
+def air(x, y, z):
+    return get(x, y, z) == "minecraft:air"
+
+
+def fill(x0, y0, z0, x1, y1, z1, b):
+    for x in range(min(x0, x1), max(x0, x1) + 1):
+        for y in range(min(y0, y1), max(y0, y1) + 1):
+            for z in range(min(z0, z1), max(z0, z1) + 1):
+                put(x, y, z, b)
+
+
+def clear(x0, y0, z0, x1, y1, z1):
+    fill(x0, y0, z0, x1, y1, z1, "air")
+
+
+def disc(cx, cz, r, y, b, r_in=-1.0):
+    for x in range(int(cx - r) - 1, int(cx + r) + 2):
+        for z in range(int(cz - r) - 1, int(cz + r) + 2):
+            if r_in < math.hypot(x - cx, z - cz) <= r + 0.3:
+                put(x, y, z, b)
+
+
+# Things /vetosetup hub places. Positions are from the tree; written relative to the spawn point.
+NPCS = []        # (id, x, y, z, display, type, skin, actions[])
+HOLOS = []       # (id, x, y, z, lines[], range)
+PRESENTS = []    # (x, y, z) clickable hidden presents
+WARPS = []       # (name, x, y, z, yaw)  yaw: 180 = facing north, -90 = east, 90 = west, 0 = south
+PORTAL_BOXES = []  # (name, x1, y1, z1, x2, y2, z2, action)
+
+
+def npc(id_, x, z, display, actions, type_="PLAYER", skin=None, y=G, yaw=None):
+    NPCS.append((id_, x, y, z, display, type_, skin, actions, yaw))
+
+
+def holo(id_, x, y, z, lines, rng_=48):
+    HOLOS.append((id_, x, y, z, lines, rng_))
+
+
+# --- Ground --------------------------------------------------------------------------------------
+for x in range(-R, R + 1):
+    for z in range(-R, R + 1):
+        fill(x, 0, z, x, SURF - 2, z, "stone")
+        put(x, SURF - 1, z, "dirt")
+        put(x, SURF, z, "snow_block")
+
+
+def path(x0, z0, x1, z1, w=3, edge="polished_diorite", mid="packed_ice"):
+    if x0 == x1:
+        for z in range(min(z0, z1), max(z0, z1) + 1):
+            for dx in range(-w - 1, w + 2):
+                put(x0 + dx, SURF, z, edge if abs(dx) == w + 1 else (mid if (z + dx) % 9 else "blue_ice"))
+    else:
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for dz in range(-w - 1, w + 2):
+                put(x, SURF, z0 + dz, edge if abs(dz) == w + 1 else (mid if (x + dz) % 9 else "blue_ice"))
+
+
+# --- Plaza --------------------------------------------------------------------------------------
+PLAZA = 42
+for x in range(-PLAZA - 1, PLAZA + 2):
+    for z in range(-PLAZA - 1, PLAZA + 2):
+        d = math.hypot(x, z)
+        if d > PLAZA + 0.4:
+            continue
+        a = math.degrees(math.atan2(z, x)) % 60
+        if d > PLAZA - 2.2:
+            b = "light_blue_concrete" if d > PLAZA - 1.2 else "polished_deepslate"
+        elif d < 19.5:
+            b = "snow_block"
+        elif abs(d - 32) < 0.7 or abs(d - 22) < 0.6:
+            b = "blue_ice"
+        elif d > 20 and (a < 1.4 or a > 58.6):
+            b = "blue_ice"
+        elif 23 < d < 31 and abs(a - 30) < 4.5 - (d - 23) * 0.5:
+            b = "packed_ice"
+        else:
+            b = "polished_diorite" if (x * 7 + z * 13) % 11 else "smooth_quartz"
+        put(x, SURF, z, b)
+
+path(0, PLAZA, 0, R, w=3)                 # main path south to the gate
+path(0, -PLAZA, 0, -51, w=3)              # to the mansion steps
+path(PLAZA, 0, 79, 0, w=3)                # east to the portals
+path(-PLAZA, 0, -44, 0, w=3)              # west to the rink
+path(0, 64, -38, 64, w=2)                 # to the toboggan hill
+path(0, 64, 40, 64, w=2)                  # to the snowball arena
+
+# spawn marker: a snowflake of blue ice, sea lantern under your feet
+sx, sz = SPAWN
+for d in range(-3, 4):
+    put(sx + d, SURF, sz, "blue_ice")
+    put(sx, SURF, sz + d, "blue_ice")
+for (dx, dz) in [(1, 1), (-1, -1), (1, -1), (-1, 1), (2, 2), (-2, -2), (2, -2), (-2, 2)]:
+    put(sx + dx, SURF, sz + dz, "light_blue_concrete")
+put(sx, SURF, sz, "sea_lantern")
+
+
+# --- Props ---------------------------------------------------------------------------------------
+LAMP_TOPS = []
+
+
+def lamp(x, z, h=5, base=G):
+    """Spruce lamp post, two soul lanterns (soul light doesn't melt ice), snow cap. Remembered for string lights."""
+    fill(x, base, z, x, base + h - 2, z, "spruce_fence")
+    put(x, base + h - 1, z, "spruce_planks")
+    put(x, base + h, z, "snow[layers=1]")
+    for dx in (1, -1):
+        put(x + dx, base + h - 1, z, "spruce_trapdoor[half=top,facing=north]")
+        put(x + dx, base + h - 2, z, "soul_lantern[hanging=true]")
+    if XMAS:
+        put(x, base + h - 3, z, "red_wool" if (x + z) % 2 else "green_wool")   # a bow on the post
+    LAMP_TOPS.append((x, base + h - 1, z))
+
+
+LIGHT_COLOURS = ["red_stained_glass", "glowstone", "lime_stained_glass", "glowstone", "light_blue_stained_glass",
+                 "glowstone", "yellow_stained_glass", "glowstone"]
+
+
+def string_lights(a, b, sag=2):
+    """A sagging string of coloured lights between two points (x, y, z)."""
+    if not XMAS:
+        return
+    (x0, y0, z0), (x1, y1, z1) = a, b
+    n = max(abs(x1 - x0), abs(z1 - z0), 1)
+    for i in range(1, n):
+        t = i / n
+        x, z = round(x0 + (x1 - x0) * t), round(z0 + (z1 - z0) * t)
+        y = round(y0 + (y1 - y0) * t - sag * 4 * t * (1 - t))
+        if air(x, y, z):
+            put(x, y, z, LIGHT_COLOURS[i % len(LIGHT_COLOURS)] if i % 2 == 0 else "chain")
+
+
+def bench(x, z, facing, n=3):
+    """A spruce bench: stairs you sit on (facing = the way the backrest is) with trapdoor arms."""
+    along = (1, 0) if facing in ("north", "south") else (0, 1)
+    for i in range(n):
+        put(x + along[0] * i, G, z + along[1] * i, f"spruce_stairs[facing={facing}]")
+    for i in (-1, n):
+        put(x + along[0] * i, G, z + along[1] * i, "spruce_fence")
+
+
+def candy_cane(x, z, east=True, h=6):
+    if not XMAS:
+        return
+    for i in range(h):
+        put(x, G + i, z, "red_concrete" if i % 2 else "white_concrete")
+    s = 1 if east else -1
+    put(x, G + h, z, "red_concrete")
+    put(x + s, G + h, z, "white_concrete")
+    put(x + 2 * s, G + h - 1, z, "red_concrete")
+
+
+def snowman(x, z, facing="south", big=False):
+    if big:
+        disc(x, z, 1.5, G, "snow_block")
+        disc(x, z, 1.5, G + 1, "snow_block")
+        disc(x, z, 1.0, G + 2, "snow_block")
+        put(x, G + 3, z, "snow_block")
+        put(x, G + 4, z, f"carved_pumpkin[facing={facing}]")
+        put(x, G + 5, z, "black_carpet")
+        return
+    put(x, G, z, "snow_block")
+    put(x, G + 1, z, "snow_block")
+    put(x, G + 2, z, f"carved_pumpkin[facing={facing}]")
+    put(x, G + 3, z, "black_carpet")
+
+
+PRESENT_COLOURS = ["red_wool", "green_wool", "light_blue_wool", "white_wool", "purple_wool", "yellow_wool"]
+
+
+def present(x, y, z, colour, big=False):
+    put(x, y, z, colour)
+    put(x, y + 1, z, "light_weighted_pressure_plate")
+    if big:
+        put(x + 1, y, z, colour)
+        put(x + 1, y + 1, z, colour)
+        put(x, y + 1, z, colour)
+        put(x, y + 2, z, "yellow_carpet")
+        put(x + 1, y + 2, z, "yellow_carpet")
+
+
+def hidden_present(x, y, z, colour="red_wool"):
+    """One of the hunt's presents: the wool block is the one you right-click."""
+    put(x, y, z, colour)
+    put(x, y + 1, z, "light_weighted_pressure_plate")
+    PRESENTS.append((x, y, z))
+
+
+def spruce(x, z, h=9, base=G):
+    fill(x, base, z, x, base + h - 1, z, "spruce_log")
+    for i in range(2, h + 1):
+        y = base + i
+        r = max(0, int((h - i) * 0.45 + (1 if i % 2 == 0 else 0)))
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                if abs(dx) + abs(dz) <= r + 0.5 and (dx or dz or i >= h) and air(x + dx, y, z + dz):
+                    put(x + dx, y, z + dz, "spruce_leaves[persistent=true]")
+    put(x, base + h + 1, z, "spruce_leaves[persistent=true]")
+    for dx in range(-5, 6):
+        for dz in range(-5, 6):
+            for y in range(base + h + 2, base, -1):
+                if get(x + dx, y - 1, z + dz).startswith("minecraft:spruce_leaves"):
+                    if air(x + dx, y, z + dz):
+                        put(x + dx, y, z + dz, "snow[layers=2]")
+                    break
+
+
+def stall(x, z, colour, facing="east", kind="market"):
+    """A market stall. kind=cocoa: hot chocolate (brown roof, cauldrons)."""
+    fill(x - 3, SURF, z - 3, x + 3, SURF, z + 3, "spruce_planks")
+    for (dx, dz) in [(-3, -3), (3, -3), (-3, 3), (3, 3)]:
+        fill(x + dx, G, z + dz, x + dx, G + 3, z + dz, "spruce_fence")
+    for dx in range(-4, 5):
+        for dz in range(-4, 5):
+            c = colour if (dx + 10) % 2 else ("white_wool" if kind == "market" else "orange_wool")
+            put(x + dx, G + 4, z + dz, c)
+    fill(x - 2, G + 5, z - 2, x + 2, G + 5, z + 2, "snow[layers=2]")
+    s = 1 if facing == "east" else -1
+    for dz in range(-2, 3):
+        put(x + s * 3, G, z + dz, "barrel[facing=up]" if kind == "market" else "water_cauldron[level=3]")
+    put(x + s * 3, G + 1, z, "soul_lantern")
+    string_lights((x - 4, G + 4, z + 4 * s), (x + 4, G + 4, z + 4 * s), sag=1)
+    string_lights((x + 4 * s, G + 4, z - 4), (x + 4 * s, G + 4, z + 4), sag=1)
+
+
+# --- The giant tree (or a big plain spruce) --------------------------------------------------------
+TREE_TOP = 46
+
+
+def giant_tree():
+    top = TREE_TOP
+    # trunk 5 x 5, hollow at the bottom: the elf break room (Easter egg)
+    fill(-2, G, -2, 2, G + top - 6, 2, "spruce_log")
+    tiers = [(3, 16, 16.0), (12, 25, 12.5), (20, 33, 9.5), (28, 40, 6.5), (35, 46, 3.8)]
+    for (y0, y1, r0) in tiers:
+        for i in range(y0, y1 + 1):
+            r = r0 * (1 - (i - y0) / (y1 - y0 + 2)) + 0.8
+            for x in range(-17, 18):
+                for z in range(-17, 18):
+                    d = math.hypot(x, z)
+                    if d <= r and get(x, G + i, z) != "minecraft:spruce_log":
+                        b = "spruce_leaves[persistent=true]"
+                        if d > r - 1.3:
+                            roll = rng.random()
+                            if roll < 0.15:
+                                b = rng.choice(["red_concrete", "gold_block", "light_blue_concrete", "red_concrete",
+                                                "shroomlight", "sea_lantern", "glowstone", "white_concrete"])
+                            elif roll < 0.22:
+                                b = "snow_block"          # snow resting on the branches
+                        put(x, G + i, z, b)
+    # garland of lights spiralling up
+    for k in range(0, 1400):
+        t = k / 1400
+        y = 4 + t * 40
+        r = 16.5 * (1 - t) + 1.6
+        ang = t * 2 * math.pi * 6
+        x, z = round(r * math.cos(ang)), round(r * math.sin(ang))
+        yy = G + round(y)
+        if not air(x, yy, z):
+            put(x, yy, z, "glowstone" if k % 3 == 0 else ("light_blue_stained_glass" if k % 2 else "red_stained_glass"))
+    # the star
+    sy = G + top + 3
+    for (dx, dy) in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2),
+                     (3, 0), (-3, 0), (0, 3), (0, -3), (1, 1), (-1, 1), (1, -1), (-1, -1)]:
+        put(dx, sy + dy, 0, "gold_block")
+        put(0, sy + dy, dx, "gold_block")
+    put(0, sy, 0, "glowstone")
+    fill(0, G + top - 6, 0, 0, sy - 4, 0, "spruce_log")
+    # elf break room inside the trunk: entrance hidden behind the big presents on the west
+    clear(-1, G, -1, 1, G + 2, 1)
+    clear(-2, G, 0, -2, G + 1, 0)
+    put(-1, G + 2, -1, "soul_lantern[hanging=true]")
+    put(1, G, 1, "crafting_table")
+    put(1, G, -1, "barrel[facing=up]")
+    hidden_present(0, G, 1, "green_wool")
+    holo("egg_elves", 0.5, G + 1.2, 0.5, ["<#7CB342>Elf Union break room", "<gray>Strike planned for Dec 26."], 5)
+    # presents around the trunk, a big pile hides the elf door
+    for k in range(26):
+        ang = k / 26 * 2 * math.pi + 0.2
+        rr = 17.4 + (k % 3) * 0.5
+        x, z = round(rr * math.cos(ang)), round(rr * math.sin(ang))
+        if air(x, G, z) and not (abs(x) <= 4 and z > 0):
+            present(x, G, z, PRESENT_COLOURS[k % 6], big=(k % 4 == 0))
+    present(-4, G, -1, "red_wool", big=True)
+    present(-4, G, 1, "green_wool", big=True)
+    present(-3, G, -2, "light_blue_wool")
+    # low fence ring with gaps north and south
+    for k in range(120):
+        ang = k / 120 * 2 * math.pi
+        x, z = round(19.2 * math.cos(ang)), round(19.2 * math.sin(ang))
+        if abs(x) > 3:
+            put(x, G, z, "spruce_fence")
+    for (x, z) in [(4, 19), (-4, 19), (4, -19), (-4, -19)]:
+        put(x, G, z, "spruce_log")
+        put(x, G + 1, z, "soul_lantern")
+    # parkour up the outside of the tree to the star (Easter egg); starts on the north side
+    jumps = []
+    y = 2
+    ang = -math.pi / 2
+    while y < top + 2:
+        rr = max(4.5, 17.6 * (1 - (y - 2) / (top + 2)) + 3.2)
+        x, z = round(rr * math.cos(ang)), round(rr * math.sin(ang))
+        jumps.append((x, G + y, z))
+        y += 1 if len(jumps) % 3 else 0
+        ang += 2.6 / rr
+    for i, (x, yy, z) in enumerate(jumps):
+        clear(x, yy, z, x, yy + 2, z)
+        put(x, yy - 1 if yy > G else yy, z, "packed_ice" if i % 4 else "gold_block")
+        if i % 8 == 0:
+            put(x, yy, z, "light_blue_carpet")
+    (lx, ly, lz) = jumps[-1]
+    fill(lx - 1, ly - 1, lz - 1, lx + 1, ly - 1, lz + 1, "gold_block")
+    clear(lx - 1, ly, lz - 1, lx + 1, ly + 2, lz + 1)
+    hidden_present(lx, ly, lz, "yellow_wool")
+    holo("egg_star", lx + 0.5, ly + 2.2, lz + 0.5, ["<#FFD54F>You climbed the tree!", "<gray>Santa is impressed."], 8)
+    holo("parkour", jumps[0][0] + 0.5, G + 2.6, jumps[0][2] + 0.5,
+         ["<#FFD54F><b>TREE PARKOUR</b>", "<white>Climb to the star", "<gray>there's a present at the top"], 16)
+
+
+# --- Mayor's Mansion ---------------------------------------------------------------------------------
+MX0, MX1, MZ0, MZ1 = -30, 30, -88, -52    # front wall at z = -52
+
+
+def mansion():
+    f1, f2, f3, eave = G, G + 7, G + 14, G + 21
+    fill(MX0 - 2, SURF, MZ0 - 2, MX1 + 2, SURF, MZ1 + 2, "polished_deepslate")
+    for fy in (f1, f2, f3):
+        fill(MX0, fy - 1, MZ0, MX1, fy - 1, MZ1, "dark_oak_planks")
+    for x in range(MX0, MX1 + 1):
+        for z in range(MZ0, MZ1 + 1):
+            if x in (MX0, MX1) or z in (MZ0, MZ1):
+                for y in range(f1, eave):
+                    corner = x in (MX0, MX1) and z in (MZ0, MZ1)
+                    post = (x - MX0) % 6 == 0 and z in (MZ0, MZ1) or (z - MZ0) % 6 == 0 and x in (MX0, MX1)
+                    if corner or post:
+                        b = "quartz_pillar" if y < f3 else "dark_oak_log"
+                    elif y in (f2 - 1, f3 - 1):
+                        b = "gold_block" if y == f2 - 1 else "dark_oak_planks"
+                    elif y < f3:
+                        b = "quartz_bricks"
+                    else:
+                        b = "spruce_planks"
+                    put(x, y, z, b)
+    # windows, two tall per bay, every floor
+    for x in range(MX0 + 2, MX1 - 1):
+        if (x - MX0) % 6 in (2, 4):
+            for z in (MZ0, MZ1):
+                for fy in (f1, f2, f3):
+                    fill(x, fy + 1, z, x, fy + 4, z, "light_blue_stained_glass")
+    for z in range(MZ0 + 2, MZ1 - 1):
+        if (z - MZ0) % 6 in (2, 4):
+            for x in (MX0, MX1):
+                for fy in (f1, f2, f3):
+                    fill(x, fy + 1, z, x, fy + 4, z, "light_blue_stained_glass")
+    # grand door with a gold frame and steps
+    clear(-2, f1, MZ1, 2, f1 + 4, MZ1)
+    fill(-3, f1 + 5, MZ1, 3, f1 + 5, MZ1, "gold_block")
+    for x in (-3, 3):
+        fill(x, f1, MZ1, x, f1 + 4, MZ1, "quartz_pillar")
+    for i in range(1, 4):
+        fill(-6, SURF, MZ1 + i, 6, SURF, MZ1 + i, "polished_deepslate")
+    fill(-5, G, MZ1 + 1, 5, G, MZ1 + 1, "quartz_slab[type=bottom]")
+    fill(-2, G, MZ1 + 1, 2, G, MZ1 + 1, "red_carpet")
+    # columns + speech balcony over the door
+    fill(-9, f2 - 1, MZ1 + 1, 9, f2 - 1, MZ1 + 6, "dark_oak_planks")
+    fill(-9, f2 - 1, MZ1 + 6, 9, f2 - 1, MZ1 + 6, "gold_block")
+    for x in range(-9, 10):
+        put(x, f2, MZ1 + 6, "quartz_pillar" if x % 3 == 0 else "quartz_slab[type=bottom]")
+    for z in range(MZ1 + 1, MZ1 + 6):
+        put(-9, f2, z, "quartz_slab[type=bottom]")
+        put(9, f2, z, "quartz_slab[type=bottom]")
+    for x in (-9, -3, 3, 9):
+        fill(x, G, MZ1 + 6, x, f2 - 2, MZ1 + 6, "quartz_pillar")
+    clear(-2, f2, MZ1, 2, f2 + 4, MZ1)
+    fill(-2, f2, MZ1 + 1, 2, f2, MZ1 + 3, "red_carpet")
+    put(0, f2, MZ1 + 5, "dark_oak_fence")
+    put(0, f2 + 1, MZ1 + 5, "lectern[facing=north]")
+    # lanterns on the front pillars and the balcony
+    for x in range(MX0, MX1 + 1, 6):
+        put(x, f1 + 4, MZ1 + 1, "soul_lantern")
+    for x in (-9, -3, 3, 9):
+        put(x, f2 + 1, MZ1 + 6, "soul_lantern")
+    # long red banners down the front
+    for x in (-15, -21, 15, 21):
+        fill(x, f1 + 2, MZ1 + 1, x, eave - 2, MZ1 + 1, "red_wool")
+        put(x, eave - 2, MZ1 + 1, "gold_block")
+        put(x, f1 + 2, MZ1 + 1, "gold_block")
+    # roof: dark oak gable along x, gold ridge
+    half = (MZ1 - MZ0) // 2 + 1
+    for i in range(half + 1):
+        y = eave + i
+        zn, zs = MZ0 - 1 + i, MZ1 + 1 - i
+        if zn > zs:
+            break
+        for x in range(MX0 - 1, MX1 + 2):
+            put(x, y, zn, "dark_oak_stairs[facing=south]")
+            put(x, y, zs, "dark_oak_stairs[facing=north]")
+            for z in range(zn + 1, zs):
+                if x in (MX0, MX1):
+                    put(x, y, z, "spruce_planks")
+                elif x in (MX0 - 1, MX1 + 1):
+                    continue
+        if XMAS:
+            # lights along both eaves of every step
+            if i == 0:
+                for x in range(MX0 - 1, MX1 + 2):
+                    put(x, y - 1, zs + 1, LIGHT_COLOURS[x % len(LIGHT_COLOURS)] if x % 2 == 0 else "chain")
+    ridge = eave + half
+    fill(MX0 - 1, ridge, (MZ0 + MZ1) // 2, MX1 + 1, ridge, (MZ0 + MZ1) // 2, "gold_block")
+    for x in range(MX0 - 1, MX1 + 2):                 # snow on the roof
+        for z in range(MZ0 - 1, MZ1 + 2):
+            for y in range(H - 1, eave - 1, -1):
+                b = get(x, y, z)
+                if b != "minecraft:air":
+                    if "stairs" in b and air(x, y + 1, z) and (x + z) % 3:
+                        put(x, y + 1, z, "snow[layers=1]")
+                    break
+    # clock tower on the front slope (hidden present inside the clock room)
+    cz = MZ1 - 4
+    fill(-4, eave, cz - 3, 4, ridge + 6, cz + 3, "quartz_bricks")
+    clear(-3, eave + 1, cz - 2, 3, ridge + 5, cz + 2)
+    disc(0, cz + 3, 2.2, 0, "air")
+    for dy in range(-2, 3):
+        for dx in range(-2, 3):
+            if dx * dx + dy * dy <= 5:
+                put(dx, ridge + 2 + dy, cz + 3, "white_concrete")
+    put(0, ridge + 2, cz + 3, "gold_block")
+    put(0, ridge + 3, cz + 3, "black_concrete")
+    put(1, ridge + 2, cz + 3, "black_concrete")
+    for i in range(6):
+        disc(0, cz, max(0.2, 5.2 - i * 0.95), ridge + 7 + i, "dark_oak_planks")
+    put(0, ridge + 13, cz, "gold_block")
+    hidden_present(0, eave + 1, cz, "purple_wool")
+    holo("egg_clock", 0.5, eave + 2.6, cz + 0.5, ["<#B39DDB>Tick tock.", "<gray>The mayor is always late."], 5)
+    fill(1, eave, cz - 3, 1, eave + 1, cz - 3, "air")      # a way in from the attic
+    # chimneys with smoke, a present hidden behind the east one
+    for x in (MX0 + 5, MX1 - 5):
+        fill(x, eave, -80, x + 1, ridge + 3, -79, "bricks")
+        put(x, ridge + 4, -80, "campfire[lit=true,signal_fire=true]")
+    hidden_present(MX1 - 3, ridge - 3, -79, "red_wool")
+    # inside: open hall, red carpet to the mayor's desk, stairs, lights
+    fill(MX0 + 1, f1, MZ0 + 1, MX1 - 1, eave - 1, MZ1 - 1, "air")
+    for fy in (f2, f3):
+        fill(MX0 + 1, fy - 1, MZ0 + 1, MX1 - 1, fy - 1, MZ1 - 1, "dark_oak_planks")
+    fill(-2, f1 - 1, MZ0 + 3, 2, f1 - 1, MZ1 - 1, "red_wool")
+    fill(-5, f1, MZ0 + 5, 5, f1, MZ0 + 5, "dark_oak_planks")          # the desk
+    put(0, f1, MZ0 + 3, "dark_oak_stairs[facing=south]")            # the mayor's chair
+    fill(-5, f1, MZ0 + 1, 5, f1 + 4, MZ0 + 1, "bookshelf")
+    for x in (-5, 5):
+        put(x, f1 + 1, MZ0 + 5, "soul_lantern")
+    for fy, z0 in ((f1, MZ1 - 3), (f2, MZ1 - 3)):
+        for i in range(7):                                         # staircases along the west wall
+            fill(MX0 + 1, fy + i, z0 - i, MX0 + 3, fy + i, z0 - i, "dark_oak_stairs[facing=north]")
+            fill(MX0 + 1, fy + 6, z0 - i, MX0 + 3, fy + 6, z0 - i, "air")
+    for x in range(MX0 + 4, MX1 - 2, 6):
+        for z in (-76, -64):
+            for fy in (f2, f3, eave):
+                put(x, fy - 2, z, "soul_lantern[hanging=true]")
+    # secret vault under the desk: trapdoor behind the chair, ladder down (Easter egg)
+    vy = G - 7
+    fill(-6, vy - 1, MZ0 + 1, 6, vy + 4, MZ0 + 9, "polished_deepslate")
+    clear(-5, vy, MZ0 + 2, 5, vy + 3, MZ0 + 8)
+    fill(-5, vy - 1, MZ0 + 2, 5, vy - 1, MZ0 + 8, "gold_block")
+    put(0, f1 - 1, MZ0 + 2, "spruce_trapdoor[half=top,facing=south]")
+    for y in range(vy, f1 - 1):
+        put(0, y, MZ0 + 2, "ladder[facing=south]")
+        put(0, y, MZ0 + 1, "polished_deepslate")
+    for x in (-4, -2, 2, 4):
+        put(x, vy, MZ0 + 8, "chest[facing=north]")
+    put(-4, vy, MZ0 + 4, "lectern[facing=east]")
+    put(4, vy + 3, MZ0 + 5, "soul_lantern[hanging=true]")
+    put(-4, vy + 3, MZ0 + 5, "soul_lantern[hanging=true]")
+    hidden_present(3, vy, MZ0 + 4, "yellow_wool")
+    holo("egg_vault", 0.5, vy + 2.4, MZ0 + 5.5, ["<#FFD54F>The Mayor's secret archive", "<gray>Nothing to see here. Really.",
+                                                  "<dark_gray>(Every veto ever cast is filed in here.)"], 6)
+    if XMAS:  # wreaths on the front, a tree inside
+        for x in (-9, 9):
+            for (dx, dy) in [(-1, 0), (1, 0), (0, 1), (0, -1), (-1, 1), (1, 1), (-1, -1), (1, -1)]:
+                put(x + dx, f1 + 3 + dy, MZ1 + 1, "spruce_leaves[persistent=true]")
+            put(x, f1 + 2, MZ1 + 1, "red_wool")
+        tx, tz = MX1 - 5, MZ0 + 5
+        fill(tx, f1, tz, tx, f1 + 4, tz, "spruce_log")
+        for y, r in [(f1 + 1, 2), (f1 + 2, 2), (f1 + 3, 1), (f1 + 4, 1), (f1 + 5, 0)]:
+            for dx in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if (dx or dz or y == f1 + 5) and abs(dx) + abs(dz) <= r + 1:
+                        put(tx + dx, y, tz + dz, "spruce_leaves[persistent=true]")
+        put(tx + 1, f1 + 2, tz, "red_concrete")
+        put(tx - 1, f1 + 3, tz, "gold_block")
+        put(tx, f1 + 6, tz, "gold_block")
+        sleigh(ridge)
+    return ridge
+
+
+# --- Santa's sleigh flying over the mansion (XMAS) -------------------------------------------------
+def sleigh(ridge):
+    y0 = ridge + 9
+    sz = -70
+    # sleigh body: red with gold trim, curled front, runners below; the gift sack hides a present
+    fill(8, y0, sz - 2, 16, y0 + 2, sz + 2, "red_concrete")
+    clear(9, y0 + 1, sz - 1, 15, y0 + 2, sz + 1)
+    fill(8, y0 + 2, sz - 2, 16, y0 + 2, sz - 2, "gold_block")
+    fill(8, y0 + 2, sz + 2, 16, y0 + 2, sz + 2, "gold_block")
+    fill(16, y0 + 3, sz - 2, 16, y0 + 4, sz + 2, "red_concrete")
+    fill(7, y0 + 1, sz - 2, 7, y0 + 2, sz + 2, "red_concrete")
+    fill(6, y0 + 2, sz - 2, 6, y0 + 3, sz + 2, "gold_block")
+    for z in (sz - 2, sz + 2):
+        fill(6, y0 - 1, z, 17, y0 - 1, z, "gold_block")
+        put(5, y0, z, "gold_block")
+    fill(11, y0 + 1, sz - 1, 14, y0 + 3, sz + 1, "red_wool")      # the sack
+    put(12, y0 + 4, sz, "red_wool")
+    hidden_present(10, y0 + 1, sz, "green_wool")
+    # Santa (seat) and reins to 8 reindeer flying up and away to the west, Rudolph in front
+    put(15, y0 + 1, sz, "dark_oak_stairs[facing=east]")
+    deer = []
+    for k in range(4):
+        x = 0 - k * 6
+        y = y0 + 2 + k * 2
+        for z in (sz - 2, sz + 2):
+            deer.append((x, y, z))
+    deer.append((-26, y0 + 11, sz))
+    for (x, y, z) in deer:
+        fill(x, y, z, x + 3, y + 1, z, "brown_terracotta")       # body
+        put(x, y - 1, z, "dark_oak_fence")                        # legs
+        put(x + 3, y - 1, z, "dark_oak_fence")
+        put(x - 1, y + 2, z, "brown_terracotta")                  # neck + head
+        put(x - 2, y + 2, z, "brown_terracotta")
+        put(x - 3, y + 2, z, "red_concrete" if (x, z) == (-26, sz) else "white_terracotta")
+        put(x - 1, y + 3, z, "dark_oak_fence")                    # antlers
+        put(x - 1, y + 4, z - 1, "dark_oak_fence")
+        put(x - 1, y + 4, z + 1, "dark_oak_fence")
+    string = [(6, y0 + 2, sz - 2), (6, y0 + 2, sz + 2)]
+    for (a, b) in [(string[0], (3, y0 + 3, sz - 2)), (string[1], (3, y0 + 3, sz + 2)),
+                   ((-1, y0 + 4, sz - 2), (-3, y0 + 5, sz)), ((-1, y0 + 4, sz + 2), (-3, y0 + 5, sz)),
+                   ((-21, y0 + 9, sz), (-23, y0 + 11, sz))]:
+        (x0, y_0, z0), (x1, y1, z1) = a, b
+        n = max(abs(x1 - x0), abs(z1 - z0), 1)
+        for i in range(n + 1):
+            t = i / n
+            put(round(x0 + (x1 - x0) * t), round(y_0 + (y1 - y_0) * t), round(z0 + (z1 - z0) * t), "chain")
+    holo("egg_sleigh", 12.5, y0 + 6, sz + 0.5, ["<#FF5252>Ho ho ho!", "<gray>Parking ticket: $50"], 10)
+
+
+# --- Notice board (left of the mansion) -------------------------------------------------------------
+def notice_board(cx=-52, z=-44):
+    fill(cx - 9, SURF, z - 2, cx + 9, SURF, z + 4, "spruce_planks")
+    for x in (cx - 7, cx + 7):
+        fill(x, G, z, x, G + 8, z, "dark_oak_log")
+    fill(cx - 6, G + 1, z, cx + 6, G + 7, z, "dark_oak_planks")
+    for (px, py, c) in [(-4, 5, "white_wool"), (-1, 6, "red_wool"), (2, 5, "white_wool"), (4, 3, "light_blue_wool"),
+                        (-3, 2, "yellow_wool"), (1, 2, "white_wool")]:
+        fill(cx + px, G + py - 1, z, cx + px + 1, G + py, z, c)
+    fill(cx - 8, G + 9, z - 1, cx + 8, G + 9, z + 1, "dark_oak_slab[type=bottom]")
+    fill(cx - 7, G + 9, z, cx + 7, G + 9, z, "dark_oak_planks")
+    fill(cx - 8, G + 10, z - 1, cx + 8, G + 10, z + 1, "snow[layers=2]")
+    for x in (cx - 4, cx + 4):
+        put(x, G + 8, z + 1, "soul_lantern[hanging=true]")
+    lamp(cx - 10, z + 3)
+    lamp(cx + 10, z + 3)
+    bench(cx - 3, z + 7, "south", 3)
+    holo("board", cx + 0.5, G + 6.4, z + 1.6, [
+        "<#FFD54F><b>TOWN NOTICE BOARD</b>",
+        "<white>Mayor: <#FFD54F>%vetocore_mayor%",
+        "<white>Election: <#4FC3F7>%vetocore_election_when%",
+        "<white>Rule this month: <#FF8A80>%vetocore_rule_active%",
+        "<white>Up for veto: <#BFE9FF>%vetocore_rule_next%",
+        "<gray>/mayor to vote and see the rules"], 40)
+
+
+# --- Hall of Fame: three leaderboard boards (right of the mansion) ----------------------------------
+BOARDS = [(40, "playtime", "TOP PLAYTIME", "<#4FC3F7>"), (54, "kills", "TOP FIGHTERS", "<#FF5252>"),
+          (68, "coins", "RICHEST", "<#FFD54F>")]
+
+
+def hall_of_fame(z=-44):
+    fill(32, SURF, z - 3, 76, SURF, z + 6, "polished_diorite")
+    fill(32, SURF, z + 6, 76, SURF, z + 6, "light_blue_concrete")
+    for (cx, key, title, col) in BOARDS:
+        for x in (cx - 5, cx + 5):
+            fill(x, G, z, x, G + 11, z, "quartz_pillar")
+        fill(cx - 4, G, z, cx + 4, G + 11, z, "blue_ice")
+        fill(cx - 5, G + 12, z, cx + 5, G + 12, z, "gold_block")
+        for (dx, dy) in [(0, 1), (-1, 1), (1, 1), (0, 2), (-3, 1), (3, 1)]:
+            put(cx + dx, G + 12 + dy, z, "gold_block")
+        # podium: 2nd, 1st, 3rd
+        fill(cx, G, z + 2, cx, G + 1, z + 2, "gold_block")
+        put(cx - 1, G, z + 2, "iron_block")
+        put(cx + 1, G, z + 2, "copper_block")
+        put(cx - 4, G, z + 2, "soul_lantern")
+        put(cx + 4, G, z + 2, "soul_lantern")
+        lines = [f"{col}<b>{title}</b>", "<gray>this season"]
+        medals = ["<#FFD54F>", "<#E0E0E0>", "<#D7A27A>"]
+        for n in range(1, 11):
+            c = medals[n - 1] if n <= 3 else "<white>"
+            lines.append(f"{c}#{n} <white>%vetocore_top_{key}_{n}%")
+        holo(f"top_{key}", cx + 0.5, G + 10.6, z + 1.6, lines, 40)
+    string_lights((35, G + 12, z), (49, G + 12, z), sag=2)
+    string_lights((49, G + 12, z), (63, G + 12, z), sag=2)
+    for x in (34, 47, 61, 74):
+        bench(x, z + 9, "south", 3)
+
+
+# --- Portal arches (east) -----------------------------------------------------------------------------
+PORTALS = [(-24, "wild", "mossy_stone_bricks", "spruce_leaves[persistent=true]", "<#7CB342><b>THE WILD</b>"),
+           (0, "nether", "red_nether_bricks", "crimson_nylium", "<#FF5252><b>THE NETHER</b>"),
+           (24, "end", "end_stone_bricks", "purpur_block", "<#B39DDB><b>THE END</b>")]
+PX = 86
+
+
+def portals():
+    fill(PX - 6, SURF, -32, PX + 4, SURF, 32, "polished_deepslate")
+    for (z, key, frame, trim, title) in PORTALS:
+        for y in range(G, G + 10):
+            for dz in range(-4, 5):
+                edge = abs(dz) == 4 or y == G + 9
+                put(PX, y, z + dz, frame if edge else "water")  # WorldGuard water-flow deny keeps it still
+        fill(PX, G + 10, z - 3, PX, G + 10, z + 3, trim)
+        fill(PX, G + 11, z - 1, PX, G + 11, z + 1, trim)
+        put(PX - 1, SURF, z, "sea_lantern")
+        fill(PX, SURF, z - 3, PX, SURF, z + 3, frame)
+        for dz in (-5, 5):
+            fill(PX - 1, G, z + dz, PX - 1, G + 2, z + dz, frame)
+            put(PX - 1, G + 3, z + dz, "soul_lantern")
+        holo(f"portal_{key}", PX - 1.5, G + 12.5, z + 0.5, [title], 40)
+        WARPS.append((key, PX - 3, G, z, -90))
+        action = {"wild": "tpr world", "nether": "tpr world_nether",
+                  "end": "say:The End opens at the launch event. Watch #announcements!"}[key]
+        PORTAL_BOXES.append((key, PX, G, z - 3, PX, G + 8, z + 3, action))
+    hidden_present(PX + 2, G, 33, "light_blue_wool")          # tucked behind the End arch
+    holo("egg_portal", PX + 2.5, G + 2.2, 33.5, ["<gray>You looked behind the portal.", "<gray>Nobody looks behind the portal."], 5)
+    for z in (-12, 12):
+        lamp(PX - 4, z)
+
+
+# --- Ice rink (west) ------------------------------------------------------------------------------------
+RINK = (-66, 0, 18, 28)
+
+
+def rink():
+    cx, cz, rx, rz = RINK
+    for x in range(cx - rx - 3, cx + rx + 4):
+        for z in range(cz - rz - 3, cz + rz + 4):
+            e = ((x - cx) / (rx + 0.5)) ** 2 + ((z - cz) / (rz + 0.5)) ** 2
+            if e <= 1:
+                put(x, SURF, z, "packed_ice" if (x * 3 + z) % 11 else "blue_ice")
+            elif e <= 1.3:
+                put(x, SURF, z, "spruce_planks")
+                if e > 1.1 and not (abs(z - cz) <= 3 and x > cx):
+                    put(x, G, z, "spruce_fence")
+    for (x, z) in [(cx - rx - 2, cz - 12), (cx - rx - 2, cz + 12), (cx, cz - rz - 2), (cx, cz + rz + 2),
+                   (cx + rx + 2, cz - 14), (cx + rx + 2, cz + 14)]:
+        lamp(x, z, 6)
+    for z in (-18, -6, 6, 18):
+        bench(cx + rx + 4, z - 1, "east", 3)
+    holo("rink", cx + rx + 3.5, G + 4, cz + 0.5, ["<#4FC3F7><b>ICE RINK</b>", "<gray>Grab a friend and skate"], 30)
+    if XMAS:
+        snowman(cx, cz, "east", big=True)
+        put(cx - 1, G + 2, cz, "spruce_fence")
+        put(cx + 1, G + 2, cz, "spruce_fence")
+        # lights criss-crossing over the ice
+        string_lights((cx - rx - 2, G + 4, cz - 12), (cx + rx + 2, G + 4, cz + 14), sag=3)
+        string_lights((cx - rx - 2, G + 4, cz + 12), (cx + rx + 2, G + 4, cz - 14), sag=3)
+    hidden_present(cx - rx - 3, G, cz + 22, "white_wool")    # white on snow, at the rink's far corner
+
+
+# --- Toboggan hill (south-west) -------------------------------------------------------------------------
+HILL = (-62, 64, 28, 24)
+
+
+def toboggan():
+    cx, cz, hr, top = HILL
+    for x in range(cx - hr - 2, cx + hr + 3):
+        for z in range(cz - hr - 2, cz + hr + 3):
+            d = math.hypot(x - cx, z - cz)
+            h = int(top * max(0.0, 1 - d / hr) ** 0.9)
+            if h > 0:
+                fill(x, G, z, x, G + h - 2, z, "snow_block")
+                put(x, G + h - 1, z, "snow_block")
+    fill(cx - 2, G + top - 1, cz - 2, cx + 2, G + top - 1, cz + 2, "spruce_planks")
+    clear(cx - 2, G + top, cz - 2, cx + 2, G + top + 3, cz + 2)
+    # the chute: spirals out from the top, 1.6 turns, one-block drops (boats keep sliding on ice)
+    turns = 1.6
+    steps = 900
+    prev = None
+    for k in range(steps + 1):
+        t = k / steps
+        ang = -math.pi / 2 + t * turns * 2 * math.pi
+        r = 4 + t * (hr - 6)
+        y = G + top - 2 - round(t * (top - 2))
+        x, z = round(cx + r * math.cos(ang)), round(cz + r * math.sin(ang))
+        if (x, z) == prev:
+            continue
+        prev = (x, z)
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                fill(x + dx, G, z + dz, x + dx, y - 1, z + dz, "snow_block")   # support
+                put(x + dx, y - 1, z + dz, "blue_ice")
+                clear(x + dx, y, z + dz, x + dx, y + 3, z + dz)
+        nx, nz = math.cos(ang), math.sin(ang)
+        for side in (-2, 2):
+            wx, wz = round(x + nx * side), round(z + nz * side)
+            if air(wx, y, wz) and get(wx, y - 1, wz) != "minecraft:blue_ice":
+                put(wx, y, wz, "snow_block" if k % 7 else "light_blue_concrete")
+    end_x, end_z = x, z
+    holo("slide", cx + 0.5, G + top + 3, cz + 0.5, ["<#4FC3F7><b>TOBOGGAN RUN</b>", "<white>Hop in a boat and slide down",
+                                                   "<gray>get a boat from the Toboggan Elf"], 30)
+    # stairs up the north side of the hill
+    for i in range(top):
+        x, z = cx, cz - hr + 1 + i
+        fill(x - 1, G + i, z, x + 1, G + i, z, "spruce_stairs[facing=south]")
+        fill(x - 1, G + i + 1, z, x + 1, G + i + 3, z, "air")
+        if i > 0:
+            fill(x - 1, G, z, x + 1, G + i - 1, z, "snow_block")
+    put(cx - 2, G + top, cz - 3, "soul_lantern")
+    put(cx + 2, G + top, cz - 3, "soul_lantern")
+    # hidden present at the bottom of the run, behind a snow pile
+    hidden_present(end_x + 3, G, end_z + 4, "red_wool")
+    fill(end_x + 2, G, end_z + 3, end_x + 4, G + 1, end_z + 3, "snow_block")
+    return end_x, end_z
+
+
+# --- Snowball arena (south-east) -------------------------------------------------------------------------
+ARENA = (62, 64, 20, 17)
+
+
+def arena():
+    cx, cz, rx, rz = ARENA
+    for x in range(cx - rx - 2, cx + rx + 3):
+        for z in range(cz - rz - 2, cz + rz + 3):
+            e = ((x - cx) / (rx + 0.5)) ** 2 + ((z - cz) / (rz + 0.5)) ** 2
+            if e <= 1:
+                put(x, SURF, z, "snow_block")
+            elif e <= 1.22 and not (abs(z - cz) <= 2 and x < cx):
+                fill(x, G, z, x, G + 1, z, "snow_block")
+                put(x, G + 2, z, "packed_ice" if (x + z) % 4 else "light_blue_concrete")
+    forts = [(-12, -8), (12, 8), (-12, 8), (12, -8), (0, -11), (0, 11), (-4, 0), (4, 0)]
+    for (dx, dz) in forts:
+        x, z = cx + dx, cz + dz
+        for (ox, oz) in [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (1, 1)]:
+            put(x + ox, G, z + oz, "snow_block")
+            if (ox + oz) % 2:
+                put(x + ox, G + 1, z + oz, "snow_block")
+    hidden_present(cx + 12, G, cz - 8, "purple_wool")      # inside a fort
+    for (x, z) in [(cx - rx - 3, cz - 6), (cx - rx - 3, cz + 6)]:
+        lamp(x, z, 5)
+    string_lights((cx - rx, G + 6, cz), (cx + rx, G + 6, cz), sag=3)
+    holo("arena", cx - rx - 1.5, G + 5, cz + 0.5, ["<#FFFFFF><b>SNOWBALL ARENA</b>", "<gray>Snowballs knock people back",
+                                                  "<gray>Get snowballs from the Snowball Elf"], 30)
+
+
+# --- Christmas market + gate (south) ---------------------------------------------------------------------
+def market_and_gate():
+    for z in range(PLAZA + 4, R - 2, 8):
+        lamp(6, z)
+        lamp(-6, z)
+        if (z // 8) % 2:
+            string_lights((6, G + 4, z), (-6, G + 4, z), sag=2)
+    for z in range(PLAZA + 4, R - 10, 8):
+        string_lights((6, G + 4, z), (6, G + 4, z + 8), sag=1)
+        string_lights((-6, G + 4, z), (-6, G + 4, z + 8), sag=1)
+    for z in range(PLAZA + 8, R - 6, 8):
+        candy_cane(8, z, True)
+        candy_cane(-8, z, False)
+    for z in range(PLAZA + 10, R - 8, 16):
+        bench(-5, z - 1, "west", 3)
+        bench(5, z - 1, "east", 3)
+    if XMAS:
+        stall(16, 52, "red_wool", "west")
+        stall(-16, 52, "green_wool", "east")
+        stall(16, 70, "green_wool", "west")
+        stall(-16, 86, "red_wool", "east")
+        stall(16, 86, "red_wool", "west")
+        stall(-16, 70, "brown_wool", "east", kind="cocoa")      # hot chocolate stand
+        hidden_present(19, G, 86, "light_blue_wool")              # behind a stall's barrels
+        # Letters to Santa: a red mailbox
+        put(10, G, 46, "red_concrete")
+        put(10, G + 1, 46, "red_concrete")
+        put(10, G + 2, 46, "gold_block")
+        holo("mailbox", 10.5, G + 3.6, 46.5, ["<#FF5252><b>LETTERS TO SANTA</b>", "<gray>Ideas for the server? Post them!"], 16)
+        snowman(12, 40, "north", big=True)
+        snowman(-12, 40, "north", big=True)
+    # the gate arch at the south end
+    gz = R - 4
+    for x in (-8, 8):
+        fill(x - 1, G, gz - 1, x + 1, G + 11, gz + 1, "quartz_bricks")
+        put(x, G + 12, gz, "soul_lantern")
+    fill(-9, G + 10, gz, 9, G + 11, gz, "quartz_bricks")
+    fill(-9, G + 12, gz, 9, G + 12, gz, "gold_block")
+    if XMAS:
+        for x in range(-7, 8):
+            put(x, G + 9, gz, LIGHT_COLOURS[x % len(LIGHT_COLOURS)])
+        for x in (-8, 8):
+            for (dx, dy) in [(-1, 0), (1, 0), (0, 1), (0, -1)]:
+                put(x + dx, G + 7 + dy, gz - 2, "spruce_leaves[persistent=true]")
+            put(x, G + 7, gz - 2, "red_wool")
+    holo("gate", 0.5, G + 15, gz + 0.5, ["<#4FC3F7>❄ <white><b>VETO SMP</b> <#4FC3F7>❄", "<gray>play.vetosmp.net"], 60)
+
+
+# --- Benches, lamps and lights around the plaza -----------------------------------------------------------
+def plaza_ring():
+    n = 20
+    for k in range(n):
+        ang = k / n * 2 * math.pi + math.pi / n
+        x, z = round((PLAZA + 1.5) * math.cos(ang)), round((PLAZA + 1.5) * math.sin(ang))
+        if abs(x) < 7 or abs(z) < 7:
+            continue
+        lamp(x, z, 6)
+    tops = sorted(LAMP_TOPS[-20:], key=lambda p: math.atan2(p[2], p[0]))
+    for a, b in zip(tops, tops[1:] + tops[:1]):
+        if math.dist((a[0], a[2]), (b[0], b[2])) < 30:
+            string_lights(a, b, sag=3)
+    # strings from the ring up to the tree, like a maypole
+    for (x, y, z) in tops[::2]:
+        string_lights((x, y, z), (round(x * 0.42), G + 16, round(z * 0.42)), sag=2)
+    # benches facing the tree, between the lamps
+    for k in range(12):
+        ang = k / 12 * 2 * math.pi
+        x, z = round(37 * math.cos(ang)), round(37 * math.sin(ang))
+        if abs(x) < 8 or abs(z) < 8 or (abs(x) < 16 and z > 20):
+            continue
+        facing = ("east" if x > 0 else "west") if abs(x) > abs(z) else ("south" if z > 0 else "north")
+        bench(x - (1 if facing in ("north", "south") else 0), z - (1 if facing in ("east", "west") else 0), facing, 3)
+
+
+# --- NPC pedestals around the spawn point ---------------------------------------------------------------------
+GUIDES = [  # id, angle (deg from north, clockwise), colour, title, command, hint
+    ("guide_wild", -110, "lime_concrete", "<#7CB342><b>WILD</b>", "tpr", "Teleports you somewhere random to start"),
+    ("guide_shop", -66, "yellow_concrete", "<#FFD54F><b>SHOP</b>", "ah", "The auction house: buy and sell"),
+    ("guide_clans", -22, "red_concrete", "<#FF5252><b>CLANS</b>", "clan", "Make or join a clan"),
+    ("guide_events", 22, "purple_concrete", "<#B39DDB><b>EVENTS</b>", "event", "Weekly events, Saturday 7 PM"),
+    ("guide_rules", 66, "light_blue_concrete", "<#4FC3F7><b>RULES</b>", "rules", "Read the rules"),
+    ("guide_santa", 110, "red_wool", "<#FF5252><b>SANTA</b>", "quests", "Daily quests, Santa's list"),
+]
+GUIDE_R = 10
+
+
+def pedestals():
+    for gid, ang, colour, title, cmd, hint in GUIDES:
+        a = math.radians(ang)
+        x = SPAWN[0] + round(GUIDE_R * math.sin(a))
+        z = SPAWN[1] - round(GUIDE_R * math.cos(a))
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                put(x + dx, G, z + dz, "polished_deepslate_slab[type=bottom]" if dx or dz else colour)
+        put(x, SURF, z, "sea_lantern")
+        npc(gid, x + 0.5, z + 0.5, title, [("player_command", cmd)], skin=f"{gid}.png", y=G + 1)
+        holo(f"hint_{gid}", x + 0.5, G + 3.7, z + 0.5, [f"<gray>{hint}"], 12)
+    holo("welcome", SPAWN[0] + 0.5, G + 5.5, SPAWN[1] - 6.5, [
+        "<#4FC3F7>❄ <white><b>WELCOME TO VETO SMP</b> <#4FC3F7>❄",
+        "<#FF8A80>%vetocore_holiday%",
+        "<gray>Click a guide to get started",
+        "<gray>/music turns the carols off"], 40)
+    WARPS.append(("spawn", SPAWN[0], G, SPAWN[1], 180))
+
+
+# --- Everyone else: helpers, carolers, pets --------------------------------------------------------------------
+def people_and_pets(end_slide):
+    npc("mayor", -7.5, MZ1 + 4.5, "<#FFD54F><b>THE MAYOR</b>", [("player_command", "mayor")], skin="Nulyx")
+    npc("banker", 30.5, -39.5, "<#FFD54F><b>BANKER</b>", [("player_command", "balance"),
+                                                         ("message", "<gold>Richest players are on the boards behind me.")])
+    npc("crate_elf", 6.5, 21.5, "<#7CB342><b>CRATE ELF</b>", [("player_command", "crates")])
+    npc("cocoa", -12.5, 70.5, "<#D7A27A><b>HOT CHOCOLATE</b>", [
+        ("message", "<#D7A27A>Here you go! <gray>(It's very hot. And very pretend.)"),
+        ("console_command", "effect give {player} minecraft:speed 30 0 true")])
+    npc("postie", 11.5, 47.5, "<#FF5252><b>SANTA'S POSTIE</b>", [
+        ("message", "<white>Post your ideas in <#4FC3F7>#suggestions</#4FC3F7> on Discord: <u>discord.gg/Hdzr5E5dHb</u>")])
+    cx, cz, rx, rz = ARENA
+    npc("snowball_elf", cx - rx - 2.5, cz + 3.5, "<white><b>SNOWBALL ELF</b>", [
+        ("console_command", "minecraft:give {player} snowball 16"), ("message", "<white>16 snowballs. Aim for the hat!")])
+    hx, hz, hr, top = HILL
+    npc("toboggan_elf", hx + 3.5, hz - hr - 1.5, "<#4FC3F7><b>TOBOGGAN ELF</b>", [
+        ("console_command", "minecraft:give {player} spruce_boat 1"), ("message", "<white>Climb the hill, hop in, hold on!")])
+    lines = [
+        "<#FF5252>♪ Jingle bells, jingle bells... <gray>you know the rest.",
+        "<#7CB342>♪ Deck the halls with boughs of holly! <gray>Fa la la la la.",
+        "<#FFD54F>♪ We wish you a merry Christmas! <gray>And a happy new season!",
+        "<#4FC3F7>♪ Silent night... <gray>shh, the mayor is sleeping.",
+        "<gray>Have you found all the hidden presents yet? <white>/presents",
+    ]
+    for i, (x, z) in enumerate([(-24.5, 22.5), (-26.5, 20.5), (-22.5, 20.5)]):
+        npc(f"caroler_{i + 1}", x, z, "<#FFD54F>Caroler", [("execute_random_action", "")] + [("message", l) for l in lines])
+    holo("carolers", -24.5, G + 3.4, 21.5, ["<#FFD54F>♪ <white>The Veto Carolers <#FFD54F>♪"], 16)
+    pets = [  # id, type, x, z, name, line
+        ("pet_fox", "FOX", 9.5, 17.5, "<#FFA040>Pip the fox", "<#FFA040>Pip sniffs the presents. He thinks one of them is a chicken."),
+        ("pet_wolf", "WOLF", -9.5, 26.5, "<white>Biscuit", "<white>Biscuit wags. Good boy. Best boy."),
+        ("pet_cat", "CAT", -51.5, -36.5, "<gray>Mayor Whiskers", "<gray>Mayor Whiskers won the last election. Nobody knows how."),
+        ("pet_bear", "POLAR_BEAR", -66.5, -30.5, "<white>Frost", "<white>Frost is the rink's lifeguard. Very serious."),
+        ("pet_parrot", "PARROT", 6.5, MZ1 + 6.5, "<#7CB342>Polly", "<#7CB342>Polly: \"VETO! VETO!\""),
+        ("pet_rabbit", "RABBIT", 30.5, 30.5, "<white>Snowdrop", "<white>Snowdrop hops away. Then hops back."),
+        ("pet_golem", "SNOW_GOLEM", 14.5, 40.5, "<#4FC3F7>Mr. Flurry", "<#4FC3F7>Mr. Flurry is melting? No. He's fine. Probably."),
+        ("pet_panda", "PANDA", 52.5, 52.5, "<white>Bamboo", "<white>Bamboo came for the snowball fight. Stayed for the snacks."),
+    ]
+    for pid, ptype, x, z, name, line in pets:
+        npc(pid, x, z, name, [("message", line), ("play_sound", "entity.experience_orb.pickup")], type_=ptype)
+
+
+# --- Forest and snow ------------------------------------------------------------------------------------------
+def forest():
+    spots = []
+    taken = [(-35, -95, 35, -46), (-64, -50, -38, -38), (30, -50, 78, -36), (78, -36, 97, 36),
+             (-87, -31, -45, 31), (-92, 34, -32, 94), (40, 45, 85, 85), (-22, 40, 22, 97)]
+    for _ in range(1500):
+        if len(spots) >= 90:
+            break
+        x, z = rng.randint(-R + 3, R - 3), rng.randint(-R + 3, R - 3)
+        if math.hypot(x, z) < PLAZA + 6:
+            continue
+        if any(a - 3 <= x <= c + 3 and b - 3 <= z <= d + 3 for a, b, c, d in taken):
+            continue
+        if abs(x) < 8 or abs(z) < 7 and x > 0 or abs(z - 64) < 5:
+            continue
+        if any(abs(x - a) < 7 and abs(z - b) < 7 for a, b in spots):
+            continue
+        spots.append((x, z))
+        spruce(x, z, h=rng.randint(9, 15))
+    for x in range(-R, R + 1):
+        for z in range(-R, R + 1):
+            if get(x, SURF, z) == "minecraft:snow_block" and air(x, G, z) and math.hypot(x, z) > 20 \
+                    and rng.random() < 0.3:
+                put(x, G, z, "snow[layers=1]")
+
+
+if XMAS:
+    giant_tree()
+else:
+    spruce(0, 0, h=24)
+ridge = mansion()
+notice_board()
+hall_of_fame()
+portals()
+rink()
+end_slide = toboggan()
+arena()
+market_and_gate()
+plaza_ring()
+pedestals()
+people_and_pets(end_slide)
+forest()
+put(-7, G, MZ1 + 4, "gold_block")          # the mayor's spot by the steps
+put(-7, SURF, MZ1 + 4, "sea_lantern")
+WARPS += [("mansion", 0, G, MZ1 + 9, 180), ("rink", RINK[0] + RINK[2] + 6, G, 0, 90),
+          ("arena", ARENA[0] - ARENA[2] - 5, G, ARENA[1], -90), ("slide", HILL[0] + 6, G, HILL[1] - HILL[2] - 3, 180),
+          ("market", 0, G, 60, 180), ("halloffame", 54, G, -36, 180)]
+
+
+# --- hub-commands.txt ---------------------------------------------------------------------------------------
+def rel(v, axis):
+    """A position from the tree as an offset from the spawn point (the paste point)."""
+    base = {"x": SPAWN[0], "y": G, "z": SPAWN[1]}[axis]
+    off = round(v - base, 2)
+    if off == int(off):
+        off = int(off)
+    return f"%{axis}{'+' if off >= 0 else ''}{off}%"
+
+
+def write_commands(path):
+    out = ["# Mayor's Square hub setup. Written by spawn/build_xmas_hub.py, do not edit by hand.",
+           "# Stand on the spawn point (where you pasted the hub) and run /vetosetup hub.",
+           "# Safe to run again: everything is removed first, so the '✖ remove' lines on the first run are normal.",
+           ""]
+    out.append("# --- WorldGuard spawn region (you make the selection, so these run as you) ---")
+    out += [f"player: //pos1 {rel(-R, 'x')},{rel(G - 10, 'y')},{rel(-R, 'z')}",
+            f"player: //pos2 {rel(R, 'x')},{rel(H + 6, 'y')},{rel(R, 'z')}",
+            "player: /rg define spawn",
+            "player: /rg redefine spawn",
+            "player: //sel"]
+    for flag, value in [("pvp", "deny"), ("mob-spawning", "deny"), ("item-drop", "deny"), ("ice-melt", "deny"),
+                        ("snow-melt", "deny"), ("ice-form", "deny"), ("snow-fall", "deny"), ("leaf-decay", "deny"),
+                        ("water-flow", "deny"), ("fire-spread", "deny"), ("creeper-explosion", "deny"),
+                        ("other-explosion", "deny"), ("vehicle-place", "allow"), ("vehicle-destroy", "allow"),
+                        ("time-lock", "18000"), ("weather-lock", "rain"), ("fall-damage", "deny"),
+                        ("greeting-title", "❄ Mayor's Square ❄")]:
+        out.append(f"rg flag -w %world% spawn {flag} {value}")
+    out += ["", "# --- Hub centre for music, fireworks and snowballs is saved automatically. Warps: ---"]
+    for (name, x, y, z, yaw) in WARPS:
+        out.append(f"player: /tp @s {rel(x + 0.5, 'x')} {rel(y, 'y')} {rel(z + 0.5, 'z')} {yaw} 0")
+        out.append(f"player: /setwarp {name}")
+    out.append(f"player: /tp @s {rel(SPAWN[0] + 0.5, 'x')} {rel(G, 'y')} {rel(SPAWN[1] + 0.5, 'z')} 180 0")
+    out.append("player: /setspawn")
+    out.append(f"setworldspawn {rel(SPAWN[0], 'x')} {rel(G, 'y')} {rel(SPAWN[1], 'z')}")
+    out += ["", "# --- NPC guides, helpers, carolers and pets (FancyNpcs) ---"]
+    for (nid, x, y, z, display, ntype, skin, actions, yaw) in NPCS:
+        out.append(f"npc remove {nid}")
+        type_arg = "" if ntype == "PLAYER" else f" --type {ntype}"
+        out.append(f"npc create {nid} --position {rel(x, 'x')} {rel(y, 'y')} {rel(z, 'z')} --world %world%{type_arg}")
+        out.append(f"npc displayname {nid} {display}")
+        out.append(f"npc turn_to_player {nid} true")
+        if skin:
+            out.append(f"npc skin {nid} {skin}")
+        for (kind, value) in actions:
+            out.append(f"npc action {nid} any_click add {kind} {value}".rstrip())
+    out += ["", "# --- Holograms (DecentHolograms): leaderboards, notice board, signs, Easter egg notes ---"]
+    for (hid, x, y, z, lines, view) in HOLOS:
+        out.append(f"dh h delete {hid}")
+        out.append(f"dh h create {hid} -l:%world%:{rel(x, 'x')}:{rel(y, 'y')}:{rel(z, 'z')} {dh(lines[0])}")
+        for line in lines[1:]:
+            out.append(f"dh lines add {hid} 1 {dh(line)}")
+        out.append(f"dh h setdisplayrange {hid} {view}")
+    out += ["", "# --- Walk-through portals (VetoCore /hubportal) ---", "hubportal clear"]
+    for (name, x1, y1, z1, x2, y2, z2, action) in PORTAL_BOXES:
+        out.append(f"hubportal add {name} %world% {rel(x1, 'x')} {rel(y1, 'y')} {rel(z1, 'z')} "
+                   f"{rel(x2, 'x')} {rel(y2, 'y')} {rel(z2, 'z')} {action}")
+    out += ["", "# --- Hidden presents for the hunt (/presents) ---", "presents clear"]
+    for (x, y, z) in PRESENTS:
+        out.append(f"presents add %world% {rel(x, 'x')} {rel(y, 'y')} {rel(z, 'z')}")
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return len(out)
+
+
+def dh(text):
+    """DecentHolograms reads & codes and <#RRGGBB>, not MiniMessage names: convert the few we use."""
+    for a, b in [("<gray>", "&7"), ("<white>", "&f"), ("<dark_gray>", "&8"), ("<b>", "&l"), ("</b>", ""),
+                 ("<u>", "&n"), ("</u>", "")]:
+        text = text.replace(a, b)
+    return text
+
+
+# --- Sponge schematic v2 writer -----------------------------------------------------------------------------
+def nbt_string(s):
+    b = s.encode("utf-8")
+    return struct.pack(">H", len(b)) + b
+
+
+def tag(tid, name, payload):
+    return bytes([tid]) + nbt_string(name) + payload
+
+
+def varint(n):
+    out = bytearray()
+    while True:
+        byte = n & 0x7F
+        n >>= 7
+        if n:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+
+def build_schem():
+    W = L = 2 * R + 1
+    palette = {"minecraft:air": 0}
+    data = bytearray()
+    for y in range(H):
+        for z in range(-R, R + 1):
+            for x in range(-R, R + 1):
+                b = blocks.get((x, y, z), "minecraft:air")
+                idx = palette.get(b)
+                if idx is None:
+                    idx = palette[b] = len(palette)
+                data += varint(idx)
+    pal = b"".join(tag(3, k, struct.pack(">i", v)) for k, v in palette.items()) + b"\x00"
+    biome = tag(3, "minecraft:snowy_plains", struct.pack(">i", 0)) + b"\x00"
+    biome_data = bytes(W * L)                                   # every column snowy plains (index 0)
+    # Paste point = the spawn point, one block above the ground (where you stand).
+    meta = (tag(3, "WEOffsetX", struct.pack(">i", -(R + SPAWN[0]))) +
+            tag(3, "WEOffsetY", struct.pack(">i", -G)) +
+            tag(3, "WEOffsetZ", struct.pack(">i", -(R + SPAWN[1]))) + b"\x00")
+    body = (
+        tag(3, "Version", struct.pack(">i", 2)) +
+        tag(3, "DataVersion", struct.pack(">i", DATA_VERSION)) +
+        tag(2, "Width", struct.pack(">h", W)) +
+        tag(2, "Height", struct.pack(">h", H)) +
+        tag(2, "Length", struct.pack(">h", L)) +
+        tag(11, "Offset", struct.pack(">i", 3) + struct.pack(">iii", 0, 0, 0)) +
+        tag(3, "PaletteMax", struct.pack(">i", len(palette))) +
+        tag(10, "Palette", pal) +
+        tag(7, "BlockData", struct.pack(">i", len(data)) + bytes(data)) +
+        tag(3, "BiomePaletteMax", struct.pack(">i", 1)) +
+        tag(10, "BiomePalette", biome) +
+        tag(7, "BiomeData", struct.pack(">i", len(biome_data)) + biome_data) +
+        tag(10, "Metadata", meta) +
+        b"\x00"
+    )
+    buf = io.BytesIO()
+    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as f:
+        f.write(tag(10, "Schematic", body))
+    return buf.getvalue(), palette
+
+
+if __name__ == "__main__":
+    schem, palette = build_schem()
+    (HERE / f"{NAME}.schem").write_bytes(schem)
+    n = write_commands(HERE / ("hub-commands.txt" if XMAS else "hub-commands-winter.txt"))
+    print(f"{NAME}.schem: {len(schem)} bytes, {len(palette)} block types, {2 * R + 1}x{H}x{2 * R + 1}, "
+          f"{sum(1 for b in blocks.values() if b != 'minecraft:air')} blocks; {len(NPCS)} NPCs, {len(HOLOS)} holograms, "
+          f"{len(PRESENTS)} hidden presents, {n} setup lines")
+    if "--no-render" not in sys.argv:
+        import render
+        render.render_all(blocks, R, H, HERE / "renders", NAME, labels={
+            "SPAWN": SPAWN, "Tree": (0, 0), "Mansion": (0, -70), "Notice board": (-52, -40), "Hall of Fame": (54, -40),
+            "Portals": (PX, 0), "Ice rink": (RINK[0], RINK[1]), "Toboggan": (HILL[0], HILL[1]),
+            "Snowball arena": (ARENA[0], ARENA[1]), "Market": (0, 70)}, s=5)

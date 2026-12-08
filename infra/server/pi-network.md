@@ -23,3 +23,14 @@ Best ping, but it shares your home IP with everyone who joins. Since cracked acc
 1. Give the Pi a fixed IP in the router (DHCP reservation).
 2. Forward **TCP 25565** and **UDP 24454** to the Pi.
 3. Never forward 8765 (VetoCore API), 3000 (bot) or 22 (SSH).
+
+## Resource pack on the Pi (until vetosmp.net is live)
+
+`infra/server/pack-server.sh` serves `site/pack/VetoSMP.zip` on port 8790. Put it in cron so it survives reboots:
+
+```
+@reboot sleep 20 && /home/jado/vetosmp-repo/infra/server/pack-server.sh
+* * * * * /home/jado/vetosmp-repo/infra/server/pack-server.sh >/dev/null 2>&1
+```
+
+In `server.properties`: `resource-pack=http\://100.124.191.31\:8790/VetoSMP.zip` (the Pi's Tailscale IP), `resource-pack-sha1=` the SHA-1 that `python3 resourcepack/build.py` prints, and keep `require-resource-pack=false` so a friend who can't reach the Pi can still join.

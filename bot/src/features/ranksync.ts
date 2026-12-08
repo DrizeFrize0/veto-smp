@@ -17,6 +17,16 @@ export const STAFF_GROUPS: Partial<Record<RoleKey, string>> = {
   helper: "helper", builder: "builder", creator: "creator",
 };
 
+/** LuckPerms group for Discord server boosters (Discord makes that role itself, so it's not in the layout). */
+export const BOOSTER_GROUP = "booster";
+
+/** Started or stopped boosting between two member states, as a rank change. */
+export function boosterChange(before: Date | null | undefined, after: Date | null | undefined): { group: string; add: boolean } | null {
+  if (!before && after) return { group: BOOSTER_GROUP, add: true };
+  if (before && !after) return { group: BOOSTER_GROUP, add: false };
+  return null;
+}
+
 /** Game playtime rank -> Discord role. */
 export const PLAYTIME_ROLES: Record<string, RoleKey> = {
   settler: "settler", explorer: "explorer", veteran: "veteran", legend: "legend",
@@ -36,7 +46,9 @@ export function roleDiff(ctx: Ctx, before: Set<string>, after: Set<string>): { k
 
 export async function onMemberRolesChanged(ctx: Ctx, oldMember: GuildMember | PartialGuildMember, newMember: GuildMember) {
   if (oldMember.partial) return; // we don't know what they had before
-  const changes = roleDiff(ctx, new Set(oldMember.roles.cache.keys()), new Set(newMember.roles.cache.keys()));
+  const changes: { group: string; add: boolean }[] = roleDiff(ctx, new Set(oldMember.roles.cache.keys()), new Set(newMember.roles.cache.keys()));
+  const boost = boosterChange(oldMember.premiumSince, newMember.premiumSince);
+  if (boost) changes.push(boost);
   if (!changes.length) return;
   const link = await ctx.api.findByDiscord(newMember.id).catch(() => undefined);
   if (link === undefined) {

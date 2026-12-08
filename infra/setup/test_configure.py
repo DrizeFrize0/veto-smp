@@ -43,7 +43,7 @@ class ConfigureTest(unittest.TestCase):
         self.assertIn("teleport-cooldown: 30 # seconds\n", out)
         self.assertIn("  default: 3\n", out)
         self.assertIn("  vip: 2\n", out)
-        self.assertIn("  spawnpoint: 'newbies'\n", out)
+        self.assertIn("  spawnpoint: 'default'\n", out)
         self.assertIn("  kit: 'starter'\n", out)
         self.assertIn("starting-balance: 100\n", out)
         self.assertIn("# Lots of comments here\n", out)
@@ -51,7 +51,7 @@ class ConfigureTest(unittest.TestCase):
         self.assertNotIn("currency-symbol", " ".join(result.changed))
         self.assertEqual(
             sorted(m.split(": ")[1].split(" =")[0] for m in result.missing),
-            ["spawn-on-join", "tpa-accept-cancellation"],
+            ["disabled-commands", "spawn-on-join", "tpa-accept-cancellation"],
         )
 
     def test_second_run_changes_nothing(self):
@@ -112,7 +112,7 @@ class ConfigureTest(unittest.TestCase):
             self.assertIn("diamond: 500", (essentials / "worth.yml.veto-backup").read_text())
             self.assertIn("/info start", (essentials / "motd.txt").read_text())
             self.assertIn("#claims", (essentials / "info.txt").read_text())
-            self.assertTrue((essentials / "rules.txt").exists())
+            self.assertFalse((essentials / "rules.txt").exists())
 
     def test_vulcan_routes_every_check_through_vetocore(self):
         vulcan = """alerts:
@@ -186,6 +186,21 @@ checks:
         self.assertIn("  vh1: 1\n", out)
         self.assertIn("  vh20: 20\n", out)
 
+
+    def test_hub_commands_copied_once_vetocore_ran(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server, src = Path(tmp) / "server", Path(tmp) / "hub-commands.txt"
+            src.write_text("npc create guide_wild --position %x% %y% %z%\n", encoding="utf-8")
+            result = configure.Result()
+            configure.install_hub_commands(server, False, result, src)
+            self.assertEqual(result.changed, [])            # VetoCore folder not there yet
+            (server / "plugins" / "VetoCore").mkdir(parents=True)
+            configure.install_hub_commands(server, False, result, src)
+            self.assertEqual((server / "plugins" / "VetoCore" / "hub-commands.txt").read_text(encoding="utf-8"),
+                             src.read_text(encoding="utf-8"))
+            again = configure.Result()
+            configure.install_hub_commands(server, False, again, src)
+            self.assertEqual(again.changed, [])
 
 if __name__ == "__main__":
     unittest.main()
