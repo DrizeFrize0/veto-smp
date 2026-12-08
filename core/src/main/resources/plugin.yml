@@ -65,6 +65,10 @@ commands:
     description: Set the world border, Nether border, gamerules and pregen area around spawn
     usage: /vetosetup world | /vetosetup hub [x y z] | /vetosetup fireworks
     permission: vetocore.setup
+  showcase:
+    description: Reload or inspect the hub display entities (leaderboards, notice board, icons) from showcase.yml
+    usage: /showcase reload | /showcase info
+    permission: vetocore.setup
   music:
     description: Turn the Christmas music at the hub off or on for yourself
     usage: /music

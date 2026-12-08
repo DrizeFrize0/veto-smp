@@ -104,6 +104,7 @@ public final class VetoCore extends JavaPlugin {
     private Quests quests;
     private Bounties bounties;
     private io.github.drizefrize0.vetocore.leaderboard.Leaderboards leaderboards;
+    private io.github.drizefrize0.vetocore.showcase.Showcase showcase;
     private ApiServer apiServer;
     private TownService town;
 
@@ -196,6 +197,9 @@ public final class VetoCore extends JavaPlugin {
                 },
                 () -> io.github.drizefrize0.vetocore.hub.HubFireworks.show(this, hubCenter())));
         enableHub();
+        showcase = new io.github.drizefrize0.vetocore.showcase.Showcase(this, this::hubCenter, this::fillPlaceholders);
+        showcase.start();
+        register("showcase", showcase);
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
         register("endgate", endGate);
@@ -221,6 +225,9 @@ public final class VetoCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (showcase != null) {
+            showcase.stop();
+        }
         if (quests != null) {
             quests.stop();
         }
@@ -818,6 +825,22 @@ public final class VetoCore extends JavaPlugin {
         register("hubportal", portals);
         getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SnowballFun(
                 this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110)), this);
+    }
+
+    private static final java.util.regex.Pattern VETO_PLACEHOLDER = java.util.regex.Pattern.compile("%vetocore_([a-z0-9_]+)%");
+
+    /** Fills %...% for showcase text: PlaceholderAPI when it's installed, else just VetoCore's own placeholders. */
+    private String fillPlaceholders(String line) {
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            return me.clip.placeholderapi.PlaceholderAPI.setPlaceholders((org.bukkit.OfflinePlayer) null, line);
+        }
+        java.util.regex.Matcher m = VETO_PLACEHOLDER.matcher(line);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            String v = placeholder(null, m.group(1));
+            m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(v == null ? m.group() : v));
+        }
+        return m.appendTail(out).toString();
     }
 
     /** hub.center ("world,x,y,z"), or null before /vetosetup hub has run. */
