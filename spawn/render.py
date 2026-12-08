@@ -24,7 +24,7 @@ COLOURS = {
     "cyan_concrete": (21, 119, 136), "black_concrete": (8, 10, 15), "brown_concrete": (96, 60, 32),
     "red_wool": (161, 39, 34), "green_wool": (84, 109, 27), "white_wool": (234, 236, 237),
     "light_blue_wool": (58, 175, 217), "yellow_wool": (249, 198, 40), "purple_wool": (122, 42, 173),
-    "brown_wool": (114, 72, 41), "pink_wool": (238, 141, 172), "black_carpet": (20, 21, 26),
+    "brown_wool": (114, 72, 41), "orange_wool": (240, 118, 19), "water_cauldron": (70, 70, 75), "cauldron": (70, 70, 75), "ladder": (125, 95, 55), "chest": (160, 110, 40), "crafting_table": (140, 100, 60), "red_stained_glass": (200, 50, 50), "pink_wool": (238, 141, 172), "black_carpet": (20, 21, 26),
     "red_carpet": (161, 39, 34), "yellow_carpet": (249, 198, 40), "white_carpet": (234, 236, 237),
     "light_blue_carpet": (58, 175, 217), "green_carpet": (84, 109, 27),
     "sea_lantern": (215, 238, 232), "glowstone": (250, 205, 120), "shroomlight": (240, 146, 70),
@@ -92,7 +92,7 @@ def shape(b):
     return 1, 1
 
 
-def render_iso(blocks, R, H, path, flip=False, s=8, crop=None):
+def render_iso(blocks, R, H, path, flip=False, s=8, crop=None, night=False):
     from PIL import Image, ImageDraw
     sx = -1 if flip else 1
     items = []
@@ -111,6 +111,9 @@ def render_iso(blocks, R, H, path, flip=False, s=8, crop=None):
     img = Image.new("RGB", (w, hgt), (16, 28, 48))
     d = ImageDraw.Draw(img, "RGBA")
     ox, oy = w // 2, (R + 1) * s + H * s + 3 * s
+    glows = []
+    if night:
+        d.rectangle([0, 0, w, hgt], fill=(6, 10, 22))
     for (_, y, vx, z, b) in items:
         h, wd = shape(b)
         c = colour(b)
@@ -129,6 +132,13 @@ def render_iso(blocks, R, H, path, flip=False, s=8, crop=None):
         f = 1.0 if glow else 1.0
         alpha = 85 if "glass" in b else (215 if "water" in b else 255)
 
+        if night and not glow:
+            lit = 0.75 if "stained_glass" in b else 0.33
+            c = tuple(int(v * lit) for v in c[:3])
+            c = (c[0], c[1], min(255, int(c[2] * 1.25 + 8)))
+        if night and glow:
+            glows.append((cx, top))
+
         def sh(k):
             return tuple(min(255, int(v * k)) for v in c) + (alpha,)
         left = [t[3], t[2], b_[2], b_[3]]
@@ -138,10 +148,18 @@ def render_iso(blocks, R, H, path, flip=False, s=8, crop=None):
         d.polygon(t, fill=sh(1.0 * f if not glow else 1.12))
         if s >= 6 and wd == 1 and alpha == 255:
             d.line(t + [t[0]], fill=sh(0.85), width=1)
+    if night and glows:
+        from PIL import ImageFilter, ImageChops
+        layer = Image.new("RGB", img.size, (0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        for (gx, gy) in glows:
+            ld.ellipse([gx - 3 * s, gy - 3 * s, gx + 3 * s, gy + 3 * s], fill=(120, 105, 70))
+        layer = layer.filter(ImageFilter.GaussianBlur(3 * s))
+        img = ImageChops.add(img, layer)
     if crop:
         img = img.crop(img.getbbox())
     else:
-        bbox = Image.eval(img, lambda v: 0 if v < 50 else v).getbbox()
+        bbox = Image.eval(img, lambda v: 0 if v < (30 if night else 50) else v).getbbox()
         if bbox:
             img = img.crop((max(0, bbox[0] - 20), max(0, bbox[1] - 20), min(w, bbox[2] + 20), min(hgt, bbox[3] + 20)))
     Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -172,9 +190,10 @@ def render_top(blocks, R, H, path, labels=None, s=6):
     img.save(path)
 
 
-def render_all(blocks, R, H, out, name, labels=None):
+def render_all(blocks, R, H, out, name, labels=None, s=8):
     out = Path(out)
-    render_iso(blocks, R, H, out / f"{name}-iso.png")
-    render_iso(blocks, R, H, out / f"{name}-iso-sw.png", flip=True)
-    render_top(blocks, R, H, out / f"{name}-map.png", labels)
+    render_iso(blocks, R, H, out / f"{name}-iso.png", s=s)
+    render_iso(blocks, R, H, out / f"{name}-iso-sw.png", flip=True, s=s)
+    render_iso(blocks, R, H, out / f"{name}-night.png", s=s, night=True)
+    render_top(blocks, R, H, out / f"{name}-map.png", labels, s=max(3, s - 1))
     print("renders in", out)

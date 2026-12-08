@@ -685,6 +685,11 @@ public final class VetoCore extends JavaPlugin {
                 () -> getConfig().getStringList("hunt.reward-commands"));
         getServer().getPluginManager().registerEvents(hunt, this);
         register("presents", hunt);
+        io.github.drizefrize0.vetocore.hub.HubPortals portals = new io.github.drizefrize0.vetocore.hub.HubPortals(this);
+        getServer().getPluginManager().registerEvents(portals, this);
+        register("hubportal", portals);
+        getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SnowballFun(
+                this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110)), this);
     }
 
     /** hub.center ("world,x,y,z"), or null before /vetosetup hub has run. */

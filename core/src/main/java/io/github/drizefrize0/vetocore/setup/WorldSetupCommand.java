@@ -104,12 +104,29 @@ public final class WorldSetupCommand implements CommandExecutor {
         }
         int failed = 0;
         for (String template : lines) {
-            if (!run(sender, SetupTemplate.fillHub(template, world.getName(), x, y, z))) {
+            String line = SetupTemplate.fillHub(template, world.getName(), x, y, z);
+            // "player: ..." lines run as you (WorldEdit selections for the WorldGuard region need a player).
+            boolean ok = line.startsWith("player:")
+                    ? sender instanceof Player p ? runAs(p, line.substring(7).trim()) : skip(sender, line)
+                    : run(sender, line);
+            if (!ok) {
                 failed++;
             }
         }
         sender.sendMessage(Component.text("Hub set up around " + x + " " + y + " " + z + ": " + lines.size()
                 + " commands, " + failed + " failed.", failed == 0 ? NamedTextColor.AQUA : NamedTextColor.GOLD));
+        return true;
+    }
+
+    private static boolean runAs(Player player, String line) {
+        String cmd = line.startsWith("/") ? line.substring(1) : line;
+        boolean ok = player.performCommand(cmd);
+        player.sendMessage(Component.text((ok ? "✔ " : "✖ ") + "(you) " + cmd, ok ? NamedTextColor.GREEN : NamedTextColor.RED));
+        return ok;
+    }
+
+    private static boolean skip(CommandSender sender, String line) {
+        sender.sendMessage(Component.text("– skipped (needs a player): " + line, NamedTextColor.GRAY));
         return true;
     }
 

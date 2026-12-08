@@ -1,4 +1,45 @@
-# Season 1 spawn: Frozen harbour town
+# Season 1 spawn: Mayor's Square (Christmas)
+
+![Night render](renders/mayors-square-night.png)
+
+A 195 x 195 winter town built around the mayor. You arrive on the spawn point facing north: six guides in a half ring around you, a 46-block Christmas tree, and the Mayor's Mansion behind it with a speech balcony and Santa's sleigh flying over the roof. It's always midnight and snowing there.
+
+`mayors-square.schem` and `hub-commands.txt` are made by `build_xmas_hub.py`. Change the script, run `python3 spawn/build_xmas_hub.py`, and the schematic, the setup commands and the renders in `renders/` all update. `--plain` makes the winter version (no tree, lights, candy canes or sleigh) for after the holidays.
+
+| Where (from the tree) | What |
+| --- | --- |
+| 0, +30 | Spawn point (the paste point), guides: Wild, Shop, Clans, Events, Rules, Santa (daily quests) |
+| 0, 0 | Tree, presents, parkour to the star, Crate Elf, carolers to the west |
+| 0, -70 | Mayor's Mansion, Mayor NPC by the steps, notice board to the west, Hall of Fame (3 leaderboards) to the east |
+| +86, 0 | Portals: Wild, Nether, End (VetoCore `/hubportal`, no portal plugin) |
+| -66, 0 | Ice rink with benches |
+| -62, +64 | Toboggan hill: get a boat from the Toboggan Elf, climb the stairs, slide down the spiral |
+| +62, +64 | Snowball arena: snowballs from the Snowball Elf knock people back (VetoCore) |
+| 0, +45..+95 | Christmas market, hot chocolate stand, Letters to Santa, the gate |
+
+Pets (NPCs, so they never wander or die): Pip the fox, Biscuit, Mayor Whiskers, Frost the polar bear, Polly, Snowdrop, Mr. Flurry, Bamboo. Click them.
+
+Easter eggs: 11 hidden presents (`/presents` shows progress, all of them = $5,000 + 3 vote keys), the mayor's secret vault, the elf break room, the clock room, the parkour star, and jokes on holograms that only show when you're close. Where they are is in the script, so don't show the code on stream.
+
+## Putting it in the world
+
+Needs WorldEdit, WorldGuard, FancyNpcs, DecentHolograms, PlaceholderAPI and VetoCore 0.11+ (the install script gets them all).
+
+1. Copy `mayors-square.schem` into `plugins/WorldEdit/schematics/`. Run `python3 infra/setup/configure.py <server>` so `plugins/VetoCore/hub-commands.txt` is up to date.
+2. Back up the world. Then stand where players should arrive (on the old spawn, the Rotunda's spawn point is fine), facing north.
+3. `//schem load mayors-square` then `//paste -b` (`-b` pastes the snowy biome too, so it snows). The spawn point's sea lantern lands under your feet. `//undo` takes it back.
+4. Without moving, run `/vetosetup hub`. It sets the WorldGuard region (always night, snow, no melting, no PvP), warps, `/setspawn` and the world spawn, all NPCs, pets and holograms, the portals and the hidden presents. Red lines on a first run that say `remove` or `delete` are normal.
+5. Skins for the guides: copy the PNGs from `skins/` to `plugins/FancyNpcs/skins/` (they're set by the setup).
+6. Clean up: `/dh list` and delete the Rotunda's old holograms, `/portal remove` the old AdvancedPortals ones. Then blend the edges of the square into the land around it (your polish job).
+
+## Changing it later
+
+- Move or reword an NPC, hologram or present: edit `build_xmas_hub.py`, run it, run configure.py, then `/vetosetup hub` again from the spawn point. It removes and re-creates everything, so it's safe to repeat.
+- After the holidays: paste `mayors-square-winter.schem` the same way and run `/vetosetup hub` with `hub-commands-winter.txt` (set `setup.hub-file` in VetoCore's config).
+- Music: `hub.music` / `hub.music-radius` in VetoCore's config. Players turn it off with `/music`.
+
+<details><summary>Old spawns (harbour, Frozen Rotunda)</summary>
+
 
 ![Top-down preview](preview.png)
 
@@ -46,3 +87,5 @@ The harbour above was replaced by the Frozen Rotunda at 44 94 919 (built over RC
 - **WorldGuard region `spawn`**: no ice/snow melt, no ice forming, no leaf decay, no item drops, no PvP or mob spawns.
 - **Guides** (FancyNpcs, each on a stone pedestal with a coloured centre): Wild (random teleport), Shop (`/ah`), Clans (`/clan`), Events (`/event`), Rules (`/rules`). Skins come from `skins/make_skins.py`: a vanilla default skin plus a beanie, scarf and mittens in the guide's colour. Copy the PNGs to `plugins/FancyNpcs/skins/` and run `/npc skin guide_wild guide_wild.png`.
 - **Portals** (AdvancedPortals, water curtains in the three deepslate arches): north = Wild (`tpr world`), east = Nether (`tpr world_nether`), west = The End (message only until `/endgate open`; then give it a destination). Random-teleport ranges are in `plugins/Essentials/tpr.yml` under `locations`.
+
+</details>

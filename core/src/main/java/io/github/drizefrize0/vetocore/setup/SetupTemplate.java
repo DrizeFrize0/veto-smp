@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 /** Fills in /vetosetup command templates. No Minecraft code, so it's unit tested. */
 public final class SetupTemplate {
 
-    private static final Pattern OFFSET = Pattern.compile("%([xyz])([+-]\\d+)?%");
+    private static final Pattern OFFSET = Pattern.compile("%([xyz])([+-]\\d+(?:\\.\\d+)?)?%");
 
     private SetupTemplate() {
     }
@@ -27,7 +27,7 @@ public final class SetupTemplate {
 
     /**
      * Fills a hub setup line: %world%, and %x% %y% %z% = the paste point, with an optional offset such as
-     * %x+12% or %z-30%. The generator writes these, so NPCs and holograms land on the right blocks.
+     * %x+12%, %z-30% or %x+3.5% (block centres for NPCs). The generator writes these, so NPCs and holograms land on the right blocks.
      */
     public static String fillHub(String template, String world, int x, int y, int z) {
         Matcher m = OFFSET.matcher(template.replace("%world%", world));
@@ -38,8 +38,9 @@ public final class SetupTemplate {
                 case "y" -> y;
                 default -> z;
             };
-            int offset = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
-            m.appendReplacement(out, Integer.toString(base + offset));
+            double value = base + (m.group(2) == null ? 0 : Double.parseDouble(m.group(2)));
+            String text = value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
+            m.appendReplacement(out, text);
         }
         m.appendTail(out);
         String line = out.toString().trim();

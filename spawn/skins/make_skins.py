@@ -9,6 +9,7 @@ GUIDES = {  # name: (base skin, main colour, trim colour)
     'clans':  ('kai',   '#E53935', '#EAF6FF'),
     'events': ('zuri',  '#9C6ADE', '#FFD54F'),
     'rules':  ('noor',  '#4FC3F7', '#EAF6FF'),
+    'santa':  ('steve', '#E53935', '#FFFFFF'),
 }
 
 

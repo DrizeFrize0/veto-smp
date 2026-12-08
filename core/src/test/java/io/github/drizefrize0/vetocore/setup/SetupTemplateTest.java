@@ -12,6 +12,8 @@ class SetupTemplateTest {
         assertEquals("npc create guide_wild --position 38 95 929 --world world",
                 SetupTemplate.fillHub("/npc create guide_wild --position %x-6% %y+1% %z+13% --world %world%",
                         "world", 44, 94, 916));
+        assertEquals("npc create a --position 47.5 94 -12.5",
+                SetupTemplate.fillHub("npc create a --position %x+3.5% %y% %z-928.5%", "world", 44, 94, 916));
         assertEquals("dh h create top -l:world:44:100:916",
                 SetupTemplate.fillHub("dh h create top -l:%world%:%x%:%y+6%:%z%", "world", 44, 94, 916));
     }

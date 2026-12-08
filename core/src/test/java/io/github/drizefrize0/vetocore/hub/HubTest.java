@@ -48,4 +48,19 @@ class HubTest {
         assertEquals(2, HuntRules.withAdded(presents, "world,1,2,3").size());
         assertEquals(0, HuntRules.found(null).size());
     }
+
+    @Test
+    void portals() {
+        PortalRules p = PortalRules.parse("wild;world;10;5;3;8;9;-3;tpr");
+        assertEquals(8, p.minX());
+        assertTrue(p.contains("World", 9, 6, 0));
+        assertEquals(false, p.contains("world", 11, 6, 0));
+        assertEquals("tpr", p.action());
+        PortalRules end = PortalRules.parse("end;world;1;1;1;2;2;2;say:The End opens at the launch event; see you there");
+        assertEquals("say:The End opens at the launch event; see you there", end.action());
+        List<String> lines = PortalRules.withPortal(List.of(p.line(), end.line()), PortalRules.parse("WILD;world;0;0;0;1;1;1;rtp"));
+        assertEquals(2, lines.size());
+        assertTrue(lines.get(1).endsWith("rtp"));
+        assertEquals(null, PortalRules.parse("bad;world;x;1;1;1;1;1;tpr"));
+    }
 }
