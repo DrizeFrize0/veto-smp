@@ -202,5 +202,51 @@ checks:
             configure.install_hub_commands(server, False, again, src)
             self.assertEqual(again.changed, [])
 
+
+class TabLayoutTest(unittest.TestCase):
+    TAB = """# TAB config
+header-footer:
+  enabled: false
+  header:
+  - "old"
+# scoreboard comment stays
+scoreboard:
+  enabled: false
+  scoreboards:
+    a:
+      title: x
+bossbar:
+  enabled: false
+"""
+
+    def test_replaces_only_our_sections(self):
+        layout = configure.TAB_LAYOUT.read_text(encoding="utf-8")
+        out = configure.replace_tab_sections(self.TAB, layout)
+        self.assertIn("%vetocore_hud_board%", out)
+        self.assertIn("%vetocore_hud_tab%", out)
+        self.assertNotIn('"old"', out)
+        self.assertIn("# scoreboard comment stays", out)
+        self.assertIn("bossbar:\n  enabled: false", out)
+        self.assertEqual(out, configure.replace_tab_sections(out, layout))  # safe to run again
+
+    def test_layout_has_fourteen_lines_and_none_is_only_a_placeholder(self):
+        import re
+        text = configure.TAB_LAYOUT.read_text(encoding="utf-8")
+        block = text.split("      lines:")[1]
+        lines = [l.strip()[2:].split("   #")[0].strip().strip('"') for l in block.splitlines() if l.strip().startswith("- ")]
+        self.assertEqual(14, len(lines))  # resourcepack/hud.py LINES
+        for line in lines:
+            self.assertFalse(re.fullmatch(r"%[^%]+%", line), line)
+
+    def test_install_writes_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = Path(tmp)
+            (server / "plugins" / "TAB").mkdir(parents=True)
+            (server / "plugins" / "TAB" / "config.yml").write_text(self.TAB, encoding="utf-8")
+            result = configure.Result()
+            configure.install_tab_layout(server, False, result)
+            self.assertTrue((server / "plugins" / "TAB" / "config.yml.veto-backup").exists())
+            self.assertIn("%vetocore_hud_board%", (server / "plugins" / "TAB" / "config.yml").read_text(encoding="utf-8"))
+
 if __name__ == "__main__":
     unittest.main()

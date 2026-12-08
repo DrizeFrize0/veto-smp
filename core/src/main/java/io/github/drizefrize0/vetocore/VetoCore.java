@@ -646,6 +646,10 @@ public final class VetoCore extends JavaPlugin {
 
     /** Extra scoreboard placeholders (event, season, bounty). Null = unknown, so PlaceholderAPI shows it raw. */
     private String placeholder(org.bukkit.OfflinePlayer player, String key) {
+        String hud = hudPlaceholder(player, key);
+        if (hud != null) {
+            return hud;
+        }
         Instant now = Instant.now();
         switch (key) {
             case "bounty" -> {
@@ -673,6 +677,36 @@ public final class VetoCore extends JavaPlugin {
                 return leaderboards == null ? null : leaderboards.placeholder(key);
             }
         }
+    }
+
+    /** Resource-pack scoreboard and tab list placeholders (hud.HudText). Null = not one of them. */
+    private String hudPlaceholder(org.bukkit.OfflinePlayer player, String key) {
+        if (key.endsWith("_short") && key.length() > 6) {
+            String full = placeholder(player, key.substring(0, key.length() - 6));
+            return full == null ? null : io.github.drizefrize0.vetocore.hud.HudText.shorten(full, getConfig().getInt("hud.max-chars", 15));
+        }
+        if (!key.startsWith("hud_") && !key.equals("playtime")) {
+            return null;
+        }
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Amman"));
+        io.github.drizefrize0.vetocore.hud.HudText.Theme theme =
+                io.github.drizefrize0.vetocore.hud.HudText.theme(getConfig().getString("hud.theme", "auto"), today);
+        return switch (key) {
+            case "hud_board" -> io.github.drizefrize0.vetocore.hud.HudText.board(theme);
+            case "hud_tab" -> io.github.drizefrize0.vetocore.hud.HudText.tab(theme);
+            case "hud_tab_footer" -> io.github.drizefrize0.vetocore.hud.HudText.tabFooter(theme);
+            case "hud_holiday_icon" -> io.github.drizefrize0.vetocore.hud.HudText.holidayIcon(
+                    io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.holiday(today));
+            case "hud_holiday" -> io.github.drizefrize0.vetocore.hud.HudText.holidayLine(
+                    io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.holiday(today),
+                    java.time.temporal.ChronoUnit.DAYS.between(today, season().endDate()));
+            case "playtime" -> {
+                org.bukkit.entity.Player online = player == null ? null : player.getPlayer();
+                yield online == null ? "-" : io.github.drizefrize0.vetocore.hud.HudText.playtime(
+                        online.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE));
+            }
+            default -> null;
+        };
     }
 
     /** Hub music (/music) and the present hunt (/presents). Both use hub.center, set by /vetosetup hub. */

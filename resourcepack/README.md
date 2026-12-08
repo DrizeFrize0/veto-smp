@@ -42,6 +42,18 @@ To change a colour or add a rank: edit `BADGES` in `badges.py`, run `python3 res
 
 `menus.py` draws the ice-blue chest backgrounds (`\ue200` 3 rows, `\ue201` 6 rows), adds the Veto logo (`\ue202`) and a "space" font: `\uf800`-`\uf807` move text 1-128 px left, `\uf808`-`\uf80f` move it right. VetoCore's `/menu` puts these in the chest title so the picture covers the menu. If you change the picture size, update `MenuTitle.java` too (its test checks the maths).
 
+## Scoreboard and tab list art
+
+`hud.py` draws the framed Christmas scoreboard panel (`\ue300`, plain winter `\ue301`), the tab list
+banner (`\ue310` / `\ue311`), the strip under the tab list (`\ue312` / `\ue313`) and six more icons:
+crown `\ue00b`, clock `\ue00c`, scroll `\ue00d`, veto stamp `\ue00e`, gift `\ue00f`, snowflake `\ue010`.
+
+The scoreboard title is one big picture that hangs down behind the lines (Minecraft draws the title
+before the lines), so no shaders are needed and it survives updates. VetoCore picks Christmas or winter
+by date (`%vetocore_hud_board%`). The TAB side is `infra/server/tab/veto-hud.yml`; `configure.py`
+applies it. Change `LINES` or `CONTENT` in `hud.py` only together with that file (it explains why).
+Minecraft's own see-through box stays underneath; the navy panel covers it (`PANEL_ALPHA`).
+
 ## Custom items
 
 `items.py` draws Veto's items and writes their `items/` and `models/` files: `trophy_gold`, `trophy_silver`, `trophy_bronze`, `snow_globe`, `veto_medal`. In game they're paper with the `item_model` set (Minecraft 1.21.4+), given with `/vitem give <player> <id>`. Crates and events hand them out.
