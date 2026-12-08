@@ -100,8 +100,8 @@ def holo(id_, x, y, z, lines, rng_=48):
 
 
 # Re-paste one area without the rest of the square: x0 z0 x1 z1 from the tree, full height.
-PATCHES = {"notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15)}   # VIEW_CLEAR + 5 (tree crowns)
-VIEW_CLEAR = [(-66, -40, -38, -20), (38, -38, 82, -20)]   # no trees between these boards and the square
+PATCHES = {"notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21)}   # VIEW_CLEAR + 5 (tree crowns)
+VIEW_CLEAR = [(-66, -40, -38, -20), (38, -38, 82, -20), (42, -16, 72, 16)]   # no trees between these boards and the square
 RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
 SHOWCASE = []    # VetoCore display entities (showcase.yml): (id, type, x, y, z, options{})
 
@@ -1144,6 +1144,48 @@ def portals():
         lamp(PX - 4, z)
 
 
+# --- Destination plinths at the plaza's east edge (P4, jado picked "A: plinths", 8 Dec) -----------------------
+# Stand on a ring for 3 seconds to go. The old arches further east stay as a photo spot until these pass in game.
+TERRACE = (56, 0, 12)          # centre x, z, radius
+PLINTHS = [  # key, x, z, block that floats above, title colour, title, subtitle, action
+    ("wild", 58, -8, "grass_block", "<#7CB342>", "THE WILD", "A random spot in the overworld", "wait:3 tpr world"),
+    ("nether", 61, 0, "magma_block", "<#FF5252>", "THE NETHER", "A random spot in the Nether", "wait:3 tpr world_nether"),
+    ("end", 58, 8, "end_stone", "<#B39DDB>", "THE END", "<#FFD54F>Locked until the launch event",
+     "say:The End opens at the launch event. Watch #announcements!"),
+]
+
+
+def plinths():
+    cx, cz, r = TERRACE
+    for x in range(cx - r, cx + r + 1):
+        for z in range(cz - r, cz + r + 1):
+            d = math.hypot(x - cx, z - cz)
+            if d <= r + 0.4:
+                put(x, SURF, z, "spruce_planks" if d > r - 0.8 else
+                    ("polished_diorite" if (x + z) % 2 else "calcite"))
+    for (key, x, z, block, col, title, sub, action) in PLINTHS:
+        fill(x - 2, SURF, z - 2, x + 2, SURF, z + 2, "polished_deepslate")
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                ring = max(abs(dx), abs(dz)) == 2
+                if ring and abs(dx) == 2 and abs(dz) == 2:
+                    fill(x + dx, G, z + dz, x + dx, G + 1, z + dz, "deepslate_tile_wall")
+                    put(x + dx, G + 2, z + dz, "soul_lantern" if key == "end" else "lantern")
+                elif ring:
+                    put(x + dx, G, z + dz, "deepslate_tile_slab[type=bottom]")
+        put(x, SURF, z, "sea_lantern")                                      # glows under the pad
+        for dx, dz in ((-1, -1), (-1, 1), (1, -1), (1, 1), (-1, 0), (1, 0), (0, -1), (0, 1)):
+            put(x + dx, SURF, z + dz, "light_blue_glazed_terracotta" if key != "end" else "purpur_block")
+        show(f"plinth_{key}_world", "block", x + 0.5, G + 3.4, z + 0.5, block=block, scale=1.4, spin=12, bob=0.15)
+        show(f"plinth_{key}_title", "text", x + 0.5, G + 5.3, z + 0.5, yaw=90, scale=1.4, width=200, text=[
+            f"{col}<b>{title}</b>", f"<#BFD3E6>{sub}" if not sub.startswith("<") else sub, "<gray>Stand on the ring"])
+        PORTAL_BOXES.append((f"plinth_{key}", x - 1, G, z - 1, x + 1, G + 2, z + 1, action))
+    for z in (-13, 13):
+        lamp(cx, z)
+    for z in (-5, 5):
+        bench(cx - 9, z, "west", 2)
+
+
 # --- Ice rink (west) ------------------------------------------------------------------------------------
 RINK = (-66, 0, 18, 28)
 
@@ -1445,6 +1487,7 @@ ridge = mansion()
 notice_board()
 hall_of_fame()
 portals()
+plinths()
 rink()
 end_slide = toboggan()
 arena()

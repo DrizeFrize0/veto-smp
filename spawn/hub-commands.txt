@@ -399,6 +399,9 @@ hubportal clear
 hubportal add wild %world% %x+86% %y+0% %z-57% %x+86% %y+8% %z-51% tpr world
 hubportal add nether %world% %x+86% %y+0% %z-33% %x+86% %y+8% %z-27% tpr world_nether
 hubportal add end %world% %x+86% %y+0% %z-9% %x+86% %y+8% %z-3% say:The End opens at the launch event. Watch #announcements!
+hubportal add plinth_wild %world% %x+57% %y+0% %z-39% %x+59% %y+2% %z-37% wait:3 tpr world
+hubportal add plinth_nether %world% %x+60% %y+0% %z-31% %x+62% %y+2% %z-29% wait:3 tpr world_nether
+hubportal add plinth_end %world% %x+57% %y+0% %z-23% %x+59% %y+2% %z-21% say:The End opens at the launch event. Watch #announcements!
 
 # --- Hidden presents for the hunt (/presents) ---
 presents clear
