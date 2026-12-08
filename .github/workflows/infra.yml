@@ -3,9 +3,9 @@ name: Infra scripts
 on:
   push:
     branches: [main]
-    paths: ["infra/**", "site/build_guide.py", ".github/workflows/infra.yml"]
+    paths: ["infra/**", "spawn/*.yml", "site/build_guide.py", ".github/workflows/infra.yml"]
   pull_request:
-    paths: ["infra/**", "site/build_guide.py", ".github/workflows/infra.yml"]
+    paths: ["infra/**", "spawn/*.yml", "site/build_guide.py", ".github/workflows/infra.yml"]
 
 permissions:
   contents: read
