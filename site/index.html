@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Veto SMP</title>
-  <meta name="description" content="Veto SMP: a fresh Java Minecraft SMP with land claims, clans, player shops, opt-in PvP, voice chat and a weekly vote on how the server runs. Season 1 starts 2 January 2027.">
-  <meta property="og:title" content="Veto SMP">
-  <meta property="og:description" content="Fresh Java SMP. Claims, clans, shops, opt-in PvP, voice chat, and a weekly vote on the rules. Season 1 starts 2 January 2027.">
+  <title>Veto SMP · Elect a mayor. Veto the rules.</title>
+  <meta name="description" content="Veto SMP is a Java Minecraft SMP where players run the town: elect a mayor every month, vote on new rules, and watch the mayor veto them. Claims, clans, shops, opt-in PvP. Season 1 starts 2 January 2027.">
+  <meta property="og:title" content="Veto SMP · Elect a mayor. Veto the rules.">
+  <meta property="og:description" content="A Java SMP where the players run the town. Monthly mayor elections, new rules every month, 2 vetoes, recall votes. Season 1 starts 2 January 2027.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vetosmp.net/">
   <link rel="canonical" href="https://vetosmp.net/">
@@ -21,23 +21,23 @@
   <script src="main.js" defer></script>
 </head>
 <body>
+  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on 2 January ❄</p>
   <header class="nav">
-    <a class="brand" href="#top"><img src="img/logo-mark.svg" alt="" width="34" height="34">VETO SMP</a>
+    <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
     <nav>
-      <a href="#features">Features</a>
-      <a href="#vote">Veto Vote</a>
+      <a href="town.html">Town Hall</a>
       <a href="guide.html">Guide</a>
       <a href="rules.html">Rules</a>
-      <a href="#faq">FAQ</a>
-      <a class="btn btn-small" data-discord href="#">Discord</a>
+      <a href="apply.html">Apply</a>
+      <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
     </nav>
   </header>
 
   <main id="top">
     <section class="hero">
       <p class="badge">Season 1 · Launches 2 Jan 2027</p>
-      <h1>Claim land. Build a clan. Own the season.</h1>
-      <p class="lead">A fresh Java survival server with land claims, clans, player shops, toggleable PvP and weekly events. And every week, the players vote on the rules.</p>
+      <h1>Elect a mayor. <span class="accent">Veto the rules.</span></h1>
+      <p class="lead">A fresh Java survival server where the players run the town. Every month you elect a mayor and new rules drop. The mayor gets 2 vetoes to kill the ones they hate. Don't like the mayor? Recall them.</p>
 
       <div class="ipbox">
         <span class="ip-value" data-ip>play.vetosmp.net</span>
@@ -45,7 +45,7 @@
       </div>
       <p class="ip-hint" data-ip-hint aria-live="polite">&nbsp;</p>
 
-      <div class="countdown" data-countdown aria-live="polite">
+      <div class="countdown" data-countdown aria-live="off">
         <div><b data-d>--</b><span>days</span></div>
         <div><b data-h>--</b><span>hours</span></div>
         <div><b data-m>--</b><span>mins</span></div>
@@ -53,33 +53,69 @@
       </div>
       <p class="launch-note" data-launch-note>Saturday 2 January 2027, 6 PM Amman time</p>
 
-      <p class="status" data-status><span class="dot"></span> Checking server…</p>
-      <p><a class="btn btn-ghost" data-discord href="#">Join the Discord</a></p>
+      <div class="live">
+        <div class="tile">
+          <span class="tile-label">Server</span>
+          <b data-players>–</b>
+          <span class="status" data-status><span class="dot"></span> Checking…</span>
+        </div>
+        <a class="tile" data-discord href="#">
+          <span class="tile-label">Discord</span>
+          <b data-discord-members>Join</b>
+          <span data-discord-online>Chat, events, votes</span>
+        </a>
+        <a class="tile gold" href="town.html">
+          <span class="tile-label">Mayor</span>
+          <b data-mayor-name>Up for grabs</b>
+          <span data-mayor-sub>First election at launch</span>
+        </a>
+      </div>
+      <p class="hero-cta"><a class="btn" href="town.html">Visit the Town Hall</a> <a class="btn btn-ghost" data-discord href="#">Join the Discord</a></p>
       <div class="ground" aria-hidden="true"></div>
     </section>
 
-    <section id="features" class="section">
-      <h2>What's on Veto</h2>
-      <div class="grid">
-        <article class="card"><h3>Land claims</h3><p>Grab a golden shovel and protect your base. Griefing gets rolled back and punished.</p></article>
-        <article class="card"><h3>Clans</h3><p>Start a clan, pick a tag, and climb the clan leaderboard each season.</p></article>
-        <article class="card"><h3>Player shops</h3><p>Run a chest shop, set your prices, and build the economy with everyone else.</p></article>
-        <article class="card"><h3>PvP when you want it</h3><p>PvP is off by default. Type <code>/pvp</code> to turn it on. No ambushes on new players.</p></article>
-        <article class="card"><h3>Voice chat</h3><p>Proximity voice with Simple Voice Chat. Hear people when they're near you.</p></article>
-        <article class="card"><h3>Weekly events</h3><p>Build battles, treasure hunts, PvP tournaments and boat races, every weekend.</p></article>
+    <section id="how" class="section">
+      <h2>How Veto works</h2>
+      <ol class="cycle">
+        <li><b>Run</b><span>Anyone can run for mayor. Get 5 signatures from other players to get on the ballot.</span></li>
+        <li><b>Campaign</b><span>Make promises, build a campaign HQ, post in Discord. Convince people.</span></li>
+        <li><b>Vote</b><span>Everyone votes, in game or on Discord. Most votes wins the month.</span></li>
+        <li><b>Rule</b><span>New rules drop every month, good and bad. The mayor can veto 2 of them.</span></li>
+      </ol>
+      <p class="note">Mayor gone rogue? Start a <b>recall</b>: enough signatures and the server votes them out.</p>
+    </section>
+
+    <section class="section split">
+      <div>
+        <h2>This month's rules</h2>
+        <p>Rules come from a random list and from player suggestions, voted in by everyone. Some help you, some hurt. A smart mayor vetoes the bad ones. A sneaky mayor vetoes the good ones until it's their turn.</p>
+        <p><a class="btn" href="town.html">See the Town Hall</a></p>
+      </div>
+      <div>
+        <ul class="rules" data-rules-preview>
+          <li class="rule active bad"><span class="rule-tag">Example</span><b>No food regen</b><span class="rule-desc">Hunger won't heal you. Bring potions.</span></li>
+          <li class="rule vetoed bad"><span class="rule-tag">Vetoed</span><b>Phantoms x3</b><span class="rule-desc">The mayor said no.</span></li>
+          <li class="rule active good"><span class="rule-tag">Example</span><b>Double XP weekends</b><span class="rule-desc">Enchant everything.</span></li>
+        </ul>
+        <p class="muted small" data-rules-example>Examples. The real list goes live with Season 1.</p>
       </div>
     </section>
 
-    <section id="vote" class="section split">
-      <div>
-        <h2>The Veto Vote</h2>
-        <p>Every Sunday the players choose next week's rule from three options. Double ore? No phantoms? A PvP arena weekend? You decide. That's the "veto".</p>
+    <section id="features" class="section">
+      <h2>Also on Veto</h2>
+      <div class="grid">
+        <article class="card"><h3>Land claims</h3><p>Grab a golden shovel and protect your base. Griefing gets rolled back and punished.</p></article>
+        <article class="card"><h3>Clans</h3><p>Start a clan, pick a tag, and climb the clan leaderboard each season.</p></article>
+        <article class="card"><h3>Player shops</h3><p>Run a chest shop or list on the auction house. The economy is the players.</p></article>
+        <article class="card"><h3>PvP when you want it</h3><p>PvP is off by default. Type <code>/pvp</code> to turn it on. No ambushes on new players.</p></article>
+        <article class="card"><h3>Voice chat</h3><p>Proximity voice with Simple Voice Chat. Hear people when they're near you.</p></article>
+        <article class="card"><h3>Weekly events</h3><p>Build battles, treasure hunts, PvP tournaments and boat races, every Saturday.</p></article>
       </div>
-      <ol class="steps">
-        <li><b>Sunday</b> Three modifiers go up for a vote.</li>
-        <li><b>Monday</b> The winner goes live for the week.</li>
-        <li><b>Next Sunday</b> Vote again.</li>
-      </ol>
+    </section>
+
+    <section class="section" hidden>
+      <h2>Top players</h2>
+      <div class="grid boards" data-top></div>
     </section>
 
     <section class="section perks">
@@ -88,8 +124,8 @@
         <p>Join in the first two weeks and keep a Founder tag in every season, forever.</p>
       </div>
       <div class="perk">
-        <h3>Hall of Fame</h3>
-        <p>Season winners get a statue at spawn that survives every reset.</p>
+        <h3>Mayor perks</h3>
+        <p>Gold tag, the spawn mansion, a few <code>/mayor</code> commands and daily pay. For a month.</p>
       </div>
       <div class="perk">
         <h3>End opening race</h3>
@@ -97,14 +133,23 @@
       </div>
     </section>
 
+    <section class="section join-band">
+      <div>
+        <h2>Help run Veto</h2>
+        <p>We're looking for Helpers, Builders and Developers before launch.</p>
+      </div>
+      <p><a class="btn" href="apply.html">How to apply</a> <a class="btn btn-ghost" href="guide.html">Read the guide</a></p>
+    </section>
+
     <section id="faq" class="section">
       <h2>FAQ</h2>
       <details><summary>What version do I need?</summary><p>Join on the latest Java version for the best experience. Older versions work too.</p></details>
       <details><summary>Do I need to own Minecraft?</summary><p>No. Non-premium players register a password with <code>/register</code> on first join. Premium players log in automatically.</p></details>
       <details><summary>Bedrock?</summary><p>Not for now. Veto is Java only.</p></details>
+      <details><summary>How do I become mayor?</summary><p>Collect 5 signatures from other players to get on the ballot, then campaign. Elections run every month. Check the <a href="town.html">Town Hall</a> for the current phase.</p></details>
       <details><summary>When does the season reset?</summary><p>Every 3-4 months. Season 1 runs until mid-April 2027. Type <code>/season</code> in game to see the date.</p></details>
       <details><summary>Can I use mods?</summary><p>Performance mods (Sodium, OptiFine) and minimaps without radar are fine. Hacked clients, x-ray and auto-clickers get you banned. See the <a href="rules.html">rules</a>.</p></details>
-      <details><summary>How do I make money?</summary><p>Sell to other players with a chest shop, or sell crops and mob drops to the server with <code>/sell hand</code>. Voting for Veto on server lists pays too: type <code>/vote</code> in game.</p></details>
+      <details><summary>How do I make money?</summary><p>Sell to other players with a chest shop or <code>/ah</code>, or sell crops and mob drops to the server with <code>/sell hand</code>. Voting for Veto on server lists pays too: type <code>/vote</code> in game.</p></details>
       <details><summary>Do I get anything for bringing friends?</summary><p>Yes. Your friend types <code>/invitedby &lt;your name&gt;</code> in their first hour. Once they've played 2 hours, you both get paid.</p></details>
       <details><summary>I make videos. Can I get a tag?</summary><p>Post your Veto clip in the #creators channel on Discord. Good ones get the Creator tag and a feature on our accounts.</p></details>
       <details><summary>Is there a store?</summary><p>No. Nothing on Veto can be bought.</p></details>
@@ -113,8 +158,8 @@
   </main>
 
   <footer class="footer">
+    <p><a href="town.html">Town Hall</a> · <a href="guide.html">Guide</a> · <a href="rules.html">Rules</a> · <a href="apply.html">Apply</a> · <a data-discord href="#">Discord</a> · <a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p>
     <p>Veto SMP · Not affiliated with Mojang or Microsoft.</p>
-    <p><a href="rules.html">Rules</a> · <a data-discord href="#">Discord</a> · <a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p>
   </footer>
 </body>
 </html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Town Hall · Veto SMP</title>
+  <meta name="description" content="Live from Veto SMP: the current mayor, vetoes left, the election, recall votes and this month's rules.">
+  <meta name="theme-color" content="#BFE9FF">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on 2 January ❄</p>
+  <header class="nav">
+    <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+    <nav>
+      <a href="town.html">Town Hall</a>
+      <a href="guide.html">Guide</a>
+      <a href="rules.html">Rules</a>
+      <a href="apply.html">Apply</a>
+      <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
+    </nav>
+  </header>
+  <main class="page town" data-town>
+    <p class="eyebrow">Live from the server</p>
+    <h1>Town Hall</h1>
+    <p class="lead">Who runs Veto this month, which rules are in force, and what the mayor vetoed. Updates every couple of minutes.</p>
+
+    <div class="town-empty card" data-town-empty>
+      <h2>The town opens with Season 1</h2>
+      <p>The first election starts when the server launches on <b>2 January 2027</b>. Until then, here's how it works. Join the <a data-discord href="#">Discord</a> to hear when signatures open.</p>
+    </div>
+
+    <div class="town-grid">
+      <section class="card mayor" data-town-mayor hidden></section>
+      <section class="card" data-town-recall hidden></section>
+      <section class="card" data-town-election hidden></section>
+      <section class="card" data-town-vote hidden></section>
+      <section class="card wide" data-town-rules hidden></section>
+      <section class="card" data-town-suggestions hidden></section>
+    </div>
+    <p class="muted small" data-town-updated></p>
+
+    <h2 id="how">How it works</h2>
+    <ol class="cycle">
+      <li><b>Run</b><span>Anyone can run. Get 5 signatures from other players to get on the ballot.</span></li>
+      <li><b>Campaign</b><span>Make promises, build, post in Discord. Convince people to back you.</span></li>
+      <li><b>Vote</b><span>Everyone votes, in game or on Discord. The winner is mayor for the month.</span></li>
+      <li><b>Rule</b><span>New rules drop every month. The mayor gets 2 vetoes to skip rules they don't want.</span></li>
+    </ol>
+    <div class="grid">
+      <article class="card"><h3>Monthly rules</h3><p>A mix of good and bad. Some come from a random list, some are player suggestions that won a vote. Staff check suggestions first.</p></article>
+      <article class="card"><h3>Vetoes</h3><p>The mayor can veto 2 rules a month. Veto a bad rule to protect everyone, or veto a good one to save it for later. Your call.</p></article>
+      <article class="card"><h3>Recall</h3><p>If enough players sign a petition, the server votes on removing the mayor. Win the vote and they're out.</p></article>
+      <article class="card"><h3>Mayor perks</h3><p>A gold tag, the spawn mansion, a few <code>/mayor</code> commands and a small daily pay. Only for the month.</p></article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p><a href="town.html">Town Hall</a> · <a href="guide.html">Guide</a> · <a href="rules.html">Rules</a> · <a href="apply.html">Apply</a> · <a data-discord href="#">Discord</a> · <a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p>
+    <p>Veto SMP · Not affiliated with Mojang or Microsoft.</p>
+  </footer>
+</body>
+</html>
