@@ -54,6 +54,20 @@ export interface PunishRequest {
 
 export type PunishResult = { ok: true; command: string } | { ok: false; error: string };
 
+/** The mayor system (VetoCore GET /api/town). Every field may be missing on older VetoCore versions. */
+export interface TownState {
+  month?: string;
+  mayor?: { name: string; uuid?: string; since?: number; vetoesLeft?: number; vetoesMax?: number } | null;
+  election?: {
+    phase?: "none" | "signatures" | "campaign" | "voting";
+    endsAt?: number;
+    candidates?: { name: string; signatures?: number; votes?: number; slogan?: string }[];
+  };
+  recall?: { active?: boolean; phase?: "petition" | "voting"; signatures?: number; needed?: number; endsAt?: number };
+  rules?: { id?: string; name: string; description?: string; kind?: "good" | "bad"; status?: string; votes?: number }[];
+  suggestions?: { name: string; by?: string; votes?: number }[];
+}
+
 /** Thrown when the Minecraft server is offline or answers with something unexpected. */
 export class VetoCoreError extends Error {}
 
@@ -115,6 +129,13 @@ export class VetoCoreClient {
   async vote(): Promise<VoteState> {
     const res = await this.request("GET", "/api/vote");
     return this.json<VoteState>(res, [200]);
+  }
+
+  /** The mayor, election, recall and this month's rules. Null if this VetoCore has no mayor system yet. */
+  async town(): Promise<TownState | null> {
+    const res = await this.request("GET", "/api/town");
+    if (res.status === 404) return null;
+    return this.json<TownState>(res, [200]);
   }
 
   async castVote(discordId: string, option: number): Promise<CastResult> {

@@ -20,6 +20,9 @@ export interface Config {
   /** GitHub repo whose merged pull requests become changelog posts. Empty = off. */
   changelogRepo: string | undefined;
   githubToken: string | undefined;
+  /** Website live data: where the bot sends its snapshot (vetosmp.net/api/live). Empty token = off. */
+  sitePushUrl: string;
+  sitePushToken: string | undefined;
   /** Our own invite code, so automod doesn't delete links to our server. */
   inviteCode: string;
   /**
@@ -73,6 +76,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     aiDailyLimit: Number(env.AI_DAILY_LIMIT?.trim() || "1000"),
     changelogRepo: env.CHANGELOG_REPO === undefined ? "DrizeFrize0/veto-smp" : env.CHANGELOG_REPO.trim() || undefined,
     githubToken: env.GITHUB_TOKEN?.trim() || undefined,
+    sitePushUrl: env.SITE_PUSH_URL?.trim() || "https://vetosmp.net/api/live",
+    sitePushToken: env.SITE_PUSH_TOKEN?.trim() || undefined,
     inviteCode: env.INVITE_CODE?.trim() || "Hdzr5E5dHb",
     legacyIds: {
       bridgeChannel: optionalId("BRIDGE_CHANNEL_ID"),
@@ -97,6 +102,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   if (config.vetocoreToken && config.vetocoreToken.length < 32) {
     problems.push("VETOCORE_TOKEN looks too short. Copy api.token from plugins/VetoCore/config.yml");
+  }
+  if (config.sitePushToken && config.sitePushToken.length < 32) {
+    problems.push("SITE_PUSH_TOKEN looks too short. Make one with: openssl rand -hex 32");
+  }
+  if (config.sitePushToken && !/^https:\/\//.test(config.sitePushUrl)) {
+    problems.push("SITE_PUSH_URL must start with https://");
   }
   if (problems.length > 0) {
     throw new ConfigError(`Bad .env:\n  - ${problems.join("\n  - ")}`);

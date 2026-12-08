@@ -23,6 +23,7 @@ import { handleVerifyButton } from "./features/verify.js";
 import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
+import { startWebsiteSync } from "./features/website.js";
 import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
 import { COLORS, brandEmbed } from "./brand.js";
@@ -268,6 +269,7 @@ client.once(Events.ClientReady, async (ready) => {
   console.log(`Listening for VetoCore events on 127.0.0.1:${config.eventsPort}/events`);
   if (!store.channel("welcome")) console.log("Layout not built yet. Run /setup in Discord.");
   startStatusLoop(ctx);
+  startWebsiteSync(ctx);
   startTicketSweeper(ctx);
   startChangelogLoop(ctx);
   startTempbanSweeper(ctx);

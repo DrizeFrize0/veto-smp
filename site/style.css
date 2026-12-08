@@ -22,6 +22,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -178,3 +179,147 @@ details p { color: var(--muted); margin: 10px 0 0; }
 .guide .ingame { color: var(--muted); font-size: 14px; }
 .guide .toc ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 8px; }
 .guide .toc a { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #BFE9FF; color: #0B2A4A; font-weight: 800; text-decoration: none; }
+
+/* ---- Live tiles, mayor cycle, rules (Dec 2026: website connected to everything) ---- */
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.eyebrow { margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--royal); font-weight: 800; }
+.hero h1 .accent { color: var(--royal); }
+.hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 0; position: relative; z-index: 1; }
+.pill { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--white); color: var(--royal); font-size: 13px; }
+
+.live { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin: 8px auto 22px; position: relative; z-index: 1; }
+.tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 10px;
+  background: var(--white); border: 2px solid var(--line); border-radius: var(--radius);
+  color: var(--muted); text-decoration: none; font-size: 14px;
+  transition: transform .12s, border-color .15s;
+}
+a.tile:hover { transform: translateY(-2px); border-color: var(--sky); }
+.tile b { font-family: var(--head); font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--navy); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: var(--royal); }
+.tile .status { margin: 0; }
+.tile.gold { border-color: var(--gold); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--gold) 60%, transparent); }
+.tile.gold .tile-label { color: #B8860B; }
+
+.cycle { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; counter-reset: step; }
+.cycle li { position: relative; padding: 20px 18px 18px; background: var(--white); border: 2px solid var(--line); border-top: 6px solid var(--sky); border-radius: var(--radius); }
+.cycle li::before { counter-increment: step; content: counter(step); position: absolute; top: 14px; right: 16px; font: 400 34px var(--head); color: var(--ice-blue); }
+.cycle b { display: block; font: 400 24px var(--head); color: var(--deep-navy); }
+.cycle span { color: var(--muted); }
+.cycle li:last-child { border-top-color: var(--gold); }
+.note { margin: 18px 0 0; padding: 12px 16px; background: var(--white); border-left: 6px solid var(--bad); border-radius: var(--radius); color: var(--muted); }
+
+.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rule { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 2px 12px; padding: 12px 16px; background: var(--white); border: 2px solid var(--line); border-left: 6px solid var(--sky); border-radius: var(--radius); }
+.rule b { font-weight: 800; color: var(--navy); }
+.rule-desc { grid-column: 2 / 4; color: var(--muted); font-size: 15px; }
+.rule-votes { color: var(--royal); font-weight: 800; font-size: 14px; }
+.rule-tag { grid-row: span 2; align-self: center; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--ice-blue); color: var(--deep-navy); }
+.rule.good { border-left-color: var(--ok); }
+.rule.bad { border-left-color: var(--bad); }
+.rule.vetoed { opacity: .75; }
+.rule.vetoed b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.rule.vetoed .rule-tag { background: var(--navy); color: var(--gold); }
+
+.boards ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.boards li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--ice-blue); }
+.boards li:last-child { border-bottom: 0; }
+.boards li span { flex: 1; font-weight: 600; }
+.boards li b { color: var(--royal); }
+.boards img { border-radius: 4px; image-rendering: pixelated; }
+
+.join-band { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--white); border: 2px solid var(--line); border-radius: var(--radius); padding: 32px; margin-top: 32px; margin-bottom: 32px; }
+.join-band h2 { margin: 0 0 4px; }
+.join-band p { margin: 0; color: var(--muted); }
+.join-band .btn { margin: 4px; }
+
+/* Town Hall */
+.town { max-width: 1000px; }
+.town h1 { margin-top: 4px; }
+.town > h2 { font-family: var(--head); font-size: 32px; color: var(--navy); margin: 48px 0 16px; }
+.town .grid { margin-top: 16px; }
+.town-empty { margin-bottom: 24px; border-color: var(--sky); }
+.town-empty h2 { font-family: var(--head); margin: 0 0 6px; color: var(--deep-navy); }
+.town-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.town-grid .card h2 { font-family: var(--head); font-size: 26px; margin: 0 0 12px; color: var(--deep-navy); }
+.town-grid .wide, .town-grid .mayor { grid-column: 1 / -1; }
+.mayor { display: flex; align-items: center; gap: 20px; border-color: var(--gold); background: linear-gradient(120deg, var(--white) 60%, #FFF6D6); }
+.mayor-head { border-radius: 10px; image-rendering: pixelated; box-shadow: 0 0 0 4px var(--gold); }
+.mayor-name { font-size: clamp(30px, 5vw, 44px) !important; margin: 0 0 6px !important; color: var(--navy) !important; }
+.vetoes { display: flex; align-items: center; gap: 8px; }
+.veto { width: 26px; height: 30px; clip-path: polygon(50% 0, 100% 18%, 100% 55%, 50% 100%, 0 55%, 0 18%); }
+.veto.left { background: var(--royal); }
+.veto.used { background: var(--line); }
+.veto-text { font-weight: 800; color: var(--muted); margin-left: 4px; }
+
+.phases { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 12px; }
+.phases li { flex: 1; text-align: center; padding: 6px; border-radius: 8px; background: var(--ice); color: var(--muted); font-weight: 800; font-size: 14px; }
+.phases li.done { background: var(--ice-blue); color: var(--deep-navy); }
+.phases li.now { background: var(--royal); color: var(--white); }
+.candidates { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.candidates li { display: flex; align-items: center; gap: 12px; }
+.candidates li > div { flex: 1; min-width: 0; }
+.candidates img { border-radius: 6px; image-rendering: pixelated; }
+.candidates .slogan { display: block; color: var(--muted); font-size: 14px; font-style: italic; }
+.count { color: var(--royal); font-weight: 800; white-space: nowrap; }
+.bar { display: block; height: 8px; margin-top: 4px; border-radius: 99px; background: var(--ice); overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sky), var(--royal)); border-radius: 99px; }
+[data-town-recall] { border-color: var(--bad); }
+[data-town-recall] h2 { color: var(--bad) !important; }
+[data-town-recall] .bar i { background: var(--bad); }
+.rule-group h3 { font-size: 18px; margin: 14px 0 8px; color: var(--royal); }
+.suggestions { list-style: none; padding: 0; margin: 0; }
+.suggestions li { display: flex; gap: 6px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--ice-blue); }
+.suggestions .count { margin-left: auto; }
+.gold-card { margin: 28px 0 20px; border-color: var(--gold); background: #FFF9E3; }
+.page .steps { margin-top: 8px; }
+
+@media (max-width: 720px) {
+  .live { grid-template-columns: 1fr; max-width: 340px; }
+  .tile { flex-direction: row; flex-wrap: wrap; justify-content: space-between; text-align: left; }
+  .tile b { font-size: 22px; }
+  .tile-label { width: 100%; }
+  .town-grid { grid-template-columns: 1fr; }
+  .mayor { flex-direction: column; text-align: center; }
+  .vetoes { justify-content: center; }
+  .join-band { padding: 22px; }
+  /* Keep the links reachable on phones: the menu scrolls sideways */
+  .nav { flex-wrap: wrap; row-gap: 6px; }
+  .nav nav { width: 100%; overflow-x: auto; gap: 16px; padding-bottom: 2px; }
+  .nav nav a:not(.btn) { display: inline; white-space: nowrap; }
+  .nav nav .btn { margin-left: auto; white-space: nowrap; }
+}
+
+/* ---- Christmas (html.xmas, switched on by main.js: 1 Dec to 6 Jan) ---- */
+:root { --holly: #C62839; --pine: #1F7A4D; }
+.xmas-ribbon { display: none; }
+.xmas .xmas-ribbon {
+  display: block; margin: 0; padding: 6px 12px; text-align: center;
+  background: repeating-linear-gradient(135deg, var(--holly) 0 14px, #D9404F 14px 28px);
+  color: var(--white); font-weight: 800; font-size: 14px; letter-spacing: .03em;
+}
+.xmas .nav { border-bottom: 3px solid transparent; border-image: repeating-linear-gradient(90deg, var(--gold) 0 10px, transparent 10px 22px, var(--holly) 22px 32px, transparent 32px 44px, var(--sky) 44px 54px, transparent 54px 66px, var(--pine) 66px 76px, transparent 76px 88px) 3; }
+.xmas .logo { position: relative; display: inline-flex; }
+.xmas .logo::after {
+  /* a little Santa hat on the logo */
+  content: ""; position: absolute; left: 14px; top: -11px; width: 24px; height: 16px;
+  background: linear-gradient(var(--holly), var(--holly)) 0 0 / 100% 11px no-repeat,
+              linear-gradient(var(--white), var(--white)) 0 11px / 100% 5px no-repeat;
+  clip-path: polygon(0 100%, 30% 10%, 85% 0, 100% 30%, 100% 100%);
+  transform: rotate(14deg);
+}
+.xmas .badge { background: var(--holly); color: var(--white); }
+.xmas .hero { background: linear-gradient(to bottom, #CFEFFF, #E7F6FF 70%, var(--ice)); }
+.xmas .tile.gold, .xmas .mayor { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); }
+.xmas .cycle li:nth-child(odd) { border-top-color: var(--holly); }
+.xmas .cycle li:nth-child(even) { border-top-color: var(--pine); }
+.xmas .perk { background: linear-gradient(160deg, var(--deep-navy), #0E2F52); position: relative; overflow: hidden; }
+.xmas .perk::after { content: "❄"; position: absolute; right: 14px; top: 8px; font-size: 28px; color: color-mix(in srgb, var(--ice-blue) 30%, transparent); }
+.xmas .footer { border-top: 6px solid var(--holly); }
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+@media (prefers-reduced-motion: reduce) {
+  .tile, .cycle li { transition: none; }
+}
+.town-grid { align-items: start; }
+.perk code { background: color-mix(in srgb, var(--white) 15%, transparent); border-color: transparent; color: var(--white); }
