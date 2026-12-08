@@ -134,8 +134,6 @@ lp group default permission set vetocore.vote true
 lp group default permission set vetocore.invite true
 lp group default permission set essentials.msg true
 lp group default permission set vetocore.pvp true
-lp group default permission set simpleclans.member.* true
-lp group default permission set simpleclans.leader.* true
 lp group default permission set vetocore.link true
 lp group default permission set vetocore.season true
 lp group default permission set vetocore.veto true
@@ -197,7 +195,6 @@ lp group mod permission set vetocore.veto.admin true
 lp group mod permission set vetocore.pvp.admin true
 
 # Sr. Mod: everything a mod has, plus clan admin, End gate and running the weekly events
-lp group srmod permission set simpleclans.admin.* true
 lp group srmod permission set vetocore.endgate true
 lp group srmod permission set vetocore.crates.give true
 lp group srmod permission set vetocore.items true

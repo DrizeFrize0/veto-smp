@@ -48,8 +48,8 @@
 &7and logging out kills you.
 #clans
 &b&lClans
-&b/clan create <tag> <name> &7- start one for &f$2,500 &7(tag up to 5 letters)
-&b/clan invite <name> &7· &b/clan list &7· &b/clan profile
+&b/clan create <tag> <name> &7- start one for &f$2,500 &7(tag 2-5 letters)
+&b/clan invite <name> &7· &b/clan list &7· &b/clan home &7· &b/cc <msg> &7clan chat
 &7Friendly fire is off inside a clan. Recruit in Discord #clans.
 #discord
 &b&lDiscord

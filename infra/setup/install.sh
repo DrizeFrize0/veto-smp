@@ -27,7 +27,6 @@ MODRINTH_PLUGINS=(
   fancynpcs          # spawn NPCs that send players to warps
   decentholograms    # floating text at spawn
   advanced-portals   # walk-through portals at spawn
-  simpleclans        # clans (scoreboard, Clans guide, $2,500 clan fee)
   skript             # quick features in .sk files (infra/skript), e.g. /rules
 )
 # EssentialsX has no 26.x build on Modrinth, so these come from its GitHub releases.

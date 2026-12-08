@@ -6,7 +6,6 @@ The install script downloads almost everything: the Modrinth plugins, Essentials
 
 | Plugin | Where | Which file | Free? |
 | --- | --- | --- | --- |
-| SimpleClans | spigotmc.org → search "SimpleClans" | Download button on the plugin page | Yes |
 
 ## How they get onto the server
 

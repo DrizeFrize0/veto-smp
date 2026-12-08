@@ -12,7 +12,7 @@ def make_server(root: Path) -> Path:
     server = root / "vetosmp"
     for d in ["world/region", "world_nether", "world_the_end", "plugins/Essentials/userdata",
               "plugins/GriefPreventionData/ClaimData", "plugins/AuthMe", "plugins/VetoCore",
-              "plugins/QuickShop-Hikari", "plugins/SimpleClans", "plugins/LuckPerms"]:
+              "plugins/QuickShop-Hikari", "plugins/LuckPerms"]:
         (server / d).mkdir(parents=True, exist_ok=True)
     (server / "server.properties").write_text("level-name=world\nmotd=x\n")
     (server / "world/region/r.0.0.mca").write_text("chunk")
@@ -20,7 +20,7 @@ def make_server(root: Path) -> Path:
     (server / "plugins/VetoCore/links.db").write_text("links")
     (server / "plugins/VetoCore/votes.db").write_text("votes")
     (server / "plugins/QuickShop-Hikari/shops.mv.db").write_text("shops")
-    (server / "plugins/SimpleClans/SimpleClans.db").write_text("clans")
+    (server / "plugins/VetoCore/clans.db").write_text("clans")
     (server / "plugins/LuckPerms/luckperms-h2.mv.db").write_text("ranks")
     return server
 
@@ -51,7 +51,7 @@ class WipeTest(unittest.TestCase):
                          "plugins/QuickShop-Hikari/shops.mv.db"]:
                 self.assertFalse((server / gone).exists(), gone)
             for kept in ["plugins/AuthMe/authme.db", "plugins/VetoCore/links.db",
-                         "plugins/SimpleClans/SimpleClans.db", "plugins/LuckPerms/luckperms-h2.mv.db"]:
+                         "plugins/VetoCore/clans.db", "plugins/LuckPerms/luckperms-h2.mv.db"]:
                 self.assertTrue((server / kept).exists(), kept)
             archives = list((root / "archive").iterdir())
             self.assertEqual(len(archives), 1)
@@ -68,7 +68,7 @@ class WipeTest(unittest.TestCase):
             self.assertTrue((server / "world").exists())
             result = run(server, root, "--yes", "--reset-clans")
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertFalse((server / "plugins/SimpleClans/SimpleClans.db").exists())
+            self.assertFalse((server / "plugins/VetoCore/clans.db").exists())
 
 
 if __name__ == "__main__":

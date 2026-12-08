@@ -63,14 +63,6 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["limits.use"], True),
         (["limits.default"], 10),
     ],
-    "plugins/SimpleClans/config.yml": [
-        (["tag.max-length", "clan.tag.max-length"], 5),
-        (["settings.global-ff-forced-on", "clan.ff-on-by-default"], False),
-        (["clan.min-size-to-set-rival"], 3),
-        # Money sink: starting a clan costs $2,500 (jado's pick, 5 Dec).
-        (["economy.purchase-clan-create"], True),
-        (["economy.creation-price"], 2500.0),
-    ],
 }
 
 # LuckPerms: show the rank prefix AND the player's own prefix (a /cosmetics name colour), and their

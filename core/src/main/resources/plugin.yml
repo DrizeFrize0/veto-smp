@@ -65,6 +65,14 @@ commands:
     description: Set the world border, Nether border, gamerules and pregen area around spawn
     usage: /vetosetup world | /vetosetup hub [x y z] | /vetosetup fireworks
     permission: vetocore.setup
+  clan:
+    description: Clans - create, invite, join, leave, info, home
+    usage: /clan help
+    permission: vetocore.clan
+  cc:
+    description: Clan chat
+    usage: /cc <message>
+    permission: vetocore.clan
   showcase:
     description: Reload or inspect the hub display entities (leaderboards, notice board, icons) from showcase.yml
     usage: /showcase reload | /showcase info
@@ -154,6 +162,9 @@ commands:
     permission: vetocore.anticheat
 
 permissions:
+  vetocore.clan:
+    description: Use /clan and /cc
+    default: true
   vetocore.music:
     description: Use /music
     default: true
