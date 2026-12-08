@@ -12,8 +12,8 @@ import io.github.drizefrize0.vetocore.ranks.RankSync;
 import io.github.drizefrize0.vetocore.punish.Punishments;
 import io.github.drizefrize0.vetocore.stats.PlayerStats;
 import io.github.drizefrize0.vetocore.stats.StatsService;
-import io.github.drizefrize0.vetocore.vote.VetoVote;
-import io.github.drizefrize0.vetocore.vote.VoteManager;
+import io.github.drizefrize0.vetocore.town.Town;
+import io.github.drizefrize0.vetocore.town.TownService;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -48,8 +48,11 @@ import org.bukkit.plugin.Plugin;
  * GET    /api/stats?name=… | ?uuid=… | ?discordId=… -> {"name","uuid","founder","ranks":[…],"stats":{…}}, or 404
  * POST   /api/rank {uuid, group, add} -> runs "lp user … parent add|remove group" (groups in ranks.discord-sync-groups only)
  * GET    /api/top?stat=playtime&limit=10  -> {"stat","entries":[{"name","uuid","value"}]}
- * GET    /api/vote                        -> {"open":false} or {"open":true,"options","tally","votes"}
- * POST   /api/vote   {"discordId","option"} -> 200 {"option","previous"} | 404 not_linked | 409 no_vote
+ * GET    /api/town[?pending=1]            -> mayor, election, recall, rules, rule ideas (Town.snapshot), 404 if the town is off
+ * POST   /api/town   {"action","discordId",…} -> 200 {"ok":true,"message"} | 409 {"error":"rejected","message"} | 404 not_linked
+ *        actions: run {slogan}, withdraw, sign {candidate}, vote {candidate}, rally {message}, veto {rule},
+ *        recall-sign, recall-vote {yes}, suggest {name, description}, suggestion-vote {id}, tax {percent},
+ *        moderate {id, approve, kind, staff}  (no discordId: the bot only sends this for staff)
  * POST   /api/punish {"action","player","duration","reason","staff"} -> 200 {"command"} | 400 error code
  * POST   /api/save   {"mode":"pause"|"resume"} -> 200 {"saving"}  (backup.sh: flush + pause saving, then resume)
  * </pre>
@@ -60,7 +63,7 @@ public final class ApiServer {
 
     private final Plugin plugin;
     private final LinkService links;
-    private final VoteManager votes;
+    private final TownService town;
     private final StatsService stats;
     private final FounderStore founders;
     private final RankSync rankSync;
@@ -70,11 +73,11 @@ public final class ApiServer {
     private final HttpServer server;
     private final ExecutorService executor;
 
-    public ApiServer(Plugin plugin, LinkService links, VoteManager votes, StatsService stats, FounderStore founders,
+    public ApiServer(Plugin plugin, LinkService links, TownService town, StatsService stats, FounderStore founders,
             RankSync rankSync, Supplier<Map<String, String>> punishCommands, String host, int port, String token) throws IOException {
         this.plugin = plugin;
         this.links = links;
-        this.votes = votes;
+        this.town = town;
         this.stats = stats;
         this.founders = founders;
         this.rankSync = rankSync;
@@ -115,8 +118,8 @@ public final class ApiServer {
                 case "POST /api/chat" -> chat(exchange);
                 case "GET /api/stats" -> playerStats(exchange);
                 case "GET /api/top" -> top(exchange);
-                case "GET /api/vote" -> getVote(exchange);
-                case "POST /api/vote" -> castVote(exchange);
+                case "GET /api/town" -> getTown(exchange);
+                case "POST /api/town" -> townAction(exchange);
                 case "POST /api/punish" -> punish(exchange);
                 case "POST /api/rank" -> rank(exchange);
                 case "POST /api/save" -> save(exchange);
@@ -256,45 +259,71 @@ public final class ApiServer {
         send(exchange, 200, Map.of("stat", stat.key, "entries", entries));
     }
 
-    private void getVote(HttpExchange exchange) {
-        send(exchange, 200, voteJson(votes.current().orElse(null)));
-    }
-
-    private static Map<String, Object> voteJson(VetoVote vote) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("open", vote != null);
-        if (vote != null) {
-            body.put("options", vote.options());
-            body.put("tally", vote.tally());
-            body.put("votes", vote.totalVotes());
+    private void getTown(HttpExchange exchange) {
+        if (town == null) {
+            send(exchange, 404, error("town_off"));
+            return;
         }
-        return body;
+        Map<String, String> query = Requests.query(exchange.getRequestURI().getRawQuery());
+        send(exchange, 200, town.town().snapshot(java.time.Instant.now(), "1".equals(query.get("pending"))));
     }
 
-    private void castVote(HttpExchange exchange) throws Exception {
+    /** Discord buttons and commands for the town. Same rules and messages as in game. */
+    private void townAction(HttpExchange exchange) throws Exception {
+        if (town == null) {
+            send(exchange, 404, error("town_off"));
+            return;
+        }
         JsonObject body = readJson(exchange);
-        String discordId = requireDiscordId(string(body, "discordId"));
-        int option;
-        try {
-            option = Integer.parseInt(string(body, "option"));
-        } catch (NumberFormatException e) {
-            throw new BadRequest("invalid_option");
+        String action = string(body, "action");
+        Town t = town.town();
+        java.time.Instant now = java.time.Instant.now();
+        if ("moderate".equals(action)) {
+            int id = integer(body, "id");
+            boolean approve = body.has("approve") && body.get("approve").getAsBoolean();
+            reply(exchange, t.moderate(id, approve, string(body, "kind"), "", Requests.clean(String.valueOf(string(body, "staff")), 32)));
+            return;
         }
-        Optional<LinkStore.Link> link = links.findByDiscord(discordId);
+        Optional<LinkStore.Link> link = links.findByDiscord(requireDiscordId(string(body, "discordId")));
         if (link.isEmpty()) {
             send(exchange, 404, error("not_linked"));
             return;
         }
+        Town.Citizen me = town.citizen(link.get().uuid(), link.get().name());
+        Town.Outcome outcome = switch (action == null ? "" : action) {
+            case "run" -> t.run(me, string(body, "slogan"), now);
+            case "withdraw" -> t.withdraw(me);
+            case "sign" -> t.sign(me, string(body, "candidate"), now);
+            case "vote" -> t.vote(me, string(body, "candidate"), now);
+            case "rally" -> t.rally(me, string(body, "message"), now);
+            case "veto" -> t.veto(me, String.valueOf(string(body, "rule")), now);
+            case "recall-sign" -> t.recallSign(me, now);
+            case "recall-vote" -> t.recallVote(me, body.has("yes") && body.get("yes").getAsBoolean(), now);
+            case "suggest" -> t.suggest(me, string(body, "name"), string(body, "description"), now);
+            case "suggestion-vote" -> t.suggestionVote(me, integer(body, "id"));
+            case "tax" -> t.setTax(me, integer(body, "percent"));
+            default -> throw new BadRequest("invalid_action");
+        };
+        reply(exchange, outcome);
+    }
+
+    private void reply(HttpExchange exchange, Town.Outcome outcome) {
+        town.after(outcome);
+        Map<String, Object> body = new LinkedHashMap<>();
+        if (outcome.ok()) {
+            body.put("ok", true);
+        } else {
+            body.put("error", "rejected");
+        }
+        body.put("message", outcome.message());
+        send(exchange, outcome.ok() ? 200 : 409, body);
+    }
+
+    private static int integer(JsonObject json, String key) {
         try {
-            int previous = votes.vote(link.get().uuid(), option);
-            Map<String, Object> result = new LinkedHashMap<>(voteJson(votes.current().orElse(null)));
-            result.put("option", option);
-            result.put("previous", previous);
-            send(exchange, 200, result);
-        } catch (IllegalStateException e) {
-            send(exchange, 409, error("no_vote"));
-        } catch (IllegalArgumentException e) {
-            throw new BadRequest("invalid_option");
+            return Integer.parseInt(String.valueOf(string(json, key)));
+        } catch (NumberFormatException e) {
+            throw new BadRequest("invalid_" + key);
         }
     }
 

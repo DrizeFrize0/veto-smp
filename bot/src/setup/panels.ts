@@ -119,7 +119,7 @@ export const PANELS: Panel[] = [
       )],
       components: [row(
         new ButtonBuilder().setCustomId("role:pingEvents").setStyle(ButtonStyle.Secondary).setLabel("Events").setEmoji("🎉"),
-        new ButtonBuilder().setCustomId("role:pingVote").setStyle(ButtonStyle.Secondary).setLabel("Veto Vote").setEmoji("🗳"),
+        new ButtonBuilder().setCustomId("role:pingVote").setStyle(ButtonStyle.Secondary).setLabel("Town Hall").setEmoji("🏛"),
         new ButtonBuilder().setCustomId("role:pingDevlog").setStyle(ButtonStyle.Secondary).setLabel("Dev-log").setEmoji("🛠"),
       )],
     }),

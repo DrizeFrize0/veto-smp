@@ -34,7 +34,7 @@ public final class HubMenu implements CommandExecutor {
         item(menu, 15, Material.CLOCK, "Next event", "Weekly events, Saturday 7 PM Amman", "event");
         item(menu, 16, Material.SKELETON_SKULL, "Bounties", "Most wanted players", "bounty list");
         item(menu, 19, Material.GOLD_INGOT, "Auction house", "Buy and sell with everyone", "ah");
-        item(menu, 21, Material.PAPER, "Veto Vote", "This week's rule vote", "veto");
+        item(menu, 21, Material.BELL, "Town hall", "The mayor, the election and this month's rules", "mayor");
         item(menu, 22, Material.RED_BED, "Buy a home", "One more home than your rank gives", "buyhome");
         item(menu, 23, Material.ENDER_CHEST, "Crates", "Open your vote and event keys", "crates");
         item(menu, 25, Material.BLAZE_POWDER, "Cosmetics", "Trails, name colours, tags, hats", "cosmetics");

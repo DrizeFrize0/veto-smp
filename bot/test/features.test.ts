@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { PUNISH_ACTIONS, PUNISH_ERRORS } from "../src/features/moderation.js";
 import { formatStat, formatTop } from "../src/features/stats.js";
 import { StatusTracker, renderStatus } from "../src/features/status.js";
-import { bar, renderVote } from "../src/features/vote.js";
 
 describe("stats", () => {
   it("formats playtime and numbers", () => {
@@ -19,21 +18,6 @@ describe("stats", () => {
     ]);
     expect(text.split("\n")).toEqual(["🥇 a\\_b: **9**", "🥈 B: **5**", "🥉 C: **2**", "**4.** D: **1**"]);
     expect(formatTop("pvp", [])).toContain("Nobody");
-  });
-});
-
-describe("vote", () => {
-  it("draws bars", () => {
-    expect(bar(3, 5)).toBe("██████░░░░ 60%");
-    expect(bar(0, 0)).toBe("░░░░░░░░░░ 0%");
-  });
-
-  it("has one button per option while open and none when closed", () => {
-    const open = renderVote(["Double ore", "No phantoms"], [2, 1], null);
-    const row = (open.components![0] as { toJSON(): { components: { custom_id: string }[] } }).toJSON();
-    expect(row.components.map((c) => c.custom_id)).toEqual(["vote:1", "vote:2"]);
-    const closed = renderVote(["Double ore", "No phantoms"], [2, 1], { winner: "Double ore" });
-    expect(closed.components).toEqual([]);
   });
 });
 

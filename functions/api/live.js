@@ -145,6 +145,7 @@ export function clean(raw, now) {
         ? {
             phase: oneOf(election.phase, ["none", "signatures", "campaign", "voting"]) ?? "none",
             endsAt: num(election.endsAt),
+            signaturesNeeded: num(election.signaturesNeeded, 1000),
             candidates: list(election.candidates, 12, (c) => {
               const o = obj(c);
               return o && name(o.name)
@@ -159,6 +160,8 @@ export function clean(raw, now) {
             phase: oneOf(recall.phase, ["petition", "voting"]),
             signatures: num(recall.signatures, 1e6),
             needed: num(recall.needed, 1e6),
+            yes: num(recall.yes, 1e6),
+            no: num(recall.no, 1e6),
             endsAt: num(recall.endsAt),
           }
         : undefined,

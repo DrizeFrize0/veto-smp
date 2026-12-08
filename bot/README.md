@@ -13,7 +13,7 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Linking | Button in 🔗・link-account (or `/link <code>`). Gives the **Linked** role, plus **Founder** if they're a founder in game. `/unlink` or the Unlink button removes it. |
 | `/stats [player] [user]` | Playtime, deaths, mob kills, player kills, blocks mined, distance. Empty = you. |
 | `/top <stat>` | Top 10 leaderboard for any of those. |
-| Veto Vote | When staff run `/veto start` in game, a vote with one button per option appears in 🗳・veto-vote and pings **Vote Ping**. Linked players vote from Discord or in game, the bars update live, results show when it ends. |
+| Town Hall | A live panel in 🏛・town-hall: the mayor, vetoes left, the election, this month's rules and rule ideas. Linked players run, sign, vote, suggest rules and recall with buttons; the mayor vetoes with a button. New rules, vetoes, elections and recalls are posted there and ping **Town Ping**. Rule ideas go to 📋・staff-log with Approve/Reject buttons. |
 | Live status | 📊・server-status always shows online/offline, players and the address, updated every minute. Bot status says "Playing 3/50 on Veto SMP". |
 | Down alerts | If the server doesn't answer for 3 minutes, Staff get pinged in 📋・staff-log, and told again when it's back. |
 | Welcome | After verifying, new members get a welcome card in 💬・general with buttons to the rules, how-to-join and link channels. Optional welcome DM and goodbye message. Admins edit them with `/welcome message|dm|goodbye <text>` (use `{user}` `{name}` `{count}` `{server}`), and `/welcome test` previews. |
@@ -40,7 +40,7 @@ Brand colours from `brand/BRAND-KIT.txt`. Change anything in `src/setup/layout.t
 | Category | Channels | Who can post |
 | --- | --- | --- |
 | ▬ ❄ START HERE ▬ | 👋・welcome, 📜・rules, ❓・how-to-join, 🔗・link-account, 🎭・roles | Staff (bot panels) |
-| ▬ 📣 NEWS ▬ | 📣・announcements, 🛠・dev-log, 🎉・events, 📝・changelog, 🗳・veto-vote, 📊・server-status | Staff |
+| ▬ 📣 NEWS ▬ | 📣・announcements, 🛠・dev-log, 🎉・events, 📝・changelog, 🏛・town-hall, 📊・server-status | Staff |
 | ▬ 💬 COMMUNITY ▬ | 💬・general, 🎮・mc-chat (linked only), 💡・suggestions, 🛡・clans, 💰・trading, 📸・screenshots, 🤖・bot-commands | Everyone |
 | ▬ 🔊 VOICE ▬ | 🔊 Hangout, 🎮 Gaming | Everyone |
 | ▬ 🎫 SUPPORT ▬ | 🎫・support (ticket buttons) | Staff |

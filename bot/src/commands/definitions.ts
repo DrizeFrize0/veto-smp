@@ -83,7 +83,7 @@ export const commands = [
   new SlashCommandBuilder().setName("unlock").setDescription("Let everyone post here again (staff)").setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
   new SlashCommandBuilder().setName("announce").setDescription("Post an announcement (staff)").setDefaultMemberPermissions(staffOnly)
     .addStringOption((o) => o.setName("ping").setDescription("Who to ping").addChoices(
-      { name: "Nobody", value: "none" }, { name: "Events Ping", value: "events" }, { name: "Vote Ping", value: "vote" },
+      { name: "Nobody", value: "none" }, { name: "Events Ping", value: "events" }, { name: "Town Ping", value: "vote" },
       { name: "Dev-log Ping", value: "devlog" }, { name: "@everyone", value: "everyone" },
     )),
   new SlashCommandBuilder().setName("changelog").setDescription("Post a changelog entry by hand (staff)").setDefaultMemberPermissions(staffOnly)

@@ -50,14 +50,6 @@ describe("VetoCoreClient", () => {
     expect(await new VetoCoreClient("http://x", "t", fakeFetch(404).impl).stats({ discordId: "1" })).toBeNull();
   });
 
-  it("maps vote results", async () => {
-    const body = { option: 2, previous: 1, open: true, options: ["a", "b"], tally: [0, 1], votes: 1 };
-    const ok = await new VetoCoreClient("http://x", "t", fakeFetch(200, body).impl).castVote("1", 2);
-    expect(ok).toMatchObject({ ok: true, option: 2, previous: 1 });
-    expect(await new VetoCoreClient("http://x", "t", fakeFetch(404).impl).castVote("1", 2)).toEqual({ ok: false, reason: "not_linked" });
-    expect(await new VetoCoreClient("http://x", "t", fakeFetch(409).impl).castVote("1", 2)).toEqual({ ok: false, reason: "no_vote" });
-  });
-
   it("passes punishment errors through", async () => {
     const api = new VetoCoreClient("http://x", "t", fakeFetch(400, { error: "invalid_duration" }).impl);
     expect(await api.punish({ action: "tempban", player: "Steve", duration: "x", staff: "jado" })).toEqual({ ok: false, error: "invalid_duration" });

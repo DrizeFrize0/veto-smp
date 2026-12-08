@@ -22,6 +22,11 @@ lp creategroup legend
 lp creategroup founder
 lp creategroup creator
 lp creategroup booster
+# Mayor: VetoCore adds and removes this group by itself when a mayor takes or leaves office (town.mayor in config.yml).
+lp creategroup mayor
+lp group mayor setweight 20
+lp group mayor meta setprefix 20 " &#FFD54F[Mayor]"
+lp group mayor meta set rank-text "[Mayor]"
 
 # Weights decide which prefix shows when someone has several groups (highest wins).
 lp group owner setweight 100

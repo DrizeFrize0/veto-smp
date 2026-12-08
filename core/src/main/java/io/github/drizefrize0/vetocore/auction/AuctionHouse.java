@@ -41,6 +41,7 @@ public final class AuctionHouse implements TabExecutor {
     private final Supplier<AuctionRules.Settings> settings;
     private final BooleanSupplier packBackgrounds;
     private final Clock clock;
+    private java.util.function.LongConsumer onSale = price -> { };
 
     public AuctionHouse(Plugin plugin, AuctionStore store, Supplier<AuctionRules.Settings> settings,
                         BooleanSupplier packBackgrounds, Clock clock) {
@@ -49,6 +50,11 @@ public final class AuctionHouse implements TabExecutor {
         this.settings = settings;
         this.packBackgrounds = packBackgrounds;
         this.clock = clock;
+    }
+
+    /** Called on the main thread with the price of every sale (the mayor's tax share is paid from it). */
+    public void onSale(java.util.function.LongConsumer onSale) {
+        this.onSale = onSale;
     }
 
     public void start() {
@@ -217,6 +223,7 @@ public final class AuctionHouse implements TabExecutor {
                     if (!money.give(seller, payout)) {
                         plugin.getLogger().warning("Could not pay $" + payout + " to " + l.sellerName() + " for listing " + id + ". Pay by hand.");
                     }
+                    onSale.accept(l.price());
                     buyer.sendMessage(Component.text("✔ Bought " + item.getAmount() + "x " + pretty(item) + " for $" + l.price() + ".", NamedTextColor.GREEN));
                     Player online = seller.getPlayer();
                     if (online != null) {
