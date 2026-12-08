@@ -11,8 +11,8 @@ describe("website snapshot", () => {
         month: "2027-01",
         mayor: { name: "Nulyx", uuid: "secret-uuid", vetoesLeft: 2, vetoesMax: 2 },
         rules: [{ id: "x", name: "No food regen", kind: "bad", status: "active" }],
+        election: { phase: "voting", candidates: [{ name: "Steve", uuid: "secret-uuid", votes: 3, qualified: true }] },
       },
-      vote: { open: false },
       top: { playtime: { stat: "playtime", entries: [{ name: "Nulyx", uuid: "secret-uuid", value: 60 }] } },
     });
     expect(JSON.stringify(snap)).not.toContain("secret-uuid");
@@ -22,7 +22,7 @@ describe("website snapshot", () => {
   });
 
   it("says offline when the server doesn't answer", () => {
-    const snap = buildSnapshot({ players: null, discord: null, town: null, vote: null, top: {} });
+    const snap = buildSnapshot({ players: null, discord: null, town: null, top: {} });
     expect(snap.server).toEqual({ online: false });
     expect(snap.town).toBeUndefined();
   });

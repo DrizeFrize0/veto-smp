@@ -24,7 +24,7 @@ import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
 import { startWebsiteSync } from "./features/website.js";
-import { handleVoteButton, onVoteEnd, onVoteStart, syncVote } from "./features/vote.js";
+import { handleIdeaModeration, handleTownButton, handleTownModal, handleTownSelect, onTownEvent, startTownLoop } from "./features/town.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
 import { COLORS, brandEmbed } from "./brand.js";
 import { discordToGame, formatEvent, formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
@@ -86,9 +86,6 @@ async function onServerEvent(event: ServerEvent) {
     case "unlink":
       if (typeof d.discordId === "string") await onGameUnlink(ctx, d.discordId);
       return;
-    case "vote_start":
-      await onVoteStart(ctx, strings(d.options));
-      break; // also announced in mc-chat below
     case "guard": {
       const line = formatGuard(event);
       if (line) await postTo(ctx, "staffLog", line);
@@ -132,9 +129,10 @@ async function onServerEvent(event: ServerEvent) {
     case "rank":
       if (typeof d.uuid === "string" && typeof d.rank === "string") await onGameRank(ctx, d.uuid, d.rank);
       return;
-    case "vote_end":
-      await onVoteEnd(ctx, strings(d.options), Array.isArray(d.tally) ? d.tally.map(Number) : [], String(d.winner ?? ""));
-      break;
+  }
+  if (event.type.startsWith("town_")) {
+    await onTownEvent(ctx, event.type, d); // the game shows its own lines in chat, so nothing in mc-chat
+    return;
   }
   const line = formatEvent(event);
   if (line) await postTo(ctx, "mcChat", line); // nobody gets pinged from Minecraft chat, ever
@@ -229,14 +227,20 @@ async function route(interaction: Interaction) {
     if (id === "link:unlink") return handleUnlink(ctx, interaction);
     const ticket = /^ticket:open:(help|report|bug|appeal)$/.exec(id);
     if (ticket) return showTicketModal(interaction, ticket[1] as TicketKind);
-    const vote = /^vote:([1-5])$/.exec(id);
-    if (vote) return handleVoteButton(ctx, interaction, Number(vote[1]));
+    const town = /^town:(run|sign|vote|veto|suggest|ideas|recall|recall-yes|recall-no)$/.exec(id);
+    if (town) return handleTownButton(ctx, interaction, town[1]!);
+    const townMod = /^townmod:(good|bad|reject):(\d+)$/.exec(id);
+    if (townMod) return handleIdeaModeration(ctx, interaction, townMod[1]!, Number(townMod[2]));
     const role = /^role:(\w+)$/.exec(id);
     if (role) return handleRoleButton(ctx, interaction, role[1]!);
   } else if (interaction.isStringSelectMenu()) {
     if (interaction.customId === "guide:page") return handleGuideSelect(ctx, interaction);
+    const townSel = /^townsel:(sign|vote|veto|idea)$/.exec(interaction.customId);
+    if (townSel) return handleTownSelect(ctx, interaction, townSel[1]!);
   } else if (interaction.isModalSubmit()) {
     if (interaction.customId === "link:submit") return handleLinkModal(ctx, interaction);
+    const townModal = /^townmodal:(run|suggest)$/.exec(interaction.customId);
+    if (townModal) return handleTownModal(ctx, interaction, townModal[1]!);
     const announce = /^announce:(\w+)$/.exec(interaction.customId);
     if (announce) return handleAnnounceModal(ctx, interaction, announce[1]!);
     const submit = /^ticket:submit:(help|report|bug|appeal)$/.exec(interaction.customId);
@@ -276,7 +280,7 @@ client.once(Events.ClientReady, async (ready) => {
   startGiveawaySweeper(ctx);
   startDailyTrivia(ctx);
   console.log(ai.enabled ? `AI moderation on (max ${config.aiDailyLimit} calls a day)` : "AI off (no ANTHROPIC_API_KEY in .env)");
-  await syncVote(ctx);
+  startTownLoop(ctx);
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

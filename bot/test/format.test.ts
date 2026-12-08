@@ -65,33 +65,6 @@ describe("discordToGame", () => {
   });
 });
 
-describe("Veto Vote events", () => {
-  it("announces a new vote with numbered options", () => {
-    const line = formatEvent({ type: "vote_start", data: { options: ["Double ore", "No phantoms"] } })!;
-    expect(line).toContain("**1.** Double ore");
-    expect(line).toContain("**2.** No phantoms");
-    expect(line).toContain("/veto");
-  });
-
-  it("announces the winner with counts", () => {
-    const line = formatEvent({
-      type: "vote_end",
-      data: { options: ["Double ore", "No phantoms"], tally: [3, 5], winner: "No phantoms", votes: 8 },
-    })!;
-    expect(line).toContain("This week: **No phantoms** (8 votes)");
-    expect(line).toContain("Double ore: 3");
-  });
-
-  it("can't be used to ping everyone", () => {
-    const line = formatEvent({ type: "vote_start", data: { options: ["@everyone lol", "b"] } })!;
-    expect(line).not.toContain("@everyone");
-  });
-
-  it("ignores a vote event without options", () => {
-    expect(formatEvent({ type: "vote_start", data: {} })).toBeNull();
-  });
-});
-
 describe("guard and End events", () => {
   it("keeps guard alerts out of public chat", () => {
     expect(formatEvent({ type: "guard", data: { kind: "alt", name: "Bob", detail: "Alice" } })).toBeNull();

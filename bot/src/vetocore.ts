@@ -34,14 +34,6 @@ export interface TopList {
   entries: { name: string; uuid: string; value: number }[];
 }
 
-export type VoteState =
-  | { open: false }
-  | { open: true; options: string[]; tally: number[]; votes: number };
-
-export type CastResult =
-  | { ok: true; option: number; previous: number; vote: VoteState }
-  | { ok: false; reason: "not_linked" | "no_vote" | "invalid_option" };
-
 export type PunishAction = "warn" | "kick" | "tempban" | "ban" | "unban";
 
 export interface PunishRequest {
@@ -54,19 +46,61 @@ export interface PunishRequest {
 
 export type PunishResult = { ok: true; command: string } | { ok: false; error: string };
 
-/** The mayor system (VetoCore GET /api/town). Every field may be missing on older VetoCore versions. */
+/** The mayor system (VetoCore GET /api/town, 0.11+). Every field may be missing on older VetoCore versions. */
+export interface TownRule {
+  id?: string;
+  name: string;
+  description?: string;
+  kind?: "good" | "bad";
+  /** upcoming (48h veto window), active, vetoed */
+  status?: string;
+  announcedAt?: number;
+  liveAt?: number;
+  suggestedBy?: string;
+  votes?: number;
+}
+
+export interface TownIdea {
+  id: number;
+  name: string;
+  description?: string;
+  by?: string;
+  kind?: "good" | "bad";
+  votes?: number;
+  status?: string;
+}
+
 export interface TownState {
   month?: string;
-  mayor?: { name: string; uuid?: string; since?: number; vetoesLeft?: number; vetoesMax?: number } | null;
+  mayor?: { name: string; uuid?: string; since?: number; termsInRow?: number; vetoesLeft?: number; vetoesMax?: number; taxPercent?: number } | null;
   election?: {
     phase?: "none" | "signatures" | "campaign" | "voting";
     endsAt?: number;
-    candidates?: { name: string; signatures?: number; votes?: number; slogan?: string }[];
+    signaturesNeeded?: number;
+    totalVotes?: number;
+    candidates?: { name: string; uuid?: string; signatures?: number; qualified?: boolean; votes?: number; slogan?: string }[];
   };
-  recall?: { active?: boolean; phase?: "petition" | "voting"; signatures?: number; needed?: number; endsAt?: number };
-  rules?: { id?: string; name: string; description?: string; kind?: "good" | "bad"; status?: string; votes?: number }[];
-  suggestions?: { name: string; by?: string; votes?: number }[];
+  recall?: { active?: boolean; phase?: "petition" | "voting"; signatures?: number; needed?: number; yes?: number; no?: number; yesPercent?: number; endsAt?: number };
+  rules?: TownRule[];
+  suggestions?: TownIdea[];
+  /** Only with town(true): ideas waiting for staff. */
+  pending?: TownIdea[];
 }
+
+export type TownAction =
+  | { action: "run"; slogan: string }
+  | { action: "withdraw" }
+  | { action: "sign" | "vote"; candidate: string }
+  | { action: "rally"; message: string }
+  | { action: "veto"; rule: string }
+  | { action: "recall-sign" }
+  | { action: "recall-vote"; yes: boolean }
+  | { action: "suggest"; name: string; description: string }
+  | { action: "suggestion-vote"; id: number }
+  | { action: "tax"; percent: number };
+
+/** ok: the game's own message for the player. not_linked: no linked account. rejected: the game said no (message says why). */
+export type TownResult = { ok: true; message: string } | { ok: false; reason: "not_linked" | "rejected" | "off"; message: string };
 
 /** Thrown when the Minecraft server is offline or answers with something unexpected. */
 export class VetoCoreError extends Error {}
@@ -126,25 +160,33 @@ export class VetoCoreClient {
     return this.json<TopList>(res, [200]);
   }
 
-  async vote(): Promise<VoteState> {
-    const res = await this.request("GET", "/api/vote");
-    return this.json<VoteState>(res, [200]);
-  }
-
   /** The mayor, election, recall and this month's rules. Null if this VetoCore has no mayor system yet. */
-  async town(): Promise<TownState | null> {
-    const res = await this.request("GET", "/api/town");
+  async town(withPending = false): Promise<TownState | null> {
+    const res = await this.request("GET", withPending ? "/api/town?pending=1" : "/api/town");
     if (res.status === 404) return null;
     return this.json<TownState>(res, [200]);
   }
 
-  async castVote(discordId: string, option: number): Promise<CastResult> {
-    const res = await this.request("POST", "/api/vote", { discordId, option });
-    if (res.status === 404) return { ok: false, reason: "not_linked" };
-    if (res.status === 409) return { ok: false, reason: "no_vote" };
-    if (res.status === 400) return { ok: false, reason: "invalid_option" };
-    const body = await this.json<{ option: number; previous: number } & VoteState>(res, [200]);
-    return { ok: true, option: body.option, previous: body.previous, vote: body };
+  /** A player's town action from Discord. VetoCore checks every rule, so its message can go straight to the player. */
+  async townAction(discordId: string, action: TownAction): Promise<TownResult> {
+    return this.townPost({ discordId, ...action });
+  }
+
+  /** Staff approving or rejecting a rule idea. The bot checks the staff role before calling this. */
+  async moderateIdea(id: number, approve: boolean, kind: "good" | "bad", staff: string): Promise<TownResult> {
+    return this.townPost({ action: "moderate", id, approve, kind, staff });
+  }
+
+  private async townPost(body: Record<string, unknown>): Promise<TownResult> {
+    const res = await this.request("POST", "/api/town", body);
+    if (res.status === 404) {
+      const error = await res.json().catch(() => ({})) as { error?: string };
+      return error.error === "town_off"
+        ? { ok: false, reason: "off", message: "The mayor system is turned off on the server." }
+        : { ok: false, reason: "not_linked", message: "Link your Minecraft account first (link-account channel)." };
+    }
+    const json = await this.json<{ ok?: boolean; message?: string }>(res, [200, 409]);
+    return res.status === 200 ? { ok: true, message: json.message ?? "Done." } : { ok: false, reason: "rejected", message: json.message ?? "Not allowed." };
   }
 
   async punish(request: PunishRequest): Promise<PunishResult> {
