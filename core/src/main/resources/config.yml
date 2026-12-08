@@ -123,6 +123,23 @@ setup:
   # holograms, leaderboards, warps and the spawn region. The spawn generator writes it; configure.py copies it.
   hub-file: 'hub-commands.txt'
 
+hub:
+  # Set by /vetosetup hub (the paste point). Music, fireworks and the present hunt use it.
+  center: ''
+  # Carols on note-block bells for everyone within music-radius blocks. Players turn it off with /music.
+  music: true
+  music-radius: 110
+  # A firework show over the tree when the weekly event starts. /vetosetup fireworks to test.
+  event-fireworks: true
+
+hunt:
+  # Hidden presents (world,x,y,z). /vetosetup hub adds them from hub-commands.txt; /presents clear empties it.
+  presents: []
+  # Run once when a player finds every present. %player% = their name.
+  reward-commands:
+    - 'essentials:eco give %player% 5000'
+    - 'crate give %player% vote 3'
+
 events:
   # One event a week. Reminders: Discord the day before, in game 1 hour and 10 minutes before,
   # then a title for everyone + a Discord ping (Events Ping role) at the start.

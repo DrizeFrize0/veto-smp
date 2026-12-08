@@ -29,6 +29,8 @@ import org.bukkit.plugin.Plugin;
  */
 public final class EventAnnouncer implements TabExecutor {
 
+    private final Runnable onStart;
+
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEEE d MMM, h:mm a", Locale.ENGLISH);
 
     private final Plugin plugin;
@@ -40,6 +42,13 @@ public final class EventAnnouncer implements TabExecutor {
 
     public EventAnnouncer(Plugin plugin, BotNotifier bot, Supplier<EventSchedule> schedule, Supplier<String> meetAt,
                           Clock clock) {
+        this(plugin, bot, schedule, meetAt, clock, () -> { });
+    }
+
+    /** onStart runs when an event starts (the hub firework show). */
+    public EventAnnouncer(Plugin plugin, BotNotifier bot, Supplier<EventSchedule> schedule, Supplier<String> meetAt,
+                          Clock clock, Runnable onStart) {
+        this.onStart = onStart;
         this.plugin = plugin;
         this.bot = bot;
         this.schedule = schedule;
@@ -82,6 +91,7 @@ public final class EventAnnouncer implements TabExecutor {
                     player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1f);
                 }
                 broadcast("🏆 " + name + " is starting now! " + meet);
+                onStart.run();
             }
         }
         plugin.getLogger().info("Event reminder: " + name + " (" + stage + ")");

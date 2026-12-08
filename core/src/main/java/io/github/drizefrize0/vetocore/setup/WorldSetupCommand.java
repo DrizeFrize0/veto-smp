@@ -29,10 +29,15 @@ public final class WorldSetupCommand implements CommandExecutor {
 
     private final Supplier<List<String>> commands;
     private final Supplier<Path> hubFile;
+    private final java.util.function.Consumer<Location> onHub;
+    private final Runnable fireworks;
 
-    public WorldSetupCommand(Supplier<List<String>> commands, Supplier<Path> hubFile) {
+    public WorldSetupCommand(Supplier<List<String>> commands, Supplier<Path> hubFile,
+                             java.util.function.Consumer<Location> onHub, Runnable fireworks) {
         this.commands = commands;
         this.hubFile = hubFile;
+        this.onHub = onHub;
+        this.fireworks = fireworks;
     }
 
     @Override
@@ -40,8 +45,13 @@ public final class WorldSetupCommand implements CommandExecutor {
         if (args.length >= 1 && args[0].equalsIgnoreCase("hub")) {
             return hub(sender, args);
         }
+        if (args.length == 1 && args[0].equalsIgnoreCase("fireworks")) {
+            fireworks.run();
+            sender.sendMessage(Component.text("Fireworks over the hub!", NamedTextColor.AQUA));
+            return true;
+        }
         if (args.length != 1 || !args[0].equalsIgnoreCase("world")) {
-            sender.sendMessage(Component.text("Usage: /vetosetup world | /vetosetup hub [x y z]", NamedTextColor.RED));
+            sender.sendMessage(Component.text("Usage: /vetosetup world | /vetosetup hub [x y z] | /vetosetup fireworks", NamedTextColor.RED));
             return true;
         }
         World world = Bukkit.getWorlds().get(0);
@@ -82,6 +92,8 @@ public final class WorldSetupCommand implements CommandExecutor {
             sender.sendMessage(Component.text("From the console: /vetosetup hub <x> <y> <z> (the paste point).", NamedTextColor.RED));
             return true;
         }
+        // The music, fireworks and anything else hub-shaped use this point (saved as hub.center).
+        onHub.accept(new Location(world, x + 0.5, y, z + 0.5));
         Path file = hubFile.get();
         List<String> lines;
         try {

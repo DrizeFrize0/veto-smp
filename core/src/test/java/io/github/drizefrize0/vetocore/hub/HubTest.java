@@ -1,0 +1,51 @@
+package io.github.drizefrize0.vetocore.hub;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class HubTest {
+
+    @Test
+    void notePitches() {
+        assertEquals(1.0f, Melody.pitch("F#4"), 1e-4);
+        assertEquals(2.0f, Melody.pitch("F#5"), 1e-4);
+        assertEquals(0.5f, Melody.pitch("F#3"), 1e-4);
+        assertEquals(Melody.pitch("C5"), Melody.pitch("C6"), 1e-4); // out of range moves down an octave
+        assertThrows(IllegalArgumentException.class, () -> Melody.pitch("H4"));
+    }
+
+    @Test
+    void melodyTiming() {
+        Melody m = Melody.parse("t", "E4 R:0.5 G4:2 | C4");
+        assertEquals(4, m.notes().size());
+        assertEquals(1.5, m.notes().get(2).start(), 1e-9);
+        assertEquals(0f, m.notes().get(1).pitch());
+        assertEquals(4.5, m.beats(), 1e-9);
+    }
+
+    @Test
+    void allCarolsParseAndStayInRange() {
+        assertEquals(4, Carols.ALL.size());
+        for (Melody m : Carols.ALL) {
+            assertTrue(m.beats() > 10, m.name());
+            for (Melody.Note n : m.notes()) {
+                assertTrue(n.pitch() == 0 || n.pitch() >= 0.5f && n.pitch() <= 2.0f, m.name());
+            }
+        }
+    }
+
+    @Test
+    void huntBookkeeping() {
+        List<String> presents = List.of(HuntRules.key("World", 1, 2, 3), HuntRules.key("world", 4, 5, 6));
+        Set<String> found = HuntRules.found("world,1,2,3;;world,9,9,9");
+        assertEquals(1, HuntRules.progress(found, presents));
+        assertEquals("world,1,2,3;world,9,9,9", HuntRules.store(found));
+        assertEquals(2, HuntRules.withAdded(presents, "world,1,2,3").size());
+        assertEquals(0, HuntRules.found(null).size());
+    }
+}
