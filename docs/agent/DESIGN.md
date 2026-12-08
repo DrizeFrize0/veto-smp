@@ -1,6 +1,6 @@
 # Veto SMP: rework direction, roadmap and design package
 
-Status: **proposal, waiting for jado's approval of the overall direction.** Nothing here is built yet.
+Status: **direction approved by jado on 8 Dec 2026** (all 6 cards, recommended options). Phase 0 in progress.
 Evidence for every "now" statement is in [AUDIT.md](AUDIT.md). Diagrams are in [design/](design/) and are made by `design/make_diagrams.py` (concept diagrams, not renders of a real build).
 
 ## The direction in five lines
@@ -108,11 +108,11 @@ Score 1–5: composition, proportion, depth/materials, theme, lighting/readabili
 
 ## Decisions for jado
 
-Asked as tap cards in the thread. Recorded here once answered.
+Answered 8 Dec 2026 (tap cards). **Bold = chosen.**
 
-1. Navigation: **A plinths** (rec.) / B rebuilt gates / C menu only
-2. Hub weather: **clear sky + light snow near the tree** (rec.) / constant snowfall (today) / normal weather
-3. Mansion: **new front + reworked #31 interior** (rec.) / just polish what's there / new building
-4. AFK reward: **Nice List points, capped, no money** (rec.) / no reward / crate keys
-5. Holograms: **VetoCore display entities** (rec.) / FancyHolograms plugin / keep DecentHolograms
-6. Security before anyone else joins: **whitelist on + RCON local-only now** (rec.) / leave as is until OVH
+1. Navigation: **A plinths** / B rebuilt gates / C menu only
+2. Hub weather: **clear sky + light snow near the tree** / constant snowfall (today) / normal weather
+3. Mansion: **new front + reworked #31 interior** / just polish what's there / new building
+4. AFK reward: **Nice List points, capped, no money** / no reward / crate keys
+5. Holograms: **VetoCore display entities** / FancyHolograms plugin / keep DecentHolograms
+6. Direction + security: **approve, start Phase 0 with whitelist on + RCON local-only** / approve without security changes / change direction

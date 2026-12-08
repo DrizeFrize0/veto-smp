@@ -1,6 +1,6 @@
 # Work state (short handoff)
 
-Updated: 8 Dec 2026, phase 1 (audit + design) done, **waiting for jado's direction approval**.
+Updated: 8 Dec 2026, phase 1 done; **direction approved** (plinths, clear weather + light snow, new mansion front + reworked interior, Nice List points, VetoCore display entities). Phase 0 running on the Pi.
 
 **Goal**: rework Veto SMP's in-game experience (Christmas/winter) and make it launch-ready for 2 Jan 2027. Prompt: `FULL_SERVER_REWORK_PROMPT.md` (jado's upload, not in the repo).
 
@@ -12,6 +12,6 @@ Updated: 8 Dec 2026, phase 1 (audit + design) done, **waiting for jado's directi
 
 **Changed so far**: nothing on the server or world. This branch only adds `docs/agent/`.
 
-**Blockers / needs jado**: direction approval (6 cards); approval for security changes; MineSkin key; crates plugin jar; RCON read access for Claude on the Pi (runtime TPS/entities/papi checks were refused).
+**Blockers / needs jado**: MineSkin key; crates plugin jar; RCON read access for Claude on the Pi (runtime TPS/entities/papi checks were refused).
 
-**Next action after approval**: P0 (deploy main to the Pi, pack, warps, backups, security), then P0b, P1. See DESIGN.md roadmap.
+**Next action**: finish P0 (deploy main to the Pi, pack, warps, backups, security), then P0b, P1. See DESIGN.md roadmap.

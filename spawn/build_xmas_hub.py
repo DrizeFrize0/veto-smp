@@ -1030,7 +1030,7 @@ def write_commands(path):
                         ("snow-melt", "deny"), ("ice-form", "deny"), ("snow-fall", "deny"), ("leaf-decay", "deny"),
                         ("water-flow", "deny"), ("fire-spread", "deny"), ("creeper-explosion", "deny"),
                         ("other-explosion", "deny"), ("vehicle-place", "allow"), ("vehicle-destroy", "allow"),
-                        ("time-lock", "18000"), ("weather-lock", "rain"), ("fall-damage", "deny"),
+                        ("time-lock", "18000"), ("weather-lock", "clear"), ("fall-damage", "deny"),
                         ("greeting-title", "❄ Mayor's Square ❄")]:
         out.append(f"rg flag -w %world% spawn {flag} {value}")
     out += ["", "# --- Hub centre for music, fireworks and snowballs is saved automatically. Warps: ---"]
