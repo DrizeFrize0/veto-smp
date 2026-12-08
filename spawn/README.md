@@ -32,6 +32,12 @@ Needs WorldEdit, WorldGuard, FancyNpcs, DecentHolograms, PlaceholderAPI and Veto
 5. Skins for the guides: copy the PNGs from `skins/` to `plugins/FancyNpcs/skins/` (they're set by the setup).
 6. Clean up: `/dh list` and delete the Rotunda's old holograms, `/portal remove` the old AdvancedPortals ones. Then blend the edges of the square into the land around it (your polish job).
 
+## Leaderboards and notice board (VetoCore displays)
+
+The Hall of Fame monuments and the notice board are drawn by VetoCore display entities, not DecentHolograms: `showcase.yml` (made by the generator, copied by configure.py to `plugins/VetoCore/showcase.yml`). Text sits on the boards and is sized to them. `/showcase reload` applies changes, `/showcase info` counts them. Every position and size is in `build_xmas_hub.py` (`show(...)`), so tune it there.
+
+To rebuild just those two areas without re-pasting the whole square (no 1-minute freeze): back up, stand on the spawn point facing north, then `//schem load patches/notice-board` + `//paste` and `//schem load patches/hall-of-fame` + `//paste` (no `-a`: the air in the patch clears the old boards). Then `/vetosetup hub` (deletes the old holograms) and `/showcase reload`.
+
 ## Changing it later
 
 - Move or reword an NPC, hologram or present: edit `build_xmas_hub.py`, run it, run configure.py, then `/vetosetup hub` again from the spawn point. It removes and re-creates everything, so it's safe to repeat.

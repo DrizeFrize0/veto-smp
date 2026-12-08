@@ -248,5 +248,25 @@ bossbar:
             self.assertTrue((server / "plugins" / "TAB" / "config.yml.veto-backup").exists())
             self.assertIn("%vetocore_hud_board%", (server / "plugins" / "TAB" / "config.yml").read_text(encoding="utf-8"))
 
+
+class ShowcaseFileTest(unittest.TestCase):
+    """spawn/showcase.yml must be what VetoCore's ShowcaseSpec accepts, or entries are skipped in game."""
+
+    def test_generated_showcase_is_valid(self):
+        import re
+        for name in ("showcase.yml", "showcase-winter.yml"):
+            text = (configure.SHOWCASE.parent / name).read_text(encoding="utf-8")
+            entries = re.split(r"^  (?=[^ #])", text.split("displays:\n", 1)[1], flags=re.M)[1:]
+            self.assertTrue(entries, name)
+            for block in entries:
+                sid = block.split(":", 1)[0]
+                self.assertRegex(sid, r"^[a-z0-9_]{1,48}$")
+                kind = re.search(r"^    type: (\w+)$", block, re.M).group(1)
+                self.assertIn(kind, ("text", "item", "block", "click"))
+                self.assertRegex(block, r"(?m)^    at: \[-?[\d.]+, -?[\d.]+, -?[\d.]+\]$", sid)
+                need = {"text": "text:", "item": "item:", "block": "block:", "click": "command:"}[kind]
+                self.assertIn("\n    " + need, "\n" + block, f"{name}:{sid} needs {need}")
+                self.assertNotRegex(block, r"%(?!vetocore_)[a-z]+_", f"{sid}: only %vetocore_ placeholders")
+
 if __name__ == "__main__":
     unittest.main()

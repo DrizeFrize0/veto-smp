@@ -99,6 +99,19 @@ def holo(id_, x, y, z, lines, rng_=48):
     HOLOS.append((id_, x, y, z, lines, rng_))
 
 
+# Re-paste one area without the rest of the square: x0 z0 x1 z1 from the tree, full height.
+PATCHES = {"notice-board": (-68, -52, -34, -18), "hall-of-fame": (26, -52, 84, -18)}
+VIEW_CLEAR = [(-66, -40, -36, -20), (28, -38, 82, -20)]   # no trees between these boards and the square
+RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
+SHOWCASE = []    # VetoCore display entities (showcase.yml): (id, type, x, y, z, options{})
+
+
+def show(id_, type_, x, y, z, **opt):
+    """A VetoCore display entity (text/item/block/click). Replaces DecentHolograms for anything that sits on
+    something (jado's pick, 8 Dec). yaw 0 = facing south, toward the square."""
+    SHOWCASE.append((id_, type_, x, y, z, opt))
+
+
 # --- Ground --------------------------------------------------------------------------------------
 for x in range(-R, R + 1):
     for z in range(-R, R + 1):
@@ -1016,61 +1029,87 @@ def sleigh(ridge):
 
 # --- Notice board (left of the mansion) -------------------------------------------------------------
 def notice_board(cx=-52, z=-44):
+    """A roofed board with three pinned sheets (design: docs/agent/design/notice-board.png). Every line of text
+    is a VetoCore TextDisplay lying ON its sheet, so nothing floats. Clicking the board opens /mayor."""
     fill(cx - 9, SURF, z - 2, cx + 9, SURF, z + 4, "spruce_planks")
+    fill(cx - 8, SURF, z + 1, cx + 8, SURF, z + 1, "stripped_spruce_log[axis=x]")       # threshold in front
+    for x in (cx - 6, cx + 6):                                                             # posts stand 1 proud
+        fill(x, G, z, x, G + 8, z + 1, "dark_oak_log")
+    fill(cx - 5, G, z, cx + 5, G + 8, z, "dark_oak_planks")                                # frame
+    fill(cx - 5, G + 2, z, cx + 5, G + 7, z, "spruce_planks")                              # the board ("cork")
+    fill(cx - 5, G + 1, z, cx + 5, G + 1, z, "stripped_spruce_log[axis=x]")
+    fill(cx - 4, G + 4, z, cx - 1, G + 7, z, "birch_planks")                               # THE MAYOR, 4x4
+    fill(cx + 1, G + 6, z, cx + 4, G + 7, z, "birch_planks")                               # THIS WEEK, 4x2
+    fill(cx + 1, G + 3, z, cx + 4, G + 4, z, "birch_planks")                               # ELECTION, 4x2
+    # roof
+    fill(cx - 7, G + 9, z + 1, cx + 7, G + 9, z + 1, "spruce_stairs[facing=north]")
+    fill(cx - 7, G + 9, z - 1, cx + 7, G + 9, z - 1, "spruce_stairs[facing=south]")
+    fill(cx - 7, G + 9, z, cx + 7, G + 9, z, "spruce_planks")
+    fill(cx - 7, G + 10, z, cx + 7, G + 10, z, "spruce_slab[type=bottom]")
     for x in (cx - 7, cx + 7):
-        fill(x, G, z, x, G + 8, z, "dark_oak_log")
-    fill(cx - 6, G + 1, z, cx + 6, G + 7, z, "dark_oak_planks")
-    for (px, py, c) in [(-4, 5, "white_wool"), (-1, 6, "red_wool"), (2, 5, "white_wool"), (4, 3, "light_blue_wool"),
-                        (-3, 2, "yellow_wool"), (1, 2, "white_wool")]:
-        fill(cx + px, G + py - 1, z, cx + px + 1, G + py, z, c)
-    fill(cx - 8, G + 9, z - 1, cx + 8, G + 9, z + 1, "dark_oak_slab[type=bottom]")
-    fill(cx - 7, G + 9, z, cx + 7, G + 9, z, "dark_oak_planks")
-    fill(cx - 8, G + 10, z - 1, cx + 8, G + 10, z + 1, "snow[layers=2]")
-    for x in (cx - 4, cx + 4):
-        put(x, G + 8, z + 1, "soul_lantern[hanging=true]")
+        put(x, G + 11, z, "snow[layers=2]")
+    for x in (cx - 3, cx + 3):
+        put(x, G + 8, z + 1, "lantern[hanging=true]")
     lamp(cx - 10, z + 3)
     lamp(cx + 10, z + 3)
     bench(cx - 3, z + 7, "south", 3)
-    holo("board", cx + 0.5, G + 6.4, z + 1.6, [
-        "<#FFD54F><b>TOWN NOTICE BOARD</b>",
-        "<white>Mayor: <#FFD54F>%vetocore_mayor%",
-        "<white>Election: <#4FC3F7>%vetocore_election_when%",
-        "<white>Rule this month: <#FF8A80>%vetocore_rule_active%",
-        "<white>Up for veto: <#BFE9FF>%vetocore_rule_next%",
-        "<gray>/mayor to vote and see the rules"], 40)
+    ink, faded = "<#2B1D12>", "<#6B5B4B>"
+    face = z + 1.02
+    show("notice_mayor", "text", cx - 2.0, G + 5.5, face, scale=0.75, width=150, shadow=False, refresh=30, text=[
+        "<#8A4B12><b>THE MAYOR</b>", f"{ink}<b>%vetocore_mayor%</b>", "", f"{faded}Vetoes left: %vetocore_vetoes_left%",
+        f"{faded}/mayor to vote"])
+    show("notice_rule", "text", cx + 3.0, G + 6.8, face, scale=0.55, width=200, shadow=False, refresh=30, text=[
+        "<#9B1C1C><b>THIS WEEK'S RULE</b>", f"{ink}%vetocore_rule_active%", f"{faded}Up for veto: %vetocore_rule_next%"])
+    show("notice_election", "text", cx + 3.0, G + 3.85, face, scale=0.6, width=180, shadow=False, refresh=30, text=[
+        "<#1565C0><b>ELECTION</b>", f"{ink}%vetocore_election_when%"])
+    show("notice_click", "click", cx + 0.5, G + 1, z + 1.3, size=(11, 7), command="mayor")
 
 
-# --- Hall of Fame: three leaderboard boards (right of the mansion) ----------------------------------
-BOARDS = [(40, "playtime", "TOP PLAYTIME", "<#4FC3F7>"), (54, "kills", "TOP FIGHTERS", "<#FF5252>"),
-          (68, "coins", "RICHEST", "<#FFD54F>")]
+# --- Hall of Fame: three leaderboard monuments (right of the mansion) ---------------------------------
+# (centre x, z, board, title, title colour, floating item). The middle one stands 2 back: a shallow arc.
+BOARDS = [(40, -44, "playtime", "TOP PLAYTIME", "<#4FC3F7>", "clock"),
+          (54, -46, "kills", "TOP FIGHTERS", "<#FF6E6E>", "iron_sword"),
+          (68, -44, "coins", "RICHEST", "<#FFD54F>", "gold_ingot")]
 
 
-def hall_of_fame(z=-44):
-    fill(32, SURF, z - 3, 76, SURF, z + 6, "polished_diorite")
-    fill(32, SURF, z + 6, 76, SURF, z + 6, "light_blue_concrete")
-    for (cx, key, title, col) in BOARDS:
-        for x in (cx - 5, cx + 5):
-            fill(x, G, z, x, G + 11, z, "quartz_pillar")
-        fill(cx - 4, G, z, cx + 4, G + 11, z, "blue_ice")
-        fill(cx - 5, G + 12, z, cx + 5, G + 12, z, "gold_block")
-        for (dx, dy) in [(0, 1), (-1, 1), (1, 1), (0, 2), (-3, 1), (3, 1)]:
-            put(cx + dx, G + 12 + dy, z, "gold_block")
-        # podium: 2nd, 1st, 3rd
-        fill(cx, G, z + 2, cx, G + 1, z + 2, "gold_block")
-        put(cx - 1, G, z + 2, "iron_block")
-        put(cx + 1, G, z + 2, "copper_block")
-        put(cx - 4, G, z + 2, "soul_lantern")
-        put(cx + 4, G, z + 2, "soul_lantern")
-        lines = [f"{col}<b>{title}</b>", "<gray>this season"]
-        medals = ["<#FFD54F>", "<#E0E0E0>", "<#D7A27A>"]
-        for n in range(1, 11):
-            c = medals[n - 1] if n <= 3 else "<white>"
-            lines.append(f"{c}#{n} <white>%vetocore_top_{key}_{n}%")
-        holo(f"top_{key}", cx + 0.5, G + 10.6, z + 1.6, lines, 40)
-    string_lights((35, G + 12, z), (49, G + 12, z), sag=2)
-    string_lights((49, G + 12, z), (63, G + 12, z), sag=2)
+def monument(cx, z, key, title, col, icon):
+    """7 wide, 11 tall: dark oak posts 1 block proud, a 5x5 deepslate-tile face, spruce trim, a little roof with
+    two lanterns and the board's item turning above it (design: docs/agent/design/leaderboards.png)."""
+    fill(cx - 4, SURF, z - 1, cx + 4, SURF, z + 2, "polished_deepslate")
+    for x in (cx - 3, cx + 3):
+        fill(x, G, z, x, G + 8, z + 1, "dark_oak_log")
+    fill(cx - 2, G, z, cx + 2, G + 8, z, "spruce_planks")
+    fill(cx - 2, G + 1, z, cx + 2, G + 1, z, "stripped_spruce_log[axis=x]")
+    fill(cx - 2, G + 7, z, cx + 2, G + 7, z, "stripped_spruce_log[axis=x]")
+    fill(cx - 2, G + 2, z, cx + 2, G + 6, z, "deepslate_tiles")
+    put(cx, G + 1, z, "waxed_chiseled_copper")                                   # plaque under the face
+    fill(cx - 3, G + 8, z, cx + 3, G + 8, z + 1, "dark_oak_log[axis=x]")
+    fill(cx - 4, G + 9, z + 1, cx + 4, G + 9, z + 1, "dark_oak_stairs[facing=north]")
+    fill(cx - 4, G + 9, z - 1, cx + 4, G + 9, z - 1, "dark_oak_stairs[facing=south]")
+    fill(cx - 4, G + 9, z, cx + 4, G + 9, z, "dark_oak_planks")
+    fill(cx - 3, G + 10, z, cx + 3, G + 10, z, "dark_oak_slab[type=bottom]")
+    for x in (cx - 4, cx + 4):
+        put(x, G + 8, z + 1, "lantern[hanging=true]")
+    face = z + 1.02
+    # Rows: rank + name on the left, value on the right; both fit the 5-block face at GUI scale 2-4.
+    names = [f"{c}<b>{n}</b>  <white>%vetocore_top_{key}_{n}_name%"
+             for n, c in zip(range(1, 6), ["<#FFD54F>", "<#E0E0E0>", "<#E0A070>", "<#BFD3E6>", "<#BFD3E6>"])]
+    values = [f"<#9FB7CC>%vetocore_top_{key}_{n}_value%" for n in range(1, 6)]
+    show(f"top_{key}_title", "text", cx + 0.5, G + 5.0, face, scale=1.25, width=200, refresh=0,
+         text=[f"{col}<b>{title}</b>", "<#7F93A8>this season"])
+    show(f"top_{key}_names", "text", cx - 0.1, G + 3.0, face, scale=1.0, width=120, align="left", refresh=60, text=names)
+    show(f"top_{key}_values", "text", cx + 2.05, G + 3.0, face, scale=1.0, width=50, align="right", refresh=60, text=values)
+    show(f"top_{key}_icon", "item", cx + 0.5, G + 12.2, z + 0.5, scale=1.3, item=icon, spin=8, bob=0.12)
+
+
+def hall_of_fame():
+    fill(30, SURF, -50, 78, SURF, -36, "calcite")
+    for (cx, z, key, title, col, icon) in BOARDS:
+        monument(cx, z, key, title, col, icon)
     for x in (34, 47, 61, 74):
-        bench(x, z + 9, "south", 3)
+        bench(x, -35, "south", 3)
+    for x in (33, 47, 61, 75):
+        lamp(x, -40)
 
 
 # --- Portal arches (east) -----------------------------------------------------------------------------
@@ -1385,7 +1424,12 @@ def forest():
         if any(abs(x - a) < 7 and abs(z - b) < 7 for a, b in spots):
             continue
         spots.append((x, z))
-        spruce(x, z, h=rng.randint(9, 15))
+        h = rng.randint(9, 15)
+        # Keep the view to the notice board and the Hall of Fame open from the square. The spot still counts
+        # (and still uses its random number), so every other tree stays exactly where it was.
+        if any(a <= x <= c and b <= z <= d for a, b, c, d in VIEW_CLEAR):
+            continue
+        spruce(x, z, h=h)
     for x in range(-R, R + 1):
         for z in range(-R, R + 1):
             if get(x, SURF, z) == "minecraft:snow_block" and air(x, G, z) and math.hypot(x, z) > 20 \
@@ -1462,7 +1506,9 @@ def write_commands(path):
             out.append(f"npc skin {nid} {skin}")
         for (kind, value) in actions:
             out.append(f"npc action {nid} any_click add {kind} {value}".rstrip())
-    out += ["", "# --- Holograms (DecentHolograms): leaderboards, notice board, signs, Easter egg notes ---"]
+    out += ["", "# --- Old DecentHolograms now drawn by VetoCore displays (showcase.yml): remove them ---"]
+    out += [f"dh h delete {old}" for old in RETIRED_HOLOS]
+    out += ["", "# --- Holograms (DecentHolograms): signs, Easter egg notes ---"]
     for (hid, x, y, z, lines, view) in HOLOS:
         y = lift(x, y, z, len(lines))
         out.append(f"dh h delete {hid}")
@@ -1479,6 +1525,50 @@ def write_commands(path):
         out.append(f"presents add %world% {rel(x, 'x')} {rel(y, 'y')} {rel(z, 'z')}")
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     return len(out)
+
+
+def write_showcase(path):
+    """showcase.yml for VetoCore (/showcase reload). Positions are from the spawn point, like hub-commands.txt."""
+    def num(v):
+        v = round(v, 3)
+        return int(v) if v == int(v) else v
+
+    def q(t):
+        return '"' + t.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+    out = ["# VetoCore display entities around the hub. Written by spawn/build_xmas_hub.py, do not edit by hand.",
+           "# configure.py copies it to plugins/VetoCore/showcase.yml; /showcase reload applies it.",
+           "# at: [x, y, z] from hub.center (the spawn point). Format: core/.../showcase/ShowcaseSpec.java", "displays:"]
+    for (sid, typ, x, y, z, o) in SHOWCASE:
+        out.append(f"  {sid}:")
+        out.append(f"    type: {typ}")
+        out.append(f"    at: [{num(x - SPAWN[0])}, {num(y - G)}, {num(z - SPAWN[1])}]")
+        if typ != "click":
+            out.append(f"    yaw: {o.get('yaw', 0)}")
+        if typ == "text":
+            out.append("    text:")
+            out += [f"      - {q(line)}" for line in o["text"]]
+            out.append(f"    scale: {o.get('scale', 1.0)}")
+            out.append(f"    line-width: {o.get('width', 200)}")
+            out.append(f"    align: {o.get('align', 'center')}")
+            out.append(f"    shadow: {str(o.get('shadow', True)).lower()}")
+            out.append(f"    background: \"#00000000\"")
+            out.append(f"    brightness: 15")
+            out.append(f"    refresh: {o.get('refresh', 0)}")
+            out.append(f"    view: {o.get('view', 32)}")
+        elif typ in ("item", "block"):
+            out.append(f"    {typ}: {o[typ]}")
+            out.append(f"    scale: {o.get('scale', 1.0)}")
+            out.append(f"    spin: {o.get('spin', 0)}")
+            out.append(f"    bob: {o.get('bob', 0)}")
+            out.append(f"    brightness: 15")
+            out.append(f"    view: {o.get('view', 48)}")
+        else:
+            w, h = o["size"]
+            out.append(f"    size: [{w}, {h}]")
+            out.append(f"    command: {o['command']}")
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return len(SHOWCASE)
 
 
 SEE_THROUGH = ("carpet", "pressure_plate", "lantern", "chain", "candle", "torch", "rail", "banner")
@@ -1529,13 +1619,15 @@ def varint(n):
             return bytes(out)
 
 
-def build_schem():
-    W = L = 2 * R + 1
+def build_schem(x0=-R, z0=-R, x1=R, z1=R):
+    """The whole square, or (for patches) just the box x0..x1, z0..z1 from the tree, full height. A patch pastes
+    from the same spot as the full schematic and lines up with it."""
+    W, L = x1 - x0 + 1, z1 - z0 + 1
     palette = {"minecraft:air": 0}
     data = bytearray()
     for y in range(H):
-        for z in range(-R, R + 1):
-            for x in range(-R, R + 1):
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
                 b = blocks.get((x, y, z), "minecraft:air")
                 idx = palette.get(b)
                 if idx is None:
@@ -1545,9 +1637,9 @@ def build_schem():
     biome = tag(3, "minecraft:snowy_plains", struct.pack(">i", 0)) + b"\x00"
     biome_data = bytes(W * L)                                   # every column snowy plains (index 0)
     # Paste point = the spawn point, one block above the ground (where you stand).
-    meta = (tag(3, "WEOffsetX", struct.pack(">i", -(R + SPAWN[0]))) +
+    meta = (tag(3, "WEOffsetX", struct.pack(">i", x0 - SPAWN[0])) +
             tag(3, "WEOffsetY", struct.pack(">i", -G)) +
-            tag(3, "WEOffsetZ", struct.pack(">i", -(R + SPAWN[1]))) + b"\x00")
+            tag(3, "WEOffsetZ", struct.pack(">i", z0 - SPAWN[1])) + b"\x00")
     body = (
         tag(3, "Version", struct.pack(">i", 2)) +
         tag(3, "DataVersion", struct.pack(">i", DATA_VERSION)) +
@@ -1574,8 +1666,14 @@ if __name__ == "__main__":
     schem, palette = build_schem()
     (HERE / f"{NAME}.schem").write_bytes(schem)
     n = write_commands(HERE / ("hub-commands.txt" if XMAS else "hub-commands-winter.txt"))
+    write_showcase(HERE / ("showcase.yml" if XMAS else "showcase-winter.yml"))
+    # Patches: re-paste one area without touching the rest of the square (same paste point, //paste without -a
+    # so air clears the old build). Box = from the tree, full height.
+    (HERE / "patches").mkdir(exist_ok=True)
+    for pname, box in PATCHES.items():
+        (HERE / "patches" / f"{pname}{'' if XMAS else '-winter'}.schem").write_bytes(build_schem(*box)[0])
     print(f"{NAME}.schem: {len(schem)} bytes, {len(palette)} block types, {2 * R + 1}x{H}x{2 * R + 1}, "
-          f"{sum(1 for b in blocks.values() if b != 'minecraft:air')} blocks; {len(NPCS)} NPCs, {len(HOLOS)} holograms, "
+          f"{sum(1 for b in blocks.values() if b != 'minecraft:air')} blocks; {len(NPCS)} NPCs, {len(HOLOS)} holograms, {len(SHOWCASE)} displays, "
           f"{len(PRESENTS)} hidden presents, {n} setup lines")
     if "--no-render" not in sys.argv:
         import render

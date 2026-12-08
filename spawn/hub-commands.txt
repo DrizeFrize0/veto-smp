@@ -208,7 +208,13 @@ npc turn_to_player pet_panda true
 npc action pet_panda any_click add message <white>Bamboo came for the snowball fight. Stayed for the snacks.
 npc action pet_panda any_click add play_sound entity.experience_orb.pickup
 
-# --- Holograms (DecentHolograms): leaderboards, notice board, signs, Easter egg notes ---
+# --- Old DecentHolograms now drawn by VetoCore displays (showcase.yml): remove them ---
+dh h delete board
+dh h delete top_playtime
+dh h delete top_kills
+dh h delete top_coins
+
+# --- Holograms (DecentHolograms): signs, Easter egg notes ---
 dh h delete egg_elves
 dh h create egg_elves -l:%world%:%x+0.5%:%y+1.7%:%z-29.5% <#7CB342>Elf Union break room
 dh lines add egg_elves 1 &7Strike planned for Dec 26.
@@ -325,56 +331,6 @@ dh h delete egg_sleigh
 dh h create egg_sleigh -l:%world%:%x+12.5%:%y+55.7%:%z-99.5% <#FF5252>Ho ho ho!
 dh lines add egg_sleigh 1 &7Parking ticket: $50
 dh h setdisplayrange egg_sleigh 10
-dh h delete board
-dh h create board -l:%world%:%x-51.5%:%y+6.4%:%z-72.4% <#FFD54F>&lTOWN NOTICE BOARD
-dh lines add board 1 &fMayor: <#FFD54F>%vetocore_mayor%
-dh lines add board 1 &fElection: <#4FC3F7>%vetocore_election_when%
-dh lines add board 1 &fRule this month: <#FF8A80>%vetocore_rule_active%
-dh lines add board 1 &fUp for veto: <#BFE9FF>%vetocore_rule_next%
-dh lines add board 1 &7/mayor to vote and see the rules
-dh h setdisplayrange board 40
-dh h delete top_playtime
-dh h create top_playtime -l:%world%:%x+40.5%:%y+10.6%:%z-72.4% <#4FC3F7>&lTOP PLAYTIME
-dh lines add top_playtime 1 &7this season
-dh lines add top_playtime 1 <#FFD54F>#1 &f%vetocore_top_playtime_1%
-dh lines add top_playtime 1 <#E0E0E0>#2 &f%vetocore_top_playtime_2%
-dh lines add top_playtime 1 <#D7A27A>#3 &f%vetocore_top_playtime_3%
-dh lines add top_playtime 1 &f#4 &f%vetocore_top_playtime_4%
-dh lines add top_playtime 1 &f#5 &f%vetocore_top_playtime_5%
-dh lines add top_playtime 1 &f#6 &f%vetocore_top_playtime_6%
-dh lines add top_playtime 1 &f#7 &f%vetocore_top_playtime_7%
-dh lines add top_playtime 1 &f#8 &f%vetocore_top_playtime_8%
-dh lines add top_playtime 1 &f#9 &f%vetocore_top_playtime_9%
-dh lines add top_playtime 1 &f#10 &f%vetocore_top_playtime_10%
-dh h setdisplayrange top_playtime 40
-dh h delete top_kills
-dh h create top_kills -l:%world%:%x+54.5%:%y+10.6%:%z-72.4% <#FF5252>&lTOP FIGHTERS
-dh lines add top_kills 1 &7this season
-dh lines add top_kills 1 <#FFD54F>#1 &f%vetocore_top_kills_1%
-dh lines add top_kills 1 <#E0E0E0>#2 &f%vetocore_top_kills_2%
-dh lines add top_kills 1 <#D7A27A>#3 &f%vetocore_top_kills_3%
-dh lines add top_kills 1 &f#4 &f%vetocore_top_kills_4%
-dh lines add top_kills 1 &f#5 &f%vetocore_top_kills_5%
-dh lines add top_kills 1 &f#6 &f%vetocore_top_kills_6%
-dh lines add top_kills 1 &f#7 &f%vetocore_top_kills_7%
-dh lines add top_kills 1 &f#8 &f%vetocore_top_kills_8%
-dh lines add top_kills 1 &f#9 &f%vetocore_top_kills_9%
-dh lines add top_kills 1 &f#10 &f%vetocore_top_kills_10%
-dh h setdisplayrange top_kills 40
-dh h delete top_coins
-dh h create top_coins -l:%world%:%x+68.5%:%y+10.6%:%z-72.4% <#FFD54F>&lRICHEST
-dh lines add top_coins 1 &7this season
-dh lines add top_coins 1 <#FFD54F>#1 &f%vetocore_top_coins_1%
-dh lines add top_coins 1 <#E0E0E0>#2 &f%vetocore_top_coins_2%
-dh lines add top_coins 1 <#D7A27A>#3 &f%vetocore_top_coins_3%
-dh lines add top_coins 1 &f#4 &f%vetocore_top_coins_4%
-dh lines add top_coins 1 &f#5 &f%vetocore_top_coins_5%
-dh lines add top_coins 1 &f#6 &f%vetocore_top_coins_6%
-dh lines add top_coins 1 &f#7 &f%vetocore_top_coins_7%
-dh lines add top_coins 1 &f#8 &f%vetocore_top_coins_8%
-dh lines add top_coins 1 &f#9 &f%vetocore_top_coins_9%
-dh lines add top_coins 1 &f#10 &f%vetocore_top_coins_10%
-dh h setdisplayrange top_coins 40
 dh h delete portal_wild
 dh h create portal_wild -l:%world%:%x+84.5%:%y+12.5%:%z-53.5% <#7CB342>&lTHE WILD
 dh h setdisplayrange portal_wild 40

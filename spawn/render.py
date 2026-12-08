@@ -59,6 +59,7 @@ COLOURS = {
     "prismarine_bricks": (99, 171, 158), "dark_prismarine": (51, 91, 75), "tinted_glass": (44, 38, 46),
     "white_glazed_terracotta": (188, 212, 202), "verdant_froglight": (229, 244, 228),
     "pearlescent_froglight": (245, 240, 239), "ochre_froglight": (251, 245, 207),
+    "waxed_chiseled_copper": (184, 100, 72), "stripped_spruce_log": (115, 89, 52), "calcite": (223, 224, 220),
     "furnace": (110, 110, 110), "smoker": (95, 85, 75), "cake": (240, 225, 215), "candle_cake": (240, 225, 215),
     "dark_oak_pressure_plate": (66, 43, 20), "blue_carpet": (53, 57, 157), "purple_carpet": (122, 42, 173),
     "brown_carpet": (114, 72, 41), "mangrove_stairs": (140, 50, 45), "bell": (250, 210, 70),

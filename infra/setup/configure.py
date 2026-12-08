@@ -110,6 +110,8 @@ SKRIPT_DIR = Path(__file__).resolve().parent.parent / "skript" / "veto"
 # NPCs, holograms, leaderboards and warps for the spawn hub, written by the spawn generator.
 # Copied to plugins/VetoCore/ and run in game with /vetosetup hub.
 HUB_COMMANDS = Path(__file__).resolve().parent.parent.parent / "spawn" / "hub-commands.txt"
+# VetoCore display entities (leaderboards, notice board): /showcase reload after copying.
+SHOWCASE = Path(__file__).resolve().parent.parent.parent / "spawn" / "showcase.yml"
 # The resource-pack scoreboard and tab list: these top-level sections replace TAB's own.
 TAB_LAYOUT = Path(__file__).resolve().parent.parent / "server" / "tab" / "veto-hud.yml"
 TAB_SECTIONS = ("header-footer", "scoreboard")
@@ -318,16 +320,18 @@ def install_skript_scripts(server: Path, check: bool, result: "Result") -> None:
             dest.write_text(new, encoding="utf-8")
 
 
-def install_hub_commands(server: Path, check: bool, result: "Result", source: Path = HUB_COMMANDS) -> None:
-    """Copies the spawn generator's hub-commands.txt for /vetosetup hub. Skipped until VetoCore has run once."""
+def install_hub_commands(server: Path, check: bool, result: "Result", source: Path = HUB_COMMANDS,
+                         name: str = "hub-commands.txt") -> None:
+    """Copies a spawn generator file (hub-commands.txt for /vetosetup hub, showcase.yml for /showcase reload)
+    into plugins/VetoCore. Skipped until VetoCore has run once."""
     folder = server / "plugins" / "VetoCore"
     if not folder.is_dir() or not source.exists():
         return
-    dest = folder / "hub-commands.txt"
+    dest = folder / name
     new = source.read_text(encoding="utf-8")
     if dest.exists() and dest.read_text(encoding="utf-8") == new:
         return
-    result.changed.append(f"plugins/VetoCore/hub-commands.txt: {'updated' if dest.exists() else 'added'}")
+    result.changed.append(f"plugins/VetoCore/{name}: {'updated' if dest.exists() else 'added'}")
     if not check:
         dest.write_text(new, encoding="utf-8")
 
@@ -416,6 +420,7 @@ def main(argv: list[str]) -> int:
     install_essentials_files(server, check, result)
     install_skript_scripts(server, check, result)
     install_hub_commands(server, check, result)
+    install_hub_commands(server, check, result, SHOWCASE, "showcase.yml")
     install_tab_layout(server, check, result)
 
     print(("Would change:" if check else "Changed:") if result.changed else "Nothing to change.")
