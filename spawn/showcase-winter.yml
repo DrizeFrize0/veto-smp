@@ -239,3 +239,81 @@ displays:
     bob: 0.12
     brightness: 15
     view: 48
+  plinth_wild_world:
+    type: block
+    at: [58.5, 3.4, -37.5]
+    yaw: 0
+    block: grass_block
+    scale: 1.4
+    spin: 12
+    bob: 0.15
+    brightness: 15
+    view: 48
+  plinth_wild_title:
+    type: text
+    at: [58.5, 5.3, -37.5]
+    yaw: 90
+    text:
+      - "<#7CB342><b>THE WILD</b>"
+      - "<#BFD3E6>A random spot in the overworld"
+      - "<gray>Stand on the ring"
+    scale: 1.4
+    line-width: 200
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    refresh: 0
+    view: 32
+  plinth_nether_world:
+    type: block
+    at: [61.5, 3.4, -29.5]
+    yaw: 0
+    block: magma_block
+    scale: 1.4
+    spin: 12
+    bob: 0.15
+    brightness: 15
+    view: 48
+  plinth_nether_title:
+    type: text
+    at: [61.5, 5.3, -29.5]
+    yaw: 90
+    text:
+      - "<#FF5252><b>THE NETHER</b>"
+      - "<#BFD3E6>A random spot in the Nether"
+      - "<gray>Stand on the ring"
+    scale: 1.4
+    line-width: 200
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    refresh: 0
+    view: 32
+  plinth_end_world:
+    type: block
+    at: [58.5, 3.4, -21.5]
+    yaw: 0
+    block: end_stone
+    scale: 1.4
+    spin: 12
+    bob: 0.15
+    brightness: 15
+    view: 48
+  plinth_end_title:
+    type: text
+    at: [58.5, 5.3, -21.5]
+    yaw: 90
+    text:
+      - "<#B39DDB><b>THE END</b>"
+      - "<#FFD54F>Locked until the launch event"
+      - "<gray>Stand on the ring"
+    scale: 1.4
+    line-width: 200
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    refresh: 0
+    view: 32

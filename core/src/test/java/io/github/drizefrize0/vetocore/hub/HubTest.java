@@ -63,4 +63,17 @@ class HubTest {
         assertTrue(lines.get(1).endsWith("rtp"));
         assertEquals(null, PortalRules.parse("bad;world;x;1;1;1;1;1;tpr"));
     }
+
+    @Test
+    void portalWaitPrefix() {
+        PortalRules plinth = PortalRules.parse("p_wild;world;1;1;1;3;3;3;wait:3 tpr world");
+        assertEquals(3, plinth.waitSeconds());
+        assertEquals("tpr world", plinth.command());
+        PortalRules plain = PortalRules.parse("wild;world;1;1;1;3;3;3;tpr");
+        assertEquals(0, plain.waitSeconds());
+        assertEquals("tpr", plain.command());
+        assertEquals(10, PortalRules.parse("x;world;0;0;0;1;1;1;wait:99 spawn").waitSeconds());
+        assertEquals(0, PortalRules.parse("x;world;0;0;0;1;1;1;wait:abc spawn").waitSeconds());
+        assertEquals("", PortalRules.parse("x;world;0;0;0;1;1;1;wait:3").command());
+    }
 }

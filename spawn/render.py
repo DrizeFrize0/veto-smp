@@ -60,6 +60,7 @@ COLOURS = {
     "white_glazed_terracotta": (188, 212, 202), "verdant_froglight": (229, 244, 228),
     "pearlescent_froglight": (245, 240, 239), "ochre_froglight": (251, 245, 207),
     "waxed_chiseled_copper": (184, 100, 72), "stripped_spruce_log": (115, 89, 52), "calcite": (223, 224, 220),
+    "light_blue_glazed_terracotta": (94, 164, 208), "deepslate_tile_wall": (54, 54, 55), "deepslate_tile_slab": (54, 54, 55),
     "furnace": (110, 110, 110), "smoker": (95, 85, 75), "cake": (240, 225, 215), "candle_cake": (240, 225, 215),
     "dark_oak_pressure_plate": (66, 43, 20), "blue_carpet": (53, 57, 157), "purple_carpet": (122, 42, 173),
     "brown_carpet": (114, 72, 41), "mangrove_stairs": (140, 50, 45), "bell": (250, 210, 70),

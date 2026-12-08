@@ -9,6 +9,7 @@ import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
+import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -17,24 +18,95 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 /**
  * Walk into a hub portal (the water curtains in the arches) and its action runs. No portal plugin needed.
  * /hubportal add &lt;name&gt; &lt;world&gt; &lt;x1&gt; &lt;y1&gt; &lt;z1&gt; &lt;x2&gt; &lt;y2&gt; &lt;z2&gt; &lt;action...&gt; (hub-commands.txt runs it),
- * /hubportal clear, /hubportal list.
+ * /hubportal clear, /hubportal list. A "wait:N" action (the plinths) counts down N seconds while you stay in the
+ * box, with snowflakes and an action bar, and cancels if you step out.
  */
 public final class HubPortals implements Listener, CommandExecutor {
 
     private final JavaPlugin plugin;
     private final Map<UUID, Long> cooldown = new HashMap<>();
+    private final Map<UUID, BukkitTask> channels = new HashMap<>();
+    private List<PortalRules> cached;
 
     public HubPortals(JavaPlugin plugin) {
         this.plugin = plugin;
     }
 
+    /** Parsed once, not on every step; /hubportal add and clear refresh it. */
     private List<PortalRules> portals() {
-        return plugin.getConfig().getStringList("hub.portals").stream().map(PortalRules::parse).filter(Objects::nonNull).toList();
+        if (cached == null) {
+            cached = plugin.getConfig().getStringList("hub.portals").stream().map(PortalRules::parse)
+                    .filter(Objects::nonNull).toList();
+        }
+        return cached;
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        BukkitTask t = channels.remove(event.getPlayer().getUniqueId());
+        if (t != null) {
+            t.cancel();
+        }
+    }
+
+    private static boolean inside(Player p, PortalRules portal) {
+        Location l = p.getLocation();
+        return portal.contains(l.getWorld().getName(), l.getBlockX(), l.getBlockY(), l.getBlockZ());
+    }
+
+    /** Stand in the box for portal.waitSeconds(): count down, then run the command. Stepping out cancels. */
+    private void channel(Player p, PortalRules portal) {
+        UUID id = p.getUniqueId();
+        if (channels.containsKey(id)) {
+            return;
+        }
+        int total = portal.waitSeconds() * 4;          // checks every 5 ticks
+        String where = portal.name().replaceFirst("^plinth_", "").replace('_', ' ');
+        channels.put(id, plugin.getServer().getScheduler().runTaskTimer(plugin, new Runnable() {
+            int step = 0;
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || !inside(p, portal)) {
+                    stop();
+                    if (p.isOnline()) {
+                        p.sendActionBar(Component.text("Cancelled", NamedTextColor.GRAY));
+                    }
+                    return;
+                }
+                if (step >= total) {
+                    stop();
+                    cooldown.put(id, System.currentTimeMillis());
+                    p.playSound(p.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.25f, 1.6f);
+                    p.performCommand(portal.command());
+                    return;
+                }
+                if (step % 4 == 0) {
+                    int left = (total - step) / 4;
+                    p.sendActionBar(Component.text("❄ " + where + " in " + left + "... stay on the ring", NamedTextColor.AQUA));
+                    p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, 0.8f + 0.2f * (portal.waitSeconds() - left));
+                }
+                Location c = p.getLocation().add(0, 0.2 + step * 0.08, 0);
+                double a = step * 0.6;
+                p.getWorld().spawnParticle(Particle.SNOWFLAKE, c.clone().add(Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9), 2, 0, 0, 0, 0);
+                p.getWorld().spawnParticle(Particle.SNOWFLAKE, c.clone().add(-Math.cos(a) * 0.9, 0, -Math.sin(a) * 0.9), 2, 0, 0, 0, 0);
+                step++;
+            }
+
+            private void stop() {
+                BukkitTask t = channels.remove(id);
+                if (t != null) {
+                    t.cancel();
+                }
+            }
+        }, 0L, 5L));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -51,6 +123,10 @@ public final class HubPortals implements Listener, CommandExecutor {
             }
             long now = System.currentTimeMillis();
             if (now - cooldown.getOrDefault(p.getUniqueId(), 0L) < 3000) {
+                return;
+            }
+            if (portal.waitSeconds() > 0) {
+                channel(p, portal);
                 return;
             }
             cooldown.put(p.getUniqueId(), now);
@@ -78,12 +154,14 @@ public final class HubPortals implements Listener, CommandExecutor {
             }
             plugin.getConfig().set("hub.portals", PortalRules.withPortal(lines, p));
             plugin.saveConfig();
+            cached = null;
             sender.sendMessage("Portal " + p.name() + " set: " + p.action());
             return true;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("clear")) {
             plugin.getConfig().set("hub.portals", List.of());
             plugin.saveConfig();
+            cached = null;
             sender.sendMessage("Hub portals removed.");
             return true;
         }
