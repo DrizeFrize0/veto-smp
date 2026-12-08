@@ -201,7 +201,7 @@
     });
   }
 
-  const PHASES = { signatures: "collecting signatures", campaign: "campaigning", voting: "voting open" };
+  const PHASES = { signatures: "signatures + campaigning", campaign: "signatures + campaigning", voting: "voting open" };
   const vetoText = (m) => (typeof m?.vetoesLeft === "number" ? `${m.vetoesLeft} of ${m.vetoesMax ?? 2} vetoes left` : "Mayor this month");
 
   function ruleItem(r) {
@@ -276,8 +276,9 @@
     // Election
     const e = town.election;
     const elBox = $("[data-town-election]");
-    const order = ["signatures", "campaign", "voting"];
-    const phase = e?.phase ?? "none";
+    const order = ["signatures", "voting"];
+    const phase = e?.phase === "campaign" ? "signatures" : e?.phase ?? "none";
+    const needed = e?.signaturesNeeded ?? 5;
     elBox.hidden = false;
     const cands = [...(e?.candidates ?? [])].sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0) || (b.signatures ?? 0) - (a.signatures ?? 0));
     const total = cands.reduce((n, c) => n + (c.votes ?? 0), 0);
@@ -285,7 +286,7 @@
       el("h2", { text: "Election" }),
       el("ol", { class: "phases" }, order.map((p, i) => el("li", {
         class: p === phase ? "now" : order.indexOf(phase) > i ? "done" : "",
-        text: { signatures: "1. Signatures", campaign: "2. Campaign", voting: "3. Vote" }[p],
+        text: { signatures: "1. Signatures + campaign", voting: "2. Vote" }[p],
       }))),
       phase === "none"
         ? el("p", { class: "muted", text: "No election running. The next one opens at the end of the month." })
@@ -300,7 +301,7 @@
                 ? el("span", { class: "bar" }, el("i", { style: `width:${total ? Math.round(((c.votes ?? 0) / total) * 100) : 0}%` }))
                 : null,
             ),
-            el("span", { class: "count", text: phase === "voting" ? `${fmt(c.votes ?? 0)} votes` : `${fmt(c.signatures ?? 0)}/5 signatures` }),
+            el("span", { class: "count", text: phase === "voting" ? `${fmt(c.votes ?? 0)} votes` : `${fmt(c.signatures ?? 0)}/${fmt(needed)} signatures` }),
           )))
         : phase !== "none" ? el("p", { class: "muted", text: "No candidates yet. Be the first." }) : null,
     );
@@ -315,7 +316,7 @@
       fill(recallBox, 
         el("h2", { text: "⚠ Recall in progress" }),
         el("p", { text: r.phase === "voting"
-          ? "Enough players signed. The server is voting on removing the mayor."
+          ? `Enough players signed. The server is voting on removing the mayor.${typeof r.yes === "number" ? ` Remove: ${fmt(r.yes)} · Keep: ${fmt(r.no ?? 0)}.` : ""}`
           : `Players are signing a petition to remove the mayor: ${fmt(r.signatures ?? 0)} of ${fmt(r.needed ?? 0)} signatures.` }),
         r.phase !== "voting" ? el("span", { class: "bar" }, el("i", { style: `width:${pct}%` })) : null,
         r.endsAt ? el("p", { class: "muted" }, el("span", { "data-ends": r.endsAt })) : null,
