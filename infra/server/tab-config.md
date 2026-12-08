@@ -10,7 +10,7 @@
 /papi reload
 ```
 
-SimpleClans, GriefPrevention and VetoCore (`%vetocore_pvp%`, `%vetocore_combat%`, `%vetocore_event%`, `%vetocore_event_when%`, `%vetocore_season_days%`) register their own placeholders when PlaceholderAPI is installed. Check any placeholder with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
+GriefPrevention and VetoCore (incl. `%vetocore_clan%`, `%vetocore_clan_tag%`) (`%vetocore_pvp%`, `%vetocore_combat%`, `%vetocore_event%`, `%vetocore_event_when%`, `%vetocore_season_days%`) register their own placeholders when PlaceholderAPI is installed. Check any placeholder with `/papi parse me %placeholder%` before launch. A wrong one shows as raw text, and nothing breaks.
 
 **The Veto layout is in [`tab/veto-hud.yml`](tab/veto-hud.yml)** and `infra/setup/configure.py` copies its
 `header-footer` and `scoreboard` sections into `plugins/TAB/config.yml` (it keeps a `.veto-backup`). The

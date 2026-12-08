@@ -72,6 +72,7 @@ pvp:
     - tpa
     - tpahere
     - tpaccept
+    - clan
     - tpyes
     - back
     - warp
@@ -250,6 +251,13 @@ town:
     - {id: tough_tools, name: 'Dwarven Steel', kind: good, effect: tough_tools, description: 'Tools and armour wear out half as fast.'}
     - {id: soft_falls, name: 'Feather Fall', kind: good, effect: soft_falls, description: 'Fall damage is halved.'}
     - {id: tax_free_ah, name: 'Free Market', kind: good, effect: tax_free_ah, description: 'No auction house tax at all, not even the mayor''s.'}
+
+# VetoCore clans (replace SimpleClans, which crashes on 26.3). /clan and /cc.
+clans:
+  fee: 2500            # money sink: what /clan create costs
+  max-members: 10
+  invite-minutes: 5
+  friendly-fire: false # clan members can't hurt each other
 
 extra-homes:
   # /buyhome: one more home than your rank gives. Costs base-price, then double each time

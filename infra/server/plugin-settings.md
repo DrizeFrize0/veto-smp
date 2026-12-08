@@ -7,7 +7,7 @@ python3 ~/vetosmp-repo/infra/setup/configure.py ~/vetosmp --check   # see what i
 python3 ~/vetosmp-repo/infra/setup/configure.py ~/vetosmp           # change it
 ```
 
-It sets every value below (Essentials, kits, AuthMe, GriefPrevention, QuickShop, SimpleClans, bukkit.yml), keeps the plugins' own comments and backs each file up first. Anything it can't find in your plugin version is listed at the end to set by hand. Default configs change between versions, so we edit in place instead of shipping whole files.
+It sets every value below (Essentials, kits, AuthMe, GriefPrevention, QuickShop, bukkit.yml), keeps the plugins' own comments and backs each file up first. Anything it can't find in your plugin version is listed at the end to set by hand. Default configs change between versions, so we edit in place instead of shipping whole files.
 
 Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hangar.papermc.io) or the plugin's own GitHub. Avoid random re-upload sites.
 
@@ -73,11 +73,9 @@ Built in since VetoCore 0.4, so no PvPManager.
 - Shop creation cost: `$50` (stops spam shops).
 - Max shops per player: 10.
 
-## SimpleClans
+## Clans (VetoCore)
 
-- Clan tag max length: 5.
-- Friendly fire: off by default.
-- Min members to verify a clan: 3.
+SimpleClans was dropped on 8 Dec 2026 (abandoned, crashes on 26.3). Clans live in VetoCore: `clans:` in `plugins/VetoCore/config.yml` (fee $2,500, 10 members, friendly fire off).
 
 ## Vulcan anti-cheat (`plugins/Vulcan/config.yml`)
 

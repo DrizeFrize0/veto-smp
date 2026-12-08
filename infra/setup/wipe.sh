@@ -67,7 +67,7 @@ for f in "$SERVER_DIR"/plugins/QuickShop-Hikari/*.db; do  # also matches .mv.db 
   TARGETS+=("${f#"$SERVER_DIR"/}")
 done
 if (( RESET_CLANS )); then
-  for f in "$SERVER_DIR"/plugins/SimpleClans/*.db; do TARGETS+=("${f#"$SERVER_DIR"/}"); done
+  TARGETS+=("plugins/VetoCore/clans.db")
 fi
 shopt -u nullglob
 

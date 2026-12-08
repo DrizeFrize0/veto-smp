@@ -104,6 +104,9 @@ public final class VetoCore extends JavaPlugin {
     private Quests quests;
     private Bounties bounties;
     private io.github.drizefrize0.vetocore.leaderboard.Leaderboards leaderboards;
+    private io.github.drizefrize0.vetocore.showcase.Showcase showcase;
+    private io.github.drizefrize0.vetocore.clans.ClanStore clanStore;
+    private io.github.drizefrize0.vetocore.clans.Clans clans;
     private ApiServer apiServer;
     private TownService town;
 
@@ -129,6 +132,7 @@ public final class VetoCore extends JavaPlugin {
             auctionStore = new AuctionStore(getDataFolder().toPath().resolve("auction.db"));
             crateStore = new CrateStore(getDataFolder().toPath().resolve("crates.db"));
             homeStore = new HomeStore(getDataFolder().toPath().resolve("homes.db"));
+            clanStore = new io.github.drizefrize0.vetocore.clans.ClanStore(getDataFolder().toPath().resolve("clans.db"));
             cosmeticStore = new CosmeticStore(getDataFolder().toPath().resolve("cosmetics.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
             guardStore = new GuardStore(getDataFolder().toPath().resolve("guard.db"), ensureSecret(config, "guard.salt"));
@@ -201,6 +205,9 @@ public final class VetoCore extends JavaPlugin {
                 },
                 () -> io.github.drizefrize0.vetocore.hub.HubFireworks.show(this, hubCenter())));
         enableHub();
+        showcase = new io.github.drizefrize0.vetocore.showcase.Showcase(this, this::hubCenter, this::fillPlaceholders);
+        showcase.start();
+        register("showcase", showcase);
         EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
         register("endgate", endGate);
@@ -226,13 +233,16 @@ public final class VetoCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (showcase != null) {
+            showcase.stop();
+        }
         if (quests != null) {
             quests.stop();
         }
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore, questStore, bountyStore, auctionStore, crateStore, homeStore, cosmeticStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore, questStore, bountyStore, auctionStore, crateStore, homeStore, cosmeticStore, clanStore}) {
             if (store == null) {
                 continue;
             }
@@ -543,8 +553,16 @@ public final class VetoCore extends JavaPlugin {
         return out;
     }
 
-    /** Money sinks (jado's pick, 5 Dec, all three): /buyhome, /cosmetics, and the clan fee (SimpleClans, configure.py). */
+    /** Money sinks (jado's pick, 5 Dec, all three): /buyhome, /cosmetics, and the clan fee (VetoCore clans since 0.13). */
     private void enableMoneySinks() {
+        clans = new io.github.drizefrize0.vetocore.clans.Clans(this, clanStore, () -> new io.github.drizefrize0.vetocore.clans.ClanRules.Settings(
+                Math.max(0, getConfig().getDouble("clans.fee", 2500)), Math.max(2, getConfig().getInt("clans.max-members", 10)),
+                Math.max(1, getConfig().getInt("clans.invite-minutes", 5)), getConfig().getBoolean("clans.friendly-fire", false)),
+                io.github.drizefrize0.vetocore.economy.Money::find);
+        register("clan", clans);
+        register("cc", clans);
+        Objects.requireNonNull(getCommand("clan")).setTabCompleter(clans);
+        getServer().getPluginManager().registerEvents(clans, this);
         ExtraHomes homes = new ExtraHomes(this, homeStore, this::homeSettings);
         register("buyhome", homes);
         Objects.requireNonNull(getCommand("buyhome")).setTabCompleter(homes);
@@ -772,6 +790,10 @@ public final class VetoCore extends JavaPlugin {
                 return Long.toString(Math.max(0, days));
             }
             default -> {
+                String clan = clans == null ? null : clans.placeholder(player == null ? null : player.getUniqueId(), key);
+                if (clan != null) {
+                    return clan;
+                }
                 String board = leaderboards == null ? null : leaderboards.placeholder(key);
                 return board != null || town == null ? board : town.placeholder(key);
             }
@@ -828,6 +850,22 @@ public final class VetoCore extends JavaPlugin {
         register("hubportal", portals);
         getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SnowballFun(
                 this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110)), this);
+    }
+
+    private static final java.util.regex.Pattern VETO_PLACEHOLDER = java.util.regex.Pattern.compile("%vetocore_([a-z0-9_]+)%");
+
+    /** Fills %...% for showcase text: PlaceholderAPI when it's installed, else just VetoCore's own placeholders. */
+    private String fillPlaceholders(String line) {
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            return me.clip.placeholderapi.PlaceholderAPI.setPlaceholders((org.bukkit.OfflinePlayer) null, line);
+        }
+        java.util.regex.Matcher m = VETO_PLACEHOLDER.matcher(line);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            String v = placeholder(null, m.group(1));
+            m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(v == null ? m.group() : v));
+        }
+        return m.appendTail(out).toString();
     }
 
     /** hub.center ("world,x,y,z"), or null before /vetosetup hub has run. */

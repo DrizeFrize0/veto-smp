@@ -19,7 +19,7 @@ Who: **J** = jado (small, non-technical or needs your hands/accounts). **C** = C
 - [ ] **J** Merge open PRs (I ask on a card each time)
 - [ ] **J** Decide where the real server runs (Oracle free VM vs paid VPS vs Pi). Needed by **15 Dec** so pregen has time
 - [ ] **J** Check you own `vetosmp.net` and do the Cloudflare steps in `site/README.md` (10 min). Site + resource pack need it
-- [ ] **J** Drop the Vulcan jar and SimpleClans jar into the Pi's `plugins/` folder (`docs/manual-plugins.md`)
+- [ ] **J** Drop the Vulcan jar into the Pi's `plugins/` folder (`docs/manual-plugins.md`)
 - [ ] **J** Ask 1-2 trusted friends to be staff. Give them `docs/staff-handbook.md`
 - [ ] **J** Post the dev-log clips from `posts-week1.md` (3-4 a week)
 - [ ] **C** Spawn redo (separate thread) and paste on the Pi
