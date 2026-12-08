@@ -55,7 +55,7 @@ export const ROLES: RoleSpec[] = [
   { key: "member", name: "Member", color: 0x7ee2a8, hoist: false, mentionable: false },
   { key: "linked", name: "Linked", color: 0, hoist: false, mentionable: false },
   { key: "pingEvents", name: "Events Ping", color: 0, hoist: false, mentionable: false },
-  { key: "pingVote", name: "Vote Ping", color: 0, hoist: false, mentionable: false },
+  { key: "pingVote", name: "Town Ping", color: 0, hoist: false, mentionable: false },
   { key: "pingDevlog", name: "Dev-log Ping", color: 0, hoist: false, mentionable: false },
 ];
 export const BOOSTER_COLOR = 0xf47fff;
@@ -124,7 +124,7 @@ export const LAYOUT: CategorySpec[] = [
   {
     key: "news", name: "▬ 📣 NEWS ▬", access: "readonly", channels: [
       { key: "announcements", name: "📣・announcements", access: "readonly" },
-      { key: "vetoVote", name: "🗳・veto-vote", access: "readonly", topic: "Vote on next week's server rule. Link your account to vote." },
+      { key: "vetoVote", name: "🏛・town-hall", access: "readonly", topic: "The mayor, the election and this month's rules. Link your account to take part.", aliases: ["veto-vote", "🗳・veto-vote"] },
       { key: "events", name: "🎉・events", access: "readonly", topic: "Weekly events" },
       { key: "serverStatus", name: "📊・server-status", access: "readonly", topic: "Live server status" },
       { key: "devlog", name: "🛠・dev-log", access: "readonly", topic: "Behind the scenes of the relaunch" },

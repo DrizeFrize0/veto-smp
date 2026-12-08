@@ -4,7 +4,6 @@ import io.github.drizefrize0.vetocore.api.ApiServer;
 import io.github.drizefrize0.vetocore.bot.BotNotifier;
 import io.github.drizefrize0.vetocore.command.LinkCommand;
 import io.github.drizefrize0.vetocore.command.SeasonCommand;
-import io.github.drizefrize0.vetocore.command.VetoCommand;
 import io.github.drizefrize0.vetocore.founder.FounderListener;
 import io.github.drizefrize0.vetocore.founder.FounderStore;
 import io.github.drizefrize0.vetocore.founder.FounderWindow;
@@ -60,9 +59,12 @@ import io.github.drizefrize0.vetocore.season.SeasonInfo;
 import io.github.drizefrize0.vetocore.servervote.ServerVoteStore;
 import io.github.drizefrize0.vetocore.servervote.ServerVotes;
 import io.github.drizefrize0.vetocore.stats.StatsService;
-import io.github.drizefrize0.vetocore.vote.VoteAutomation;
-import io.github.drizefrize0.vetocore.vote.VoteManager;
-import io.github.drizefrize0.vetocore.vote.VoteTimer;
+import io.github.drizefrize0.vetocore.town.RuleEffects;
+import io.github.drizefrize0.vetocore.town.Town;
+import io.github.drizefrize0.vetocore.town.TownCalendar;
+import io.github.drizefrize0.vetocore.town.TownCommands;
+import io.github.drizefrize0.vetocore.town.TownRule;
+import io.github.drizefrize0.vetocore.town.TownService;
 import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.time.Clock;
@@ -103,6 +105,7 @@ public final class VetoCore extends JavaPlugin {
     private Bounties bounties;
     private io.github.drizefrize0.vetocore.leaderboard.Leaderboards leaderboards;
     private ApiServer apiServer;
+    private TownService town;
 
     @Override
     public void onEnable() {
@@ -143,14 +146,10 @@ public final class VetoCore extends JavaPlugin {
         register("link", new LinkCommand(this, links, codeMinutes));
         register("unlink", new LinkCommand(this, links, codeMinutes));
         register("season", new SeasonCommand(this::season));
-        VoteManager voteManager = new VoteManager(this, bot);
-        VetoCommand veto = new VetoCommand(voteManager);
         // Stats files live in the main world's folder. Read lazily so a renamed world still works.
         StatsService stats = new StatsService(
                 () -> getServer().getWorlds().get(0).getWorldFolder().toPath().resolve("stats"),
                 uuid -> getServer().getOfflinePlayer(uuid).getName());
-        register("veto", veto);
-        Objects.requireNonNull(getCommand("veto")).setTabCompleter(veto);
         // Spawn leaderboards (%vetocore_top_playtime_1% ...), refreshed every 2 minutes.
         leaderboards = new io.github.drizefrize0.vetocore.leaderboard.Leaderboards(stats,
                 io.github.drizefrize0.vetocore.economy.Money::find);
@@ -167,6 +166,7 @@ public final class VetoCore extends JavaPlugin {
         enableRanks(bot);
         enableQuests();
         enableBounties();
+        enableTown(bot, stats);
         enableShopsAndCrates();
         enableMoneySinks();
         register("vetoac", new AntiCheatCommand(bot,
@@ -181,7 +181,6 @@ public final class VetoCore extends JavaPlugin {
                     }
                 });
         register("event", events);
-        new VoteAutomation(this, voteManager, this::eventSchedule, this::voteTimerSettings, Clock.systemUTC());
         Objects.requireNonNull(getCommand("event")).setTabCompleter(events);
         // The guide book reads EssentialsX's info.txt, the same file as /info and Discord #guide.
         register("guide", new GuideCommand(() -> getDataFolder().toPath().getParent()
@@ -206,7 +205,7 @@ public final class VetoCore extends JavaPlugin {
             String host = config.getString("api.host", "127.0.0.1");
             int port = config.getInt("api.port", 8765);
             try {
-                apiServer = new ApiServer(this, links, voteManager, stats, founderStore,
+                apiServer = new ApiServer(this, links, town, stats, founderStore,
                         new RankSync(rankStore, () -> getConfig().getStringList("ranks.discord-sync-groups")), this::punishCommands,
                         host, port, token);
                 apiServer.start();
@@ -259,7 +258,7 @@ public final class VetoCore extends JavaPlugin {
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             // Static call into a separate class, so servers without PlaceholderAPI never load it.
             io.github.drizefrize0.vetocore.pvp.PvpPlaceholders.hook(rules, clock, getPluginMeta().getVersion(), this::placeholder);
-            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days%, %vetocore_bounty%, %vetocore_holiday%, %vetocore_top_<board>_<n>% are ready.");
+            getLogger().info("PlaceholderAPI found: %vetocore_pvp%, %vetocore_combat%, %vetocore_event%, %vetocore_event_when%, %vetocore_season_days%, %vetocore_bounty%, %vetocore_holiday%, %vetocore_top_<board>_<n>%, %vetocore_mayor%, %vetocore_vetoes_left%, %vetocore_election_when%, %vetocore_rule_active%, %vetocore_rule_next%, %vetocore_rules_active% are ready.");
         }
     }
 
@@ -381,6 +380,112 @@ public final class VetoCore extends JavaPlugin {
         return out;
     }
 
+    /** The base /ah tax (a money sink) plus the mayor's tax, or nothing at all during the Free Market rule. */
+    private int auctionTax(int base) {
+        if (town == null) {
+            return base;
+        }
+        if (town.effects().contains(RuleEffects.TAX_FREE_AH)) {
+            return 0;
+        }
+        return base + town.town().taxPercent();
+    }
+
+    /** The mayor, monthly rules, rule ideas and recalls: /mayor, /veto, /laws, /recall. */
+    private void enableTown(BotNotifier bot, StatsService stats) {
+        if (!getConfig().getBoolean("town.enabled", true)) {
+            getLogger().info("town.enabled is false: no mayor or monthly rules.");
+            return;
+        }
+        town = new TownService(this, bot, stats, this::townSettings, () -> {
+            FileConfiguration c = getConfig();
+            return new TownService.Extras(c.getStringList("town.mayor.on-elect"), c.getStringList("town.mayor.on-leave"),
+                    Duration.ofHours(Math.max(1, c.getInt("town.mayor.announce-cooldown-hours", 24))),
+                    Duration.ofMinutes(Math.max(1, c.getInt("town.mayor.weather-cooldown-minutes", 60))),
+                    c.getString("town.mansion", ""));
+        });
+        TownCommands commands = new TownCommands(town);
+        for (String name : List.of("mayor", "veto", "laws", "recall")) {
+            register(name, commands);
+            Objects.requireNonNull(getCommand(name)).setTabCompleter(commands);
+        }
+        getServer().getPluginManager().registerEvents(new RuleEffects(this, town::effects), this);
+        town.start();
+    }
+
+    private Town.Settings lastTownSettings;
+    private String lastTownConfig;
+
+    /** town: from config.yml. Re-read only when that section changes, and kept as it was if the new one is broken. */
+    private Town.Settings townSettings() {
+        ConfigurationSection t = getConfig().getConfigurationSection("town");
+        String fingerprint = t == null ? "" : String.valueOf(t.getValues(true));
+        if (lastTownSettings != null && fingerprint.equals(lastTownConfig)) {
+            return lastTownSettings;
+        }
+        lastTownConfig = fingerprint;
+        FileConfiguration c = getConfig();
+        try {
+            List<TownRule> pool = new ArrayList<>();
+            for (Map<?, ?> m : c.getMapList("town.rules")) {
+                Object id = m.get("id");
+                Object name = m.get("name");
+                if (id == null || name == null) {
+                    getLogger().warning("town.rules: every rule needs an id and a name. Skipped " + m);
+                    continue;
+                }
+                String effect = m.get("effect") == null ? "" : m.get("effect").toString();
+                if (!effect.isEmpty() && !RuleEffects.ALL.contains(effect)) {
+                    getLogger().warning("town.rules." + id + ": unknown effect " + effect + ". Skipped.");
+                    continue;
+                }
+                pool.add(new TownRule(id.toString(), name.toString(), m.get("description") == null ? "" : m.get("description").toString(),
+                        String.valueOf(m.get("kind")), effect, stringList(m.get("start-commands")), stringList(m.get("end-commands"))));
+            }
+            List<Integer> days = c.getIntegerList("town.rule-days");
+            TownCalendar.Settings calendar = new TownCalendar.Settings(java.time.ZoneId.of(c.getString("town.zone", "Asia/Amman")),
+                    days.isEmpty() ? List.of(1, 8, 15, 22) : days,
+                    java.time.LocalTime.parse(c.getString("town.rule-time", "12:00")),
+                    Duration.ofHours(Math.max(0, c.getInt("town.veto-hours", 48))),
+                    Math.max(1, c.getInt("town.nominations-day", 22)), Math.max(2, c.getInt("town.voting-day", 26)));
+            lastTownSettings = new Town.Settings(calendar,
+                    Math.max(0, c.getInt("town.vetoes-per-month", 2)),
+                    Math.max(0, c.getInt("town.signatures-needed", 5)),
+                    Math.max(1, c.getInt("town.signatures-per-player", 2)),
+                    Math.max(0, c.getLong("town.min-playtime-minutes", 60)),
+                    Math.max(0, c.getInt("town.max-terms-in-row", 2)),
+                    Duration.ofHours(Math.max(0, c.getInt("town.rally-cooldown-hours", 24))),
+                    Math.max(1, c.getInt("town.recall.signatures", 10)),
+                    Duration.ofDays(Math.max(1, c.getInt("town.recall.petition-days", 3))),
+                    Duration.ofHours(Math.max(1, c.getInt("town.recall.vote-hours", 48))),
+                    Math.max(1, Math.min(100, c.getInt("town.recall.yes-percent", 60))),
+                    Duration.ofDays(Math.max(0, c.getInt("town.recall.cooldown-days", 7))),
+                    java.time.LocalTime.parse(c.getString("town.mayor.pay-time", "12:00")),
+                    Math.max(0, c.getLong("town.mayor.pay", 1000)),
+                    Math.max(0, c.getInt("town.mayor.max-tax-percent", 5)),
+                    c.getInt("town.suggestions.slot", 2),
+                    Math.max(1, c.getInt("town.suggestions.votes-per-player", 3)),
+                    pool);
+        } catch (RuntimeException e) {
+            getLogger().warning("The town section of config.yml is broken (" + e.getMessage() + ")."
+                    + (lastTownSettings == null ? " Using the defaults." : " Keeping the last good settings."));
+            if (lastTownSettings == null) {
+                lastTownSettings = new Town.Settings(new TownCalendar.Settings(java.time.ZoneId.of("Asia/Amman"), List.of(1, 8, 15, 22),
+                        java.time.LocalTime.NOON, Duration.ofHours(48), 22, 26), 2, 5, 2, 60, 2, Duration.ofHours(24), 10,
+                        Duration.ofDays(3), Duration.ofHours(48), 60, Duration.ofDays(7), java.time.LocalTime.NOON, 1000, 5, 2, 3, List.of());
+            }
+        }
+        return lastTownSettings;
+    }
+
+    private static List<String> stringList(Object value) {
+        List<String> out = new ArrayList<>();
+        if (value instanceof List<?> list) {
+            list.forEach(x -> out.add(String.valueOf(x)));
+        }
+        return out;
+    }
+
     /** /ah auction house, /crates, /vitem custom items. */
     private void enableShopsAndCrates() {
         java.util.function.BooleanSupplier pack = () -> getConfig().getBoolean("menus.pack-backgrounds", false);
@@ -388,8 +493,11 @@ public final class VetoCore extends JavaPlugin {
             FileConfiguration c = getConfig();
             return new AuctionRules.Settings(c.getBoolean("auction.enabled", true), Math.max(1, c.getInt("auction.hours", 48)),
                     Math.max(1, c.getInt("auction.max-listings", 5)), Math.max(1, c.getLong("auction.min-price", 1)),
-                    Math.max(1, c.getLong("auction.max-price", 1000000)), Math.max(0, c.getInt("auction.tax-percent", 5)));
+                    Math.max(1, c.getLong("auction.max-price", 1000000)), auctionTax(Math.max(0, c.getInt("auction.tax-percent", 5))));
         }, pack, Clock.systemUTC());
+        if (town != null) {
+            ah.onSale(town::auctionSale);
+        }
         register("ah", ah);
         Objects.requireNonNull(getCommand("ah")).setTabCompleter(ah);
         ah.start();
@@ -571,21 +679,6 @@ public final class VetoCore extends JavaPlugin {
 
     private String lastEventError;
 
-    /** Builds the weekly event calendar from config, or null if events are off or the config is broken. */
-    private VoteTimer.Settings voteTimerSettings() {
-        FileConfiguration c = getConfig();
-        try {
-            return new VoteTimer.Settings(c.getBoolean("veto-vote.auto", true),
-                    java.time.DayOfWeek.valueOf(c.getString("veto-vote.open-day", "SUNDAY").toUpperCase(java.util.Locale.ROOT)),
-                    java.time.LocalTime.parse(c.getString("veto-vote.open-time", "12:00")),
-                    Duration.ofMinutes(Math.max(0, c.getInt("veto-vote.close-after-minutes", 90))),
-                    Math.max(2, c.getInt("veto-vote.options", 3)), c.getStringList("veto-vote.pool"));
-        } catch (RuntimeException e) {
-            getLogger().warning("veto-vote settings are broken, the automatic vote is off: " + e.getMessage());
-            return null;
-        }
-    }
-
     private EventSchedule eventSchedule() {
         FileConfiguration c = getConfig();
         if (!c.getBoolean("events.enabled", true)) {
@@ -674,7 +767,8 @@ public final class VetoCore extends JavaPlugin {
                 return Long.toString(Math.max(0, days));
             }
             default -> {
-                return leaderboards == null ? null : leaderboards.placeholder(key);
+                String board = leaderboards == null ? null : leaderboards.placeholder(key);
+                return board != null || town == null ? board : town.placeholder(key);
             }
         }
     }

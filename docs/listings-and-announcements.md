@@ -69,4 +69,4 @@ Set up NuVotifier first so votes give rewards, which keeps you higher in the lis
 ## MOTD (shown in the server list in game)
 
 Line 1: `VETO SMP | Season 1`
-Line 2: `Claims • Clans • Shops • Weekly Veto Vote`
+Line 2: `Claims • Clans • Shops • Elect a Mayor`

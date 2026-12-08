@@ -11,7 +11,7 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Chat bridge (game to Discord) | Chat, joins, leaves and deaths are POSTed to `bot.url`. |
 | Chat bridge (Discord to game) | The bot POSTs to `/api/chat`, shown as `[Discord] name: message`. |
 | Seasons | `/season` shows the season and days until reset. |
-| Veto Vote | Staff: `/veto start Double ore \| No phantoms \| Keep inventory`. Players: `/veto` shows clickable options, `/veto 2` votes (changeable). Staff: `/veto end` announces the winner. Votes survive restarts (`votes.yml`). Start and end are posted to Discord. |
+| Mayor + monthly rules | The heart of Veto (`town:` in config.yml). Every month: nominations days 22-25 (`/mayor run <slogan>`, 5 signatures with `/mayor sign`), voting 26-end (`/mayor vote`), winner takes office on the 1st (max 2 terms in a row). A new rule on the 1st, 8th, 15th and 22nd: goes live 48h later unless the mayor vetoes it (`/veto`, 2 a month); all rules end with the month. Players suggest rules (`/laws suggest`), staff approve, the top-voted idea becomes rule 2. `/recall sign`: 10 signatures open a 48h vote, 60% yes removes the mayor (runner-up takes over). Mayor perks: $1,000/day, `/mayor tax 0-5` (extra /ah tax paid to them), `announce`, `weather`, `time`, `mansion`, gold [Mayor] tag. 20 built-in rule effects (`town/RuleEffects.java`). Saved in `town.json`. Staff: `/mayor admin`. |
 | Bot features | Stats, leaderboards, voting from Discord and punishments from Discord, all through the API below. |
 | Founder tag | Everyone who joins before `founder.until` (default 16 Jan 2027) gets the commands in `founder.commands` run once, which adds them to the LuckPerms `founder` group. Stored in `founders.db`, so it carries over every season. |
 | PvP toggle + combat tag | `/pvp on\|off`. New players start OFF; a hit only lands if both have PvP on (melee, arrows, potions, TNT, pets, lava/fire nearby). Turning it off has a 5 min cooldown. A hit tags both players for 15 s: no `/pvp off`, no `/home /spawn /tpa...`, and logging out kills you. Mods: `/pvp off Name`. Saved in `pvp.db`. PlaceholderAPI: `%vetocore_pvp%`, `%vetocore_combat%`. |
@@ -21,7 +21,6 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Weekly events | Rotation in `events.rotation`, Saturdays 7 PM Amman. Discord #events the day before (Events Ping), in game 1 h and 10 min before, title + Discord ping at the start. `/event`, `/event list`. |
 | Anti-cheat bridge | Vulcan runs `vetoac alert/punish` (set up by `infra/setup/configure.py`). Alerts are throttled per player + check and sent to the bot's #anticheat. `anticheat.punish: false` = alert-only. |
 | Backup-safe saving | `POST /api/save {"mode":"pause"/"resume"}`: `backup.sh` flushes worlds and pauses autosave while restic runs. |
-| Veto Vote timer | `veto-vote`: opens by itself Sunday 12 PM with 3 picks from `veto-vote.pool`, closes 90 min after the Saturday event starts (result as a title + Discord). `/veto start` and `/veto end` still work. |
 | Extra homes | `/buyhome`: one more home than your rank gives, $5k then double each time, up to 5 (`extra-homes`). Gives `essentials.sethome.multiple.vh<total>` (tiers added by configure.py). Season-only (`homes.db`). |
 | Cosmetics | `/cosmetics`: trails, name colours, chat tags (LuckPerms meta at priority 200) and hats (pack items worn on the head). Click twice to buy. Kept across seasons (`cosmetics.db`). |
 | End lock | End portals do nothing until an admin runs `/endgate open` (title, sound, Discord @everyone). `/endgate close` locks it again. |
@@ -93,8 +92,8 @@ Types: `chat`, `join`, `quit`, `death` (data has `message`), `unlink`, `vote_sta
 | `listener/BridgeListener.java` | Listens for chat, joins, leaves, deaths |
 | `stats/*` | Reads stats files, leaderboards |
 | `punish/Punishments.java` | Checks a punishment from Discord and builds the console command |
-| `command/*` | `/link`, `/unlink`, `/season`, `/veto` |
-| `vote/*` | Veto Vote logic and saving |
+| `command/*` | `/link`, `/unlink`, `/season` |
+| `town/*` | Mayor, elections, weekly rules, vetoes, recalls, rule ideas (`Town.java` is pure and tested), rule effects, `/mayor /veto /laws /recall` |
 | `founder/*` | Founder tag window, storage and join listener |
 | `pvp/PvpRules.java` | PvP toggle, cooldown and combat tag rules (pure logic, tested) |
 | `pvp/PvpListener.java` | Blocks hits, potions, lava; combat tag timer; combat-log death |
