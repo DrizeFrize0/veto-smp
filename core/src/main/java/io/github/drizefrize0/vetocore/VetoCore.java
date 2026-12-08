@@ -145,9 +145,14 @@ public final class VetoCore extends JavaPlugin {
         register("season", new SeasonCommand(this::season));
         VoteManager voteManager = new VoteManager(this, bot);
         VetoCommand veto = new VetoCommand(voteManager);
-        // Stats files live in the main world's folder. Read lazily so a renamed world still works.
+        // Stats files live in the main world's folder: <world>/players/stats since 26.x, <world>/stats before.
+        // Read lazily so a renamed world still works.
         StatsService stats = new StatsService(
-                () -> getServer().getWorlds().get(0).getWorldFolder().toPath().resolve("stats"),
+                () -> {
+                    java.nio.file.Path world = getServer().getWorlds().get(0).getWorldFolder().toPath();
+                    java.nio.file.Path current = world.resolve("players").resolve("stats");
+                    return java.nio.file.Files.isDirectory(current) ? current : world.resolve("stats");
+                },
                 uuid -> getServer().getOfflinePlayer(uuid).getName());
         register("veto", veto);
         Objects.requireNonNull(getCommand("veto")).setTabCompleter(veto);
@@ -709,11 +714,16 @@ public final class VetoCore extends JavaPlugin {
         };
     }
 
+    private boolean gmusic() {
+        return getServer().getPluginManager().isPluginEnabled("GMusic");
+    }
+
     /** Hub music (/music) and the present hunt (/presents). Both use hub.center, set by /vetosetup hub. */
     private void enableHub() {
         io.github.drizefrize0.vetocore.hub.HubMusic music = new io.github.drizefrize0.vetocore.hub.HubMusic(this,
                 this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110),
-                () -> getConfig().getBoolean("hub.music", true));
+                // Real songs come from GMusic (a jukebox at the tree) when it's installed: the bell carols step aside.
+                () -> getConfig().getBoolean("hub.music", true) && !gmusic());
         register("music", music);
         io.github.drizefrize0.vetocore.hub.PresentHunt hunt = new io.github.drizefrize0.vetocore.hub.PresentHunt(this,
                 () -> getConfig().getStringList("hunt.reward-commands"));
