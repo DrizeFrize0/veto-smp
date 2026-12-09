@@ -19,9 +19,9 @@ class HudTextTest {
 
     @Test
     void boardTitleShiftsAddUpToThePanelMaths() {
-        // -2, panel, -2, -1: the panel picture is 128 px (+1 spacing), so the title is 124 px wide
-        assertEquals("", HudText.board(HudText.Theme.CHRISTMAS));
-        assertEquals("", HudText.board(HudText.Theme.WINTER));
+        // -2, panel top, back 129, panel bottom, -2, -1: each half is 128 px (+1 spacing), so the title is 124 px wide
+        assertEquals("", HudText.board(HudText.Theme.CHRISTMAS));
+        assertEquals("", HudText.board(HudText.Theme.WINTER));
     }
 
     @Test

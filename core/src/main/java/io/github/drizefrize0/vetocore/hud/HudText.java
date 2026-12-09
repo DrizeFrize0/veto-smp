@@ -22,7 +22,16 @@ import java.util.Locale;
 public final class HudText {
 
     /** Font characters, see resourcepack/hud.py. */
+    // Pictures over 256 px are split in two glyphs by resourcepack/build.py (Minecraft can't draw bigger ones).
     public static final String BOARD_CHRISTMAS = "";
+    private static final String BOARD_CHRISTMAS_LOW = "";
+    private static final String BOARD_WINTER_LOW = "";
+    private static final String TAB_CHRISTMAS_RIGHT = "";
+    private static final String TAB_WINTER_RIGHT = "";
+    private static final String FOOTER_CHRISTMAS_RIGHT = "";
+    private static final String FOOTER_WINTER_RIGHT = "";
+    /** Back 129 px: under the top half of the panel (128 px + 1 spacing). */
+    private static final String LEFT_129 = "";
     public static final String BOARD_WINTER = "";
     public static final String TAB_CHRISTMAS = "";
     public static final String TAB_WINTER = "";
@@ -58,15 +67,18 @@ public final class HudText {
      * counts as 124 px wide: exactly the widest line allowed. See the maths in resourcepack/hud.py.
      */
     public static String board(Theme theme) {
-        return LEFT_2 + (theme == Theme.CHRISTMAS ? BOARD_CHRISTMAS : BOARD_WINTER) + LEFT_2 + LEFT_1;
+        String panel = theme == Theme.CHRISTMAS ? BOARD_CHRISTMAS + LEFT_129 + BOARD_CHRISTMAS_LOW
+                : BOARD_WINTER + LEFT_129 + BOARD_WINTER_LOW;
+        return LEFT_2 + panel + LEFT_2 + LEFT_1;
     }
 
     public static String tab(Theme theme) {
-        return theme == Theme.CHRISTMAS ? TAB_CHRISTMAS : TAB_WINTER;
+        return theme == Theme.CHRISTMAS ? TAB_CHRISTMAS + LEFT_1 + TAB_CHRISTMAS_RIGHT : TAB_WINTER + LEFT_1 + TAB_WINTER_RIGHT;
     }
 
     public static String tabFooter(Theme theme) {
-        return theme == Theme.CHRISTMAS ? FOOTER_CHRISTMAS : FOOTER_WINTER;
+        return theme == Theme.CHRISTMAS ? FOOTER_CHRISTMAS + LEFT_1 + FOOTER_CHRISTMAS_RIGHT
+                : FOOTER_WINTER + LEFT_1 + FOOTER_WINTER_RIGHT;
     }
 
     public static String holidayIcon(String holiday) {
