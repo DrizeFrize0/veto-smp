@@ -7,8 +7,7 @@
 #  - Keep lines short (about 22 letters). Long names: add _short to a VetoCore placeholder.
 #  - \uf8xx characters are invisible spaces from the pack (\uf809 = 2 px right, \uf808 = 1 px right).
 # Christmas or winter look switches by itself (VetoCore hud.theme: auto).
-#  - Text is in the pack's tiny pixel font (resourcepack/tiny_font.py): keep the <font:vetosmp:tiny> wrapper
-#    on the OUTSIDE of each line (TAB needs font outside, colours inside). Icons and badges fall back to normal.
+#  - Labels use Unicode small caps (ᴄᴏɪɴꜱ, jado 9 Dec, fsymbols style) in the normal font; placeholder values stay as they are.
 
 header-footer:
   enabled: true
@@ -21,14 +20,14 @@ header-footer:
         - ""
         - ""
         - ""   # 5 blank lines: the 52 px banner hangs over them
-        - "<font:vetosmp:tiny>&#BFE9FFSeason 1 &#4FA3D9· &#BFE9FF%vetocore_season_days% days left</font>"
-        - "<font:vetosmp:tiny>\ue00b &#BFE9FFMayor &#FFD54F%vetocore_mayor% &#4FA3D9· \ue00d &#FFFFFF%vetocore_rule_active%</font>"
-        - "<font:vetosmp:tiny>&#FF8A80%vetocore_hud_holiday%</font>"
+        - "&#BFE9FFꜱᴇᴀꜱᴏɴ 1 &#4FA3D9· &#BFE9FF%vetocore_season_days% ᴅᴀʏꜱ ʟᴇꜰᴛ"
+        - "\ue00b &#BFE9FFᴍᴀʏᴏʀ &#FFD54F%vetocore_mayor% &#4FA3D9· \ue00d &#FFFFFF%vetocore_rule_active%"
+        - "&#FF8A80%vetocore_hud_holiday%"
         - ""
       footer:
         - ""
-        - "<font:vetosmp:tiny>\ue000 &#FFFFFF%vault_eco_balance_formatted%   \ue00c &#FFFFFF%vetocore_playtime%   &#BFE9FFOnline &#4FC3F7%online%   &#BFE9FFPing &#4FC3F7%ping%ms</font>"
-        - "<font:vetosmp:tiny>&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFdiscord.gg/Hdzr5E5dHb</font>"
+        - "\ue000 &#FFFFFF%vault_eco_balance_formatted%   \ue00c &#FFFFFF%vetocore_playtime%   &#BFE9FFᴏɴʟɪɴᴇ &#4FC3F7%online%   &#BFE9FFᴘɪɴɢ &#4FC3F7%ping%ᴍꜱ"
+        - "&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFdiscord.gg/Hdzr5E5dHb"
         - "%vetocore_hud_tab_footer%"
 
 scoreboard:
@@ -40,16 +39,16 @@ scoreboard:
       title: "%vetocore_hud_board%"
       lines:
         - ""   # garland row (the lights are in the picture)
-        - "<font:vetosmp:tiny>&#FFD54F&lYOU</font>"   # section 1 (dotted divider is in the picture)
-        - "<font:vetosmp:tiny>\ue000 &#BFE9FFCoins &#FFFFFF%vault_eco_balance_formatted%</font>"
-        - "<font:vetosmp:tiny>\ue00c &#BFE9FFPlaytime &#FFFFFF%vetocore_playtime%</font>"
-        - "<font:vetosmp:tiny>\ue009 &#BFE9FFPvP &#FFFFFF%vetocore_pvp%</font>"   # ON / OFF / combat timer
-        - "<font:vetosmp:tiny>&#FFD54F&lTOWN</font>"   # section 2
-        - "<font:vetosmp:tiny>\ue00b &#BFE9FFMayor &#FFD54F%vetocore_mayor_short%</font>"   # mayor system (PR 27)
-        - "<font:vetosmp:tiny>\ue00e &#BFE9FFVetoes left &#FFFFFF%vetocore_vetoes_left%</font>"
-        - "<font:vetosmp:tiny>\ue00d &#BFE9FFRule &#FFFFFF%vetocore_rule_active_short%</font>"   # cut to 15 letters (hud.max-chars)
-        - "<font:vetosmp:tiny>\ue003 &#BFE9FFElection &#FFFFFF%vetocore_election_when_short%</font>"
-        - "<font:vetosmp:tiny>&#FFD54F&lEVENT</font>"   # section 3
-        - "<font:vetosmp:tiny>\ue004 &#BFE9FF%vetocore_event_short% &#FFFFFF%vetocore_event_when%</font>"
-        - "<font:vetosmp:tiny>♪ &#FFD54FNow &#FFFFFF%vetocore_radio_now%</font>"   # hub radio track, or Music off (jado 9 Dec)
-        - "<font:vetosmp:tiny>&#4FC3F7play.vetosmp.net</font>"   # pushed right to the middle
+        - "&#FFD54F&lʏᴏᴜ"   # section 1 (dotted divider is in the picture)
+        - "\ue000 &#BFE9FFᴄᴏɪɴꜱ &#FFFFFF%vault_eco_balance_formatted%"
+        - "\ue00c &#BFE9FFᴘʟᴀʏᴛɪᴍᴇ &#FFFFFF%vetocore_playtime%"
+        - "\ue009 &#BFE9FFᴘᴠᴘ &#FFFFFF%vetocore_pvp%"   # ON / OFF / combat timer
+        - "&#FFD54F&lᴛᴏᴡɴ"   # section 2
+        - "\ue00b &#BFE9FFᴍᴀʏᴏʀ &#FFD54F%vetocore_mayor_short%"   # mayor system (PR 27)
+        - "\ue00e &#BFE9FFᴠᴇᴛᴏᴇꜱ ʟᴇꜰᴛ &#FFFFFF%vetocore_vetoes_left%"
+        - "\ue00d &#BFE9FFʀᴜʟᴇ &#FFFFFF%vetocore_rule_active_short%"   # cut to 15 letters (hud.max-chars)
+        - "\ue003 &#BFE9FFᴇʟᴇᴄᴛɪᴏɴ &#FFFFFF%vetocore_election_when_short%"
+        - "&#FFD54F&lᴇᴠᴇɴᴛ"   # section 3
+        - "\ue004 &#BFE9FF%vetocore_event_short% &#FFFFFF%vetocore_event_when%"
+        - "♪ &#FFD54Fɴᴏᴡ &#FFFFFF%vetocore_radio_now%"   # hub radio track, or Music off (jado 9 Dec)
+        - "&#4FC3F7play.vetosmp.net"   # pushed right to the middle
