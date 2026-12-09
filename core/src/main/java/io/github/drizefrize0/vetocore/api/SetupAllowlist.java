@@ -14,7 +14,8 @@ public final class SetupAllowlist {
                     + "|vetosetup hub -?\\d{1,8} -?\\d{1,4} -?\\d{1,8}"
                     + "|vetosetup fireworks"
                     + "|showcase (reload|info)"
-                    + "|hubportal list");
+                    + "|hubportal list"
+                    + "|music reload");
 
     private SetupAllowlist() {
     }

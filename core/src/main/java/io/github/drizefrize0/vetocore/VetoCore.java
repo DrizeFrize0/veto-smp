@@ -831,16 +831,16 @@ public final class VetoCore extends JavaPlugin {
         };
     }
 
-    private boolean gmusic() {
-        return getServer().getPluginManager().isPluginEnabled("GMusic");
-    }
-
     /** Hub music (/music) and the present hunt (/presents). Both use hub.center, set by /vetosetup hub. */
     private void enableHub() {
         io.github.drizefrize0.vetocore.hub.HubMusic music = new io.github.drizefrize0.vetocore.hub.HubMusic(this,
                 this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110),
-                // Real songs come from GMusic (a jukebox at the tree) when it's installed: the bell carols step aside.
-                () -> getConfig().getBoolean("hub.music", true) && !gmusic());
+                () -> getConfig().getBoolean("hub.music", true));
+        // Real recorded songs (radio.yml + the music pack). When it has tracks, the bell carols stay quiet.
+        io.github.drizefrize0.vetocore.hub.HubRadio radio = new io.github.drizefrize0.vetocore.hub.HubRadio(this,
+                this::hubCenter, music.mutedKey());
+        getServer().getPluginManager().registerEvents(radio, this);
+        music.setRadio(radio);
         register("music", music);
         io.github.drizefrize0.vetocore.hub.PresentHunt hunt = new io.github.drizefrize0.vetocore.hub.PresentHunt(this,
                 () -> getConfig().getStringList("hunt.reward-commands"));
