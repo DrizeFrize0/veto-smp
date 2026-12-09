@@ -86,6 +86,13 @@ public final class HubBlender {
                 int sx = (int) Math.round(px + ux * (R + 4)), sz = (int) Math.round(pz + uz * (R + 4));
                 int natural = ground(w, sx, sz);
                 int width = BlendMath.width(natural - hub);
+                // Meet the land where the slope actually ends, not just the far sample: a dip or rise in between
+                // otherwise leaves a step where the slope stops (Pi, 9 Dec: 10-block drop at south +24).
+                for (int pass = 0; pass < 2; pass++) {
+                    int ex = (int) Math.round(px + ux * (width + 1)), ez = (int) Math.round(pz + uz * (width + 1));
+                    natural = ground(w, ex, ez);
+                    width = BlendMath.width(natural - hub);
+                }
                 if (d > width) {
                     continue;
                 }
