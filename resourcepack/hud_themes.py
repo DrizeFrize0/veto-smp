@@ -107,6 +107,11 @@ def scoreboard(theme: str) -> Image.Image:
         rnd = random.Random(7)
         for _ in range(10):
             snowflake(d, rnd.randint(150, W - 12), rnd.randint(box_top + 40, box_bottom - 30), rnd.randint(4, 7), t["trim"], 50)
+    # Minecraft draws the title (this picture) AFTER the score lines, so anything solid behind the lines covers
+    # them (9 Dec: red text on red). Cut the panel open there: the lines sit on vanilla's see-through dark box.
+    inset = 7 if theme == "candy" else 5
+    clear = Image.new("RGBA", (W - 2 * inset, box_bottom - (box_top + 10 * S)), (0, 0, 0, 0))
+    img.paste(clear, (inset, box_top + 10 * S))
     # dotted dividers after section headers (rows 2, 6, 11)
     for row in hud.section_rows():
         y = box_top + (10 + 9 * (row - 1) + 4) * S
