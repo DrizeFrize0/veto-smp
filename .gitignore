@@ -23,3 +23,6 @@ Thumbs.db
 __pycache__/
 spawn/__pycache__/
 resourcepack/previews/
+
+# Music pack: built on the server from free-licence audio kept outside the repo
+site/pack/VetoSMP-music.zip

@@ -81,16 +81,21 @@ public final class PatchPaster {
             }
         }
         busy = true;
-        run(sender, center, jobs, 0, 0, new int[1]);
+        run(sender, center, jobs, 0, 0, new int[1], new java.util.TreeSet<>());
     }
 
     private record Job(String name, SpongeSchematic schem) {
     }
 
-    private void run(CommandSender sender, Location center, List<Job> jobs, int jobIdx, int start, int[] bad) {
+    private void run(CommandSender sender, Location center, List<Job> jobs, int jobIdx, int start, int[] bad,
+                     java.util.Set<String> unknown) {
         if (jobIdx >= jobs.size()) {
             busy = false;
-            sender.sendMessage(Component.text("Patches pasted" + (bad[0] > 0 ? " (" + bad[0] + " unknown blocks skipped)" : "")
+            if (!unknown.isEmpty()) {
+                plugin.getLogger().warning("Patch paste skipped unknown blocks: " + String.join(", ", unknown));
+            }
+            sender.sendMessage(Component.text("Patches pasted" + (bad[0] > 0 ? " (" + bad[0] + " unknown blocks skipped: "
+                    + String.join(", ", unknown) + ")" : "")
                     + ". Now stand on the spawn point and run /vetosetup hub, then /showcase reload.", NamedTextColor.AQUA));
             return;
         }
@@ -114,6 +119,7 @@ public final class PatchPaster {
                     data = Bukkit.createBlockData(s.palette().get(idx));
                 } catch (IllegalArgumentException e) {
                     bad[0]++;
+                    unknown.add(s.palette().get(idx));
                     continue;
                 }
                 cache[idx] = data;
@@ -126,7 +132,7 @@ public final class PatchPaster {
         }
         boolean done = end >= s.volume();
         Bukkit.getScheduler().runTaskLater(plugin, () -> run(sender, center, jobs, done ? jobIdx + 1 : jobIdx,
-                done ? 0 : end, bad), 1L);
+                done ? 0 : end, bad, unknown), 1L);
     }
 
     private void list(CommandSender sender) {
