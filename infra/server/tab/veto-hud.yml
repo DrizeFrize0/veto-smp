@@ -51,5 +51,5 @@ scoreboard:
         - "<font:vetosmp:tiny>\ue003 &#BFE9FFElection &#FFFFFF%vetocore_election_when_short%</font>"
         - "<font:vetosmp:tiny>&#FFD54F&lEVENT</font>"   # section 3
         - "<font:vetosmp:tiny>\ue004 &#BFE9FF%vetocore_event_short% &#FFFFFF%vetocore_event_when%</font>"
-        - "<font:vetosmp:tiny>%vetocore_hud_holiday_icon% &#FF8A80%vetocore_hud_holiday%</font>"   # Christmas countdown, or season countdown
+        - "<font:vetosmp:tiny>♪ &#FFD54FNow &#FFFFFF%vetocore_radio_now%</font>"   # hub radio track, or Music off (jado 9 Dec)
         - "<font:vetosmp:tiny>&#4FC3F7play.vetosmp.net</font>"   # pushed right to the middle

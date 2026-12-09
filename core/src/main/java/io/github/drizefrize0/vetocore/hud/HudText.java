@@ -69,7 +69,7 @@ public final class HudText {
     public static String board(Theme theme) {
         String panel = theme == Theme.CHRISTMAS ? BOARD_CHRISTMAS + LEFT_129 + BOARD_CHRISTMAS_LOW
                 : BOARD_WINTER + LEFT_129 + BOARD_WINTER_LOW;
-        return LEFT_2 + panel + LEFT_2 + LEFT_1;
+        return LEFT_2 + LEFT_2 + LEFT_1 + panel;   // 3 px further left than before so it isn't cut at the screen edge
     }
 
     public static String tab(Theme theme) {

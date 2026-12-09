@@ -827,6 +827,11 @@ public final class VetoCore extends JavaPlugin {
             case "hud_holiday" -> io.github.drizefrize0.vetocore.hud.HudText.holidayLine(
                     io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.holiday(today),
                     java.time.temporal.ChronoUnit.DAYS.between(today, season().endDate()));
+            case "radio_now" -> {   // scoreboard "Now playing" line (jado, 9 Dec)
+                org.bukkit.entity.Player online = player == null ? null : player.getPlayer();
+                String now = online == null || radio == null ? null : radio.nowPlaying(online);
+                yield now == null ? "Music off" : io.github.drizefrize0.vetocore.hud.HudText.shorten(now, 18);
+            }
             case "playtime" -> {
                 org.bukkit.entity.Player online = player == null ? null : player.getPlayer();
                 yield online == null ? "-" : io.github.drizefrize0.vetocore.hud.HudText.playtime(
@@ -846,6 +851,7 @@ public final class VetoCore extends JavaPlugin {
                 this::hubCenter, music.mutedKey());
         getServer().getPluginManager().registerEvents(radio, this);
         music.setRadio(radio);
+        this.radio = radio;
         register("music", music);
         io.github.drizefrize0.vetocore.hub.PresentHunt hunt = new io.github.drizefrize0.vetocore.hub.PresentHunt(this,
                 () -> getConfig().getStringList("hunt.reward-commands"));
@@ -857,6 +863,8 @@ public final class VetoCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SnowballFun(
                 this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110)), this);
     }
+
+    private io.github.drizefrize0.vetocore.hub.HubRadio radio;
 
     private static final java.util.regex.Pattern VETO_PLACEHOLDER = java.util.regex.Pattern.compile("%vetocore_([a-z0-9_]+)%");
 
