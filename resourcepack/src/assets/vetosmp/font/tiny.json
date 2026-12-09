@@ -1,0 +1,28 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 3
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "vetosmp:font/tiny.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "ABCDEFGHILMNOPRS",
+        "TUVWX.JKQYZ01234",
+        "56789,:;!?'\"-+=_",
+        "/()%#&@$\u00b7<>[]abc",
+        "defghilmnoprstuv",
+        "wxjkqyz\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

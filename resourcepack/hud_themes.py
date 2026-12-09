@@ -216,10 +216,48 @@ def mc_font(px: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-SAMPLE = [("", None), ("YOU", "gold"), ("● Coins  12,450", None), ("◷ Playtime  6h 12m", None), ("⚔ PvP  OFF", None),
-          ("TOWN", "gold"), ("♛ Mayor  Nulyx", None), ("✖ Vetoes left  2", None), ("✎ Rule  No food regen", None),
-          ("☐ Election  in 12d", None), ("EVENT", "gold"), ("★ Snowball fight  Sat 7PM", None), ("❄ Christmas in 16 days", None),
+SAMPLE = [("", None), ("YOU", "gold"), ("\ue000Coins  12,450", None), ("\ue00cPlaytime  6h 12m", None), ("\ue009PvP  OFF", None),
+          ("TOWN", "gold"), ("\ue00bMayor  Nulyx", None), ("\ue00eVetoes left  2", None), ("\ue00dRule  No food regen", None),
+          ("\ue003Election  in 12d", None), ("EVENT", "gold"), ("\ue004Snowball fight  Sat 7PM", None), ("\ue002Christmas in 16 days", None),
           ("play.vetosmp.net", "sky")]
+ICONS = {"\ue000": "coin", "\ue002": "event_star", "\ue003": "vote", "\ue004": "event_star", "\ue009": "heart",
+         "\ue00b": "clan_shield", "\ue00c": "home", "\ue00d": "warning", "\ue00e": "vote"}
+FONT_TEX = ROOT / "src" / "assets" / "vetosmp" / "textures" / "font"
+
+
+def tiny(img: Image.Image, x: int, y: int, text: str, col, G: int, shadow: bool = True) -> int:
+    """Draws text the way Minecraft draws the pack's tiny font (1 texel = 1 GUI px = G screen px). Returns the end x."""
+    from tiny_font import G as GLYPHS
+    for ch in text:
+        if ch == " ":
+            x += 3 * G
+            continue
+        if ch in ICONS:
+            ic = Image.open(FONT_TEX / f"{ICONS[ch]}.png").convert("RGBA")
+            ic = ic.resize((ic.width * 8 // ic.height * G, 8 * G), Image.NEAREST)
+            img.alpha_composite(ic, (x, y))
+            x += ic.width + 2 * G
+            continue
+        glyph = GLYPHS.get(ch.upper())
+        if glyph is None:
+            continue
+        for r, line in enumerate(glyph):
+            for c, px in enumerate(line):
+                if px == "#":
+                    for dx, dy, cc in (((G, G, tuple(v // 4 for v in col[:3])),) if shadow else ()) + ((0, 0, col[:3]),):
+                        img.paste((*cc, 255), (x + c * G + dx, y + (2 + r) * G + dy, x + (c + 1) * G + dx, y + (3 + r) * G + dy))
+        x += (len(glyph[0]) + 1) * G
+    return x
+
+
+def tiny_width(text: str, G: int) -> int:
+    probe = Image.new("RGBA", (4000, 40))
+    return tiny(probe, 0, 0, text, (0, 0, 0), G, shadow=False)
+
+
+def badge(name: str, G: int) -> Image.Image:
+    b = Image.open(FONT_TEX / "badge" / f"{name}.png").convert("RGBA")
+    return b.resize((b.width * G, b.height * G), Image.NEAREST)
 
 
 def preview(theme: str, background: Image.Image) -> Image.Image:
@@ -230,29 +268,42 @@ def preview(theme: str, background: Image.Image) -> Image.Image:
     bx = bg.width - board.width - 2 * G
     by = bg.height // 2 - (LOGO_TOP + 10 + 9 * LINES) * G // 2
     bg.alpha_composite(board, (bx, by))
-    d = ImageDraw.Draw(bg)
-    f = mc_font(7 * G)
     for i, (text, kind) in enumerate(SAMPLE):
-        y = by + (LOGO_TOP + 10 + 9 * i) * G + G
+        y = by + (LOGO_TOP + 10 + 9 * i) * G
         col = {"gold": (255, 213, 79), "sky": (79, 195, 247), None: (234, 246, 255)}[kind]
-        x = bx + 4 * G if kind != "sky" else bx + (board.width - d.textlength(text, font=f)) // 2
-        d.text((x + G, y + G), text, font=f, fill=(20, 20, 20, 200))
-        d.text((x, y), text, font=f, fill=col)
-    # tab list in the top middle
+        x = bx + 4 * G if kind != "sky" else bx + (board.width - tiny_width(text, G)) // 2
+        tiny(bg, x, y, text, col, G)
+    # tab list in the top middle: vanilla draws a see-through dark box + lighter rows behind player names
     head = tab_header(theme)
     head = head.resize((head.width * G // S, head.height * G // S), Image.NEAREST)
     hx = (bg.width - head.width) // 2
     bg.alpha_composite(head, (hx, 4 * G))
     ty = 4 * G + head.height
-    d.rectangle([hx + 20 * G, ty, hx + head.width - 20 * G, ty + 9 * G * 6], fill=(0, 0, 0, 110))
-    lines = ["Season 1 · 23 days left", "Mayor Nulyx · No food regen", "Christmas in 16 days", "",
-             "Nulyx      Founder", "Friend_01    Member"]
-    for i, l in enumerate(lines):
-        d.text((hx + head.width // 2 - d.textlength(l, font=f) // 2, ty + 9 * G * i), l, font=f,
-               fill=(255, 213, 79) if i == 2 else (191, 233, 255))
+    lines = [("Season 1 · 23 days left", (191, 233, 255)), ("\ue00bMayor Nulyx · \ue00dNo food regen", (191, 233, 255)),
+             ("Christmas in 16 days", (255, 138, 128))]
+    rows = [("founder", "Nulyx"), ("settler", "Friend_01"), ("mod", "Snowy_Mod")]
+    box_h = 9 * G * (len(lines) + len(rows)) + 3 * G
+    shade = Image.new("RGBA", bg.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    sd.rectangle([hx + 20 * G, ty, hx + head.width - 20 * G, ty + box_h], fill=(0, 0, 0, 128))
+    for j in range(len(rows)):
+        ry = ty + 9 * G * len(lines) + 2 * G + 9 * G * j
+        sd.rectangle([hx + 60 * G, ry, hx + head.width - 60 * G, ry + 8 * G], fill=(255, 255, 255, 32))
+    bg.alpha_composite(shade)
+    for i, (l, col) in enumerate(lines):
+        tiny(bg, hx + head.width // 2 - tiny_width(l, G) // 2, ty + 9 * G * i, l, col, G)
+    d = ImageDraw.Draw(bg)
+    f = mc_font(7 * G)
+    for j, (rank, name) in enumerate(rows):
+        ry = ty + 9 * G * len(lines) + 2 * G + 9 * G * j
+        b = badge(rank, G)
+        bg.alpha_composite(b, (hx + 62 * G, ry))
+        tiny(bg, hx + 62 * G + b.width + 3 * G, ry, name, (255, 255, 255), G)
+        for k in range(5):   # ping bars
+            d.rectangle([hx + head.width - 70 * G + k * 2 * G, ry + (6 - k) * G, hx + head.width - 69 * G + k * 2 * G, ry + 7 * G], fill=(80, 220, 80))
     foot = tab_footer(theme)
     foot = foot.resize((foot.width * G // S, foot.height * G // S), Image.NEAREST)
-    bg.alpha_composite(foot, (hx, ty + 9 * G * 6 + G))
+    bg.alpha_composite(foot, (hx, ty + box_h + G))
     d.text((24, bg.height - 64), f"Design: {THEMES[theme]['name']}", font=mc_font(40), fill=(255, 255, 255))
     return bg.convert("RGB")
 
