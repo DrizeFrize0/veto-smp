@@ -23,6 +23,7 @@ from hud import S, CONTENT, LINES, BOTTOM, TAB_W, rgba, snow_cap, lights, holly,
 ROOT = pathlib.Path(__file__).resolve().parent
 LOCKUP = ROOT.parent / "brand" / "01-branding" / "logo-lockup-transparent.png"
 LOGO_TOP = 30            # GUI px the panel reaches above the vanilla scoreboard box (logo lives here)
+PANEL_FILL = 0           # jado 9 Dec: no coloured fill, just border + logo over the game (0-255)
 TAB_H = 52               # tab header picture height (GUI px); the TAB config adds blank lines under it
 
 THEMES = {
@@ -95,14 +96,14 @@ def scoreboard(theme: str) -> Image.Image:
     d = ImageDraw.Draw(img)
     body = [0, 2, W - 1, box_bottom + 3 * S]
     if theme == "cabin":
-        d.rounded_rectangle(body, radius=8, fill=rgba(t["panel"], 235), outline=rgba((30, 16, 8)), width=3)
+        d.rounded_rectangle(body, radius=8, fill=rgba(t["panel"], PANEL_FILL), outline=rgba((30, 16, 8)), width=3)
         planks(d, body, t["panel"])
         d.rounded_rectangle([3, body[1] + 3, W - 4, body[3] - 3], radius=6, outline=rgba(t["edge"]), width=2)
     elif theme == "candy":
-        d.rounded_rectangle(body, radius=8, fill=rgba(t["panel"], 235))
+        d.rounded_rectangle(body, radius=8, fill=rgba(t["panel"], PANEL_FILL))
         candy_border(d, tuple(body), 5, t["edge"], t["trim"])
     else:
-        d.rounded_rectangle(body, radius=8, fill=rgba(t["panel"], 230), outline=rgba(t["edge"]), width=2)
+        d.rounded_rectangle(body, radius=8, fill=rgba(t["panel"], PANEL_FILL), outline=rgba(t["edge"]), width=2)
         d.rounded_rectangle([3, body[1] + 3, W - 4, body[3] - 3], radius=6, outline=rgba(t["trim"], 90), width=1)
         rnd = random.Random(7)
         for _ in range(10):
@@ -165,16 +166,16 @@ def tab_header(theme: str) -> Image.Image:
     d = ImageDraw.Draw(img)
     by0, by1 = 10, H - 18
     if theme == "candy":
-        d.rounded_rectangle([20, by0, W - 21, by1], radius=10, fill=rgba(t["panel"], 235))
+        d.rounded_rectangle([20, by0, W - 21, by1], radius=10, fill=rgba(t["panel"], PANEL_FILL))
         candy_border(d, (20, by0, W - 21, by1), 6, t["edge"], t["trim"])
         holly(d, 34, by0 + 6)
         holly(d, W - 35, by0 + 6, flip=True)
     elif theme == "cabin":
-        d.rounded_rectangle([20, by0, W - 21, by1], radius=8, fill=rgba(t["panel"], 235), outline=rgba((30, 16, 8)), width=3)
+        d.rounded_rectangle([20, by0, W - 21, by1], radius=8, fill=rgba(t["panel"], PANEL_FILL), outline=rgba((30, 16, 8)), width=3)
         planks(d, (20, by0, W - 21, by1), t["panel"])
         d.rounded_rectangle([24, by0 + 4, W - 25, by1 - 4], radius=6, outline=rgba(t["edge"]), width=2)
     else:
-        d.rounded_rectangle([20, by0, W - 21, by1], radius=10, fill=rgba(t["panel"], 230), outline=rgba(t["edge"]), width=3)
+        d.rounded_rectangle([20, by0, W - 21, by1], radius=10, fill=rgba(t["panel"], PANEL_FILL), outline=rgba(t["edge"]), width=3)
         for x in (60, W - 61):
             snowflake(d, x, (by0 + by1) // 2, 14, t["trim"])
     lw = 120 * S
