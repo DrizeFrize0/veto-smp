@@ -1526,7 +1526,7 @@ def pedestals():
 
 # --- Everyone else: helpers, carolers, pets --------------------------------------------------------------------
 def people_and_pets(end_slide):
-    npc("mayor", -7.5, MZ1 + 4.5, "<#FFD54F><b>THE MAYOR</b>", [("player_command", "mayor")], skin="Nulyx")
+    npc("mayor", -6.5, MZ1 + 4.5, "<#FFD54F><b>THE MAYOR</b>", [("player_command", "mayor")], skin="Nulyx", y=G + 1)
     npc("banker", 30.5, -39.5, "<#FFD54F><b>BANKER</b>", [("player_command", "balance"),
                                                          ("message", "<gold>Richest players are on the boards behind me.")])
     npc("crate_elf", 6.5, 21.5, "<#7CB342><b>CRATE ELF</b>", [("player_command", "crates")])
@@ -1613,7 +1613,7 @@ plaza_ring()
 pedestals()
 people_and_pets(end_slide)
 forest()
-put(-7, G, MZ1 + 4, "gold_block")          # the mayor's spot by the steps
+put(-7, G, MZ1 + 4, "gold_block")          # the mayor stands on this, by the steps
 put(-7, SURF, MZ1 + 4, "sea_lantern")
 WARPS += [("mansion", 0, G, MZ1 + 9, 180), ("rink", RINK[0] + RINK[2] + 6, G, 0, 90),
           ("arena", ARENA[0] - ARENA[2] - 5, G, ARENA[1], -90), ("slide", HILL[0] + 6, G, HILL[1] - HILL[2] - 3, 180),
@@ -1628,6 +1628,43 @@ PASSABLE = ("air", "carpet", "snow[layers=1]", "pressure_plate", "rail", "candle
 def passable(b):
     b = b.split(":", 1)[-1]
     return b == "air" or any(k in b for k in PASSABLE if k != "air") and "candle_cake" not in b
+
+
+def free_npcs():
+    """Moves any NPC standing in a block (fence, slab, cauldron...) to the nearest clear spot: 2 blocks of air,
+    solid ground, nothing solid in the ring around it, and pets 3+ blocks from the guides. jado (9 Dec): animals
+    looked stuck in fences."""
+    guides = [(x, z) for (nid, x, y, z, *_r) in NPCS if nid.startswith("guide_")]
+
+    def clear(x, y, z, pet):
+        bx, bz = math.floor(x), math.floor(z)
+        if not (passable(get(bx, y, bz)) and passable(get(bx, y + 1, bz))) or passable(get(bx, y - 1, bz)):
+            return False
+        if pet and any(not passable(get(bx + dx, y, bz + dz)) for dx in (-1, 0, 1) for dz in (-1, 0, 1)):
+            return False
+        return not pet or all(math.hypot(x - gx, z - gz) >= 3 for gx, gz in guides)
+
+    moved = []
+    for i, (nid, x, y, z, disp, typ, skin, act, yaw) in enumerate(NPCS):
+        pet = typ != "PLAYER"
+        if clear(x, y, z, pet):
+            continue
+        best = None
+        for r in range(1, 7):
+            for dx in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if max(abs(dx), abs(dz)) == r and clear(x + dx, y, z + dz, pet):
+                        d = math.hypot(dx, dz)
+                        if best is None or d < best[0]:
+                            best = (d, x + dx, z + dz)
+            if best:
+                break
+        if best:
+            NPCS[i] = (nid, best[1], y, best[2], disp, typ, skin, act, yaw)
+            moved.append(f"{nid} -> {best[1]},{best[2]}")
+        else:
+            moved.append(f"{nid}: NO FREE SPOT")
+    return moved
 
 
 def walk_test(x0, z0, x1, z1, start, targets):
@@ -1869,6 +1906,8 @@ def build_schem(x0=-R, z0=-R, x1=R, z1=R):
 
 
 if __name__ == "__main__":
+    for line in free_npcs():
+        print("npc moved:", line)
     schem, palette = build_schem()
     (HERE / f"{NAME}.schem").write_bytes(schem)
     n = write_commands(HERE / ("hub-commands.txt" if XMAS else "hub-commands-winter.txt"))

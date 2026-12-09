@@ -90,7 +90,7 @@ npc turn_to_player guide_santa true
 npc skin guide_santa guide_santa.png
 npc action guide_santa any_click add player_command quests
 npc remove mayor
-npc create mayor --location %x-7.5% %y+0% %z-77.5% --world %world%
+npc create mayor --location %x-6.5% %y+1% %z-77.5% --world %world%
 npc displayname mayor <#FFD54F><b>THE MAYOR</b>
 npc turn_to_player mayor true
 npc skin mayor Nulyx
@@ -107,7 +107,7 @@ npc displayname crate_elf <#7CB342><b>CRATE ELF</b>
 npc turn_to_player crate_elf true
 npc action crate_elf any_click add player_command crates
 npc remove cocoa
-npc create cocoa --location %x-12.5% %y+0% %z+40.5% --world %world%
+npc create cocoa --location %x-13.5% %y+0% %z+40.5% --world %world%
 npc displayname cocoa <#D7A27A><b>HOT CHOCOLATE</b>
 npc turn_to_player cocoa true
 npc action cocoa any_click add message <#D7A27A>Here you go! <gray>(It's very hot. And very pretend.)
@@ -160,25 +160,25 @@ npc action caroler_3 any_click add message <#FFD54F>♪ We wish you a merry Chri
 npc action caroler_3 any_click add message <#4FC3F7>♪ Silent night... <gray>shh, the mayor is sleeping.
 npc action caroler_3 any_click add message <gray>Have you found all the hidden presents yet? <white>/presents
 npc remove pet_fox
-npc create pet_fox --location %x+9.5% %y+0% %z-12.5% --world %world% --type FOX
+npc create pet_fox --location %x+10.5% %y+0% %z-10.5% --world %world% --type FOX
 npc displayname pet_fox <#FFA040>Pip the fox
 npc turn_to_player pet_fox true
 npc action pet_fox any_click add message <#FFA040>Pip sniffs the presents. He thinks one of them is a chicken.
 npc action pet_fox any_click add play_sound entity.experience_orb.pickup
 npc remove pet_wolf
-npc create pet_wolf --location %x-9.5% %y+0% %z-3.5% --world %world% --type WOLF
+npc create pet_wolf --location %x-11.5% %y+0% %z-3.5% --world %world% --type WOLF
 npc displayname pet_wolf <white>Biscuit
 npc turn_to_player pet_wolf true
 npc action pet_wolf any_click add message <white>Biscuit wags. Good boy. Best boy.
 npc action pet_wolf any_click add play_sound entity.experience_orb.pickup
 npc remove pet_cat
-npc create pet_cat --location %x-51.5% %y+0% %z-66.5% --world %world% --type CAT
+npc create pet_cat --location %x-51.5% %y+0% %z-68.5% --world %world% --type CAT
 npc displayname pet_cat <gray>Mayor Whiskers
 npc turn_to_player pet_cat true
 npc action pet_cat any_click add message <gray>Mayor Whiskers won the last election. Nobody knows how.
 npc action pet_cat any_click add play_sound entity.experience_orb.pickup
 npc remove pet_bear
-npc create pet_bear --location %x-66.5% %y+0% %z-60.5% --world %world% --type POLAR_BEAR
+npc create pet_bear --location %x-66.5% %y+0% %z-62.5% --world %world% --type POLAR_BEAR
 npc displayname pet_bear <white>Frost
 npc turn_to_player pet_bear true
 npc action pet_bear any_click add message <white>Frost is the rink's lifeguard. Very serious.
@@ -190,13 +190,13 @@ npc turn_to_player pet_parrot true
 npc action pet_parrot any_click add message <#7CB342>Polly: "VETO! VETO!"
 npc action pet_parrot any_click add play_sound entity.experience_orb.pickup
 npc remove pet_rabbit
-npc create pet_rabbit --location %x+30.5% %y+0% %z+0.5% --world %world% --type RABBIT
+npc create pet_rabbit --location %x+29.5% %y+0% %z+0.5% --world %world% --type RABBIT
 npc displayname pet_rabbit <white>Snowdrop
 npc turn_to_player pet_rabbit true
 npc action pet_rabbit any_click add message <white>Snowdrop hops away. Then hops back.
 npc action pet_rabbit any_click add play_sound entity.experience_orb.pickup
 npc remove pet_golem
-npc create pet_golem --location %x+14.5% %y+0% %z+10.5% --world %world% --type SNOW_GOLEM
+npc create pet_golem --location %x+15.5% %y+0% %z+10.5% --world %world% --type SNOW_GOLEM
 npc displayname pet_golem <#4FC3F7>Mr. Flurry
 npc turn_to_player pet_golem true
 npc action pet_golem any_click add message <#4FC3F7>Mr. Flurry is melting? No. He's fine. Probably.
