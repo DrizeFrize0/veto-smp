@@ -63,7 +63,7 @@ commands:
     permission: vetocore.warn
   vetosetup:
     description: Set the world border, Nether border, gamerules and pregen area around spawn
-    usage: /vetosetup world | hub [x y z] | patch <name|all|list> [confirm] | fireworks
+    usage: /vetosetup world | hub [x y z] | patch <name|all|list> [confirm] | blend [confirm] | fireworks
     permission: vetocore.setup
   clan:
     description: Clans - create, invite, join, leave, info, home
