@@ -268,5 +268,20 @@ class ShowcaseFileTest(unittest.TestCase):
                 self.assertIn("\n    " + need, "\n" + block, f"{name}:{sid} needs {need}")
                 self.assertNotRegex(block, r"%(?!vetocore_)[a-z]+_", f"{sid}: only %vetocore_ placeholders")
 
+
+class PatchesTest(unittest.TestCase):
+    def test_copies_patches_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            server = Path(d)
+            (server / "plugins" / "VetoCore").mkdir(parents=True)
+            r = configure.Result()
+            configure.install_patches(server, False, r)
+            names = sorted(p.name for p in (server / "plugins" / "VetoCore" / "patches").glob("*.schem"))
+            for n in ("mansion.schem", "plinths.schem", "notice-board.schem", "hall-of-fame.schem"):
+                self.assertIn(n, names)
+            r2 = configure.Result()
+            configure.install_patches(server, False, r2)
+            self.assertEqual(r2.changed, [])
+
 if __name__ == "__main__":
     unittest.main()

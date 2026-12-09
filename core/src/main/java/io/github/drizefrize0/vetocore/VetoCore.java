@@ -203,7 +203,8 @@ public final class VetoCore extends JavaPlugin {
                     getConfig().set("hub.center", at.getWorld().getName() + "," + at.getBlockX() + "," + at.getBlockY() + "," + at.getBlockZ());
                     saveConfig();
                 },
-                () -> io.github.drizefrize0.vetocore.hub.HubFireworks.show(this, hubCenter())));
+                () -> io.github.drizefrize0.vetocore.hub.HubFireworks.show(this, hubCenter()),
+                new io.github.drizefrize0.vetocore.setup.PatchPaster(this, this::hubCenter)));
         enableHub();
         showcase = new io.github.drizefrize0.vetocore.showcase.Showcase(this, this::hubCenter, this::fillPlaceholders);
         showcase.start();

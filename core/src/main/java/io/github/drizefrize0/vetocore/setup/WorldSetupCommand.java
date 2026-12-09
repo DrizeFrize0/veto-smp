@@ -24,6 +24,8 @@ import org.bukkit.entity.Player;
  * /vetosetup hub [x y z]: runs the commands in plugins/VetoCore/hub-commands.txt (written by the spawn
  * generator) around the paste point: NPC guides, holograms, leaderboards, warps, the WorldGuard region.
  * A player stands where they pasted the hub; the console gives the coordinates.
+ *
+ * /vetosetup patch &lt;name|all|list&gt; [confirm]: pastes hub patches at hub.center (see PatchPaster).
  */
 public final class WorldSetupCommand implements CommandExecutor {
 
@@ -31,13 +33,15 @@ public final class WorldSetupCommand implements CommandExecutor {
     private final Supplier<Path> hubFile;
     private final java.util.function.Consumer<Location> onHub;
     private final Runnable fireworks;
+    private final PatchPaster patches;
 
     public WorldSetupCommand(Supplier<List<String>> commands, Supplier<Path> hubFile,
-                             java.util.function.Consumer<Location> onHub, Runnable fireworks) {
+                             java.util.function.Consumer<Location> onHub, Runnable fireworks, PatchPaster patches) {
         this.commands = commands;
         this.hubFile = hubFile;
         this.onHub = onHub;
         this.fireworks = fireworks;
+        this.patches = patches;
     }
 
     @Override
@@ -45,13 +49,17 @@ public final class WorldSetupCommand implements CommandExecutor {
         if (args.length >= 1 && args[0].equalsIgnoreCase("hub")) {
             return hub(sender, args);
         }
+        if (args.length >= 1 && args[0].equalsIgnoreCase("patch")) {
+            patches.command(sender, args);
+            return true;
+        }
         if (args.length == 1 && args[0].equalsIgnoreCase("fireworks")) {
             fireworks.run();
             sender.sendMessage(Component.text("Fireworks over the hub!", NamedTextColor.AQUA));
             return true;
         }
         if (args.length != 1 || !args[0].equalsIgnoreCase("world")) {
-            sender.sendMessage(Component.text("Usage: /vetosetup world | /vetosetup hub [x y z] | /vetosetup fireworks", NamedTextColor.RED));
+            sender.sendMessage(Component.text("Usage: /vetosetup world | hub [x y z] | patch <name|all|list> | fireworks", NamedTextColor.RED));
             return true;
         }
         World world = Bukkit.getWorlds().get(0);
