@@ -20,6 +20,7 @@ header-footer:
         - ""
         - ""
         - ""
+        - ""   # 5 blank lines: the 52 px banner hangs over them
         - "<font:vetosmp:tiny>&#BFE9FFSeason 1 &#4FA3D9· &#BFE9FF%vetocore_season_days% days left</font>"
         - "<font:vetosmp:tiny>\ue00b &#BFE9FFMayor &#FFD54F%vetocore_mayor% &#4FA3D9· \ue00d &#FFFFFF%vetocore_rule_active%</font>"
         - "<font:vetosmp:tiny>&#FF8A80%vetocore_hud_holiday%</font>"
