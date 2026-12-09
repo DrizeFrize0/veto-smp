@@ -79,7 +79,7 @@ commands:
     permission: vetocore.setup
   music:
     description: Turn the Christmas music at the hub off or on for yourself
-    usage: /music (admins: /music reload)
+    usage: "/music | /music reload (admins)"
     permission: vetocore.music
   presents:
     description: See how many hidden presents you found at spawn
