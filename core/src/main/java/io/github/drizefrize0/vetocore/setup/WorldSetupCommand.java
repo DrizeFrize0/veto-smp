@@ -26,6 +26,7 @@ import org.bukkit.entity.Player;
  * A player stands where they pasted the hub; the console gives the coordinates.
  *
  * /vetosetup patch &lt;name|all|list&gt; [confirm]: pastes hub patches at hub.center (see PatchPaster).
+ * /vetosetup blend [confirm]: slopes the land around the hub into the hills (see HubBlender).
  */
 public final class WorldSetupCommand implements CommandExecutor {
 
@@ -34,14 +35,17 @@ public final class WorldSetupCommand implements CommandExecutor {
     private final java.util.function.Consumer<Location> onHub;
     private final Runnable fireworks;
     private final PatchPaster patches;
+    private final HubBlender blender;
 
     public WorldSetupCommand(Supplier<List<String>> commands, Supplier<Path> hubFile,
-                             java.util.function.Consumer<Location> onHub, Runnable fireworks, PatchPaster patches) {
+                             java.util.function.Consumer<Location> onHub, Runnable fireworks, PatchPaster patches,
+                             HubBlender blender) {
         this.commands = commands;
         this.hubFile = hubFile;
         this.onHub = onHub;
         this.fireworks = fireworks;
         this.patches = patches;
+        this.blender = blender;
     }
 
     @Override
@@ -53,13 +57,17 @@ public final class WorldSetupCommand implements CommandExecutor {
             patches.command(sender, args);
             return true;
         }
+        if (args.length >= 1 && args[0].equalsIgnoreCase("blend")) {
+            blender.command(sender, args);
+            return true;
+        }
         if (args.length == 1 && args[0].equalsIgnoreCase("fireworks")) {
             fireworks.run();
             sender.sendMessage(Component.text("Fireworks over the hub!", NamedTextColor.AQUA));
             return true;
         }
         if (args.length != 1 || !args[0].equalsIgnoreCase("world")) {
-            sender.sendMessage(Component.text("Usage: /vetosetup world | hub [x y z] | patch <name|all|list> | fireworks", NamedTextColor.RED));
+            sender.sendMessage(Component.text("Usage: /vetosetup world | hub [x y z] | patch <name|all|list> | blend | fireworks", NamedTextColor.RED));
             return true;
         }
         World world = Bukkit.getWorlds().get(0);

@@ -12,6 +12,7 @@ public final class SetupAllowlist {
     private static final Pattern ALLOWED = Pattern.compile(
             "vetosetup patch (list|[a-z0-9-]{1,40}( confirm)?)"
                     + "|vetosetup hub -?\\d{1,8} -?\\d{1,4} -?\\d{1,8}"
+                    + "|vetosetup blend( confirm)?"
                     + "|vetosetup fireworks"
                     + "|showcase (reload|info)"
                     + "|hubportal list"
