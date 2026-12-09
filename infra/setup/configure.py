@@ -112,6 +112,7 @@ SKRIPT_DIR = Path(__file__).resolve().parent.parent / "skript" / "veto"
 HUB_COMMANDS = Path(__file__).resolve().parent.parent.parent / "spawn" / "hub-commands.txt"
 # VetoCore display entities (leaderboards, notice board): /showcase reload after copying.
 SHOWCASE = Path(__file__).resolve().parent.parent.parent / "spawn" / "showcase.yml"
+PATCHES = Path(__file__).resolve().parent.parent.parent / "spawn" / "patches"
 # The resource-pack scoreboard and tab list: these top-level sections replace TAB's own.
 TAB_LAYOUT = Path(__file__).resolve().parent.parent / "server" / "tab" / "veto-hud.yml"
 TAB_SECTIONS = ("header-footer", "scoreboard")
@@ -336,6 +337,24 @@ def install_hub_commands(server: Path, check: bool, result: "Result", source: Pa
         dest.write_text(new, encoding="utf-8")
 
 
+def install_patches(server: Path, check: bool, result: "Result", source: Path = PATCHES) -> None:
+    """Copies the hub patch schematics into plugins/VetoCore/patches for /vetosetup patch. Skipped until VetoCore
+    has run once."""
+    folder = server / "plugins" / "VetoCore"
+    if not folder.is_dir() or not source.is_dir():
+        return
+    dest_dir = folder / "patches"
+    for src in sorted(source.glob("*.schem")):
+        dest = dest_dir / src.name
+        data = src.read_bytes()
+        if dest.exists() and dest.read_bytes() == data:
+            continue
+        result.changed.append(f"plugins/VetoCore/patches/{src.name}: {'updated' if dest.exists() else 'added'}")
+        if not check:
+            dest_dir.mkdir(exist_ok=True)
+            dest.write_bytes(data)
+
+
 def top_level_blocks(text: str) -> dict[str, tuple[int, int]]:
     """Top-level YAML keys -> (first line, line after the block). Comment lines between blocks go with the next key."""
     lines = text.splitlines(keepends=True)
@@ -421,6 +440,7 @@ def main(argv: list[str]) -> int:
     install_skript_scripts(server, check, result)
     install_hub_commands(server, check, result)
     install_hub_commands(server, check, result, SHOWCASE, "showcase.yml")
+    install_patches(server, check, result)
     install_tab_layout(server, check, result)
 
     print(("Would change:" if check else "Changed:") if result.changed else "Nothing to change.")

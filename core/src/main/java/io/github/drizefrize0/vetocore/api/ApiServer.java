@@ -55,6 +55,7 @@ import org.bukkit.plugin.Plugin;
  *        moderate {id, approve, kind, staff}  (no discordId: the bot only sends this for staff)
  * POST   /api/punish {"action","player","duration","reason","staff"} -> 200 {"command"} | 400 error code
  * POST   /api/save   {"mode":"pause"|"resume"} -> 200 {"saving"}  (backup.sh: flush + pause saving, then resume)
+ * POST   /api/setup  {"command":"vetosetup patch all confirm"} -> 200 {"ran"}  (hub setup only: SetupAllowlist)
  * </pre>
  */
 public final class ApiServer {
@@ -123,6 +124,7 @@ public final class ApiServer {
                 case "POST /api/punish" -> punish(exchange);
                 case "POST /api/rank" -> rank(exchange);
                 case "POST /api/save" -> save(exchange);
+                case "POST /api/setup" -> setup(exchange);
                 default -> send(exchange, 404, error("not_found"));
             }
         } catch (BadRequest e) {
@@ -364,6 +366,19 @@ public final class ApiServer {
             return;
         }
         send(exchange, 200, Map.of("command", command));
+    }
+
+    /** Hub setup from the server machine without RCON (pastes, /vetosetup hub, /showcase reload). */
+    private void setup(HttpExchange exchange) throws Exception {
+        String command = string(readJson(exchange), "command");
+        if (!SetupAllowlist.allowed(command)) {
+            throw new BadRequest("command_not_allowed");
+        }
+        String line = command.trim();
+        boolean ran = Bukkit.getScheduler().callSyncMethod(plugin,
+                () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line)).get(30, TimeUnit.SECONDS);
+        plugin.getLogger().info("API setup: " + line + (ran ? "" : " (failed)"));
+        send(exchange, 200, Map.of("ran", ran, "command", line));
     }
 
     /** For backups: "pause" writes everything to disk and stops autosave, "resume" turns it back on. */

@@ -236,10 +236,14 @@ public final class Showcase implements Listener, CommandExecutor {
                 base(d, e);
                 Material m = Material.matchMaterial(e.block().toUpperCase(Locale.ROOT));
                 d.setBlock((m == null || !m.isBlock() ? Material.BARRIER : m).createBlockData());
-                // Block displays grow from their corner; shift so 'at' is the block's centre.
-                float h = (float) (-0.5 * e.scale());
-                d.setTransformation(new Transformation(new Vector3f(h, 0, h), new Quaternionf(),
-                        new Vector3f((float) e.scale()), new Quaternionf()));
+                if (e.isHand()) {
+                    d.setTransformation(handTransform(e));
+                } else {
+                    // Block displays grow from their corner; shift so 'at' is the block's centre.
+                    float h = (float) (-0.5 * e.scale());
+                    d.setTransformation(new Transformation(new Vector3f(h, 0, h), new Quaternionf(),
+                            new Vector3f((float) e.scale()), new Quaternionf()));
+                }
             });
             case CLICK -> world.spawn(at, Interaction.class, d -> {
                 tag(d, e);
@@ -295,10 +299,16 @@ public final class Showcase implements Listener, CommandExecutor {
     private void animate() {
         long tick = Bukkit.getCurrentTick() + ANIMATE_TICKS;   // aim for where it should be when the move ends
         for (ShowcaseSpec.Entry e : entries) {
-            if (!e.animated() || !isAlive(e.id())) {
+            if (!(e.animated() || e.isHand()) || !isAlive(e.id())) {
                 continue;
             }
             if (!(Bukkit.getEntity(alive.get(e.id())) instanceof Display d) || !playerNear(d.getLocation(), e.view())) {
+                continue;
+            }
+            if (e.isHand()) {
+                d.setInterpolationDelay(0);
+                d.setInterpolationDuration((int) ANIMATE_TICKS);
+                d.setTransformation(handTransform(e));
                 continue;
             }
             float s = (float) e.scale();
@@ -314,6 +324,21 @@ public final class Showcase implements Listener, CommandExecutor {
             d.setInterpolationDuration((int) ANIMATE_TICKS);
             d.setTransformation(new Transformation(shift, turn, new Vector3f(s), new Quaternionf()));
         }
+    }
+
+    /**
+     * A clock hand: a thin bar from the dial's centre outwards, turned clockwise (as you look at the dial from
+     * the front, yaw 0 = the dial faces south) to the real time in the entry's zone. The bar starts a little behind
+     * the centre so the pivot is covered.
+     */
+    private static Transformation handTransform(ShowcaseSpec.Entry e) {
+        double angle = ShowcaseSpec.handAngle(java.time.LocalTime.now(e.zone()), e.hand());
+        Quaternionf turn = new Quaternionf(new AxisAngle4f((float) -angle, 0, 0, 1));
+        float w = (float) e.handWidth();
+        float len = (float) e.handLength();
+        Vector3f shift = new Vector3f(-w / 2, -w, 0);
+        turn.transform(shift);
+        return new Transformation(shift, turn, new Vector3f(w, len + w, 0.06f), new Quaternionf());
     }
 
     private static boolean playerNear(Location at, double range) {

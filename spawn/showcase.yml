@@ -2,6 +2,162 @@
 # configure.py copies it to plugins/VetoCore/showcase.yml; /showcase reload applies it.
 # at: [x, y, z] from hub.center (the spawn point). Format: core/.../showcase/ShowcaseSpec.java
 displays:
+  clock_mark_0:
+    type: block
+    at: [0.5, 24.1, -78]
+    yaw: 0
+    block: gold_block
+    scale: 0.4
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_1:
+    type: block
+    at: [1.9, 23.795, -78]
+    yaw: 0
+    block: polished_blackstone
+    scale: 0.26
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_2:
+    type: block
+    at: [2.925, 22.77, -78]
+    yaw: 0
+    block: polished_blackstone
+    scale: 0.26
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_3:
+    type: block
+    at: [3.3, 21.3, -78]
+    yaw: 0
+    block: gold_block
+    scale: 0.4
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_4:
+    type: block
+    at: [2.925, 19.97, -78]
+    yaw: 0
+    block: polished_blackstone
+    scale: 0.26
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_5:
+    type: block
+    at: [1.9, 18.945, -78]
+    yaw: 0
+    block: polished_blackstone
+    scale: 0.26
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_6:
+    type: block
+    at: [0.5, 18.5, -78]
+    yaw: 0
+    block: gold_block
+    scale: 0.4
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_7:
+    type: block
+    at: [-0.9, 18.945, -78]
+    yaw: 0
+    block: polished_blackstone
+    scale: 0.26
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_8:
+    type: block
+    at: [-1.925, 19.97, -78]
+    yaw: 0
+    block: polished_blackstone
+    scale: 0.26
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_9:
+    type: block
+    at: [-2.3, 21.3, -78]
+    yaw: 0
+    block: gold_block
+    scale: 0.4
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_10:
+    type: block
+    at: [-1.925, 22.77, -78]
+    yaw: 0
+    block: polished_blackstone
+    scale: 0.26
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_mark_11:
+    type: block
+    at: [-0.9, 23.795, -78]
+    yaw: 0
+    block: polished_blackstone
+    scale: 0.26
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+  clock_hour:
+    type: block
+    at: [0.5, 21.5, -77.99]
+    yaw: 0
+    block: polished_blackstone
+    scale: 1.0
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+    hand: hour
+    hand-size: [0.24, 1.7]
+    zone: Asia/Amman
+  clock_minute:
+    type: block
+    at: [0.5, 21.5, -77.92]
+    yaw: 0
+    block: polished_blackstone
+    scale: 1.0
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
+    hand: minute
+    hand-size: [0.14, 2.6]
+    zone: Asia/Amman
+  clock_pin:
+    type: block
+    at: [0.5, 21.38, -77.9]
+    yaw: 0
+    block: gold_block
+    scale: 0.24
+    spin: 0
+    bob: 0
+    brightness: 15
+    view: 96
   notice_mayor:
     type: text
     at: [-54, 5.5, -72.98]
