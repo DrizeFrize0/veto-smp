@@ -24,8 +24,6 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class PatchPaster {
 
-    /** "all" pastes these, in this order (the Christmas versions; winter ones by name). */
-    static final List<String> ALL = List.of("notice-board", "hall-of-fame", "plinths", "mansion");
     private static final int PER_TICK = 30_000;
 
     private final JavaPlugin plugin;
@@ -56,7 +54,7 @@ public final class PatchPaster {
             sender.sendMessage(Component.text("Patch names are letters, digits and -.", NamedTextColor.RED));
             return;
         }
-        List<String> names = which.equals("all") ? ALL : List.of(which);
+        List<String> names = which.equals("all") ? SpongeSchematic.HUB_PATCHES : List.of(which);
         for (String n : names) {
             if (!Files.isRegularFile(dir().resolve(n + ".schem"))) {
                 sender.sendMessage(Component.text("No patches/" + n + ".schem. Run configure.py to copy the patches.", NamedTextColor.RED));

@@ -79,7 +79,7 @@ class SpongeSchematicTest {
     @Test
     void readsTheRealHubPatches() throws IOException {
         Path dir = Path.of("..", "spawn", "patches");
-        for (String n : PatchPaster.ALL) {
+        for (String n : SpongeSchematic.HUB_PATCHES) {
             Path f = dir.resolve(n + ".schem");
             assertTrue(Files.isRegularFile(f), "missing " + f);
             try (InputStream in = Files.newInputStream(f)) {

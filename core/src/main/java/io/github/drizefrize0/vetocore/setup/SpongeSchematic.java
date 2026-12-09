@@ -20,6 +20,9 @@ import java.util.zip.GZIPInputStream;
 public record SpongeSchematic(int width, int height, int length, int offsetX, int offsetY, int offsetZ,
                               List<String> palette, int[] blocks) {
 
+    /** /vetosetup patch all pastes these, in this order (the Christmas versions; winter ones by name). */
+    public static final List<String> HUB_PATCHES = List.of("notice-board", "hall-of-fame", "plinths", "mansion");
+
     /** Block state at x, y, z inside the box (0-based). */
     public String at(int x, int y, int z) {
         return palette.get(blocks[(y * length + z) * width + x]);
