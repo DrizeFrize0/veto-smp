@@ -90,7 +90,7 @@ npc turn_to_player guide_santa true
 npc skin guide_santa guide_santa.png
 npc action guide_santa any_click add player_command quests
 npc remove mayor
-npc create mayor --location %x-7.5% %y+0% %z-77.5% --world %world%
+npc create mayor --location %x-6.5% %y+1% %z-77.5% --world %world%
 npc displayname mayor <#FFD54F><b>THE MAYOR</b>
 npc turn_to_player mayor true
 npc skin mayor Nulyx
@@ -107,7 +107,7 @@ npc displayname crate_elf <#7CB342><b>CRATE ELF</b>
 npc turn_to_player crate_elf true
 npc action crate_elf any_click add player_command crates
 npc remove cocoa
-npc create cocoa --location %x-12.5% %y+0% %z+40.5% --world %world%
+npc create cocoa --location %x-13.5% %y+0% %z+40.5% --world %world%
 npc displayname cocoa <#D7A27A><b>HOT CHOCOLATE</b>
 npc turn_to_player cocoa true
 npc action cocoa any_click add message <#D7A27A>Here you go! <gray>(It's very hot. And very pretend.)
@@ -160,25 +160,25 @@ npc action caroler_3 any_click add message <#FFD54F>♪ We wish you a merry Chri
 npc action caroler_3 any_click add message <#4FC3F7>♪ Silent night... <gray>shh, the mayor is sleeping.
 npc action caroler_3 any_click add message <gray>Have you found all the hidden presents yet? <white>/presents
 npc remove pet_fox
-npc create pet_fox --location %x+9.5% %y+0% %z-12.5% --world %world% --type FOX
+npc create pet_fox --location %x+10.5% %y+0% %z-10.5% --world %world% --type FOX
 npc displayname pet_fox <#FFA040>Pip the fox
 npc turn_to_player pet_fox true
 npc action pet_fox any_click add message <#FFA040>Pip sniffs the presents. He thinks one of them is a chicken.
 npc action pet_fox any_click add play_sound entity.experience_orb.pickup
 npc remove pet_wolf
-npc create pet_wolf --location %x-9.5% %y+0% %z-3.5% --world %world% --type WOLF
+npc create pet_wolf --location %x-11.5% %y+0% %z-3.5% --world %world% --type WOLF
 npc displayname pet_wolf <white>Biscuit
 npc turn_to_player pet_wolf true
 npc action pet_wolf any_click add message <white>Biscuit wags. Good boy. Best boy.
 npc action pet_wolf any_click add play_sound entity.experience_orb.pickup
 npc remove pet_cat
-npc create pet_cat --location %x-51.5% %y+0% %z-66.5% --world %world% --type CAT
+npc create pet_cat --location %x-51.5% %y+0% %z-68.5% --world %world% --type CAT
 npc displayname pet_cat <gray>Mayor Whiskers
 npc turn_to_player pet_cat true
 npc action pet_cat any_click add message <gray>Mayor Whiskers won the last election. Nobody knows how.
 npc action pet_cat any_click add play_sound entity.experience_orb.pickup
 npc remove pet_bear
-npc create pet_bear --location %x-66.5% %y+0% %z-60.5% --world %world% --type POLAR_BEAR
+npc create pet_bear --location %x-66.5% %y+0% %z-62.5% --world %world% --type POLAR_BEAR
 npc displayname pet_bear <white>Frost
 npc turn_to_player pet_bear true
 npc action pet_bear any_click add message <white>Frost is the rink's lifeguard. Very serious.
@@ -190,13 +190,13 @@ npc turn_to_player pet_parrot true
 npc action pet_parrot any_click add message <#7CB342>Polly: "VETO! VETO!"
 npc action pet_parrot any_click add play_sound entity.experience_orb.pickup
 npc remove pet_rabbit
-npc create pet_rabbit --location %x+30.5% %y+0% %z+0.5% --world %world% --type RABBIT
+npc create pet_rabbit --location %x+29.5% %y+0% %z+0.5% --world %world% --type RABBIT
 npc displayname pet_rabbit <white>Snowdrop
 npc turn_to_player pet_rabbit true
 npc action pet_rabbit any_click add message <white>Snowdrop hops away. Then hops back.
 npc action pet_rabbit any_click add play_sound entity.experience_orb.pickup
 npc remove pet_golem
-npc create pet_golem --location %x+14.5% %y+0% %z+10.5% --world %world% --type SNOW_GOLEM
+npc create pet_golem --location %x+15.5% %y+0% %z+10.5% --world %world% --type SNOW_GOLEM
 npc displayname pet_golem <#4FC3F7>Mr. Flurry
 npc turn_to_player pet_golem true
 npc action pet_golem any_click add message <#4FC3F7>Mr. Flurry is melting? No. He's fine. Probably.
@@ -227,7 +227,7 @@ dh h delete parkour
 dh h create parkour -l:%world%:%x+0.5%:%y+4%:%z-50.5% <#FFD54F>&lTREE PARKOUR
 dh lines add parkour 1 &fClimb to the star
 dh lines add parkour 1 &7there's a present at the top
-dh h setdisplayrange parkour 16
+dh h setdisplayrange parkour 64
 dh h delete egg_clock
 dh h create egg_clock -l:%world%:%x+0.5%:%y+23.7%:%z-80.5% <#B39DDB>Tick tock.
 dh lines add egg_clock 1 &7The mayor is always late.
@@ -235,41 +235,41 @@ dh h setdisplayrange egg_clock 5
 dh h delete room_office
 dh h create room_office -l:%world%:%x+0.5%:%y+4.6%:%z-104.5% <#FFD54F>&lMAYOR'S OFFICE
 dh lines add room_office 1 &7Knock first.
-dh h setdisplayrange room_office 10
+dh h setdisplayrange room_office 64
 dh h delete stall_gingerbread
 dh h create stall_gingerbread -l:%world%:%x-26%:%y+5.4%:%z-108.5% <#FFD54F>Gingerbread
-dh h setdisplayrange stall_gingerbread 12
+dh h setdisplayrange stall_gingerbread 64
 dh h delete stall_mince
 dh h create stall_mince -l:%world%:%x-22%:%y+5.4%:%z-108.5% <#FFD54F>Mince Pies
-dh h setdisplayrange stall_mince 12
+dh h setdisplayrange stall_mince 64
 dh h delete stall_roast
 dh h create stall_roast -l:%world%:%x-18%:%y+5.4%:%z-108.5% <#FFD54F>Roast Feast
-dh h setdisplayrange stall_roast 12
+dh h setdisplayrange stall_roast 64
 dh h delete stall_cocoa
 dh h create stall_cocoa -l:%world%:%x-14%:%y+5.4%:%z-108.5% <#FFD54F>Cocoa Bar
-dh h setdisplayrange stall_cocoa 12
+dh h setdisplayrange stall_cocoa 64
 dh h delete room_food
 dh h create room_food -l:%world%:%x-19.5%:%y+4.4%:%z-98.5% <#FF8A65>&lFOOD COURT
 dh lines add room_food 1 &7Grab a plate. It's all free.
-dh h setdisplayrange room_food 14
+dh h setdisplayrange room_food 64
 dh h delete room_lounge
 dh h create room_lounge -l:%world%:%x+18.5%:%y+4.4%:%z-91.5% <#FF7043>&lFIRESIDE LOUNGE
 dh lines add room_lounge 1 &7Warm your hands. Stay a while.
-dh h setdisplayrange room_lounge 14
+dh h setdisplayrange room_lounge 64
 dh h delete room_mayors
 dh h create room_mayors -l:%world%:%x+0.5%:%y+10.4%:%z-110.5% <#FFD54F>&lHALL OF MAYORS
 dh lines add room_mayors 1 &7Every mayor gets a portrait.
 dh lines add room_mayors 1 &fNext one: <#FFD54F>%vetocore_mayor%
-dh h setdisplayrange room_mayors 12
+dh h setdisplayrange room_mayors 64
 dh h delete room_council
 dh h create room_council -l:%world%:%x-20.5%:%y+11.6%:%z-96.5% <#FF5252>&lCOUNCIL CHAMBER
 dh lines add room_council 1 &fThis month: <#FFD54F>%vetocore_rule_active%
 dh lines add room_council 1 &7Election: %vetocore_election_when%
-dh h setdisplayrange room_council 16
+dh h setdisplayrange room_council 64
 dh h delete booths
 dh h create booths -l:%world%:%x-21.5%:%y+12.7%:%z-113.5% &fVoting booths
 dh lines add booths 1 &7/mayor to vote
-dh h setdisplayrange booths 8
+dh h setdisplayrange booths 64
 dh h delete egg_mistletoe
 dh h create egg_mistletoe -l:%world%:%x+13.5%:%y+9.6%:%z-84.5% <#7CB342>Mistletoe.
 dh lines add egg_mistletoe 1 &7Don't look up. Too late.
@@ -277,7 +277,7 @@ dh h setdisplayrange egg_mistletoe 4
 dh h delete room_ballroom
 dh h create room_ballroom -l:%world%:%x+18.5%:%y+11.6%:%z-86.5% <#B39DDB>&lBALLROOM
 dh lines add room_ballroom 1 &7New Year's Eve party here.
-dh h setdisplayrange room_ballroom 14
+dh h setdisplayrange room_ballroom 64
 dh h delete egg_codex
 dh h create egg_codex -l:%world%:%x+21.5%:%y+10%:%z-105.5% <#FFD54F>The Veto Codex, vol. 1
 dh lines add egg_codex 1 &7Rule 1: the mayor is always right.
@@ -285,19 +285,19 @@ dh lines add egg_codex 1 &7Rule 2: see rule 1. Vetoed.
 dh h setdisplayrange egg_codex 5
 dh h delete room_library
 dh h create room_library -l:%world%:%x+19.5%:%y+11.2%:%z-106.5% <#8D6E63>&lLIBRARY
-dh h setdisplayrange room_library 10
+dh h setdisplayrange room_library 64
 dh h delete room_guest1
 dh h create room_guest1 -l:%world%:%x-24.5%:%y+18.3%:%z-93.5% &fGuest Room 1
-dh h setdisplayrange room_guest1 6
+dh h setdisplayrange room_guest1 64
 dh h delete room_guest2
 dh h create room_guest2 -l:%world%:%x-14.5%:%y+18.3%:%z-93.5% &fGuest Room 2
-dh h setdisplayrange room_guest2 6
+dh h setdisplayrange room_guest2 64
 dh h delete room_guest3
 dh h create room_guest3 -l:%world%:%x+15.5%:%y+18.3%:%z-93.5% &fGuest Room 3
-dh h setdisplayrange room_guest3 6
+dh h setdisplayrange room_guest3 64
 dh h delete room_guest4
 dh h create room_guest4 -l:%world%:%x+25.5%:%y+18.3%:%z-93.5% &fRoom 4: Booked by Santa
-dh h setdisplayrange room_guest4 6
+dh h setdisplayrange room_guest4 64
 dh h delete egg_room4
 dh h create egg_room4 -l:%world%:%x+25.5%:%y+16.4%:%z-88.5% &7Santa has booked this room
 dh lines add egg_room4 1 &7every year since 1822.
@@ -305,7 +305,7 @@ dh lines add egg_room4 1 &7He has never shown up.
 dh h setdisplayrange egg_room4 4
 dh h delete room_games
 dh h create room_games -l:%world%:%x+0.5%:%y+17.6%:%z-89.5% <#4FC3F7>&lGAMES ROOM
-dh h setdisplayrange room_games 10
+dh h setdisplayrange room_games 64
 dh h delete egg_hatch
 dh h create egg_hatch -l:%world%:%x+1.5%:%y+16.2%:%z-86.5% &7Is that a ladder?
 dh lines add egg_hatch 1 &7Where does it go?
@@ -313,11 +313,11 @@ dh h setdisplayrange egg_hatch 3
 dh h delete room_suite
 dh h create room_suite -l:%world%:%x+0.5%:%y+18.2%:%z-102.5% <#FFD54F>&lMAYOR'S SUITE
 dh lines add room_suite 1 &7Do not disturb. Napping since the election.
-dh h setdisplayrange room_suite 8
+dh h setdisplayrange room_suite 64
 dh h delete room_workshop
 dh h create room_workshop -l:%world%:%x-19.5%:%y+18.2%:%z-106.5% <#7CB342>&lSANTA'S WORKSHOP
 dh lines add room_workshop 1 &7Elves only. (You're an elf now.)
-dh h setdisplayrange room_workshop 10
+dh h setdisplayrange room_workshop 64
 dh h delete egg_hottub
 dh h create egg_hottub -l:%world%:%x+18.5%:%y+16.7%:%z-111.5% <#4FC3F7>Hot tub
 dh lines add egg_hottub 1 &7It's warm. (It is not. It's December.)
@@ -333,13 +333,13 @@ dh lines add egg_sleigh 1 &7Parking ticket: $50
 dh h setdisplayrange egg_sleigh 10
 dh h delete portal_wild
 dh h create portal_wild -l:%world%:%x+84.5%:%y+12.5%:%z-53.5% <#7CB342>&lTHE WILD
-dh h setdisplayrange portal_wild 40
+dh h setdisplayrange portal_wild 64
 dh h delete portal_nether
 dh h create portal_nether -l:%world%:%x+84.5%:%y+12.5%:%z-29.5% <#FF5252>&lTHE NETHER
-dh h setdisplayrange portal_nether 40
+dh h setdisplayrange portal_nether 64
 dh h delete portal_end
 dh h create portal_end -l:%world%:%x+84.5%:%y+12.5%:%z-5.5% <#B39DDB>&lTHE END
-dh h setdisplayrange portal_end 40
+dh h setdisplayrange portal_end 64
 dh h delete egg_portal
 dh h create egg_portal -l:%world%:%x+88.5%:%y+2.7%:%z+3.5% &7You looked behind the portal.
 dh lines add egg_portal 1 &7Nobody looks behind the portal.
@@ -347,52 +347,52 @@ dh h setdisplayrange egg_portal 5
 dh h delete rink
 dh h create rink -l:%world%:%x-44.5%:%y+4%:%z-29.5% <#4FC3F7>&lICE RINK
 dh lines add rink 1 &7Grab a friend and skate
-dh h setdisplayrange rink 30
+dh h setdisplayrange rink 64
 dh h delete slide
 dh h create slide -l:%world%:%x-61.5%:%y+27%:%z+34.5% <#4FC3F7>&lTOBOGGAN RUN
 dh lines add slide 1 &fHop in a boat and slide down
 dh lines add slide 1 &7get a boat from the Toboggan Elf
-dh h setdisplayrange slide 30
+dh h setdisplayrange slide 64
 dh h delete arena
 dh h create arena -l:%world%:%x+40.5%:%y+5%:%z+34.5% <#FFFFFF>&lSNOWBALL ARENA
 dh lines add arena 1 &7Snowballs knock people back
 dh lines add arena 1 &7Get snowballs from the Snowball Elf
-dh h setdisplayrange arena 30
+dh h setdisplayrange arena 64
 dh h delete mailbox
 dh h create mailbox -l:%world%:%x+10.5%:%y+4.7%:%z+16.5% <#FF5252>&lLETTERS TO SANTA
 dh lines add mailbox 1 &7Ideas for the server? Post them!
-dh h setdisplayrange mailbox 16
+dh h setdisplayrange mailbox 64
 dh h delete gate
 dh h create gate -l:%world%:%x+0.5%:%y+15%:%z+63.5% <#4FC3F7>❄ &f&lVETO SMP <#4FC3F7>❄
 dh lines add gate 1 &7play.vetosmp.net
-dh h setdisplayrange gate 60
+dh h setdisplayrange gate 64
 dh h delete hint_guide_wild
 dh h create hint_guide_wild -l:%world%:%x-8.5%:%y+3.7%:%z+3.5% &7Teleports you somewhere random to start
-dh h setdisplayrange hint_guide_wild 12
+dh h setdisplayrange hint_guide_wild 64
 dh h delete hint_guide_shop
 dh h create hint_guide_shop -l:%world%:%x-8.5%:%y+3.7%:%z-3.5% &7The auction house: buy and sell
-dh h setdisplayrange hint_guide_shop 12
+dh h setdisplayrange hint_guide_shop 64
 dh h delete hint_guide_clans
 dh h create hint_guide_clans -l:%world%:%x-3.5%:%y+3.7%:%z-8.5% &7Make or join a clan
-dh h setdisplayrange hint_guide_clans 12
+dh h setdisplayrange hint_guide_clans 64
 dh h delete hint_guide_events
 dh h create hint_guide_events -l:%world%:%x+4.5%:%y+3.7%:%z-8.5% &7Weekly events, Saturday 7 PM
-dh h setdisplayrange hint_guide_events 12
+dh h setdisplayrange hint_guide_events 64
 dh h delete hint_guide_rules
 dh h create hint_guide_rules -l:%world%:%x+9.5%:%y+3.7%:%z-3.5% &7Read the rules
-dh h setdisplayrange hint_guide_rules 12
+dh h setdisplayrange hint_guide_rules 64
 dh h delete hint_guide_santa
 dh h create hint_guide_santa -l:%world%:%x+9.5%:%y+3.7%:%z+3.5% &7Daily quests, Santa's list
-dh h setdisplayrange hint_guide_santa 12
+dh h setdisplayrange hint_guide_santa 64
 dh h delete welcome
 dh h create welcome -l:%world%:%x+0.5%:%y+5.5%:%z-6.5% <#4FC3F7>❄ &f&lWELCOME TO VETO SMP <#4FC3F7>❄
 dh lines add welcome 1 <#FF8A80>%vetocore_holiday%
 dh lines add welcome 1 &7Click a guide to get started
 dh lines add welcome 1 &7/music turns the carols off
-dh h setdisplayrange welcome 40
+dh h setdisplayrange welcome 64
 dh h delete carolers
 dh h create carolers -l:%world%:%x-24.5%:%y+3.4%:%z-8.5% <#FFD54F>♪ &fThe Veto Carolers <#FFD54F>♪
-dh h setdisplayrange carolers 16
+dh h setdisplayrange carolers 64
 
 # --- Walk-through portals (VetoCore /hubportal) ---
 hubportal clear

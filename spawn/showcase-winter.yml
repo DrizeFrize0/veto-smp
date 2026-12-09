@@ -158,6 +158,56 @@ displays:
     bob: 0
     brightness: 15
     view: 96
+  workshop_toy_0:
+    type: item
+    at: [-25.5, 15.35, -109.5]
+    yaw: 0
+    item: firework_rocket
+    scale: 0.7
+    spin: 10
+    bob: 0.05
+    brightness: 15
+    view: 24
+  workshop_toy_1:
+    type: item
+    at: [-22.5, 15.35, -109.5]
+    yaw: 0
+    item: music_disc_cat
+    scale: 0.7
+    spin: 10
+    bob: 0.05
+    brightness: 15
+    view: 24
+  workshop_toy_2:
+    type: item
+    at: [-19.5, 15.35, -109.5]
+    yaw: 0
+    item: cake
+    scale: 0.7
+    spin: 10
+    bob: 0.05
+    brightness: 15
+    view: 24
+  workshop_toy_3:
+    type: item
+    at: [-16.5, 15.35, -109.5]
+    yaw: 0
+    item: goat_horn
+    scale: 0.7
+    spin: 10
+    bob: 0.05
+    brightness: 15
+    view: 24
+  workshop_toy_4:
+    type: item
+    at: [-13.5, 15.35, -109.5]
+    yaw: 0
+    item: golden_apple
+    scale: 0.7
+    spin: 10
+    bob: 0.05
+    brightness: 15
+    view: 24
   notice_mayor:
     type: text
     at: [-54, 5.5, -72.98]
@@ -175,7 +225,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 30
-    view: 32
+    view: 96
   notice_rule:
     type: text
     at: [-49, 6.8, -72.98]
@@ -191,7 +241,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 30
-    view: 32
+    view: 96
   notice_election:
     type: text
     at: [-49, 3.85, -72.98]
@@ -206,7 +256,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 30
-    view: 32
+    view: 96
   notice_click:
     type: click
     at: [-51.5, 1, -72.7]
@@ -226,7 +276,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 0
-    view: 32
+    view: 96
   top_playtime_names:
     type: text
     at: [39.9, 3, -72.98]
@@ -244,7 +294,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 60
-    view: 32
+    view: 96
   top_playtime_values:
     type: text
     at: [42.05, 3, -72.98]
@@ -262,7 +312,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 60
-    view: 32
+    view: 96
   top_playtime_icon:
     type: item
     at: [40.5, 12.2, -73.5]
@@ -272,7 +322,7 @@ displays:
     spin: 8
     bob: 0.12
     brightness: 15
-    view: 48
+    view: 96
   top_kills_title:
     type: text
     at: [54.5, 5, -74.98]
@@ -287,7 +337,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 0
-    view: 32
+    view: 96
   top_kills_names:
     type: text
     at: [53.9, 3, -74.98]
@@ -305,7 +355,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 60
-    view: 32
+    view: 96
   top_kills_values:
     type: text
     at: [56.05, 3, -74.98]
@@ -323,7 +373,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 60
-    view: 32
+    view: 96
   top_kills_icon:
     type: item
     at: [54.5, 12.2, -75.5]
@@ -333,7 +383,7 @@ displays:
     spin: 8
     bob: 0.12
     brightness: 15
-    view: 48
+    view: 96
   top_coins_title:
     type: text
     at: [68.5, 5, -72.98]
@@ -348,7 +398,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 0
-    view: 32
+    view: 96
   top_coins_names:
     type: text
     at: [67.9, 3, -72.98]
@@ -366,7 +416,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 60
-    view: 32
+    view: 96
   top_coins_values:
     type: text
     at: [70.05, 3, -72.98]
@@ -384,7 +434,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 60
-    view: 32
+    view: 96
   top_coins_icon:
     type: item
     at: [68.5, 12.2, -73.5]
@@ -394,7 +444,7 @@ displays:
     spin: 8
     bob: 0.12
     brightness: 15
-    view: 48
+    view: 96
   plinth_wild_world:
     type: block
     at: [58.5, 3.4, -37.5]
@@ -404,7 +454,7 @@ displays:
     spin: 12
     bob: 0.15
     brightness: 15
-    view: 48
+    view: 96
   plinth_wild_title:
     type: text
     at: [58.5, 5.3, -37.5]
@@ -420,7 +470,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 0
-    view: 32
+    view: 96
   plinth_nether_world:
     type: block
     at: [61.5, 3.4, -29.5]
@@ -430,7 +480,7 @@ displays:
     spin: 12
     bob: 0.15
     brightness: 15
-    view: 48
+    view: 96
   plinth_nether_title:
     type: text
     at: [61.5, 5.3, -29.5]
@@ -446,7 +496,7 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 0
-    view: 32
+    view: 96
   plinth_end_world:
     type: block
     at: [58.5, 3.4, -21.5]
@@ -456,7 +506,7 @@ displays:
     spin: 12
     bob: 0.15
     brightness: 15
-    view: 48
+    view: 96
   plinth_end_title:
     type: text
     at: [58.5, 5.3, -21.5]
@@ -472,4 +522,4 @@ displays:
     background: "#00000000"
     brightness: 15
     refresh: 0
-    view: 32
+    view: 96
