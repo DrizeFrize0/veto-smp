@@ -36,17 +36,46 @@ Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hang
 
 Starter kit (in `kits.yml`): stone sword, stone pickaxe, stone axe, 16 bread, 1 golden shovel (for claims). Delay `-1` (once per player).
 
-## AuthMe ReReloaded (`plugins/AuthMe/config.yml`)
+## Login security: AuthMe ReReloaded + FastLogin
+
+Cracked players log in with a password (AuthMe). Premium players are auto-logged in by FastLogin, but **only after a real Mojang check** during the join, the same check an online-mode server does. A username alone proves nothing, so it's never trusted. FastLogin needs ProtocolLib; install.sh downloads both.
+
+### AuthMe (`plugins/AuthMe/config.yml`)
 
 | Key | Value | Why |
 | --- | --- | --- |
-| `settings.security.minPasswordLength` | `6` | Short enough to remember, long enough to matter |
-| `settings.sessions.enabled` | `true` | No retyping the password every join |
-| `settings.sessions.timeout` | `1440` | Session lasts 24 h (minutes) for the same IP |
+| `settings.security.passwordHash` | `BCRYPT` | Slow, salted hashing. A stolen database is useless for years |
+| `settings.security.legacyHashes` | `[SHA256]` | Old accounts still log in and get upgraded to BCRYPT |
+| `ExternalBoardOptions.bCryptLog2Round` | `12` | About 0.25 s per login on the Pi: fine for us, painful for a cracker |
+| `settings.security.minPasswordLength` / `passwordMaxLength` | `8` / `64` | |
+| `settings.security.unsafePasswords` | 20 most leaked + `minecraft`, `vetosmp` | Refused at /register |
+| `settings.sessions.enabled` / `timeout` | `true` / `60` | Same IP within 60 min skips the password |
+| `settings.restrictions.allowChat` / `allowMovement` | `false` | Nothing before login |
+| `settings.restrictions.ProtectInventoryBeforeLogIn`, `hideTablistBeforeLogin`, `settings.applyBlindEffect` | `true` | Can't see inventory, tab list or world |
 | `settings.restrictions.timeout` | `60` | Kick after 60 s without logging in |
-| `settings.restrictions.maxRegPerIp` | `2` | Slows down alt accounts |
+| `settings.restrictions.kickOnWrongPassword` | `true` | |
+| `settings.restrictions.ForceSingleSession` | `true` | A logged-in name can't be kicked off by a second login |
+| `settings.restrictions.allowedNicknameCharacters` / `maxNicknameLength` | `[a-zA-Z0-9_]*` / `16` | Real Minecraft names only |
+| `settings.restrictions.maxRegPerIp` / `maxLoginPerIp` / `maxJoinPerIp` | `2` / `2` / `3` | Slows alts and bots |
+| `Security.captcha.*` | on, after 3 wrong tries, also at /register | Stops password-guessing bots |
+| `Security.tempban.*` | on, 5 wrong tries = 60 min IP ban | |
 
-Keys follow HaHaWTH/AuthMeReReloaded's config. Keep `white-list=true` in `server.properties` until you've registered, logged out, logged back in and checked a wrong password gets kicked. Only then turn the whitelist off.
+Staff: turn on two-factor with `/2fa add` (any authenticator app). A stolen staff password is the worst case.
+
+### FastLogin (`plugins/FastLogin/config.yml`)
+
+| Key | Value | Why |
+| --- | --- | --- |
+| `autoRegister` | `true` | A new name owned by a paid account is locked to it: a cracked player can't take it |
+| `secondAttemptCracked` | `false` | Failing the premium check never lets you in as cracked on try two |
+| `premiumUuid` | `false` | Everyone keeps their offline UUID, so homes, claims and stats stay |
+| `nameChangeCheck` | `true` | Handles premium players who renamed |
+| `autoLogin` | `true` | Premium = no password |
+| `respectIpLimit` | `true` | AuthMe's per-IP limits still count |
+
+Existing players with a paid account type `/premium` once (then rejoin). Staff can do it from `/admin <name>` too.
+
+Keep `white-list=true` in `server.properties` until you've checked: cracked register, wrong password kicks, captcha shows, premium auto-login works, and a cracked client using a premium name gets kicked.
 
 ## GriefPrevention (`plugins/GriefPreventionData/config.yml`)
 

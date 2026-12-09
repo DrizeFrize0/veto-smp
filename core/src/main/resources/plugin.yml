@@ -133,6 +133,11 @@ commands:
     description: Open the Veto menu (quests, rank, guide, vote, events)
     usage: /menu
     permission: vetocore.menu
+  admin:
+    description: Staff menu to run the server (players, punishments, login resets, whitelist, End)
+    usage: "/admin [player]"
+    permission: vetocore.admin
+    aliases: [adminmenu, staffmenu]
   ah:
     description: The auction house. /ah to browse, /ah sell <price> to sell what you hold
     usage: /ah [sell <price> | mine]
@@ -180,6 +185,9 @@ permissions:
   vetocore.menu:
     description: Use /menu
     default: true
+  vetocore.admin:
+    description: Use /admin. Each button still needs that command's own permission
+    default: op
   vetocore.buyhome:
     description: Use /buyhome
     default: true

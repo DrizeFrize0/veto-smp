@@ -197,6 +197,10 @@ public final class VetoCore extends JavaPlugin {
         // Menus. Pack backgrounds only once the resource pack is live (menus.pack-backgrounds).
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         register("menu", new HubMenu(() -> getConfig().getBoolean("menus.pack-backgrounds", false)));
+        io.github.drizefrize0.vetocore.admin.AdminMenu admin = new io.github.drizefrize0.vetocore.admin.AdminMenu(
+                new io.github.drizefrize0.vetocore.admin.AdminLog(getDataFolder().toPath().resolve("admin-log.txt")), getLogger());
+        register("admin", admin);
+        Objects.requireNonNull(getCommand("admin")).setTabCompleter(admin);
         register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands"),
                 () -> getDataFolder().toPath().resolve(getConfig().getString("setup.hub-file", "hub-commands.txt")),
                 at -> {
