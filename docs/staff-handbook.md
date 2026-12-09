@@ -27,6 +27,12 @@ Keep the server fun and fair. You're there to help players first and punish seco
 3. To undo it: `/co rollback u:PlayerName t:24h r:30`. **Always add a radius**, or you roll back the whole map.
 4. Screenshot the lookup before rolling back. That's your evidence for an appeal.
 
+## The /admin menu
+
+`/admin` = server page (whitelist, End gate, save, day, weather, health). `/admin <name>` = one player: teleport, inventory, warnings, alts, block log, warn/kick/mute/tempban/ban with preset reasons, and login tools (reset password, mark premium or cracked). Buttons run the normal command as you, so you can only do what your rank allows. Risky ones ask "are you sure?". Every click is saved in `plugins/VetoCore/admin-log.txt` and other staff see it in chat.
+
+Players who forgot their password: `/admin <name>` -> Reset password. They `/register` again next join. Staff accounts: turn on `/2fa add`.
+
 ## How to punish
 
 | Command | Use |

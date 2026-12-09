@@ -214,6 +214,21 @@ else
   get_jar "CoreProtect-dev.jar" "https://github.com/DrizeFrize0/veto-smp/releases/download/coreprotect-dev/CoreProtect-dev.jar"
 fi
 # PlaceholderAPI lives on Hangar (PaperMC's plugin site).
+# Premium auto-login: FastLogin (official builds from its CodeMC CI) needs ProtocolLib. ProtocolLib's
+# "dev-build" GitHub release follows new Minecraft versions first. Set FASTLOGIN_URL to override.
+pl_asset="$(gh_api "https://api.github.com/repos/dmulloy2/ProtocolLib/releases/tags/dev-build" 2>/dev/null \
+  | jq -c '[.assets[] | select(.name | test("^ProtocolLib.*\\.jar$"))][0]' 2>/dev/null || true)"
+if [[ -n "$pl_asset" && "$pl_asset" != "null" ]]; then
+  get_jar "ProtocolLib.jar" "$(jq -r .browser_download_url <<<"$pl_asset")"
+else
+  info "!! ProtocolLib: no dev-build jar found. Get it from https://github.com/dmulloy2/ProtocolLib/releases"
+fi
+get_jar "FastLoginBukkit.jar" "${FASTLOGIN_URL:-https://ci.codemc.io/job/Games647/job/FastLogin/lastSuccessfulBuild/artifact/bukkit/target/FastLoginBukkit.jar}"
+# A CI page can answer with HTML instead of the jar: never leave a broken jar in plugins/.
+if [[ -f "$SERVER_DIR/plugins/FastLoginBukkit.jar" ]] && ! unzip -tq "$SERVER_DIR/plugins/FastLoginBukkit.jar" >/dev/null 2>&1; then
+  rm -f "$SERVER_DIR/plugins/FastLoginBukkit.jar"
+  info "!! FastLogin: download wasn't a jar. Get FastLoginBukkit.jar from https://ci.codemc.io/job/Games647/job/FastLogin/"
+fi
 PAPI_VER="$(curl -fsS https://hangar.papermc.io/api/v1/projects/HelpChat/PlaceholderAPI/latestrelease 2>/dev/null || true)"
 if [[ "$PAPI_VER" =~ ^[0-9A-Za-z._-]+$ ]]; then
   get_jar "PlaceholderAPI-$PAPI_VER.jar" "https://hangar.papermc.io/api/v1/projects/HelpChat/PlaceholderAPI/versions/$PAPI_VER/PAPER/download"

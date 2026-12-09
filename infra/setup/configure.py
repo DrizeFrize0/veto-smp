@@ -21,6 +21,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 # ----------------------------------------------------------------------------- settings
+# Passwords AuthMe refuses (the most leaked ones, plus the server's own name).
+UNSAFE_PASSWORDS = [
+    "123456", "12345678", "123456789", "1234567890", "password", "password1", "qwerty", "qwerty123",
+    "11111111", "00000000", "abc12345", "iloveyou", "minecraft", "minecraft1", "vetosmp", "veto1234",
+    "letmein1", "asdfghjk", "12341234", "11223344",
+]
+
 # file -> list of (paths to try, value). The first path that exists in the file wins.
 # Keep this in sync with infra/server/plugin-settings.md.
 SETTINGS: dict[str, list[tuple[list[str], object]]] = {
@@ -41,12 +48,60 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["starting-balance"], 100),
         (["currency-symbol"], "$"),
     ],
+    # Login security (lesson: learn/19-secure-login-and-admin.md). Cracked accounts type a password;
+    # premium accounts are auto-logged in by FastLogin (below) after a real Mojang check.
     "plugins/AuthMe/config.yml": [
-        (["settings.security.minPasswordLength"], 6),
+        # Passwords: BCRYPT (slow on purpose, salted). Old SHA256 hashes still work once and are
+        # upgraded to BCRYPT the next time that player logs in.
+        (["settings.security.passwordHash"], "BCRYPT"),
+        (["settings.security.legacyHashes"], ["SHA256"]),
+        (["ExternalBoardOptions.bCryptLog2Round"], 12),
+        (["settings.security.minPasswordLength"], 8),
+        (["settings.security.passwordMaxLength"], 64),
+        (["settings.security.unsafePasswords"], UNSAFE_PASSWORDS),
+        # Sessions: skip the password if you rejoin from the same IP within 60 minutes.
         (["settings.sessions.enabled"], True),
-        (["settings.sessions.timeout"], 1440),
+        (["settings.sessions.timeout"], 60),
+        # Before login: can't move, chat, run commands (except /login /register), see your
+        # inventory or the tab list, and you're blind. 60 s to log in or you're kicked.
+        (["settings.restrictions.allowChat"], False),
+        (["settings.restrictions.allowMovement"], False),
+        (["settings.restrictions.ProtectInventoryBeforeLogIn"], True),
+        (["settings.restrictions.hideTablistBeforeLogin"], True),
+        (["settings.applyBlindEffect"], True),
         (["settings.restrictions.timeout"], 60),
+        # One person, one login: wrong password = kick, same name can't log in twice, name rules.
+        (["settings.restrictions.kickOnWrongPassword"], True),
+        (["settings.restrictions.ForceSingleSession"], True),
+        (["settings.restrictions.allowedNicknameCharacters"], "[a-zA-Z0-9_]*"),
+        (["settings.restrictions.maxNicknameLength"], 16),
+        # Alt and bot limits per IP (VetoCore anti-VPN + alt alerts do the rest).
         (["settings.restrictions.maxRegPerIp"], 2),
+        (["settings.restrictions.maxLoginPerIp"], 2),
+        (["settings.restrictions.maxJoinPerIp"], 3),
+        # Brute force: captcha after 3 wrong tries, 1 hour IP tempban after 5.
+        (["Security.captcha.useCaptcha"], True),
+        (["Security.captcha.maxLoginTry"], 3),
+        (["Security.captcha.captchaLength"], 5),
+        (["Security.captcha.requireForRegistration"], True),
+        (["Security.tempban.enableTempban"], True),
+        (["Security.tempban.maxLoginTries"], 5),
+        (["Security.tempban.tempbanLength"], 60),
+    ],
+    # Premium auto-login. FastLogin asks Mojang "does this player really own this account?" during
+    # the join (the same check an online-mode server does). Only a yes skips the password.
+    "plugins/FastLogin/config.yml": [
+        # A brand-new name that belongs to a paid account is locked to that paid account, so a
+        # cracked player can't sign up as "Dream" and get in.
+        (["autoRegister"], True),
+        (["respectIpLimit"], True),
+        # No "failed the premium check, let them in as cracked on try two": that would undo the lock.
+        (["secondAttemptCracked"], False),
+        # Keep offline UUIDs for everyone, so nobody's homes, claims or stats get lost.
+        (["premiumUuid"], False),
+        (["nameChangeCheck"], True),
+        (["autoLogin"], True),
+        (["anti-bot.enabled"], True),
     ],
     "plugins/GriefPreventionData/config.yml": [
         (["GriefPrevention.Claims.InitialBlocks"], 200),

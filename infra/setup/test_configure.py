@@ -35,8 +35,44 @@ GP = """GriefPrevention:
     AbandonReturnRatio: 1.0
 """
 
+AUTHME = """settings:
+  sessions:
+    enabled: false
+    timeout: 10
+  restrictions:
+    allowChat: false
+    timeout: 30
+    allowedNicknameCharacters: '[a-zA-Z0-9_]*'
+    kickOnWrongPassword: false
+  security:
+    minPasswordLength: 5
+    passwordHash: SHA256
+    legacyHashes: []
+    unsafePasswords:
+    - '123456'
+    - password
+Security:
+  tempban:
+    enableTempban: false
+    maxLoginTries: 10
+"""
+
 
 class ConfigureTest(unittest.TestCase):
+    def test_authme_is_hardened(self):
+        result = configure.Result()
+        out = configure.apply(AUTHME, configure.SETTINGS["plugins/AuthMe/config.yml"], result, "authme")
+        self.assertIn("    passwordHash: 'BCRYPT'\n", out)
+        self.assertIn("    legacyHashes: ['SHA256']\n", out)
+        self.assertIn("    minPasswordLength: 8\n", out)
+        self.assertIn("    kickOnWrongPassword: true\n", out)
+        self.assertIn("    enableTempban: true\n", out)
+        self.assertIn("'minecraft'", out)
+        self.assertNotIn("    - password\n", out)  # block list swapped for the one-line list
+        self.assertIn("    allowedNicknameCharacters: '[a-zA-Z0-9_]*'\n", out)  # already right
+        # Keys this tiny file doesn't have are reported, never invented.
+        self.assertTrue(any("captcha" in m for m in result.missing))
+
     def test_sets_nested_values_and_keeps_comments(self):
         result = configure.Result()
         out = configure.apply(ESSENTIALS, configure.SETTINGS["plugins/Essentials/config.yml"], result, "ess")
