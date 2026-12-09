@@ -1,5 +1,7 @@
 package io.github.drizefrize0.vetocore.showcase;
 
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -30,6 +32,9 @@ import java.util.Map;
  *     size: [1.0, 1.0]       # click boxes: width, height
  *     command: mayor         # click boxes: run as the player who clicks
  *     view: 48               # blocks it can be seen from
+ *     hand: minute           # block displays: a clock hand (hour | minute) turning on the dial it faces
+ *     hand-size: [0.12, 2.6] # clock hands: thickness, length in blocks
+ *     zone: Asia/Amman       # clock hands: whose time
  * </pre>
  */
 public final class ShowcaseSpec {
@@ -41,10 +46,15 @@ public final class ShowcaseSpec {
     public record Entry(String id, Type type, double x, double y, double z, float yaw, float pitch,
                         List<String> text, String item, String block, double scale, int lineWidth, int background,
                         boolean shadow, Align align, int refreshSeconds, double spinSeconds, double bob,
-                        int brightness, double width, double height, String command, double view) {
+                        int brightness, double width, double height, String command, double view,
+                        String hand, double handWidth, double handLength, ZoneId zone) {
 
         public boolean animated() {
             return spinSeconds > 0 || bob > 0;
+        }
+
+        public boolean isHand() {
+            return hand != null;
         }
     }
 
@@ -107,6 +117,20 @@ public final class ShowcaseSpec {
         if (type == Type.BLOCK && block == null) {
             throw new IllegalArgumentException("block displays need block");
         }
+        String hand = str(m, "hand", null);
+        if (hand != null) {
+            hand = hand.toLowerCase(Locale.ROOT);
+            if (type != Type.BLOCK || !(hand.equals("hour") || hand.equals("minute"))) {
+                throw new IllegalArgumentException("hand must be hour or minute, on a block display");
+            }
+        }
+        List<Double> handSize = numbers(m.get("hand-size"));
+        ZoneId zone;
+        try {
+            zone = ZoneId.of(str(m, "zone", "Asia/Amman"));
+        } catch (RuntimeException ex) {
+            throw new IllegalArgumentException("zone is not a time zone");
+        }
         if (type == Type.CLICK && command == null) {
             throw new IllegalArgumentException("click boxes need command");
         }
@@ -126,7 +150,18 @@ public final class ShowcaseSpec {
                 (int) Math.max(0, num(m, "refresh", 0)), Math.max(0, num(m, "spin", 0)), Math.max(0, num(m, "bob", 0)),
                 (int) Math.max(-1, Math.min(15, num(m, "brightness", -1))),
                 size.size() == 2 ? size.get(0) : 1.0, size.size() == 2 ? size.get(1) : 1.0, command,
-                Math.max(4, num(m, "view", 48)));
+                Math.max(4, num(m, "view", 48)), hand,
+                handSize.size() == 2 ? handSize.get(0) : 0.12, handSize.size() == 2 ? handSize.get(1) : 2.0, zone);
+    }
+
+    /**
+     * How far round the dial a hand is, in radians clockwise from 12. The minute hand moves every second
+     * (smooth); the hour hand creeps with the minutes, like a real clock.
+     */
+    public static double handAngle(LocalTime t, String hand) {
+        double minutes = t.getMinute() + t.getSecond() / 60.0;
+        double frac = "hour".equals(hand) ? ((t.getHour() % 12) + minutes / 60.0) / 12.0 : minutes / 60.0;
+        return frac * Math.PI * 2;
     }
 
     /** "#AARRGGBB" or "#RRGGBB" (opaque). */

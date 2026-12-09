@@ -74,4 +74,25 @@ class ShowcaseSpecTest {
         }
         assertEquals(0, ShowcaseSpec.bobOffset(50, 0));
     }
+
+    @Test
+    void clockHands() {
+        assertEquals(0.0, ShowcaseSpec.handAngle(java.time.LocalTime.of(12, 0), "hour"), 1e-9);
+        assertEquals(Math.PI, ShowcaseSpec.handAngle(java.time.LocalTime.of(18, 0), "hour"), 1e-9);
+        assertEquals(Math.PI / 2, ShowcaseSpec.handAngle(java.time.LocalTime.of(9, 15), "minute"), 1e-9);
+        // 3:30 = hour hand halfway between 3 and 4
+        assertEquals(3.5 / 12 * Math.PI * 2, ShowcaseSpec.handAngle(java.time.LocalTime.of(3, 30), "hour"), 1e-9);
+        List<String> problems = new ArrayList<>();
+        var out = ShowcaseSpec.parse(displays(
+                "clock_min", Map.of("type", "block", "block", "black_concrete", "at", List.of(0, 30, -60), "hand", "minute",
+                        "hand-size", List.of(0.1, 2.8)),
+                "bad_hand", Map.of("type", "text", "text", "x", "at", List.of(0, 0, 0), "hand", "hour"),
+                "bad_zone", Map.of("type", "block", "block", "stone", "at", List.of(0, 0, 0), "hand", "hour", "zone", "Mars/Base")),
+                problems);
+        assertEquals(1, out.size());
+        assertTrue(out.get(0).isHand());
+        assertEquals(2.8, out.get(0).handLength());
+        assertEquals("Asia/Amman", out.get(0).zone().getId());
+        assertEquals(2, problems.size());
+    }
 }

@@ -100,7 +100,7 @@ def holo(id_, x, y, z, lines, rng_=48):
 
 
 # Re-paste one area without the rest of the square: x0 z0 x1 z1 from the tree, full height.
-PATCHES = {"notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21)}   # VIEW_CLEAR + 5 (tree crowns)
+PATCHES = {"notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21), "mansion": (-34, -92, 34, -42)}   # VIEW_CLEAR + 5 (tree crowns)
 VIEW_CLEAR = [(-66, -40, -38, -20), (38, -38, 82, -20), (42, -16, 72, 16)]   # no trees between these boards and the square
 RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
 SHOWCASE = []    # VetoCore display entities (showcase.yml): (id, type, x, y, z, options{})
@@ -844,58 +844,41 @@ def mansion():
                     post = (x - MX0) % 6 == 0 and z in (MZ0, MZ1) or (z - MZ0) % 6 == 0 and x in (MX0, MX1)
                     if corner or post:
                         b = "quartz_pillar" if y < f3 else "dark_oak_log"
+                    elif y == f1:
+                        b = "polished_deepslate"                 # stone base course
                     elif y in (f2 - 1, f3 - 1):
-                        b = "gold_block" if y == f2 - 1 else "dark_oak_planks"
+                        b = "dark_oak_planks"
                     elif y < f3:
                         b = "quartz_bricks"
                     else:
                         b = "spruce_planks"
                     put(x, y, z, b)
-    # windows, two tall per bay, every floor
-    for x in range(MX0 + 2, MX1 - 1):
-        if (x - MX0) % 6 in (2, 4):
-            for z in (MZ0, MZ1):
-                for fy in (f1, f2, f3):
-                    fill(x, fy + 1, z, x, fy + 4, z, "light_blue_stained_glass")
-    for z in range(MZ0 + 2, MZ1 - 1):
-        if (z - MZ0) % 6 in (2, 4):
-            for x in (MX0, MX1):
-                for fy in (f1, f2, f3):
-                    fill(x, fy + 1, z, x, fy + 4, z, "light_blue_stained_glass")
-    # grand door with a gold frame and steps
-    clear(-2, f1, MZ1, 2, f1 + 4, MZ1)
-    fill(-3, f1 + 5, MZ1, 3, f1 + 5, MZ1, "gold_block")
-    for x in (-3, 3):
-        fill(x, f1, MZ1, x, f1 + 4, MZ1, "quartz_pillar")
-    for i in range(1, 4):
-        fill(-6, SURF, MZ1 + i, 6, SURF, MZ1 + i, "polished_deepslate")
-    fill(-5, G, MZ1 + 1, 5, G, MZ1 + 1, "quartz_slab[type=bottom]")
-    fill(-2, G, MZ1 + 1, 2, G, MZ1 + 1, "red_carpet")
-    # columns + speech balcony over the door
-    fill(-9, f2 - 1, MZ1 + 1, 9, f2 - 1, MZ1 + 6, "dark_oak_planks")
-    fill(-9, f2 - 1, MZ1 + 6, 9, f2 - 1, MZ1 + 6, "gold_block")
-    for x in range(-9, 10):
-        put(x, f2, MZ1 + 6, "quartz_pillar" if x % 3 == 0 else "quartz_slab[type=bottom]")
-    for z in range(MZ1 + 1, MZ1 + 6):
-        put(-9, f2, z, "quartz_slab[type=bottom]")
-        put(9, f2, z, "quartz_slab[type=bottom]")
-    for x in (-9, -3, 3, 9):
-        fill(x, G, MZ1 + 6, x, f2 - 2, MZ1 + 6, "quartz_pillar")
-    clear(-2, f2, MZ1, 2, f2 + 4, MZ1)
-    fill(-2, f2, MZ1 + 1, 2, f2, MZ1 + 3, "red_carpet")
-    put(0, f2, MZ1 + 5, "dark_oak_fence")
-    put(0, f2 + 1, MZ1 + 5, "lectern[facing=north]")
-    # lanterns on the front pillars and the balcony
-    for x in range(MX0, MX1 + 1, 6):
-        put(x, f1 + 4, MZ1 + 1, "soul_lantern")
-    for x in (-9, -3, 3, 9):
-        put(x, f2 + 1, MZ1 + 6, "soul_lantern")
-    # long red banners down the front
-    for x in (-15, -21, 15, 21):
-        fill(x, f1 + 2, MZ1 + 1, x, eave - 2, MZ1 + 1, "red_wool")
-        put(x, eave - 2, MZ1 + 1, "gold_block")
-        put(x, f1 + 2, MZ1 + 1, "gold_block")
-    # roof: dark oak gable along x, gold ridge
+    # Windows change per floor (design §2): arched on the ground floor, paired on the first, short and square
+    # under the eaves. Posts every 6 blocks frame each bay.
+    def bay_windows(along, fixed, on_x):
+        def at(u, y):
+            return (u, y, fixed) if on_x else (fixed, y, u)
+        for u in along:
+            o = u - (MX0 if on_x else MZ0)
+            if o % 6 == 3:                                       # ground floor: 3 wide, arched head
+                for du in (-1, 0, 1):
+                    for y in range(f1 + 1, f1 + 5):
+                        put(*at(u + du, y), "glass")
+                put(*at(u - 1, f1 + 4), f"quartz_stairs[half=top,facing={'west' if on_x else 'north'}]")
+                put(*at(u + 1, f1 + 4), f"quartz_stairs[half=top,facing={'east' if on_x else 'south'}]")
+                put(*at(u, f1 + 5), "chiseled_quartz_block")
+                for y in (f3 + 2, f3 + 3):                       # top floor: 3 wide, 2 tall
+                    for du in (-1, 0, 1):
+                        put(*at(u + du, y), "glass")
+            if o % 6 in (2, 4):                                  # first floor: a pair, 1 wide, 4 tall
+                for y in range(f2 + 1, f2 + 5):
+                    put(*at(u, y), "glass")
+        return at
+    bay_windows(range(MX0 + 1, MX1), MZ0, True)
+    bay_windows(range(MX0 + 1, MX1), MZ1, True)
+    bay_windows(range(MZ0 + 1, MZ1), MX0, False)
+    bay_windows(range(MZ0 + 1, MZ1), MX1, False)
+    # roof: dark oak gable along x
     half = (MZ1 - MZ0) // 2 + 1
     for i in range(half + 1):
         y = eave + i
@@ -908,45 +891,158 @@ def mansion():
             for z in range(zn + 1, zs):
                 if x in (MX0, MX1):
                     put(x, y, z, "spruce_planks")
-                elif x in (MX0 - 1, MX1 + 1):
-                    continue
-        if XMAS:
-            # lights along both eaves of every step
-            if i == 0:
-                for x in range(MX0 - 1, MX1 + 2):
-                    put(x, y - 1, zs + 1, LIGHT_COLOURS[x % len(LIGHT_COLOURS)] if x % 2 == 0 else "chain")
+        if XMAS and i == 0:                                      # lights along the front eave
+            for x in range(MX0 - 1, MX1 + 2):
+                put(x, y - 1, zs + 1, LIGHT_COLOURS[x % len(LIGHT_COLOURS)] if x % 2 == 0 else "chain")
     ridge = eave + half
-    fill(MX0 - 1, ridge, (MZ0 + MZ1) // 2, MX1 + 1, ridge, (MZ0 + MZ1) // 2, "gold_block")
+    fill(MX0 - 1, ridge, (MZ0 + MZ1) // 2, MX1 + 1, ridge, (MZ0 + MZ1) // 2, "dark_oak_slab[type=bottom]")
+
+    # --- Dormers break up the long front slope ------------------------------------------------------
+    for cx in (-24, -15, 15, 24):
+        fill(cx - 2, eave, MZ1 - 4, cx + 2, eave + 3, MZ1, "spruce_planks")
+        clear(cx - 1, eave, MZ1 - 3, cx + 1, eave + 2, MZ1 - 1)
+        fill(cx - 1, eave + 1, MZ1, cx + 1, eave + 2, MZ1, "glass")
+        put(cx, eave, MZ1, "spruce_trapdoor[half=top,facing=south,open=false]")
+        for j in range(4):
+            y = eave + 4 + j
+            l, r = cx - 3 + j, cx + 3 - j
+            if l > r:
+                break
+            for z in range(MZ1 - 5, MZ1 + 2):
+                put(l, y, z, "dark_oak_stairs[facing=east]")
+                put(r, y, z, "dark_oak_stairs[facing=west]")
+                for x in range(l + 1, r):
+                    put(x, y, z, "dark_oak_planks" if l + 1 < r - 1 or j == 3 else "dark_oak_slab[type=bottom]")
+            if l == r:
+                for z in range(MZ1 - 5, MZ1 + 2):
+                    put(l, y, z, "dark_oak_slab[type=bottom]")
+
+    # --- Centre pavilion: steps 3 forward, its own gable, the clock and the speech balcony ----------
+    PZ = MZ1 + 3                                                 # pavilion front wall
+    for x in range(-9, 10):
+        for z in range(MZ1 + 1, PZ + 1):
+            if x in (-9, 9) or z == PZ:
+                for y in range(f1, eave):
+                    post = x in (-9, 9, -3, 3) and z == PZ or x in (-9, 9) and z == MZ1 + 1
+                    if post:
+                        b = "quartz_pillar"
+                    elif y == f1:
+                        b = "polished_deepslate"
+                    elif y == f2 - 1:
+                        b = "gold_block"
+                    elif y == f3 - 1:
+                        b = "dark_oak_planks"
+                    else:
+                        b = "quartz_bricks"
+                    put(x, y, z, b)
+            else:
+                for y in range(f1, eave):
+                    put(x, y, z, "air")
+    for fy in (f1, f2, f3):                                      # floors run into it; wide openings to the house
+        fill(-8, fy - 1, MZ1 + 1, 8, fy - 1, PZ - 1, "dark_oak_planks" if fy > f1 else "polished_blackstone")
+        clear(-2, fy, MZ1, 2, fy + 3, MZ1)
+    fill(-1, f1 - 1, MZ1, 1, f1 - 1, PZ - 1, "red_carpet")
+    fill(-1, f1, MZ1, 1, f1, PZ - 1, "red_carpet")
+    # front: grand door (gold frame) flanked by arched windows; balcony doors; short top windows
+    clear(-2, f1, PZ, 2, f1 + 4, PZ)
+    fill(-2, f1 + 5, PZ, 2, f1 + 5, PZ, "gold_block")
+    put(-2, f1 + 4, PZ, "quartz_stairs[half=top,facing=west]"); put(2, f1 + 4, PZ, "quartz_stairs[half=top,facing=east]")
+    for cx in (-6, 6):
+        fill(cx - 1, f1 + 1, PZ, cx + 1, f1 + 4, PZ, "glass")
+        put(cx - 1, f1 + 4, PZ, "quartz_stairs[half=top,facing=west]")
+        put(cx + 1, f1 + 4, PZ, "quartz_stairs[half=top,facing=east]")
+        for x in (cx - 1, cx + 1):
+            fill(x, f2 + 1, PZ, x, f2 + 4, PZ, "glass")
+        fill(cx - 1, f3 + 1, PZ, cx + 1, f3 + 2, PZ, "glass")
+    clear(-1, f2, PZ, 1, f2 + 3, PZ)
+    for z in range(MZ1 + 1, PZ):                                 # side windows
+        for x in (-9, 9):
+            if z == MZ1 + 2:
+                fill(x, f1 + 1, z, x, f1 + 4, z, "glass")
+                fill(x, f2 + 1, z, x, f2 + 4, z, "glass")
+    # the speech balcony on columns, now in front of the pavilion
+    fill(-9, f2 - 1, PZ + 1, 9, f2 - 1, MZ1 + 6, "dark_oak_planks")
+    fill(-9, f2 - 1, MZ1 + 6, 9, f2 - 1, MZ1 + 6, "gold_block")
+    for x in range(-9, 10):
+        put(x, f2, MZ1 + 6, "quartz_pillar" if x % 3 == 0 else "quartz_slab[type=bottom]")
+    for z in range(PZ + 1, MZ1 + 6):
+        put(-9, f2, z, "quartz_slab[type=bottom]")
+        put(9, f2, z, "quartz_slab[type=bottom]")
+    for x in (-9, -3, 3, 9):
+        fill(x, G, MZ1 + 6, x, f2 - 2, MZ1 + 6, "quartz_pillar")
+    fill(-1, f2, PZ + 1, 1, f2, MZ1 + 4, "red_carpet")
+    put(0, f2, MZ1 + 5, "dark_oak_fence")
+    put(0, f2 + 1, MZ1 + 5, "lectern[facing=north]")
+    for i in range(1, 4):                                        # steps up to the door, under the balcony
+        fill(-6, SURF, PZ + i, 6, SURF, PZ + i, "polished_deepslate")
+    fill(-4, G, PZ + 1, 4, G, PZ + 1, "quartz_slab[type=bottom]")
+    fill(-1, G, PZ + 1, 1, G, PZ + 1, "red_carpet")
+    for x in (-9, -3, 3, 9):
+        put(x, f2 + 1, MZ1 + 6, "lantern")
+    for x in (-5, 5):
+        put(x, f1 + 4, PZ + 1, "lantern")
+    # pavilion gable (ridge north-south) meeting the main roof, with a hollow attic behind the clock
+    for i in range(11):
+        y = eave + i
+        l, r = -10 + i, 10 - i
+        if l > r:
+            break
+        zback = MZ1 + 1 - i - 1                                  # just inside the main roof slope
+        for z in range(zback, PZ + 2):
+            if l == r:
+                put(l, y, z, "dark_oak_slab[type=bottom]")
+                continue
+            put(l, y, z, "dark_oak_stairs[facing=east]")
+            put(r, y, z, "dark_oak_stairs[facing=west]")
+            for x in range(l + 1, r):
+                put(x, y, z, "air")
+        for x in range(l + 1, r):                                # the pediment (front gable wall)
+            put(x, y, PZ, "quartz_bricks")
+    # Clock: a 7-wide calcite dial in a dark oak ring; VetoCore turns the hands to Amman time.
+    dial_y = eave
+    for dx in range(-4, 5):
+        for dy in range(-4, 5):
+            d = math.hypot(dx, dy)
+            if d <= 3.4:
+                put(dx, dial_y + dy, PZ, "calcite")
+            elif d <= 4.4:
+                put(dx, dial_y + dy, PZ, "stripped_dark_oak_log[axis=z]")
+    face = PZ + 1.0
+    for h in range(12):
+        a = h / 12 * 2 * math.pi
+        show(f"clock_mark_{h}", "block", 0.5 + 2.8 * math.sin(a), dial_y + 0.5 + 2.8 * math.cos(a) - (0.2 if h % 3 == 0 else 0.13),
+             face, block="gold_block" if h % 3 == 0 else "polished_blackstone", scale=0.4 if h % 3 == 0 else 0.26, view=96)
+    show("clock_hour", "block", 0.5, dial_y + 0.5, face + 0.01, block="polished_blackstone", hand="hour",
+         hand_size=(0.24, 1.7), view=96)
+    show("clock_minute", "block", 0.5, dial_y + 0.5, face + 0.08, block="polished_blackstone", hand="minute",
+         hand_size=(0.14, 2.6), view=96)
+    show("clock_pin", "block", 0.5, dial_y + 0.38, face + 0.1, block="gold_block", scale=0.24, view=96)
+    # catwalk from the games-room ladder to the back of the clock (the clock-room Easter egg)
+    fill(-1, eave, MZ1 - 3, 1, eave, PZ - 1, "spruce_planks")
+    hidden_present(0, eave + 1, PZ - 1, "purple_wool")
+    holo("egg_clock", 0.5, eave + 2.6, PZ - 1.5, ["<#B39DDB>Tick tock.", "<gray>The mayor is always late."], 5)
+    put(0, eave + 3, PZ - 2, "lantern[hanging=true]")
+    put(0, eave + 4, PZ - 2, "chain")
+
+    # --- Chimneys: 3x3 brick stacks through the ridge, stone caps, smoke from a hidden campfire ---------
+    rz = (MZ0 + MZ1) // 2
+    for cx in (MX0 + 6, MX1 - 6):
+        fill(cx - 1, eave, rz - 1, cx + 1, ridge + 4, rz + 1, "bricks")
+        put(cx, ridge + 2, rz, "hay_block")
+        put(cx, ridge + 3, rz, "campfire[lit=true,signal_fire=true]")
+        put(cx, ridge + 4, rz, "air")
+        fill(cx - 1, ridge + 5, rz - 1, cx + 1, ridge + 5, rz + 1, "stone_brick_slab[type=bottom]")
+        put(cx, ridge + 5, rz, "air")
+    hidden_present(MX1 - 3, ridge - 3, rz + 4, "red_wool")
     for x in range(MX0 - 1, MX1 + 2):                 # snow on the roof
-        for z in range(MZ0 - 1, MZ1 + 2):
+        for z in range(MZ0 - 1, PZ + 3):
             for y in range(H - 1, eave - 1, -1):
                 b = get(x, y, z)
                 if b != "minecraft:air":
-                    if "stairs" in b and air(x, y + 1, z) and (x + z) % 3:
+                    if ("stairs" in b or "slab" in b) and air(x, y + 1, z) and (x + z) % 3:
                         put(x, y + 1, z, "snow[layers=1]")
                     break
-    # clock tower on the front slope (hidden present inside the clock room)
     cz = MZ1 - 4
-    fill(-4, eave, cz - 3, 4, ridge + 6, cz + 3, "quartz_bricks")
-    clear(-3, eave + 1, cz - 2, 3, ridge + 5, cz + 2)
-    disc(0, cz + 3, 2.2, 0, "air")
-    for dy in range(-2, 3):
-        for dx in range(-2, 3):
-            if dx * dx + dy * dy <= 5:
-                put(dx, ridge + 2 + dy, cz + 3, "white_concrete")
-    put(0, ridge + 2, cz + 3, "gold_block")
-    put(0, ridge + 3, cz + 3, "black_concrete")
-    put(1, ridge + 2, cz + 3, "black_concrete")
-    for i in range(6):
-        disc(0, cz, max(0.2, 5.2 - i * 0.95), ridge + 7 + i, "dark_oak_planks")
-    put(0, ridge + 13, cz, "gold_block")
-    hidden_present(0, eave + 1, cz, "purple_wool")
-    holo("egg_clock", 0.5, eave + 2.6, cz + 0.5, ["<#B39DDB>Tick tock.", "<gray>The mayor is always late."], 5)
-    # chimneys with smoke, a present hidden behind the east one
-    for x in (MX0 + 5, MX1 - 5):
-        fill(x, eave, -80, x + 1, ridge + 3, -79, "bricks")
-        put(x, ridge + 4, -80, "campfire[lit=true,signal_fire=true]")
-    hidden_present(MX1 - 3, ridge - 3, -79, "red_wool")
     # inside: every floor fully furnished (see mansion_inside below)
     fill(MX0 + 1, f1, MZ0 + 1, MX1 - 1, eave - 1, MZ1 - 1, "air")
     for fy in (f2, f3):
@@ -970,7 +1066,7 @@ def mansion():
     holo("egg_vault", 0.5, vy + 2.4, MZ0 + 5.5, ["<#FFD54F>The Mayor's secret archive", "<gray>Nothing to see here. Really.",
                                                   "<dark_gray>(Every veto ever cast is filed in here.)"], 6)
     if XMAS:  # wreaths on the front, a tree inside
-        for x in (-9, 9):
+        for x in (-12, 12):
             for (dx, dy) in [(-1, 0), (1, 0), (0, 1), (0, -1), (-1, 1), (1, 1), (-1, -1), (1, -1)]:
                 put(x + dx, f1 + 3 + dy, MZ1 + 1, "spruce_leaves[persistent=true]")
             put(x, f1 + 2, MZ1 + 1, "red_wool")
@@ -1606,6 +1702,10 @@ def write_showcase(path):
             out.append(f"    bob: {o.get('bob', 0)}")
             out.append(f"    brightness: 15")
             out.append(f"    view: {o.get('view', 48)}")
+            if o.get("hand"):
+                out.append(f"    hand: {o['hand']}")
+                out.append(f"    hand-size: [{o['hand_size'][0]}, {o['hand_size'][1]}]")
+                out.append("    zone: Asia/Amman")
         else:
             w, h = o["size"]
             out.append(f"    size: [{w}, {h}]")

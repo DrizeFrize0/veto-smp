@@ -229,7 +229,7 @@ dh lines add parkour 1 &fClimb to the star
 dh lines add parkour 1 &7there's a present at the top
 dh h setdisplayrange parkour 16
 dh h delete egg_clock
-dh h create egg_clock -l:%world%:%x+0.5%:%y+24.7%:%z-85.5% <#B39DDB>Tick tock.
+dh h create egg_clock -l:%world%:%x+0.5%:%y+23.7%:%z-80.5% <#B39DDB>Tick tock.
 dh lines add egg_clock 1 &7The mayor is always late.
 dh h setdisplayrange egg_clock 5
 dh h delete room_office
@@ -407,8 +407,8 @@ hubportal add plinth_end %world% %x+57% %y+0% %z-23% %x+59% %y+2% %z-21% say:The
 presents clear
 presents add %world% %x+0% %y+0% %z-29%
 presents add %world% %x-3% %y+47% %z-27%
-presents add %world% %x+0% %y+22% %z-86%
-presents add %world% %x+27% %y+37% %z-109%
+presents add %world% %x+0% %y+22% %z-80%
+presents add %world% %x+27% %y+37% %z-96%
 presents add %world% %x-28% %y+1% %z-116%
 presents add %world% %x+28% %y+10% %z-114%
 presents add %world% %x+21% %y+17% %z-93%

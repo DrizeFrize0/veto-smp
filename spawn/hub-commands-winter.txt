@@ -216,7 +216,7 @@ dh h delete top_coins
 
 # --- Holograms (DecentHolograms): signs, Easter egg notes ---
 dh h delete egg_clock
-dh h create egg_clock -l:%world%:%x+0.5%:%y+24.7%:%z-85.5% <#B39DDB>Tick tock.
+dh h create egg_clock -l:%world%:%x+0.5%:%y+23.7%:%z-80.5% <#B39DDB>Tick tock.
 dh lines add egg_clock 1 &7The mayor is always late.
 dh h setdisplayrange egg_clock 5
 dh h delete room_office
@@ -380,8 +380,8 @@ hubportal add plinth_end %world% %x+57% %y+0% %z-23% %x+59% %y+2% %z-21% say:The
 
 # --- Hidden presents for the hunt (/presents) ---
 presents clear
-presents add %world% %x+0% %y+22% %z-86%
-presents add %world% %x+27% %y+37% %z-109%
+presents add %world% %x+0% %y+22% %z-80%
+presents add %world% %x+27% %y+37% %z-96%
 presents add %world% %x+3% %y-7% %z-114%
 presents add %world% %x+88% %y+0% %z+3%
 presents add %world% %x-87% %y+0% %z-8%
