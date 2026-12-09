@@ -48,7 +48,13 @@ rng = random.Random(1225)
 blocks = {}                   # (dx, y, dz) -> block state; dx/dz from the tree
 
 
+RENAMED = {"chain": "iron_chain"}     # 1.21.9 renamed these; the server runs 26.x
+
+
 def mc(b):
+    name, _, state = b.partition("[")
+    name = RENAMED.get(name, name)
+    b = name + ("[" + state if state else "")
     return b if ":" in b else "minecraft:" + b
 
 
@@ -96,6 +102,9 @@ def npc(id_, x, z, display, actions, type_="PLAYER", skin=None, y=G, yaw=None):
 
 
 def holo(id_, x, y, z, lines, rng_=48):
+    # jado (9 Dec): holograms should show from far away. Signs: at least 64 blocks; egg notes stay secret.
+    if not id_.startswith("egg_"):
+        rng_ = max(rng_, 64)
     HOLOS.append((id_, x, y, z, lines, rng_))
 
 
@@ -489,7 +498,7 @@ def bed(x, z, y, colour, head_to):
 
 def mansion_inside(f1, f2, f3, eave, cz):
     x0, x1, z0, z1 = MX0 + 1, MX1 - 1, MZ0 + 1, MZ1 - 1      # -29..29, -87..-53
-    c1, c2, c3 = f2 - 1, f3 - 1, eave                          # ceiling blocks of each floor
+    c1, c2, c3 = f2 - 1, f3 - 1, f3 + 5                        # ceiling blocks of each floor (top floor: flat, under the roof)
 
     # ===== GROUND FLOOR =====================================================================
     # walls: wings at x = +-10, office at z = -73
@@ -509,7 +518,7 @@ def mansion_inside(f1, f2, f3, eave, cz):
     put(8, f1, -62, "spruce_planks"); put(8, f1 + 1, -62, "dark_oak_slab[type=bottom]")
     put(5, f1 + 2, -61, "lantern"); put(7, f1 + 2, -61, "candle[candles=2,lit=true]")
     put(6, f1 + 2, -61, "bell[attachment=floor,facing=south]")
-    fill(4, f1, -64, 8, f1 + 3, -64, "bookshelf")                         # behind the desk
+    fill(2, f1, -64, 5, f1 + 3, -64, "bookshelf")                         # behind the desk, clear of the stairs
     if XMAS:
         mini_tree(-5, -57, f1, 6)
     for (x, z) in [(-4, -61), (-4, -67), (4, -67)]:
@@ -784,12 +793,11 @@ def mansion_inside(f1, f2, f3, eave, cz):
     for x in (-5, 5):
         put(x, f3, -63, "jukebox" if x < 0 else "note_block"); put(x, f3 + 1, -63, "lantern")
     fill(-4, f3, -64, 4, f3, -64, "air")
-    chandelier(0, -62, c3 - 2, 3, 1)
+    chandelier(0, -62, c3, 2, 1)
     # hatch: a quartz column with a ladder up into the clock tower
     fill(0, f3, -55, 0, eave - 1, -55, "quartz_pillar")
     for y in range(f3, eave + 1):
         put(0, y, -56, "ladder[facing=north]")
-    put(0, eave, -56, "ladder[facing=north]")
     holo("room_games", 0.5, f3 + 3.6, -59.5, ["<#4FC3F7><b>GAMES ROOM</b>"], 10)
     holo("egg_hatch", 1.5, f3 + 2.2, -56.5, ["<gray>Is that a ladder?", "<gray>Where does it go?"], 3)
     # mayor's suite
@@ -810,13 +818,18 @@ def mansion_inside(f1, f2, f3, eave, cz):
         put(x, f3, -86, "crafting_table")
         put(x + 1, f3, -86, "loom[facing=south]")
     fill(-27, f3, -80, -13, f3, -80, "rail[shape=east_west]")             # toy conveyor
+    # toys riding the conveyor (VetoCore item displays, slowly turning) and wrapped gifts in crates
+    toys = ["firework_rocket", "music_disc_cat", "cake", "goat_horn", "golden_apple"]
     for k, x in enumerate(range(-26, -12, 3)):
-        put(x, f3 + 1, -80, "air")
-        present(x, f3, -78, PRESENT_COLOURS[k % len(PRESENT_COLOURS)], big=(k % 2 == 0))
-    for (x, z) in [(-27, -75), (-15, -75)]:
-        present(x, f3, z, "red_wool", big=True)
+        show(f"workshop_toy_{k}", "item", x + 0.5, f3 + 1.35, -79.5, item=toys[k % len(toys)], scale=0.7, spin=10, bob=0.05, view=24)
+    for x in (-27, -15):
+        fill(x, f3, -76, x + 1, f3, -75, "barrel[facing=up]")
+        put(x, f3 + 1, -76, "chest[facing=south]")
+        put(x + 1, f3 + 1, -75, "candle[candles=3,lit=true]")
+        put(x + 1, f3 + 1, -76, "decorated_pot")
+
     holo("room_workshop", -19.5, f3 + 4.2, -76.5, ["<#7CB342><b>SANTA'S WORKSHOP</b>", "<gray>Elves only. (You're an elf now.)"], 10)
-    hang(-24, eave, -80, 3); hang(-16, eave, -80, 3)
+    hang(-24, c3, -80, 2); hang(-16, c3, -80, 2)
     # hot tub (north-east)
     doorway(18, -71, 20, -71, f3)
     fill(14, f3, -84, 22, f3, -78, "quartz_block")
@@ -828,8 +841,14 @@ def mansion_inside(f1, f2, f3, eave, cz):
     for (x, z) in [(25, -76), (27, -76)]:
         chair(x, f3, z, "north")
     holo("egg_hottub", 18.5, f3 + 2.6, -81.5, ["<#4FC3F7>Hot tub", "<gray>It's warm. (It is not. It's December.)"], 6)
-    hang(18, eave, -81, 3)
+    hang(18, c3, -81, 2)
 
+    # A flat ceiling over the top floor: no looking up into the roof, rooms closed on top. Beams every 6 blocks.
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if "ladder" in get(x, c3, z):
+                continue
+            put(x, c3, z, "dark_oak_log[axis=z]" if (x - MX0) % 6 == 0 else "spruce_planks")
 
 def mansion():
     f1, f2, f3, eave = G, G + 7, G + 14, G + 21
@@ -1017,6 +1036,8 @@ def mansion():
     show("clock_minute", "block", 0.5, dial_y + 0.5, face + 0.08, block="polished_blackstone", hand="minute",
          hand_size=(0.14, 2.6), view=96)
     show("clock_pin", "block", 0.5, dial_y + 0.38, face + 0.1, block="gold_block", scale=0.24, view=96)
+    fill(-8, G + 19, MZ1, 8, G + 19, PZ - 1, "spruce_planks")              # pavilion top floor gets the ceiling too
+    put(0, G + 19, MZ1 - 4, "ladder[facing=north]")
     # catwalk from the games-room ladder to the back of the clock (the clock-room Easter egg)
     fill(-1, eave, MZ1 - 3, 1, eave, PZ - 1, "spruce_planks")
     hidden_present(0, eave + 1, PZ - 1, "purple_wool")
@@ -1600,6 +1621,48 @@ WARPS += [("mansion", 0, G, MZ1 + 9, 180), ("rink", RINK[0] + RINK[2] + 6, G, 0,
 
 
 # --- hub-commands.txt ---------------------------------------------------------------------------------------
+PASSABLE = ("air", "carpet", "snow[layers=1]", "pressure_plate", "rail", "candle", "torch", "lantern", "flower",
+            "banner", "button", "ladder", "sapling", "vine", "light[", "redstone_wire", "tripwire", "lever")
+
+
+def passable(b):
+    b = b.split(":", 1)[-1]
+    return b == "air" or any(k in b for k in PASSABLE if k != "air") and "candle_cake" not in b
+
+
+def walk_test(x0, z0, x1, z1, start, targets):
+    """Walks the building like a player (2 blocks of head room, something to stand on, steps of 1 up or down,
+    ladders) from start, and says which targets (id, x, y, z) can't be reached. Catches furniture across
+    doorways, sealed rooms and stairs with no head room."""
+    from collections import deque
+
+    def stand(x, y, z):
+        return (x0 <= x <= x1 and z0 <= z <= z1 and passable(get(x, y, z)) and passable(get(x, y + 1, z))
+                and (not passable(get(x, y - 1, z)) or "ladder" in get(x, y, z)))
+    seen = {start}
+    todo = deque([start])
+    while todo:
+        x, y, z = todo.popleft()
+        steps = [(dx, dy, dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)) for dy in (0, 1, -1)]
+        if "ladder" in get(x, y, z) or "ladder" in get(x, y - 1, z):
+            steps += [(0, 1, 0), (0, -1, 0)]
+        for dx, dy, dz in steps:
+            n = (x + dx, y + dy, z + dz)
+            if n in seen:
+                continue
+            if dy == 1 and not passable(get(x, y + 2, z)):
+                continue                                         # no head room to step up
+            if stand(*n):
+                seen.add(n)
+                todo.append(n)
+    missing = []
+    for (tid, tx, ty, tz) in targets:
+        near = any((round(tx) + dx, ty, round(tz) + dz) in seen for dx in range(-3, 4) for dz in range(-3, 4))
+        if not near:
+            missing.append(tid)
+    return missing, len(seen)
+
+
 def rel(v, axis):
     """A position from the tree as an offset from the spawn point (the paste point)."""
     base = {"x": SPAWN[0], "y": G, "z": SPAWN[1]}[axis]
@@ -1694,14 +1757,14 @@ def write_showcase(path):
             out.append(f"    background: \"#00000000\"")
             out.append(f"    brightness: 15")
             out.append(f"    refresh: {o.get('refresh', 0)}")
-            out.append(f"    view: {o.get('view', 32)}")
+            out.append(f"    view: {max(o.get('view', 32), 96)}")
         elif typ in ("item", "block"):
             out.append(f"    {typ}: {o[typ]}")
             out.append(f"    scale: {o.get('scale', 1.0)}")
             out.append(f"    spin: {o.get('spin', 0)}")
             out.append(f"    bob: {o.get('bob', 0)}")
             out.append(f"    brightness: 15")
-            out.append(f"    view: {o.get('view', 48)}")
+            out.append(f"    view: {o.get('view', 48) if o.get('view', 48) < 30 else max(o.get('view', 48), 96)}")
             if o.get("hand"):
                 out.append(f"    hand: {o['hand']}")
                 out.append(f"    hand-size: [{o['hand_size'][0]}, {o['hand_size'][1]}]")
@@ -1818,6 +1881,10 @@ if __name__ == "__main__":
     print(f"{NAME}.schem: {len(schem)} bytes, {len(palette)} block types, {2 * R + 1}x{H}x{2 * R + 1}, "
           f"{sum(1 for b in blocks.values() if b != 'minecraft:air')} blocks; {len(NPCS)} NPCs, {len(HOLOS)} holograms, {len(SHOWCASE)} displays, "
           f"{len(PRESENTS)} hidden presents, {n} setup lines")
+    rooms = [(h[0], h[1], next(fy for fy in (G + 14, G + 7, G) if h[2] >= fy), h[3]) for h in HOLOS if h[0].startswith("room_")]
+    missing, cells = walk_test(MX0 - 3, MZ0 - 1, MX1 + 3, MZ1 + 12, (0, G, MZ1 + 10), rooms)
+    print(f"walk test: {cells} standing spots reached, {len(rooms)} rooms, "
+          + ("all reachable" if not missing else "CAN'T REACH: " + ", ".join(missing)))
     if "--no-render" not in sys.argv:
         import render
         render.render_all(blocks, R, H, HERE / "renders", NAME, labels={
