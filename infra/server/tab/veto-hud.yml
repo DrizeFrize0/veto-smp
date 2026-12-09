@@ -10,21 +10,23 @@
 
 header-footer:
   enabled: true
-  header:
-    - "%vetocore_hud_tab%"
-    - ""
-    - ""
-    - ""
-    - ""
-    - "&#BFE9FFSeason 1 &#4FA3D9· &#BFE9FF%vetocore_season_days% days left"
-    - "\ue00b &#BFE9FFMayor &#FFD54F%vetocore_mayor% &#4FA3D9· \ue00d &#FFFFFF%vetocore_rule_active%"
-    - "&#FF8A80%vetocore_hud_holiday%"
-    - ""
-  footer:
-    - ""
-    - "\ue000 &#FFFFFF%vault_eco_balance_formatted%   \ue00c &#FFFFFF%vetocore_playtime%   &#BFE9FFOnline &#4FC3F7%online%   &#BFE9FFPing &#4FC3F7%ping%ms"
-    - "&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFdiscord.gg/Hdzr5E5dHb"
-    - "%vetocore_hud_tab_footer%"
+  designs:
+    veto:   # TAB 5+/6: header and footer live under a design (no display-condition = everyone)
+      header:
+        - "%vetocore_hud_tab%"
+        - ""
+        - ""
+        - ""
+        - ""
+        - "&#BFE9FFSeason 1 &#4FA3D9· &#BFE9FF%vetocore_season_days% days left"
+        - "\ue00b &#BFE9FFMayor &#FFD54F%vetocore_mayor% &#4FA3D9· \ue00d &#FFFFFF%vetocore_rule_active%"
+        - "&#FF8A80%vetocore_hud_holiday%"
+        - ""
+      footer:
+        - ""
+        - "\ue000 &#FFFFFF%vault_eco_balance_formatted%   \ue00c &#FFFFFF%vetocore_playtime%   &#BFE9FFOnline &#4FC3F7%online%   &#BFE9FFPing &#4FC3F7%ping%ms"
+        - "&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFdiscord.gg/Hdzr5E5dHb"
+        - "%vetocore_hud_tab_footer%"
 
 scoreboard:
   enabled: true
