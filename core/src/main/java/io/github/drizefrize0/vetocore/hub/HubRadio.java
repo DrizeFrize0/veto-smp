@@ -28,7 +28,8 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Real recorded Christmas songs at the hub (radio.yml + the optional music pack). On join VetoCore offers the
+ * Christmas songs at the hub: real recordings (radio.yml + the optional music pack) and note block covers
+ * (.nbs files in plugins/VetoCore/songs, played with the game's own sounds, so they need no pack). On join VetoCore offers the
  * music pack; players who load it hear the songs while they're within the radius of hub.center, one after
  * another, each player on their own playlist so nobody walks in halfway through a song. Leaving the hub or
  * /music stops it. The "Jukebox/Note Blocks" slider sets the volume.
@@ -38,7 +39,18 @@ public final class HubRadio implements Listener {
     private static final UUID PACK_ID = UUID.nameUUIDFromBytes("vetosmp-music-pack".getBytes(StandardCharsets.UTF_8));
     private static final long GAP_MILLIS = 3000;
 
-    private record Listening(int track, long endsAt) {
+    /** startedAt and cursor are for note block songs: when it began and the next note to play. */
+    private static final class Listening {
+        final int track;
+        final long endsAt;
+        final long startedAt;
+        int cursor;
+
+        Listening(int track, long endsAt, long startedAt) {
+            this.track = track;
+            this.endsAt = endsAt;
+            this.startedAt = startedAt;
+        }
     }
 
     private final JavaPlugin plugin;
@@ -48,6 +60,7 @@ public final class HubRadio implements Listener {
     private final Map<UUID, Listening> listening = new HashMap<>();
     private final Map<UUID, Integer> nextTrack = new HashMap<>();
     private RadioSpec spec = RadioSpec.NONE;
+    private Map<String, NbsSong> songs = Map.of();
 
     public HubRadio(JavaPlugin plugin, Supplier<Location> center, NamespacedKey mutedKey) {
         this.plugin = plugin;
@@ -55,6 +68,7 @@ public final class HubRadio implements Listener {
         this.mutedKey = mutedKey;
         reload();
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 40L, 20L);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::playNotes, 41L, 1L);
     }
 
     public boolean active() {
@@ -70,14 +84,39 @@ public final class HubRadio implements Listener {
             return problems;
         }
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
-        spec = RadioSpec.parse(toMap(yml), problems);
+        RadioSpec parsed = RadioSpec.parse(toMap(yml), problems);
+        // Note block covers: read each .nbs from plugins/VetoCore/songs and take its length from the file.
+        File folder = new File(plugin.getDataFolder(), "songs");
+        Map<String, NbsSong> loaded = new HashMap<>();
+        List<RadioSpec.Track> kept = new ArrayList<>();
+        for (RadioSpec.Track t : parsed.tracks()) {
+            if (!t.noteBlocks()) {
+                kept.add(t);
+                continue;
+            }
+            File f = new File(folder, t.nbs());
+            try {
+                NbsSong song = NbsSong.read(java.nio.file.Files.readAllBytes(f.toPath()));
+                if (song.notes().isEmpty()) {
+                    problems.add(t.id() + ": " + t.nbs() + " has no notes");
+                    continue;
+                }
+                loaded.put(t.id(), song);
+                kept.add(t.withSeconds((int) Math.ceil(song.seconds())));
+            } catch (java.io.IOException e) {
+                problems.add(t.id() + ": songs/" + t.nbs() + " " + (f.isFile() ? e.getMessage() : "is missing"));
+            }
+        }
+        spec = parsed.withTracks(kept);
+        songs = Map.copyOf(loaded);
         problems.forEach(p -> plugin.getLogger().warning("radio.yml: " + p));
         stopAll();
         packLoaded.clear();
         for (Player p : Bukkit.getOnlinePlayers()) {
             offer(p);
         }
-        plugin.getLogger().info("Hub radio: " + spec.tracks().size() + " tracks" + (spec.active() ? "" : " (off)"));
+        plugin.getLogger().info("Hub radio: " + spec.tracks().size() + " tracks (" + songs.size() + " note block)"
+                + (spec.active() ? "" : " (off)"));
         return problems;
     }
 
@@ -85,8 +124,13 @@ public final class HubRadio implements Listener {
         return spec.tracks().size();
     }
 
+    /** True when some songs play without the music pack (note block covers). */
+    public boolean playsWithoutPack() {
+        return spec.active() && !songs.isEmpty();
+    }
+
     private void offer(Player p) {
-        if (!spec.active()) {
+        if (!spec.active() || !spec.needsPack()) {
             return;
         }
         String url = spec.packUrl(Bukkit.getServer().getResourcePack());
@@ -132,14 +176,14 @@ public final class HubRadio implements Listener {
     /** /music off: stop now. */
     public void stop(Player p) {
         Listening l = listening.remove(p.getUniqueId());
-        if (l != null && l.track() < spec.tracks().size()) {
-            p.stopSound(spec.tracks().get(l.track()).sound(), SoundCategory.RECORDS);
+        if (l != null && l.track < spec.tracks().size() && !spec.tracks().get(l.track).noteBlocks()) {
+            p.stopSound(spec.tracks().get(l.track).sound(), SoundCategory.RECORDS);
         }
     }
 
     public String nowPlaying(Player p) {
         Listening l = listening.get(p.getUniqueId());
-        return l == null || l.track() >= spec.tracks().size() ? null : spec.tracks().get(l.track()).title();
+        return l == null || l.track >= spec.tracks().size() ? null : spec.tracks().get(l.track).title();
     }
 
     public boolean hasPack(Player p) {
@@ -163,7 +207,8 @@ public final class HubRadio implements Listener {
         for (Player p : Bukkit.getOnlinePlayers()) {
             UUID id = p.getUniqueId();
             boolean inHub = p.getWorld().equals(hub.getWorld()) && p.getLocation().distanceSquared(hub) <= r2;
-            boolean wants = inHub && packLoaded.contains(id)
+            boolean hasPack = packLoaded.contains(id);
+            boolean wants = inHub && (hasPack || !songs.isEmpty())
                     && !p.getPersistentDataContainer().has(mutedKey, PersistentDataType.BYTE);
             Listening l = listening.get(id);
             if (!wants) {
@@ -172,16 +217,62 @@ public final class HubRadio implements Listener {
                 }
                 continue;
             }
-            if (l != null && now < l.endsAt()) {
+            if (l != null && now < l.endsAt) {
                 continue;
             }
-            int track = nextTrack.getOrDefault(id, (int) (Math.random() * spec.tracks().size())) % spec.tracks().size();
+            int size = spec.tracks().size();
+            int track = nextTrack.getOrDefault(id, (int) (Math.random() * size)) % size;
+            // Without the music pack, skip the recordings and play the note block covers.
+            for (int tries = 0; tries < size && !hasPack && !spec.tracks().get(track).noteBlocks(); tries++) {
+                track = (track + 1) % size;
+            }
             RadioSpec.Track t = spec.tracks().get(track);
-            p.playSound(p, t.sound(), SoundCategory.RECORDS, 1f, 1f);
+            if (!hasPack && !t.noteBlocks()) {
+                continue;
+            }
+            if (!t.noteBlocks()) {
+                p.playSound(p, t.sound(), SoundCategory.RECORDS, 1f, 1f);
+            }
             p.sendActionBar(Component.text("♪ " + t.title() + (t.credit().isEmpty() ? "" : "  ·  " + t.credit()),
                     NamedTextColor.GRAY));
-            listening.put(id, new Listening(track, now + t.seconds() * 1000L + GAP_MILLIS));
+            listening.put(id, new Listening(track, now + t.seconds() * 1000L + GAP_MILLIS, now));
             nextTrack.put(id, track + 1);
+        }
+    }
+
+    /** Every tick: play the notes that are due for each player listening to a note block cover. */
+    private void playNotes() {
+        if (songs.isEmpty() || listening.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        for (Map.Entry<UUID, Listening> e : listening.entrySet()) {
+            Listening l = e.getValue();
+            if (l.track >= spec.tracks().size()) {
+                continue;
+            }
+            NbsSong song = songs.get(spec.tracks().get(l.track).id());
+            if (song == null || l.cursor >= song.notes().size()) {
+                continue;
+            }
+            Player p = Bukkit.getPlayer(e.getKey());
+            if (p == null) {
+                continue;
+            }
+            double due = (now - l.startedAt) / 1000.0 * song.ticksPerSecond();
+            Location ear = p.getEyeLocation();
+            double yaw = Math.toRadians(ear.getYaw());
+            double rx = -Math.cos(yaw);                       // the player's right-hand side
+            double rz = -Math.sin(yaw);
+            while (l.cursor < song.notes().size() && song.notes().get(l.cursor).tick() <= due) {
+                NbsSong.Note n = song.notes().get(l.cursor++);
+                if (due - n.tick() > song.ticksPerSecond()) {
+                    continue;                                 // a lag spike: skip notes over a second late
+                }
+                Location at = ear.clone().add(rx * n.pan() * 2, 0, rz * n.pan() * 2);
+                p.playSound(at, "minecraft:block.note_block." + NbsSong.INSTRUMENTS[n.instrument()],
+                        SoundCategory.RECORDS, n.volume(), n.pitch());
+            }
         }
     }
 

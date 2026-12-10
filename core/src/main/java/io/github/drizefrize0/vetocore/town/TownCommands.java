@@ -222,6 +222,10 @@ public final class TownCommands implements TabExecutor {
         Instant now = Instant.now();
         switch (sub) {
             case "appoint" -> {
+                if (!arg.matches("[A-Za-z0-9_.]{1,16}")) {      // getOfflinePlayerIfCached throws on ""
+                    sender.sendMessage(Component.text("Usage: /mayor admin appoint <player>", NamedTextColor.RED));
+                    return;
+                }
                 OfflinePlayer target = Bukkit.getOfflinePlayerIfCached(arg);
                 if (target == null || target.getName() == null) {
                     sender.sendMessage(Component.text("Unknown player " + arg, NamedTextColor.RED));
