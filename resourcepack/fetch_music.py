@@ -45,6 +45,8 @@ CAROLS = [
     ("o_come_all_ye", "O Come, All Ye Faithful", "Wade", "O Come All Ye Faithful", ["faithful"]),
     ("first_noel", "The First Noel", "traditional", "The First Noel", ["first", "noel"]),
     ("o_christmas_tree", "O Christmas Tree", "traditional", "O Tannenbaum", ["tannenbaum"]),
+    ("away_in_a_manger", "Away in a Manger", "Kirkpatrick", "Away in a Manger", ["away", "manger"]),
+    ("good_king_wenceslas", "Good King Wenceslas", "traditional", "Good King Wenceslas", ["wenceslas"]),
     ("sugar_plum", "Dance of the Sugar Plum Fairy", "Tchaikovsky", "Dance of the Sugar Plum Fairy", ["sugar", "plum"]),
     ("waltz_of_flowers", "Waltz of the Flowers", "Tchaikovsky", "Waltz of the Flowers Nutcracker", ["waltz", "flowers"]),
     ("trepak", "Russian Dance (Trepak)", "Tchaikovsky", "Trepak Nutcracker", ["trepak"]),
@@ -77,6 +79,14 @@ FREE_LICENCE = re.compile(r"^(public domain|pd\b|pd-|cc0|cc by [0-9.]+)", re.I)
 AUDIO = re.compile(r"\.(ogg|oga|opus|mp3|wav|flac)$", re.I)
 MILITARY = re.compile(r"air force|usaf|army|navy|marine|coast guard|military|airmen|singing sergeants", re.I)
 MIN_SECONDS = {"carol": 120, "hit": 80}
+SHORT_OK = {"sugar_plum", "trepak", "waltz_of_flowers"}   # Nutcracker pieces are short by nature
+# Old recordings Commons calls public domain because the Swiss/EU term ran out are still protected in the US
+# (Music Modernization Act: pre-1947 recordings until 2022-2067), so they're out.
+NOT_US_SAFE = re.compile(r"pdp|pd-old|pd-eu|pd-ch|pd-1923|pd-us-unpublished", re.I)
+
+
+def min_seconds(tid: str) -> int:
+    return 60 if tid in SHORT_OK else MIN_SECONDS["carol"]
 
 
 def get(url: str, params: dict | None = None) -> bytes:
@@ -123,29 +133,34 @@ def commons_candidates(query: str) -> list[dict]:
         "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 40,
         "gsrsearch": f'{query} filemime:audio', "prop": "imageinfo",
         "iiprop": "url|size|mime|metadata|extmetadata",
-        "iiextmetadatafilter": "LicenseShortName|Artist|Credit", "iimetadataversion": "latest"}))
+        "iiextmetadatafilter": "LicenseShortName|License|UsageTerms|Artist|Credit|DateTimeOriginal",
+        "iimetadataversion": "latest"}))
     out = []
     for page in (data.get("query") or {}).get("pages", {}).values():
         info = (page.get("imageinfo") or [{}])[0]
         meta = info.get("extmetadata") or {}
         licence = re.sub("<[^>]+>", "", (meta.get("LicenseShortName") or {}).get("value", "")).strip()
         artist = re.sub("<[^>]+>", "", (meta.get("Artist") or {}).get("value", "")).strip()
+        terms = " ".join(str((meta.get(k) or {}).get("value", "")) for k in ("License", "UsageTerms", "LicenseShortName"))
+        year = re.search(r"\b(1[89]\d\d|20\d\d)\b", re.sub("<[^>]+>", "", str((meta.get("DateTimeOriginal") or {}).get("value", ""))))
         out.append({"file": page["title"], "url": info.get("url", ""), "mime": info.get("mime", ""),
                     "seconds": audio_seconds(info), "bytes": info.get("size", 0), "licence": licence,
                     "artist": " ".join(artist.split())[:80],
+                    "us_safe": not NOT_US_SAFE.search(terms) and not (year and int(year.group(1)) < 1947),
                     "page": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(page["title"].replace(" ", "_"))})
     return out
 
 
-def pick_carol(must: list[str], query: str) -> dict | None:
+def pick_carol(tid: str, must: list[str], query: str) -> dict | None:
     good = []
     for c in commons_candidates(query):
         name = c["file"].lower()
-        if not has_all(name, must) or not FREE_LICENCE.search(c["licence"]) or not AUDIO.search(name):
+        if not has_all(name, must) or not FREE_LICENCE.search(c["licence"]) or not AUDIO.search(name) \
+                or not c["us_safe"]:
             continue
         if any(bad in name for bad in ("ringtone", "excerpt", "sample", "midi", "lesson")):
             continue
-        if not MIN_SECONDS["carol"] <= c["seconds"] <= 900:       # unknown length (0) is skipped too
+        if not min_seconds(tid) <= c["seconds"] <= 900:       # unknown length (0) is skipped too
             continue
         good.append(c)
     # jado doesn't want a playlist of only US military bands: other performers first, then the longest.
@@ -244,7 +259,7 @@ def main() -> None:
     for tid, title, by, query, must in CAROLS:
         # A recording we already have for this song wins if it's long enough and not a military band.
         kept = next((t for t in old if not t.get("nbs") and has_all(t.get("title", ""), must)
-                     and t.get("seconds", 0) >= MIN_SECONDS["carol"]
+                     and t.get("seconds", 0) >= min_seconds(tid)
                      and not MILITARY.search(t.get("credit", "") + " " + t.get("source", ""))
                      and (music / "ogg" / f"{t['id']}.ogg").is_file()), None)
         if kept:
@@ -252,7 +267,7 @@ def main() -> None:
             print(f"  = {title}: keeping {kept['id']} ({round(kept['seconds'])}s, {kept.get('credit', '')})")
             continue
         try:
-            c = pick_carol(must, query)
+            c = pick_carol(tid, must, query)
         except Exception as e:
             c = None
             print(f"  ! {title}: {e}", file=sys.stderr)
