@@ -135,6 +135,24 @@ hub:
   # Walk-through portals ("name;world;x1;y1;z1;x2;y2;z2;action"). hub-commands.txt sets them with /hubportal add.
   # action = a command the player runs, or say:<message>.
   portals: []
+  # Christmas animals that wander round the plaza (no name lines; can't be hurt, tamed or led away).
+  # kinds: snow_golem, fox, wolf, rabbit, polar_bear, cat; ":snow" ":snowy" ":white" ":baby" set the look. Max 24.
+  pets-enabled: true
+  pets:
+    - snow_golem
+    - snow_golem
+    - snow_golem
+    - fox:snow
+    - fox:snow
+    - fox:snow
+    - wolf:snowy
+    - wolf:snowy
+    - rabbit:white
+    - rabbit:white
+    - polar_bear:baby
+    - cat:white
+  # Hostile mobs never spawn in the hub square, and any that wander in are removed.
+  keep-mobs-out: true
 
 hud:
   # Resource-pack scoreboard and tab list (%vetocore_hud_board% etc., see infra/server/tab/).
