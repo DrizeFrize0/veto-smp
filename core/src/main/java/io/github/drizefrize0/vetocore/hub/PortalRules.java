@@ -54,6 +54,29 @@ public record PortalRules(String name, String world, int minX, int minY, int min
         return p.length < 2 ? "" : p[1].trim();
     }
 
+    /**
+     * The particle that matches where this portal goes (jado, 10 Dec: each one themed to its dimension):
+     * flames for the Nether, end rods for the End, green sparkles for the Overworld, snow otherwise.
+     */
+    public String particle() {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.contains("nether")) {
+            return "FLAME";
+        }
+        if (n.contains("end")) {
+            return "END_ROD";
+        }
+        if (n.contains("wild") || n.contains("overworld")) {
+            return "HAPPY_VILLAGER";
+        }
+        return "SNOWFLAKE";
+    }
+
+    /** Plinths (stand-on rings) get an idle particle ring; the walk-through arches don't. */
+    public boolean isPlinth() {
+        return name.startsWith("plinth_");
+    }
+
     public boolean contains(String w, int x, int y, int z) {
         return world.equalsIgnoreCase(w) && x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
     }

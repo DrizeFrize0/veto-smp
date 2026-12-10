@@ -6,6 +6,8 @@ south-east (flip=True: from the south-west). render_top draws a labelled top-dow
 from pathlib import Path
 
 PARTIAL = {  # block name keyword -> (height 0..1, width 0..1)
+    "roots": (0.5, 0.5), "fungus": (0.5, 0.5), "short_grass": (0.5, 0.6), "poppy": (0.6, 0.3),
+    "dandelion": (0.5, 0.3), "cornflower": (0.6, 0.3), "oxeye_daisy": (0.6, 0.3), "fern": (0.6, 0.6),
     "snow": (0.15, 1), "carpet": (0.08, 1), "slab": (0.5, 1), "pressure_plate": (0.08, 0.8),
     "fence": (1, 0.3), "wall": (1, 0.55), "lantern": (0.5, 0.45), "chain": (1, 0.15), "trapdoor": (0.2, 1),
     "lectern": (0.9, 0.7), "campfire": (0.4, 1), "torch": (0.6, 0.2), "rail": (0.06, 1),
@@ -14,6 +16,12 @@ PARTIAL = {  # block name keyword -> (height 0..1, width 0..1)
 }
 
 COLOURS = {
+    "blackstone": (42, 36, 41), "polished_blackstone_bricks": (48, 42, 48), "nether_wart_block": (115, 3, 2),
+    "grass_block": (98, 150, 60), "moss_block": (89, 109, 45), "podzol": (91, 63, 24), "coarse_dirt": (119, 85, 59),
+    "mossy_cobblestone": (110, 118, 94), "end_stone": (219, 222, 158), "crying_obsidian": (40, 10, 70),
+    "crimson_roots": (126, 8, 41), "crimson_fungus": (141, 44, 29), "short_grass": (110, 170, 70),
+    "poppy": (237, 48, 44), "dandelion": (255, 236, 79), "cornflower": (70, 110, 230), "oxeye_daisy": (240, 240, 230),
+    "fern": (90, 150, 60), "verdant_froglight": (229, 244, 228), "pearlescent_froglight": (245, 220, 235),
     "snow_block": (238, 246, 252), "snow": (246, 250, 255), "powder_snow": (246, 250, 255),
     "water": (60, 110, 225), "ice": (150, 190, 250), "packed_ice": (141, 180, 250), "blue_ice": (110, 160, 250),
     "polished_diorite": (200, 200, 205), "diorite": (190, 190, 192), "smooth_quartz": (236, 230, 224),

@@ -54,6 +54,22 @@ class ShowcaseSpecTest {
     }
 
     @Test
+    void glowAndBillboard() {
+        List<String> problems = new ArrayList<>();
+        var out = ShowcaseSpec.parse(displays(
+                "nether_block", Map.of("type", "block", "block", "magma_block", "at", List.of(0, 3, 0), "glow", "#FF5252"),
+                "nether_title", Map.of("at", List.of(0, 5, 0), "text", "x", "billboard", "CENTER"),
+                "plain", Map.of("at", List.of(0, 5, 0), "text", "x"),
+                "bad_glow", Map.of("type", "click", "at", List.of(0, 0, 0), "command", "mayor", "glow", "#FFFFFF"),
+                "bad_board", Map.of("at", List.of(0, 0, 0), "text", "x", "billboard", "sideways")), problems);
+        assertEquals(2, problems.size());
+        assertEquals(0xFF5252, out.get(0).glow());
+        assertEquals(ShowcaseSpec.Billboard.CENTER, out.get(1).billboard());
+        assertEquals(null, out.get(2).glow());
+        assertEquals(ShowcaseSpec.Billboard.FIXED, out.get(2).billboard());
+    }
+
+    @Test
     void backgroundColours() {
         assertEquals(0xFF112233, ShowcaseSpec.argb("#112233"));
         assertEquals(0x40000000, ShowcaseSpec.argb("#40000000"));

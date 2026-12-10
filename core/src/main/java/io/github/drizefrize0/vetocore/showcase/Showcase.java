@@ -265,7 +265,15 @@ public final class Showcase implements Listener, CommandExecutor {
 
     private void base(Display d, ShowcaseSpec.Entry e) {
         tag(d, e);
-        d.setBillboard(Display.Billboard.FIXED);
+        d.setBillboard(switch (e.billboard()) {
+            case CENTER -> Display.Billboard.CENTER;
+            case VERTICAL -> Display.Billboard.VERTICAL;
+            default -> Display.Billboard.FIXED;
+        });
+        if (e.glow() != null) {
+            d.setGlowing(true);
+            d.setGlowColorOverride(Color.fromRGB(e.glow()));
+        }
         d.setViewRange((float) (e.view() / 64.0));
         if (e.brightness() >= 0) {
             d.setBrightness(new Display.Brightness(e.brightness(), e.brightness()));

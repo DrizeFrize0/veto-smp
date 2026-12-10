@@ -37,6 +37,41 @@ public final class HubPortals implements Listener, CommandExecutor {
 
     public HubPortals(JavaPlugin plugin) {
         this.plugin = plugin;
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::idleRings, 40L, 10L);
+    }
+
+    private long ringStep;
+
+    /** A slow ring of the portal's own particle around each plinth pad, only while someone is close. */
+    private void idleRings() {
+        ringStep++;
+        for (PortalRules portal : portals()) {
+            if (!portal.isPlinth()) {
+                continue;
+            }
+            org.bukkit.World w = plugin.getServer().getWorld(portal.world());
+            if (w == null) {
+                continue;
+            }
+            Location c = new Location(w, (portal.minX() + portal.maxX() + 1) / 2.0, portal.minY() + 0.15,
+                    (portal.minZ() + portal.maxZ() + 1) / 2.0);
+            if (w.getNearbyPlayers(c, 24).isEmpty()) {
+                continue;
+            }
+            Particle particle = particle(portal);
+            for (int i = 0; i < 6; i++) {
+                double a = ringStep * 0.25 + i * Math.PI / 3;
+                w.spawnParticle(particle, c.clone().add(Math.cos(a) * 1.6, 0, Math.sin(a) * 1.6), 1, 0, 0.05, 0, 0);
+            }
+        }
+    }
+
+    private static Particle particle(PortalRules portal) {
+        try {
+            return Particle.valueOf(portal.particle());
+        } catch (IllegalArgumentException e) {
+            return Particle.SNOWFLAKE;
+        }
     }
 
     /** Parsed once, not on every step; /hubportal add and clear refresh it. */
@@ -95,8 +130,9 @@ public final class HubPortals implements Listener, CommandExecutor {
                 }
                 Location c = p.getLocation().add(0, 0.2 + step * 0.08, 0);
                 double a = step * 0.6;
-                p.getWorld().spawnParticle(Particle.SNOWFLAKE, c.clone().add(Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9), 2, 0, 0, 0, 0);
-                p.getWorld().spawnParticle(Particle.SNOWFLAKE, c.clone().add(-Math.cos(a) * 0.9, 0, -Math.sin(a) * 0.9), 2, 0, 0, 0, 0);
+                Particle themed = particle(portal);
+                p.getWorld().spawnParticle(themed, c.clone().add(Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9), 2, 0, 0, 0, 0);
+                p.getWorld().spawnParticle(themed, c.clone().add(-Math.cos(a) * 0.9, 0, -Math.sin(a) * 0.9), 2, 0, 0, 0, 0);
                 step++;
             }
 

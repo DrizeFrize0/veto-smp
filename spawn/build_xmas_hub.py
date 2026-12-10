@@ -18,7 +18,7 @@ Layout, in blocks from the tree (north is -z):
     Mayor's Mansion     0, -68   3 floors, speech balcony, clock tower, secret vault, Santa's sleigh above
     notice board        -50, -44 mayor, election, this month's rule
     Hall of Fame        +38..+68, -44   playtime, kills, coins leaderboards
-    portals             +84      Wild, Nether, End arches
+    portals             +84      Nether, Overworld, End arches (each on its own dimension ground)
     ice rink            -64, 0   benches, polar bear
     toboggan hill       -62, +64 spiral ice chute you ride in a boat
     snowball arena      +60, +60 snow forts
@@ -109,7 +109,7 @@ def holo(id_, x, y, z, lines, rng_=48):
 
 
 # Re-paste one area without the rest of the square: x0 z0 x1 z1 from the tree, full height.
-PATCHES = {"notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21), "mansion": (-34, -92, 34, -42)}   # VIEW_CLEAR + 5 (tree crowns)
+PATCHES = {"notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21), "portals": (69, -40, 97, 40), "mansion": (-34, -92, 34, -42)}   # VIEW_CLEAR + 5 (tree crowns)
 VIEW_CLEAR = [(-66, -40, -38, -20), (38, -38, 82, -20), (42, -16, 72, 16)]   # no trees between these boards and the square
 RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
 SHOWCASE = []    # VetoCore display entities (showcase.yml): (id, type, x, y, z, options{})
@@ -1229,15 +1229,80 @@ def hall_of_fame():
         lamp(x, -40)
 
 
+
+# --- Dimension ground (jado, 10 Dec): each portal's own world spreads out from it into the snow ----------------
+# Floor blocks only (players walk on them), plus walk-through plants away from the paths. Glowing blocks mixed in.
+THEMES = {   # floor: (block, weight) ... ; glow blocks count too; plants: on which floor blocks, which plants
+    "nether": {"floor": [("netherrack", 40), ("crimson_nylium", 22), ("blackstone", 12), ("nether_wart_block", 8),
+                         ("polished_blackstone_bricks", 6), ("shroomlight", 6)],
+               "plant_on": {"crimson_nylium"}, "plants": ["crimson_roots", "crimson_fungus", "crimson_roots"],
+               "edge": "netherrack"},
+    "wild": {"floor": [("grass_block", 46), ("moss_block", 16), ("podzol", 8), ("coarse_dirt", 5),
+                       ("mossy_cobblestone", 5), ("verdant_froglight", 5)],
+             "plant_on": {"grass_block", "moss_block"},
+             "plants": ["short_grass", "short_grass", "poppy", "dandelion", "cornflower", "oxeye_daisy", "fern"],
+             "edge": "grass_block"},
+    "end": {"floor": [("end_stone", 46), ("end_stone_bricks", 20), ("purpur_block", 10), ("obsidian", 6),
+                      ("crying_obsidian", 4), ("pearlescent_froglight", 6)],
+            "plant_on": set(), "plants": [], "edge": "end_stone"},
+}
+
+
+def _noise(x, z, seed):
+    """Deterministic 0..1 per column (no shared rng, so the trees elsewhere don't move)."""
+    h = (x * 73856093) ^ (z * 19349663) ^ (seed * 83492791)
+    h = (h ^ (h >> 13)) * 1274126177 & 0xFFFFFFFF
+    return (h & 0xFFFF) / 0xFFFF
+
+
+def _pick(options, u):
+    total = sum(w for _, w in options)
+    u *= total
+    for b, w in options:
+        u -= w
+        if u <= 0:
+            return b
+    return options[-1][0]
+
+
+def dimension_ground(centres, reach, keep_clear=()):
+    """centres: [(theme, x, z)]. Each column goes to its nearest centre; inside ~half the reach it is fully that
+    dimension, then it thins out into the snow with a ragged edge. keep_clear: boxes (x0, z0, x1, z1) with no plants."""
+    xs = [x for _, x, _ in centres]
+    zs = [z for _, _, z in centres]
+    for x in range(min(xs) - reach - 2, max(xs) + reach + 3):
+        for z in range(min(zs) - reach - 2, max(zs) + reach + 3):
+            theme, cx, cz = min(centres, key=lambda c: math.hypot(x - c[1], z - c[2]))
+            d = math.hypot(x - cx, z - cz)
+            edge = reach * (0.75 + 0.35 * _noise(x // 2, z // 2, 7))      # ragged outline, in 2x2 lumps
+            if d > edge:
+                continue
+            fade = 1.0 if d < reach * 0.6 else max(0.0, (edge - d) / max(0.5, edge - reach * 0.6))
+            if _noise(x, z, 11) > fade * 1.3:
+                continue                                                    # leave the snow: it thins out
+            t = THEMES[theme]
+            if get(x, SURF, z) == "minecraft:air":
+                continue
+            b = t["edge"] if fade < 0.35 and _noise(x, z, 13) < 0.6 else _pick(t["floor"], _noise(x, z, 17))
+            put(x, SURF, z, b)
+            if get(x, G, z) == "minecraft:snow":
+                put(x, G, z, "air")
+            if (b in t["plant_on"] and air(x, G, z) and _noise(x, z, 19) < 0.22
+                    and not any(a <= x <= c and bb <= z <= dd for a, bb, c, dd in keep_clear)):
+                put(x, G, z, t["plants"][int(_noise(x, z, 23) * len(t["plants"])) % len(t["plants"])])
+
+
 # --- Portal arches (east) -----------------------------------------------------------------------------
-PORTALS = [(-24, "wild", "mossy_stone_bricks", "spruce_leaves[persistent=true]", "<#7CB342><b>THE WILD</b>"),
-           (0, "nether", "red_nether_bricks", "crimson_nylium", "<#FF5252><b>THE NETHER</b>"),
-           (24, "end", "end_stone_bricks", "purpur_block", "<#B39DDB><b>THE END</b>")]
+PORTALS = [(-24, "nether", "red_nether_bricks", "crimson_nylium", "<#FF5252><b>THE NETHER</b>"),
+           (0, "wild", "mossy_stone_bricks", "spruce_leaves[persistent=true]", "<#7CB342><b>THE OVERWORLD</b>"),
+           (24, "end", "end_stone_bricks", "purpur_block", "<#B39DDB><b>THE END</b>")]   # Overworld in the middle (jado, 10 Dec)
 PX = 86
 
 
 def portals():
     fill(PX - 6, SURF, -32, PX + 4, SURF, 32, "polished_deepslate")
+    dimension_ground([(key, PX - 2, z) for (z, key, *_rest) in PORTALS], 12,
+                     keep_clear=[(PX - 6, -32, PX + 4, 32)])          # the walkway in front of the arches stays bare
     for (z, key, frame, trim, title) in PORTALS:
         for y in range(G, G + 10):
             for dz in range(-4, 5):
@@ -1264,12 +1329,17 @@ def portals():
 # --- Destination plinths at the plaza's east edge (P4, jado picked "A: plinths", 8 Dec) -----------------------
 # Stand on a ring for 3 seconds to go. The old arches further east stay as a photo spot until these pass in game.
 TERRACE = (56, 0, 12)          # centre x, z, radius
-PLINTHS = [  # key, x, z, block that floats above, title colour, title, subtitle, action
-    ("wild", 58, -8, "grass_block", "<#7CB342>", "THE WILD", "A random spot in the overworld", "wait:3 tpr world"),
-    ("nether", 61, 0, "magma_block", "<#FF5252>", "THE NETHER", "A random spot in the Nether", "wait:3 tpr world_nether"),
-    ("end", 58, 8, "end_stone", "<#B39DDB>", "THE END", "<#FFD54F>Locked until the launch event",
+PLINTHS = [  # key, x, z, block that floats above, glow, title colour, title, subtitle, action
+    # One straight row across the square's east axis, Overworld in the middle (jado, 10 Dec)
+    ("nether", 58, -8, "magma_block", "#FF5252", "<#FF5252>", "THE NETHER", "A random spot in the Nether",
+     "wait:3 tpr world_nether"),
+    ("wild", 58, 0, "grass_block", "#7CB342", "<#7CB342>", "THE OVERWORLD", "A random spot in the overworld",
+     "wait:3 tpr world"),
+    ("end", 58, 8, "end_stone", "#B39DDB", "<#B39DDB>", "THE END", "<#FFD54F>Locked until the launch event",
      "say:The End opens at the launch event. Watch #announcements!"),
 ]
+PAD = {"nether": ("crimson_nylium", "shroomlight", "lantern"), "wild": ("moss_block", "verdant_froglight", "lantern"),
+       "end": ("purpur_block", "pearlescent_froglight", "soul_lantern")}    # ring tiles, glowing centre, corner light
 
 
 def plinths():
@@ -1280,22 +1350,29 @@ def plinths():
             if d <= r + 0.4:
                 put(x, SURF, z, "spruce_planks" if d > r - 0.8 else
                     ("polished_diorite" if (x + z) % 2 else "calcite"))
-    for (key, x, z, block, col, title, sub, action) in PLINTHS:
+    # each pad's own dimension spreads out from it; plants stay off the paths and the benches' side
+    dimension_ground([(key, x, z) for (key, x, z, *_rest) in PLINTHS], 11,
+                     keep_clear=[(PLAZA, -5, 79, 5), (cx - 12, -6, cx - 5, 6)])
+    for (key, x, z, block, glow, col, title, sub, action) in PLINTHS:
+        tile, light, lantern = PAD[key]
         fill(x - 2, SURF, z - 2, x + 2, SURF, z + 2, "polished_deepslate")
+        clear(x - 2, G, z - 2, x + 2, G + 2, z + 2)
         for dx in range(-2, 3):
             for dz in range(-2, 3):
                 ring = max(abs(dx), abs(dz)) == 2
                 if ring and abs(dx) == 2 and abs(dz) == 2:
                     fill(x + dx, G, z + dz, x + dx, G + 1, z + dz, "deepslate_tile_wall")
-                    put(x + dx, G + 2, z + dz, "soul_lantern" if key == "end" else "lantern")
+                    put(x + dx, G + 2, z + dz, lantern)
                 elif ring:
                     put(x + dx, G, z + dz, "deepslate_tile_slab[type=bottom]")
-        put(x, SURF, z, "sea_lantern")                                      # glows under the pad
         for dx, dz in ((-1, -1), (-1, 1), (1, -1), (1, 1), (-1, 0), (1, 0), (0, -1), (0, 1)):
-            put(x + dx, SURF, z + dz, "light_blue_glazed_terracotta" if key != "end" else "purpur_block")
-        show(f"plinth_{key}_world", "block", x + 0.5, G + 3.4, z + 0.5, block=block, scale=1.4, spin=12, bob=0.15)
-        show(f"plinth_{key}_title", "text", x + 0.5, G + 5.3, z + 0.5, yaw=90, scale=1.4, width=200, text=[
-            f"{col}<b>{title}</b>", f"<#BFD3E6>{sub}" if not sub.startswith("<") else sub, "<gray>Stand on the ring"])
+            put(x + dx, SURF, z + dz, tile)
+        put(x, SURF, z, light)                                             # glows under your feet
+        # block and text share the pad's exact centre; the text always turns to face you
+        show(f"plinth_{key}_world", "block", x + 0.5, G + 3.4, z + 0.5, block=block, scale=1.4, spin=12, bob=0.15,
+             glow=glow)
+        show(f"plinth_{key}_title", "text", x + 0.5, G + 5.3, z + 0.5, yaw=90, scale=1.4, width=200, billboard="center",
+             text=[f"{col}<b>{title}</b>", f"<#BFD3E6>{sub}" if not sub.startswith("<") else sub, "<gray>Stand on the ring"])
         PORTAL_BOXES.append((f"plinth_{key}", x - 1, G, z - 1, x + 1, G + 2, z + 1, action))
     for z in (-13, 13):
         lamp(cx, z)
@@ -1793,6 +1870,8 @@ def write_showcase(path):
             out.append(f"    shadow: {str(o.get('shadow', True)).lower()}")
             out.append(f"    background: \"#00000000\"")
             out.append(f"    brightness: 15")
+            if o.get("billboard"):
+                out.append(f"    billboard: {o['billboard']}")
             out.append(f"    refresh: {o.get('refresh', 0)}")
             out.append(f"    view: {max(o.get('view', 32), 96)}")
         elif typ in ("item", "block"):
@@ -1801,6 +1880,8 @@ def write_showcase(path):
             out.append(f"    spin: {o.get('spin', 0)}")
             out.append(f"    bob: {o.get('bob', 0)}")
             out.append(f"    brightness: 15")
+            if o.get("glow"):
+                out.append(f"    glow: \"{o['glow']}\"")
             out.append(f"    view: {o.get('view', 48) if o.get('view', 48) < 30 else max(o.get('view', 48), 96)}")
             if o.get("hand"):
                 out.append(f"    hand: {o['hand']}")
