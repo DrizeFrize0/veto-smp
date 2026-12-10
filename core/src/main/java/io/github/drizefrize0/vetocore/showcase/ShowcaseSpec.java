@@ -35,6 +35,8 @@ import java.util.Map;
  *     hand: minute           # block displays: a clock hand (hour | minute) turning on the dial it faces
  *     hand-size: [0.12, 2.6] # clock hands: thickness, length in blocks
  *     zone: Asia/Amman       # clock hands: whose time
+ *     glow: "#FF5252"        # text/item/block: glowing outline in this colour (seen through nothing, like Glowing)
+ *     billboard: center      # fixed | center (always faces you) | vertical (turns left/right only)
  * </pre>
  */
 public final class ShowcaseSpec {
@@ -43,11 +45,14 @@ public final class ShowcaseSpec {
 
     public enum Align { LEFT, CENTER, RIGHT }
 
+    public enum Billboard { FIXED, CENTER, VERTICAL }
+
     public record Entry(String id, Type type, double x, double y, double z, float yaw, float pitch,
                         List<String> text, String item, String block, double scale, int lineWidth, int background,
                         boolean shadow, Align align, int refreshSeconds, double spinSeconds, double bob,
                         int brightness, double width, double height, String command, double view,
-                        String hand, double handWidth, double handLength, ZoneId zone) {
+                        String hand, double handWidth, double handLength, ZoneId zone,
+                        Integer glow, Billboard billboard) {
 
         public boolean animated() {
             return spinSeconds > 0 || bob > 0;
@@ -144,6 +149,20 @@ public final class ShowcaseSpec {
             case "right" -> Align.RIGHT;
             default -> Align.CENTER;
         };
+        Integer glow = null;
+        String glowText = str(m, "glow", null);
+        if (glowText != null) {
+            if (type == Type.CLICK) {
+                throw new IllegalArgumentException("click boxes can't glow");
+            }
+            glow = argb(glowText) & 0xFFFFFF;
+        }
+        Billboard billboard = switch (str(m, "billboard", "fixed").toLowerCase(Locale.ROOT)) {
+            case "fixed" -> Billboard.FIXED;
+            case "center" -> Billboard.CENTER;
+            case "vertical" -> Billboard.VERTICAL;
+            default -> throw new IllegalArgumentException("billboard must be fixed, center or vertical");
+        };
         return new Entry(id, type, at.get(0), at.get(1), at.get(2), (float) num(m, "yaw", 0), (float) num(m, "pitch", 0),
                 List.copyOf(text), item, block, scale, (int) num(m, "line-width", 200),
                 argb(str(m, "background", "#00000000")), bool(m, "shadow", true), align,
@@ -151,7 +170,8 @@ public final class ShowcaseSpec {
                 (int) Math.max(-1, Math.min(15, num(m, "brightness", -1))),
                 size.size() == 2 ? size.get(0) : 1.0, size.size() == 2 ? size.get(1) : 1.0, command,
                 Math.max(4, num(m, "view", 48)), hand,
-                handSize.size() == 2 ? handSize.get(0) : 0.12, handSize.size() == 2 ? handSize.get(1) : 2.0, zone);
+                handSize.size() == 2 ? handSize.get(0) : 0.12, handSize.size() == 2 ? handSize.get(1) : 2.0, zone,
+                glow, billboard);
     }
 
     /**
@@ -168,7 +188,7 @@ public final class ShowcaseSpec {
     static int argb(String s) {
         String h = s.startsWith("#") ? s.substring(1) : s;
         if (!h.matches("[0-9a-fA-F]{6}|[0-9a-fA-F]{8}")) {
-            throw new IllegalArgumentException("background must be #RRGGBB or #AARRGGBB");
+            throw new IllegalArgumentException("colours must be #RRGGBB or #AARRGGBB");
         }
         long v = Long.parseLong(h, 16);
         return (int) (h.length() == 6 ? 0xFF000000L | v : v);

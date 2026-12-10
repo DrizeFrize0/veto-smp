@@ -1,6 +1,7 @@
 package io.github.drizefrize0.vetocore.hub;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -75,5 +76,15 @@ class HubTest {
         assertEquals(10, PortalRules.parse("x;world;0;0;0;1;1;1;wait:99 spawn").waitSeconds());
         assertEquals(0, PortalRules.parse("x;world;0;0;0;1;1;1;wait:abc spawn").waitSeconds());
         assertEquals("", PortalRules.parse("x;world;0;0;0;1;1;1;wait:3").command());
+    }
+
+    @Test
+    void portalParticlesMatchTheirDimension() {
+        assertEquals("FLAME", PortalRules.parse("plinth_nether;world;0;0;0;1;1;1;wait:3 tpr world_nether").particle());
+        assertEquals("END_ROD", PortalRules.parse("plinth_end;world;0;0;0;1;1;1;say:soon").particle());
+        assertEquals("HAPPY_VILLAGER", PortalRules.parse("plinth_wild;world;0;0;0;1;1;1;wait:3 tpr world").particle());
+        assertEquals("SNOWFLAKE", PortalRules.parse("sled;world;0;0;0;1;1;1;warp sled").particle());
+        assertTrue(PortalRules.parse("plinth_end;world;0;0;0;1;1;1;say:soon").isPlinth());
+        assertFalse(PortalRules.parse("end;world;0;0;0;1;1;1;say:soon").isPlinth());
     }
 }

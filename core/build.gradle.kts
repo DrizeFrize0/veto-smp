@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "io.github.drizefrize0"
-version = "0.17.4"
+version = "0.17.5"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(21))
