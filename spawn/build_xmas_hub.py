@@ -1028,11 +1028,14 @@ def mansion():
         a = h / 12 * 2 * math.pi
         show(f"clock_mark_{h}", "block", 0.5 + 2.8 * math.sin(a), dial_y + 0.5 + 2.8 * math.cos(a) - (0.2 if h % 3 == 0 else 0.13),
              face, block="gold_block" if h % 3 == 0 else "polished_blackstone", scale=0.4 if h % 3 == 0 else 0.26, view=96)
-    show("clock_hour", "block", 0.5, dial_y + 0.5, face + 0.01, block="polished_blackstone", hand="hour",
-         hand_size=(0.24, 1.7), view=96)
-    show("clock_minute", "block", 0.5, dial_y + 0.5, face + 0.08, block="polished_blackstone", hand="minute",
-         hand_size=(0.14, 2.6), view=96)
-    show("clock_pin", "block", 0.5, dial_y + 0.38, face + 0.1, block="gold_block", scale=0.24, view=96)
+    # jado (10 Dec): black concrete hands (flat colour stretches cleanly), both short enough to stay inside the
+    # hour marks, and a bigger gold pin on the exact centre that hides where the hands start (each hand starts
+    # one hand-width behind the centre, so a 0.5 pin covers both roots).
+    show("clock_hour", "block", 0.5, dial_y + 0.5, face + 0.01, block="black_concrete", hand="hour",
+         hand_size=(0.22, 1.6), view=96)
+    show("clock_minute", "block", 0.5, dial_y + 0.5, face + 0.08, block="black_concrete", hand="minute",
+         hand_size=(0.14, 2.35), view=96)
+    show("clock_pin", "block", 0.5, dial_y + 0.25, face + 0.12, block="gold_block", scale=0.5, view=96)
     fill(-8, G + 19, MZ1, 8, G + 19, PZ - 1, "spruce_planks")              # pavilion top floor gets the ceiling too
     put(0, G + 19, MZ1 - 4, "ladder[facing=north]")
     # catwalk from the games-room ladder to the back of the clock (the clock-room Easter egg)
