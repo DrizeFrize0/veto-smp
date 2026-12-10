@@ -812,7 +812,7 @@ public final class VetoCore extends JavaPlugin {
             String full = placeholder(player, key.substring(0, key.length() - 6));
             return full == null ? null : io.github.drizefrize0.vetocore.hud.HudText.shorten(full, getConfig().getInt("hud.max-chars", 15));
         }
-        if (!key.startsWith("hud_") && !key.equals("playtime")) {
+        if (!key.startsWith("hud_") && !key.equals("playtime") && !key.equals("radio_now")) {
             return null;
         }
         LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Amman"));

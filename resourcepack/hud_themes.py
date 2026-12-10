@@ -29,6 +29,7 @@ TAB_H = 52               # tab header picture height (GUI px); the TAB config ad
 THEMES = {
     "frost": dict(name="Frost", panel=(11, 40, 72), edge=(79, 195, 247), trim=(191, 233, 255), accent=(255, 213, 79)),
     "candy": dict(name="Candy Cane", panel=(58, 10, 18), edge=(230, 57, 70), trim=(255, 255, 255), accent=(255, 213, 79)),
+    "clean": dict(name="Clean", panel=(0, 0, 0), edge=(0, 0, 0), trim=(0, 0, 0), accent=(255, 213, 79)),
     "cabin": dict(name="Gingerbread Cabin", panel=(52, 30, 18), edge=(196, 140, 20), trim=(255, 213, 79), accent=(255, 213, 79)),
 }
 
@@ -195,6 +196,34 @@ def tab_header(theme: str) -> Image.Image:
     return img
 
 
+# ---- "clean" (jado, 10 Dec): no frame, no candy cane, just the logo INSIDE vanilla's own boxes -------------
+CLEAN_BOARD_H = 10 + 9 * 2      # title row + 2 blank score lines: the logo lives there, above the first text line
+CLEAN_TAB_LOGO_H = 40           # GUI px; the tab banner stays TAB_H tall (blank TAB lines sit under it)
+
+
+def clean_scoreboard() -> Image.Image:
+    """Same 128 GUI px width as the old panel (the title maths in HudText stays), only the logo, centred over the
+    text column (which starts 5 px in, HudText.board shifts the picture 5 left)."""
+    W, H = (CONTENT + 4) * S, CLEAN_BOARD_H * S
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    lg = logo(round((CLEAN_BOARD_H - 3) * S * 856 / 250))
+    x = (5 + CONTENT // 2) * S - lg.width // 2
+    img.alpha_composite(lg, (max(0, x), (H - lg.height) // 2))
+    return img
+
+
+def clean_tab_header() -> Image.Image:
+    W, H = TAB_W * S, TAB_H * S
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    lg = logo(round(CLEAN_TAB_LOGO_H * S * 856 / 250))
+    img.alpha_composite(lg, ((W - lg.width) // 2, 2 * S))
+    return img
+
+
+def clean_tab_footer() -> Image.Image:
+    return Image.new("RGBA", (TAB_W * S, hud.FOOT_H * S), (0, 0, 0, 0))
+
+
 def tab_footer(theme: str) -> Image.Image:
     W, H = TAB_W * S, hud.FOOT_H * S
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -324,19 +353,21 @@ def main() -> None:
     src = Image.open(a.background).convert("RGB")
     w, h = src.size
     crop = src.crop((w // 2 - w // 4, h // 2 - h // 7, w // 2 + w // 4, h // 2 + h // 7))
-    for theme in THEMES:
+    for theme in [t for t in THEMES if t != "clean"]:
         preview(theme, crop).save(a.out / f"hud-{theme}.png", optimize=True)
         print("preview", a.out / f"hud-{theme}.png")
     if a.use:
         out = hud.OUT
-        scoreboard(a.use).save(out / "scoreboard_christmas.png", optimize=True)
-        tab_header(a.use).save(out / "tab_christmas.png", optimize=True)
-        tab_footer(a.use).save(out / "tab_footer_christmas.png", optimize=True)
+        clean = a.use == "clean"
+        board = clean_scoreboard() if clean else scoreboard(a.use)
+        board.save(out / "scoreboard_christmas.png", optimize=True)
+        (clean_tab_header() if clean else tab_header(a.use)).save(out / "tab_christmas.png", optimize=True)
+        (clean_tab_footer() if clean else tab_footer(a.use)).save(out / "tab_footer_christmas.png", optimize=True)
         font = json.loads(hud.FONT_JSON.read_text(encoding="utf-8"))
         for p in font["providers"]:
             f = str(p.get("file", ""))
             if f.endswith("hud/scoreboard_christmas.png"):
-                p["ascent"], p["height"] = 8 + LOGO_TOP, scoreboard(a.use).height // S
+                p["ascent"], p["height"] = (8, board.height // S) if clean else (8 + LOGO_TOP, board.height // S)
             elif f.endswith("hud/tab_christmas.png"):
                 p["height"] = TAB_H
         hud.FONT_JSON.write_text(json.dumps(font, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")

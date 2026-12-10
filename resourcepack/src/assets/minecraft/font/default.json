@@ -300,8 +300,8 @@
     {
       "type": "bitmap",
       "file": "vetosmp:font/hud/scoreboard_christmas.png",
-      "ascent": 38,
-      "height": 178,
+      "ascent": 8,
+      "height": 28,
       "chars": [
         "\ue300"
       ]

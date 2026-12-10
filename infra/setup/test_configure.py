@@ -265,12 +265,13 @@ bossbar:
         self.assertIn("bossbar:\n  enabled: false", out)
         self.assertEqual(out, configure.replace_tab_sections(out, layout))  # safe to run again
 
-    def test_layout_has_fourteen_lines_and_none_is_only_a_placeholder(self):
+    def test_layout_has_fifteen_lines_and_none_is_only_a_placeholder(self):
         import re
         text = configure.TAB_LAYOUT.read_text(encoding="utf-8")
         block = text.split("      lines:")[1]
         lines = [l.strip()[2:].split("   #")[0].strip().strip('"') for l in block.splitlines() if l.strip().startswith("- ")]
-        self.assertEqual(14, len(lines))  # resourcepack/hud.py LINES
+        self.assertEqual(15, len(lines))  # Minecraft max; the first two are blank logo rows (clean theme)
+        self.assertEqual(["", ""], lines[:2])
         for line in lines:
             self.assertFalse(re.fullmatch(r"%[^%]+%", line), line)
 
