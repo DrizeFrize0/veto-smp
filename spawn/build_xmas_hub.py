@@ -111,6 +111,7 @@ def holo(id_, x, y, z, lines, rng_=48):
 # Re-paste one area without the rest of the square: x0 z0 x1 z1 from the tree, full height.
 PATCHES = {"square": (-50, -41, 50, 50), "notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21), "portals": (69, -40, 97, 40), "mansion": (-34, -92, 34, -42)}   # VIEW_CLEAR + 5 (tree crowns)
 VIEW_CLEAR = [(-66, -40, -38, -20), (38, -38, 82, -20), (42, -16, 72, 16)]   # no trees between these boards and the square
+SKIN_VERSION = "v2"           # spawn/skins/npc_skins.py VERSION: every NPC gets skins/<id>_v2.png
 RETIRED_NPCS = ["pet_fox", "pet_wolf", "pet_cat", "pet_bear", "pet_parrot", "pet_rabbit", "pet_golem", "pet_panda"]
 RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
 SHOWCASE = []    # VetoCore display entities (showcase.yml): (id, type, x, y, z, options{})
@@ -1570,7 +1571,7 @@ def pedestals():
             for dz in (-1, 0, 1):
                 put(x + dx, G, z + dz, "polished_deepslate_slab[type=bottom]" if dx or dz else colour)
         put(x, SURF, z, "sea_lantern")
-        npc(gid, x + 0.5, z + 0.5, title, [("player_command", cmd)], skin=f"{gid}.png", y=G + 1)
+        npc(gid, x + 0.5, z + 0.5, title, [("player_command", cmd)], y=G + 1)
         holo(f"hint_{gid}", x + 0.5, G + 3.7, z + 0.5, [f"<gray>{hint}"], 12)
     holo("welcome", SPAWN[0] + 0.5, G + 5.5, SPAWN[1] - 6.5, [
         "<#4FC3F7>❄ <white><b>WELCOME TO VETO SMP</b> <#4FC3F7>❄",
@@ -1582,7 +1583,7 @@ def pedestals():
 
 # --- Everyone else: helpers, carolers --------------------------------------------------------------------------
 def people_and_pets(end_slide):
-    npc("mayor", -6.5, MZ1 + 4.5, "<#FFD54F><b>THE MAYOR</b>", [("player_command", "mayor")], skin="Nulyx", y=G + 1)
+    npc("mayor", -6.5, MZ1 + 4.5, "<#FFD54F><b>THE MAYOR</b>", [("player_command", "mayor")], y=G + 1)
     npc("banker", 30.5, -39.5, "<#FFD54F><b>BANKER</b>", [("player_command", "balance"),
                                                          ("message", "<gold>Richest players are on the boards behind me.")])
     npc("crate_elf", 6.5, 21.5, "<#7CB342><b>CRATE ELF</b>", [("player_command", "crates")])
@@ -1802,6 +1803,7 @@ def write_commands(path):
         out.append(f"npc create {nid} --location {rel(x, 'x')} {rel(y, 'y')} {rel(z, 'z')} --world %world%{type_arg}")
         out.append(f"npc displayname {nid} {display}")
         out.append(f"npc turn_to_player {nid} true")
+        skin = skin or (f"{nid}_{SKIN_VERSION}.png" if (HERE / "skins" / f"{nid}_{SKIN_VERSION}.png").exists() else None)
         if skin:
             out.append(f"npc skin {nid} {skin}")
         for (kind, value) in actions:

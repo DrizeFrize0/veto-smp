@@ -320,5 +320,25 @@ class PatchesTest(unittest.TestCase):
             configure.install_patches(server, False, r2)
             self.assertEqual(r2.changed, [])
 
+class NpcSkinsTest(unittest.TestCase):
+    def test_every_npc_in_hub_commands_has_its_skin_copied(self):
+        import re
+        with tempfile.TemporaryDirectory() as d:
+            server = Path(d)
+            (server / "plugins" / "FancyNpcs").mkdir(parents=True)
+            r = configure.Result()
+            configure.install_npc_skins(server, False, r)
+            copied = {p.name for p in (server / "plugins" / "FancyNpcs" / "skins").glob("*.png")}
+            hub = (configure.PATCHES.parent / "hub-commands.txt").read_text(encoding="utf-8")
+            created = set(re.findall(r"^npc create (\S+)", hub, re.M))
+            skinned = dict(re.findall(r"^npc skin (\S+) (\S+)$", hub, re.M))
+            self.assertEqual(created, set(skinned), "every NPC gets a skin")
+            for npc, skin in skinned.items():
+                self.assertIn(skin, copied, npc)
+            r2 = configure.Result()
+            configure.install_npc_skins(server, False, r2)
+            self.assertEqual(r2.changed, [])
+
+
 if __name__ == "__main__":
     unittest.main()
