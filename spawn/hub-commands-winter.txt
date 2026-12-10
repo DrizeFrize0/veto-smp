@@ -187,94 +187,45 @@ dh h delete top_coins
 dh h delete portal_wild
 dh h delete portal_nether
 dh h delete portal_end
+dh h delete room_office
+dh h delete stall_gingerbread
+dh h delete stall_mince
+dh h delete stall_roast
+dh h delete stall_cocoa
+dh h delete room_food
+dh h delete room_lounge
+dh h delete room_mayors
+dh h delete room_council
+dh h delete booths
+dh h delete room_ballroom
+dh h delete room_library
+dh h delete room_guest1
+dh h delete room_guest2
+dh h delete room_guest3
+dh h delete room_guest4
+dh h delete room_games
+dh h delete room_suite
+dh h delete room_workshop
 
 # --- Holograms (DecentHolograms): signs, Easter egg notes ---
 dh h delete egg_clock
 dh h create egg_clock -l:%world%:%x+0.5%:%y+23.7%:%z-80.5% <#B39DDB>Tick tock.
 dh lines add egg_clock 1 &7The mayor is always late.
 dh h setdisplayrange egg_clock 5
-dh h delete room_office
-dh h create room_office -l:%world%:%x+0.5%:%y+4.6%:%z-104.5% <#FFD54F>&lMAYOR'S OFFICE
-dh lines add room_office 1 &7Knock first.
-dh h setdisplayrange room_office 64
-dh h delete stall_gingerbread
-dh h create stall_gingerbread -l:%world%:%x-26%:%y+5.4%:%z-108.5% <#FFD54F>Gingerbread
-dh h setdisplayrange stall_gingerbread 64
-dh h delete stall_mince
-dh h create stall_mince -l:%world%:%x-22%:%y+5.4%:%z-108.5% <#FFD54F>Mince Pies
-dh h setdisplayrange stall_mince 64
-dh h delete stall_roast
-dh h create stall_roast -l:%world%:%x-18%:%y+5.4%:%z-108.5% <#FFD54F>Roast Feast
-dh h setdisplayrange stall_roast 64
-dh h delete stall_cocoa
-dh h create stall_cocoa -l:%world%:%x-14%:%y+5.4%:%z-108.5% <#FFD54F>Cocoa Bar
-dh h setdisplayrange stall_cocoa 64
-dh h delete room_food
-dh h create room_food -l:%world%:%x-19.5%:%y+4.4%:%z-98.5% <#FF8A65>&lFOOD COURT
-dh lines add room_food 1 &7Grab a plate. It's all free.
-dh h setdisplayrange room_food 64
-dh h delete room_lounge
-dh h create room_lounge -l:%world%:%x+18.5%:%y+4.4%:%z-91.5% <#FF7043>&lFIRESIDE LOUNGE
-dh lines add room_lounge 1 &7Warm your hands. Stay a while.
-dh h setdisplayrange room_lounge 64
-dh h delete room_mayors
-dh h create room_mayors -l:%world%:%x+0.5%:%y+10.4%:%z-110.5% <#FFD54F>&lHALL OF MAYORS
-dh lines add room_mayors 1 &7Every mayor gets a portrait.
-dh lines add room_mayors 1 &fNext one: <#FFD54F>%vetocore_mayor%
-dh h setdisplayrange room_mayors 64
-dh h delete room_council
-dh h create room_council -l:%world%:%x-20.5%:%y+11.6%:%z-96.5% <#FF5252>&lCOUNCIL CHAMBER
-dh lines add room_council 1 &fThis month: <#FFD54F>%vetocore_rule_active%
-dh lines add room_council 1 &7Election: %vetocore_election_when%
-dh h setdisplayrange room_council 64
-dh h delete booths
-dh h create booths -l:%world%:%x-21.5%:%y+12.7%:%z-113.5% &fVoting booths
-dh lines add booths 1 &7/mayor to vote
-dh h setdisplayrange booths 64
-dh h delete room_ballroom
-dh h create room_ballroom -l:%world%:%x+18.5%:%y+11.6%:%z-86.5% <#B39DDB>&lBALLROOM
-dh lines add room_ballroom 1 &7New Year's Eve party here.
-dh h setdisplayrange room_ballroom 64
 dh h delete egg_codex
 dh h create egg_codex -l:%world%:%x+21.5%:%y+10%:%z-105.5% <#FFD54F>The Veto Codex, vol. 1
 dh lines add egg_codex 1 &7Rule 1: the mayor is always right.
 dh lines add egg_codex 1 &7Rule 2: see rule 1. Vetoed.
 dh h setdisplayrange egg_codex 5
-dh h delete room_library
-dh h create room_library -l:%world%:%x+19.5%:%y+11.2%:%z-106.5% <#8D6E63>&lLIBRARY
-dh h setdisplayrange room_library 64
-dh h delete room_guest1
-dh h create room_guest1 -l:%world%:%x-24.5%:%y+18.3%:%z-93.5% &fGuest Room 1
-dh h setdisplayrange room_guest1 64
-dh h delete room_guest2
-dh h create room_guest2 -l:%world%:%x-14.5%:%y+18.3%:%z-93.5% &fGuest Room 2
-dh h setdisplayrange room_guest2 64
-dh h delete room_guest3
-dh h create room_guest3 -l:%world%:%x+15.5%:%y+18.3%:%z-93.5% &fGuest Room 3
-dh h setdisplayrange room_guest3 64
-dh h delete room_guest4
-dh h create room_guest4 -l:%world%:%x+25.5%:%y+18.3%:%z-93.5% &fRoom 4: Booked by Santa
-dh h setdisplayrange room_guest4 64
 dh h delete egg_room4
 dh h create egg_room4 -l:%world%:%x+25.5%:%y+16.4%:%z-88.5% &7Santa has booked this room
 dh lines add egg_room4 1 &7every year since 1822.
 dh lines add egg_room4 1 &7He has never shown up.
 dh h setdisplayrange egg_room4 4
-dh h delete room_games
-dh h create room_games -l:%world%:%x+0.5%:%y+17.6%:%z-89.5% <#4FC3F7>&lGAMES ROOM
-dh h setdisplayrange room_games 64
 dh h delete egg_hatch
 dh h create egg_hatch -l:%world%:%x+1.5%:%y+16.2%:%z-86.5% &7Is that a ladder?
 dh lines add egg_hatch 1 &7Where does it go?
 dh h setdisplayrange egg_hatch 3
-dh h delete room_suite
-dh h create room_suite -l:%world%:%x+0.5%:%y+18.2%:%z-102.5% <#FFD54F>&lMAYOR'S SUITE
-dh lines add room_suite 1 &7Do not disturb. Napping since the election.
-dh h setdisplayrange room_suite 64
-dh h delete room_workshop
-dh h create room_workshop -l:%world%:%x-19.5%:%y+18.2%:%z-106.5% <#7CB342>&lSANTA'S WORKSHOP
-dh lines add room_workshop 1 &7Elves only. (You're an elf now.)
-dh h setdisplayrange room_workshop 64
 dh h delete egg_hottub
 dh h create egg_hottub -l:%world%:%x+18.5%:%y+16.7%:%z-111.5% <#4FC3F7>Hot tub
 dh lines add egg_hottub 1 &7It's warm. (It is not. It's December.)
