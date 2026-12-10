@@ -9,7 +9,7 @@ A 195 x 195 winter town built around the mayor. You arrive on the spawn point fa
 | Where (from the tree) | What |
 | --- | --- |
 | 0, +30 | Spawn point (the paste point), guides: Wild, Shop, Clans, Events, Rules, Santa (daily quests) |
-| 0, 0 | Tree, presents, parkour to the star, Crate Elf, carolers to the west |
+| 0, 0 | Tree, presents, Crate Elf, carolers to the west |
 | 0, -70 | Mayor's Mansion, Mayor NPC by the steps, notice board to the west, Hall of Fame (3 leaderboards) to the east |
 | +86, 0 | Portals: Wild, Nether, End (VetoCore `/hubportal`, no portal plugin) |
 | -66, 0 | Ice rink with benches |
@@ -19,7 +19,7 @@ A 195 x 195 winter town built around the mayor. You arrive on the spawn point fa
 
 Pets (NPCs, so they never wander or die): Pip the fox, Biscuit, Mayor Whiskers, Frost the polar bear, Polly, Snowdrop, Mr. Flurry, Bamboo. Click them.
 
-Easter eggs: 14 hidden presents (`/presents` shows progress, all of them = $5,000 + 3 vote keys), the mayor's secret vault, the elf break room, the clock room, the parkour star, and jokes on holograms that only show when you're close. Where they are is in the script, so don't show the code on stream.
+Easter eggs: 14 hidden presents (`/presents` shows progress, all of them = $5,000 + 3 vote keys), the mayor's secret vault, the elf break room, the clock room, and jokes on holograms that only show when you're close. Where they are is in the script, so don't show the code on stream.
 
 ## Putting it in the world
 

@@ -14,7 +14,7 @@ players should arrive, paste, then run /vetosetup hub from the same spot. Player
 
 Layout, in blocks from the tree (north is -z):
     spawn point         0, +30   6 guides in a half ring around it
-    giant tree          0, 0     46 tall, garland, star, presents, parkour to the star, elf room in the trunk
+    giant tree          0, 0     46 tall, glowing garland, star, presents, elf room in the trunk
     Mayor's Mansion     0, -68   3 floors, speech balcony, clock tower, secret vault, Santa's sleigh above
     notice board        -50, -44 mayor, election, this month's rule
     Hall of Fame        +38..+68, -44   playtime, kills, coins leaderboards
@@ -113,7 +113,7 @@ PATCHES = {"square": (-50, -41, 50, 50), "notice-board": (-71, -50, -33, -15), "
 VIEW_CLEAR = [(-66, -40, -38, -20), (38, -38, 82, -20), (42, -16, 72, 16)]   # no trees between these boards and the square
 SKIN_VERSION = "v2"           # spawn/skins/npc_skins.py VERSION: every NPC gets skins/<id>_v2.png
 RETIRED_NPCS = ["pet_fox", "pet_wolf", "pet_cat", "pet_bear", "pet_parrot", "pet_rabbit", "pet_golem", "pet_panda"]
-RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
+RETIRED_HOLOS = ["parkour", "egg_star", "board", "top_playtime", "top_kills", "top_coins"]
 SHOWCASE = []    # VetoCore display entities (showcase.yml): (id, type, x, y, z, options{})
 
 
@@ -382,28 +382,9 @@ def giant_tree():
     for (x, z) in [(4, 19), (-4, 19), (4, -19), (-4, -19)]:
         put(x, G, z, "spruce_log")
         put(x, G + 1, z, "soul_lantern")
-    # parkour up the outside of the tree to the star (Easter egg); starts on the north side
-    jumps = []
-    y = 2
-    ang = -math.pi / 2
-    while y < top + 2:
-        rr = max(4.5, 17.6 * (1 - (y - 2) / (top + 2)) + 3.2)
-        x, z = round(rr * math.cos(ang)), round(rr * math.sin(ang))
-        jumps.append((x, G + y, z))
-        y += 1 if len(jumps) % 3 else 0
-        ang += 2.6 / rr
-    for i, (x, yy, z) in enumerate(jumps):
-        clear(x, yy, z, x, yy + 2, z)
-        put(x, yy - 1 if yy > G else yy, z, "packed_ice" if i % 4 else "gold_block")
-        if i % 8 == 0:
-            put(x, yy, z, "light_blue_carpet")
-    (lx, ly, lz) = jumps[-1]
-    fill(lx - 1, ly - 1, lz - 1, lx + 1, ly - 1, lz + 1, "gold_block")
-    clear(lx - 1, ly, lz - 1, lx + 1, ly + 2, lz + 1)
-    hidden_present(lx, ly, lz, "yellow_wool")
-    holo("egg_star", lx + 0.5, ly + 2.2, lz + 0.5, ["<#FFD54F>You climbed the tree!", "<gray>Santa is impressed."], 8)
-    holo("parkour", jumps[0][0] + 0.5, G + 2.6, jumps[0][2] + 0.5,
-         ["<#FFD54F><b>TREE PARKOUR</b>", "<white>Climb to the star", "<gray>there's a present at the top"], 16)
+    # No parkour on the tree any more (jado, 10 Dec: "remove the parkour on the tree"). Its present moved
+    # under the branches on the north side.
+    hidden_present(0, G, -5, "yellow_wool")
 
 
 # --- Mayor's Mansion ---------------------------------------------------------------------------------
