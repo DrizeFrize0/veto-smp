@@ -689,7 +689,7 @@ displays:
     view: 96
   plinth_nether_world:
     type: block
-    at: [58.5, 0.3, -37.5]
+    at: [58.5, 1, -37.5]
     yaw: 0
     block: magma_block
     scale: 1.0
@@ -700,7 +700,7 @@ displays:
     view: 96
   plinth_nether_title:
     type: text
-    at: [58.5, 1.75, -37.5]
+    at: [58.5, 2.6, -37.5]
     yaw: 90
     text:
       - "<#FF5252><b>THE NETHER</b>"
@@ -717,7 +717,7 @@ displays:
     view: 96
   plinth_wild_world:
     type: block
-    at: [58.5, 0.3, -29.5]
+    at: [58.5, 1, -29.5]
     yaw: 0
     block: grass_block
     scale: 1.0
@@ -728,7 +728,7 @@ displays:
     view: 96
   plinth_wild_title:
     type: text
-    at: [58.5, 1.75, -29.5]
+    at: [58.5, 2.6, -29.5]
     yaw: 90
     text:
       - "<#7CB342><b>THE OVERWORLD</b>"
@@ -745,7 +745,7 @@ displays:
     view: 96
   plinth_end_world:
     type: block
-    at: [58.5, 0.3, -21.5]
+    at: [58.5, 1, -21.5]
     yaw: 0
     block: end_stone
     scale: 1.0
@@ -756,7 +756,7 @@ displays:
     view: 96
   plinth_end_title:
     type: text
-    at: [58.5, 1.75, -21.5]
+    at: [58.5, 2.6, -21.5]
     yaw: 90
     text:
       - "<#B39DDB><b>THE END</b>"
