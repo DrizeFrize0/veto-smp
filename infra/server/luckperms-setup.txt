@@ -173,6 +173,9 @@ lp group helper permission set coreprotect.lookup true
 lp group helper permission set vulcan.alerts true
 # VetoCore: VPN/alt alerts in chat and /alts
 lp group helper permission set vetocore.alerts true
+# Look at a player's inventory backups and graves (AxInventoryRestore /axir, AxGraves /grave list NAME)
+lp group helper permission set axinventoryrestore.view true
+lp group helper permission set axgraves.list.other true
 
 # Trial Mod: temp bans and rollbacks on probation (no permanent bans, no unbans)
 lp group trialmod permission set essentials.tempban true
@@ -180,6 +183,10 @@ lp group trialmod permission set essentials.tempban.offline true
 lp group trialmod permission set coreprotect.rollback true
 lp group trialmod permission set coreprotect.restore true
 lp group trialmod permission set essentials.invsee true
+# Give lost items back after a glitch/lag death (always check CoreProtect first)
+lp group trialmod permission set axinventoryrestore.restore true
+lp group trialmod permission set axinventoryrestore.teleport true
+lp group trialmod permission set axgraves.tp true
 
 # Mod: bans and rollbacks
 lp group mod permission set essentials.ban true
@@ -193,6 +200,9 @@ lp group mod permission set essentials.invsee true
 lp group mod permission set griefprevention.ignoreclaims true
 lp group mod permission set vetocore.veto.admin true
 lp group mod permission set vetocore.pvp.admin true
+lp group mod permission set axinventoryrestore.search true
+lp group mod permission set axinventoryrestore.manualbackup true
+lp group mod permission set axgraves.admin true
 
 # Sr. Mod: everything a mod has, plus clan admin, End gate and running the weekly events
 lp group srmod permission set vetocore.endgate true
