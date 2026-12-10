@@ -1342,9 +1342,10 @@ def plinths():
         # block and text share the pad's exact centre; the text always turns to face you
         # jado (10 Dec): the block floats right on top of the froglight, the text straight above it, both on the
         # pad's exact centre (x + 0.5, z + 0.5)
-        show(f"plinth_{key}_world", "block", x + 0.5, G + 0.3, z + 0.5, block=block, scale=1.0, spin=12, bob=0.12,
+        # jado (10 Dec, again): it read as "on the ground" at +0.3, so it floats a full block up now
+        show(f"plinth_{key}_world", "block", x + 0.5, G + 1.0, z + 0.5, block=block, scale=1.0, spin=12, bob=0.12,
              glow=glow)
-        show(f"plinth_{key}_title", "text", x + 0.5, G + 1.75, z + 0.5, yaw=90, scale=1.1, width=200, billboard="center",
+        show(f"plinth_{key}_title", "text", x + 0.5, G + 2.6, z + 0.5, yaw=90, scale=1.1, width=200, billboard="center",
              text=[f"{col}<b>{title}</b>", f"<#BFD3E6>{sub}" if not sub.startswith("<") else sub, "<gray>Stand on the ring"])
         PORTAL_BOXES.append((f"plinth_{key}", x - 1, G, z - 1, x + 1, G + 2, z + 1, action))
         WARPS.append((key, x - 4, G, z, -90))                              # /warp lands you facing the pad
