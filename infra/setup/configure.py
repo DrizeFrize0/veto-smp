@@ -455,6 +455,27 @@ def install_patches(server: Path, check: bool, result: "Result", source: Path = 
             dest.write_bytes(data)
 
 
+SKINS = Path(__file__).resolve().parent.parent.parent / "spawn" / "skins"
+
+
+def install_npc_skins(server: Path, check: bool, result: "Result", source: Path = SKINS) -> None:
+    """Copies the NPC skin pictures (spawn/skins/*_v*.png) into plugins/FancyNpcs/skins, where `npc skin <npc>
+    <file>.png` reads them. Skipped until FancyNpcs has run once."""
+    folder = server / "plugins" / "FancyNpcs"
+    if not folder.is_dir() or not source.is_dir():
+        return
+    dest_dir = folder / "skins"
+    for src in sorted(source.glob("*_v[0-9]*.png")):
+        dest = dest_dir / src.name
+        data = src.read_bytes()
+        if dest.exists() and dest.read_bytes() == data:
+            continue
+        result.changed.append(f"plugins/FancyNpcs/skins/{src.name}: {'updated' if dest.exists() else 'added'}")
+        if not check:
+            dest_dir.mkdir(exist_ok=True)
+            dest.write_bytes(data)
+
+
 def top_level_blocks(text: str) -> dict[str, tuple[int, int]]:
     """Top-level YAML keys -> (first line, line after the block). Comment lines between blocks go with the next key."""
     lines = text.splitlines(keepends=True)
@@ -541,6 +562,7 @@ def main(argv: list[str]) -> int:
     install_hub_commands(server, check, result)
     install_hub_commands(server, check, result, SHOWCASE, "showcase.yml")
     install_patches(server, check, result)
+    install_npc_skins(server, check, result)
     install_tab_layout(server, check, result)
 
     print(("Would change:" if check else "Changed:") if result.changed else "Nothing to change.")

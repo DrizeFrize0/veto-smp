@@ -65,82 +65,89 @@ npc remove guide_wild
 npc create guide_wild --location %x-8.5% %y+1% %z+3.5% --world %world%
 npc displayname guide_wild <#7CB342><b>WILD</b>
 npc turn_to_player guide_wild true
-npc skin guide_wild guide_wild.png
+npc skin guide_wild guide_wild_v2.png
 npc action guide_wild any_click add player_command tpr
 npc remove guide_shop
 npc create guide_shop --location %x-8.5% %y+1% %z-3.5% --world %world%
 npc displayname guide_shop <#FFD54F><b>SHOP</b>
 npc turn_to_player guide_shop true
-npc skin guide_shop guide_shop.png
+npc skin guide_shop guide_shop_v2.png
 npc action guide_shop any_click add player_command ah
 npc remove guide_clans
 npc create guide_clans --location %x-3.5% %y+1% %z-8.5% --world %world%
 npc displayname guide_clans <#FF5252><b>CLANS</b>
 npc turn_to_player guide_clans true
-npc skin guide_clans guide_clans.png
+npc skin guide_clans guide_clans_v2.png
 npc action guide_clans any_click add player_command clan
 npc remove guide_events
 npc create guide_events --location %x+4.5% %y+1% %z-8.5% --world %world%
 npc displayname guide_events <#B39DDB><b>EVENTS</b>
 npc turn_to_player guide_events true
-npc skin guide_events guide_events.png
+npc skin guide_events guide_events_v2.png
 npc action guide_events any_click add player_command event
 npc remove guide_rules
 npc create guide_rules --location %x+9.5% %y+1% %z-3.5% --world %world%
 npc displayname guide_rules <#4FC3F7><b>RULES</b>
 npc turn_to_player guide_rules true
-npc skin guide_rules guide_rules.png
+npc skin guide_rules guide_rules_v2.png
 npc action guide_rules any_click add player_command rules
 npc remove guide_santa
 npc create guide_santa --location %x+9.5% %y+1% %z+3.5% --world %world%
 npc displayname guide_santa <#FF5252><b>SANTA</b>
 npc turn_to_player guide_santa true
-npc skin guide_santa guide_santa.png
+npc skin guide_santa guide_santa_v2.png
 npc action guide_santa any_click add player_command quests
 npc remove mayor
 npc create mayor --location %x-6.5% %y+1% %z-77.5% --world %world%
 npc displayname mayor <#FFD54F><b>THE MAYOR</b>
 npc turn_to_player mayor true
-npc skin mayor Nulyx
+npc skin mayor mayor_v2.png
 npc action mayor any_click add player_command mayor
 npc remove banker
 npc create banker --location %x+30.5% %y+0% %z-69.5% --world %world%
 npc displayname banker <#FFD54F><b>BANKER</b>
 npc turn_to_player banker true
+npc skin banker banker_v2.png
 npc action banker any_click add player_command balance
 npc action banker any_click add message <gold>Richest players are on the boards behind me.
 npc remove crate_elf
 npc create crate_elf --location %x+6.5% %y+0% %z-8.5% --world %world%
 npc displayname crate_elf <#7CB342><b>CRATE ELF</b>
 npc turn_to_player crate_elf true
+npc skin crate_elf crate_elf_v2.png
 npc action crate_elf any_click add player_command crates
 npc remove cocoa
 npc create cocoa --location %x-13.5% %y+0% %z+40.5% --world %world%
 npc displayname cocoa <#D7A27A><b>HOT CHOCOLATE</b>
 npc turn_to_player cocoa true
+npc skin cocoa cocoa_v2.png
 npc action cocoa any_click add message <#D7A27A>Here you go! <gray>(It's very hot. And very pretend.)
 npc action cocoa any_click add console_command effect give {player} minecraft:speed 30 0 true
 npc remove postie
 npc create postie --location %x+11.5% %y+0% %z+17.5% --world %world%
 npc displayname postie <#FF5252><b>SANTA'S POSTIE</b>
 npc turn_to_player postie true
+npc skin postie postie_v2.png
 npc action postie any_click add message <white>Post your ideas in <#4FC3F7>#suggestions</#4FC3F7> on Discord: <u>discord.gg/Hdzr5E5dHb</u>
 npc remove snowball_elf
 npc create snowball_elf --location %x+39.5% %y+0% %z+37.5% --world %world%
 npc displayname snowball_elf <white><b>SNOWBALL ELF</b>
 npc turn_to_player snowball_elf true
+npc skin snowball_elf snowball_elf_v2.png
 npc action snowball_elf any_click add console_command minecraft:give {player} snowball 16
 npc action snowball_elf any_click add message <white>16 snowballs. Aim for the hat!
 npc remove toboggan_elf
 npc create toboggan_elf --location %x-58.5% %y+0% %z+4.5% --world %world%
 npc displayname toboggan_elf <#4FC3F7><b>TOBOGGAN ELF</b>
 npc turn_to_player toboggan_elf true
+npc skin toboggan_elf toboggan_elf_v2.png
 npc action toboggan_elf any_click add console_command minecraft:give {player} spruce_boat 1
 npc action toboggan_elf any_click add message <white>Climb the hill, hop in, hold on!
 npc remove caroler_1
 npc create caroler_1 --location %x-24.5% %y+0% %z-7.5% --world %world%
 npc displayname caroler_1 <#FFD54F>Caroler
 npc turn_to_player caroler_1 true
+npc skin caroler_1 caroler_1_v2.png
 npc action caroler_1 any_click add execute_random_action
 npc action caroler_1 any_click add message <#FF5252>♪ Jingle bells, jingle bells... <gray>you know the rest.
 npc action caroler_1 any_click add message <#7CB342>♪ Deck the halls with boughs of holly! <gray>Fa la la la la.
@@ -151,6 +158,7 @@ npc remove caroler_2
 npc create caroler_2 --location %x-26.5% %y+0% %z-9.5% --world %world%
 npc displayname caroler_2 <#FFD54F>Caroler
 npc turn_to_player caroler_2 true
+npc skin caroler_2 caroler_2_v2.png
 npc action caroler_2 any_click add execute_random_action
 npc action caroler_2 any_click add message <#FF5252>♪ Jingle bells, jingle bells... <gray>you know the rest.
 npc action caroler_2 any_click add message <#7CB342>♪ Deck the halls with boughs of holly! <gray>Fa la la la la.
@@ -161,6 +169,7 @@ npc remove caroler_3
 npc create caroler_3 --location %x-22.5% %y+0% %z-9.5% --world %world%
 npc displayname caroler_3 <#FFD54F>Caroler
 npc turn_to_player caroler_3 true
+npc skin caroler_3 caroler_3_v2.png
 npc action caroler_3 any_click add execute_random_action
 npc action caroler_3 any_click add message <#FF5252>♪ Jingle bells, jingle bells... <gray>you know the rest.
 npc action caroler_3 any_click add message <#7CB342>♪ Deck the halls with boughs of holly! <gray>Fa la la la la.
