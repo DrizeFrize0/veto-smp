@@ -151,6 +151,8 @@ hub:
     - rabbit:white
     - polar_bear:baby
     - cat:white
+  # Red, green, gold and white sparkles on the tree (the glowing bulbs are blocks; this adds the colours they lack).
+  tree-twinkle: true
   # Hostile mobs never spawn in the hub square, and any that wander in are removed.
   keep-mobs-out: true
 
