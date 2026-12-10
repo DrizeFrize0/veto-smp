@@ -1208,14 +1208,13 @@ def monument(cx, z, key, title, col, icon):
     for x in (cx - 4, cx + 4):
         put(x, G + 8, z + 1, "lantern[hanging=true]")
     face = z + 1.02
-    # Rows: rank + name on the left, value on the right; both fit the 5-block face at GUI scale 2-4.
-    names = [f"{c}<b>{n}</b>  <white>%vetocore_top_{key}_{n}_name%"
-             for n, c in zip(range(1, 6), ["<#FFD54F>", "<#E0E0E0>", "<#E0A070>", "<#BFD3E6>", "<#BFD3E6>"])]
-    values = [f"<#9FB7CC>%vetocore_top_{key}_{n}_value%" for n in range(1, 6)]
+    # Rows (jado, 10 Dec: "center things"): one centred list, rank + name + value on each line, so a long
+    # name or a big value never pushes a column off the 5-block face.
+    rows = [f"{c}<b>{n}</b> <white>%vetocore_top_{key}_{n}_name%  <#9FB7CC>%vetocore_top_{key}_{n}_value%"
+            for n, c in zip(range(1, 6), ["<#FFD54F>", "<#E0E0E0>", "<#E0A070>", "<#BFD3E6>", "<#BFD3E6>"])]
     show(f"top_{key}_title", "text", cx + 0.5, G + 5.0, face, scale=1.25, width=200, refresh=0,
          text=[f"{col}<b>{title}</b>", "<#7F93A8>this season"])
-    show(f"top_{key}_names", "text", cx - 0.1, G + 3.0, face, scale=1.0, width=120, align="left", refresh=60, text=names)
-    show(f"top_{key}_values", "text", cx + 2.05, G + 3.0, face, scale=1.0, width=50, align="right", refresh=60, text=values)
+    show(f"top_{key}_rows", "text", cx + 0.5, G + 2.75, face, scale=0.9, width=200, refresh=60, text=rows)
     show(f"top_{key}_icon", "item", cx + 0.5, G + 12.2, z + 0.5, scale=1.3, item=icon, spin=8, bob=0.12)
 
 
@@ -1343,9 +1342,10 @@ def plinths():
         # block and text share the pad's exact centre; the text always turns to face you
         # jado (10 Dec): the block floats right on top of the froglight, the text straight above it, both on the
         # pad's exact centre (x + 0.5, z + 0.5)
-        show(f"plinth_{key}_world", "block", x + 0.5, G + 0.3, z + 0.5, block=block, scale=1.0, spin=12, bob=0.12,
+        # jado (10 Dec, again): it read as "on the ground" at +0.3, so it floats a full block up now
+        show(f"plinth_{key}_world", "block", x + 0.5, G + 1.0, z + 0.5, block=block, scale=1.0, spin=12, bob=0.12,
              glow=glow)
-        show(f"plinth_{key}_title", "text", x + 0.5, G + 1.75, z + 0.5, yaw=90, scale=1.1, width=200, billboard="center",
+        show(f"plinth_{key}_title", "text", x + 0.5, G + 2.6, z + 0.5, yaw=90, scale=1.1, width=200, billboard="center",
              text=[f"{col}<b>{title}</b>", f"<#BFD3E6>{sub}" if not sub.startswith("<") else sub, "<gray>Stand on the ring"])
         PORTAL_BOXES.append((f"plinth_{key}", x - 1, G, z - 1, x + 1, G + 2, z + 1, action))
         WARPS.append((key, x - 4, G, z, -90))                              # /warp lands you facing the pad

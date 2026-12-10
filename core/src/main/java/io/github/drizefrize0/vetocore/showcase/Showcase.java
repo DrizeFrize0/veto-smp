@@ -100,7 +100,7 @@ public final class Showcase implements Listener, CommandExecutor {
     public int reload(CommandSender to) {
         removeAll();
         File file = new File(plugin.getDataFolder(), "showcase.yml");
-        origin = hubCenter.get();
+        origin = blockCorner(hubCenter.get());
         if (!file.exists() || origin == null) {
             entries = List.of();
             if (origin == null && file.exists()) {
@@ -185,7 +185,16 @@ public final class Showcase implements Listener, CommandExecutor {
         }
     }
 
-    private Location locate(ShowcaseSpec.Entry e) {
+    /**
+     * showcase.yml positions are measured from the hub block's corner (58.5 = the middle of block 58). hub.center
+     * comes back as the block's middle (x + 0.5, z + 0.5, for teleports), which put every display half a block
+     * east and south (jado, 10 Dec: plinth blocks and clock hands off-centre). So snap back to the corner.
+     */
+    static Location blockCorner(Location c) {
+        return c == null ? null : new Location(c.getWorld(), c.getBlockX(), c.getBlockY(), c.getBlockZ());
+    }
+
+        private Location locate(ShowcaseSpec.Entry e) {
         Location at = origin.clone().add(e.x(), e.y(), e.z());
         at.setYaw(e.yaw());
         at.setPitch(e.pitch());
