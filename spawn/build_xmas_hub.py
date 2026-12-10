@@ -18,7 +18,7 @@ Layout, in blocks from the tree (north is -z):
     Mayor's Mansion     0, -68   3 floors, speech balcony, clock tower, secret vault, Santa's sleigh above
     notice board        -50, -44 mayor, election, this month's rule
     Hall of Fame        +38..+68, -44   playtime, kills, coins leaderboards
-    portals             +84      Nether, Overworld, End arches (each on its own dimension ground)
+    portals             +58      Nether, Overworld, End floor plinths (each on its own dimension ground)
     ice rink            -64, 0   benches, polar bear
     toboggan hill       -62, +64 spiral ice chute you ride in a boat
     snowball arena      +60, +60 snow forts
@@ -164,7 +164,7 @@ for x in range(-PLAZA - 1, PLAZA + 2):
 
 path(0, PLAZA, 0, R, w=3)                 # main path south to the gate
 path(0, -PLAZA, 0, -51, w=3)              # to the mansion steps
-path(PLAZA, 0, 79, 0, w=3)                # east to the portals
+path(PLAZA, 0, 66, 0, w=3)                # east to the portal plinths
 path(-PLAZA, 0, -44, 0, w=3)              # west to the rink
 path(0, 64, -38, 64, w=2)                 # to the toboggan hill
 path(0, 64, 40, 64, w=2)                  # to the snowball arena
@@ -1293,41 +1293,13 @@ def dimension_ground(centres, reach, keep_clear=()):
 
 
 # --- Portal arches (east) -----------------------------------------------------------------------------
-PORTALS = [(-24, "nether", "red_nether_bricks", "crimson_nylium", "<#FF5252><b>THE NETHER</b>"),
-           (0, "wild", "mossy_stone_bricks", "spruce_leaves[persistent=true]", "<#7CB342><b>THE OVERWORLD</b>"),
-           (24, "end", "end_stone_bricks", "purpur_block", "<#B39DDB><b>THE END</b>")]   # Overworld in the middle (jado, 10 Dec)
-PX = 86
-
-
-def portals():
-    fill(PX - 6, SURF, -32, PX + 4, SURF, 32, "polished_deepslate")
-    dimension_ground([(key, PX - 2, z) for (z, key, *_rest) in PORTALS], 12,
-                     keep_clear=[(PX - 6, -32, PX + 4, 32)])          # the walkway in front of the arches stays bare
-    for (z, key, frame, trim, title) in PORTALS:
-        for y in range(G, G + 10):
-            for dz in range(-4, 5):
-                edge = abs(dz) == 4 or y == G + 9
-                put(PX, y, z + dz, frame if edge else "water")  # WorldGuard water-flow deny keeps it still
-        fill(PX, G + 10, z - 3, PX, G + 10, z + 3, trim)
-        fill(PX, G + 11, z - 1, PX, G + 11, z + 1, trim)
-        put(PX - 1, SURF, z, "sea_lantern")
-        fill(PX, SURF, z - 3, PX, SURF, z + 3, frame)
-        for dz in (-5, 5):
-            fill(PX - 1, G, z + dz, PX - 1, G + 2, z + dz, frame)
-            put(PX - 1, G + 3, z + dz, "soul_lantern")
-        holo(f"portal_{key}", PX - 1.5, G + 12.5, z + 0.5, [title], 40)
-        WARPS.append((key, PX - 3, G, z, -90))
-        action = {"wild": "tpr world", "nether": "tpr world_nether",
-                  "end": "say:The End opens at the launch event. Watch #announcements!"}[key]
-        PORTAL_BOXES.append((key, PX, G, z - 3, PX, G + 8, z + 3, action))
-    hidden_present(PX + 2, G, 33, "light_blue_wool")          # tucked behind the End arch
-    holo("egg_portal", PX + 2.5, G + 2.2, 33.5, ["<gray>You looked behind the portal.", "<gray>Nobody looks behind the portal."], 5)
-    for z in (-12, 12):
-        lamp(PX - 4, z)
+# The standing arches are gone (jado, 10 Dec: "remove the portals keep the ones in the floor only").
+# The /warp wild|nether|end spots now sit in front of the floor plinths; the "portals" patch clears the old arches.
+RETIRED_HOLOS += ["portal_wild", "portal_nether", "portal_end"]
 
 
 # --- Destination plinths at the plaza's east edge (P4, jado picked "A: plinths", 8 Dec) -----------------------
-# Stand on a ring for 3 seconds to go. The old arches further east stay as a photo spot until these pass in game.
+# Stand on a ring for 3 seconds to go. These are the only portals now.
 TERRACE = (56, 0, 12)          # centre x, z, radius
 PLINTHS = [  # key, x, z, block that floats above, glow, title colour, title, subtitle, action
     # One straight row across the square's east axis, Overworld in the middle (jado, 10 Dec)
@@ -1352,7 +1324,7 @@ def plinths():
                     ("polished_diorite" if (x + z) % 2 else "calcite"))
     # each pad's own dimension spreads out from it; plants stay off the paths and the benches' side
     dimension_ground([(key, x, z) for (key, x, z, *_rest) in PLINTHS], 11,
-                     keep_clear=[(PLAZA, -5, 79, 5), (cx - 12, -6, cx - 5, 6)])
+                     keep_clear=[(PLAZA, -5, 70, 5), (cx - 12, -6, cx - 5, 6)])
     for (key, x, z, block, glow, col, title, sub, action) in PLINTHS:
         tile, light, lantern = PAD[key]
         fill(x - 2, SURF, z - 2, x + 2, SURF, z + 2, "polished_deepslate")
@@ -1374,6 +1346,9 @@ def plinths():
         show(f"plinth_{key}_title", "text", x + 0.5, G + 5.3, z + 0.5, yaw=90, scale=1.4, width=200, billboard="center",
              text=[f"{col}<b>{title}</b>", f"<#BFD3E6>{sub}" if not sub.startswith("<") else sub, "<gray>Stand on the ring"])
         PORTAL_BOXES.append((f"plinth_{key}", x - 1, G, z - 1, x + 1, G + 2, z + 1, action))
+        WARPS.append((key, x - 4, G, z, -90))                              # /warp lands you facing the pad
+    hidden_present(cx + 12, G, 14, "light_blue_wool")                     # in the trees behind the End pad
+    holo("egg_portal", cx + 12.5, G + 2.2, 14.5, ["<gray>There used to be portals here.", "<gray>Now there's a present."], 5)
     for z in (-13, 13):
         lamp(cx, z)
     for z in (-5, 5):
@@ -1680,7 +1655,6 @@ else:
 ridge = mansion()
 notice_board()
 hall_of_fame()
-portals()
 plinths()
 rink()
 end_slide = toboggan()
@@ -2009,5 +1983,5 @@ if __name__ == "__main__":
         import render
         render.render_all(blocks, R, H, HERE / "renders", NAME, labels={
             "SPAWN": SPAWN, "Tree": (0, 0), "Mansion": (0, -70), "Notice board": (-52, -40), "Hall of Fame": (54, -40),
-            "Portals": (PX, 0), "Ice rink": (RINK[0], RINK[1]), "Toboggan": (HILL[0], HILL[1]),
+            "Portals": (TERRACE[0], TERRACE[1]), "Ice rink": (RINK[0], RINK[1]), "Toboggan": (HILL[0], HILL[1]),
             "Snowball arena": (ARENA[0], ARENA[1]), "Market": (0, 70)}, s=5)

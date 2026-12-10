@@ -28,11 +28,11 @@ rg flag -w %world% spawn fall-damage deny
 rg flag -w %world% spawn greeting-title ❄ Mayor's Square ❄
 
 # --- Hub centre for music, fireworks and snowballs is saved automatically. Warps: ---
-player: /tp @s %x+83.5% %y+0% %z-53.5% -90 0
+player: /tp @s %x+54.5% %y+0% %z-37.5% -90 0
 player: /setwarp nether
-player: /tp @s %x+83.5% %y+0% %z-29.5% -90 0
+player: /tp @s %x+54.5% %y+0% %z-29.5% -90 0
 player: /setwarp wild
-player: /tp @s %x+83.5% %y+0% %z-5.5% -90 0
+player: /tp @s %x+54.5% %y+0% %z-21.5% -90 0
 player: /setwarp end
 player: /tp @s %x+0.5% %y+0% %z+0.5% 180 0
 player: /setwarp spawn
@@ -213,6 +213,9 @@ dh h delete board
 dh h delete top_playtime
 dh h delete top_kills
 dh h delete top_coins
+dh h delete portal_wild
+dh h delete portal_nether
+dh h delete portal_end
 
 # --- Holograms (DecentHolograms): signs, Easter egg notes ---
 dh h delete egg_clock
@@ -310,18 +313,9 @@ dh h create egg_vault -l:%world%:%x+0.5%:%y-4%:%z-112.5% <#FFD54F>The Mayor's se
 dh lines add egg_vault 1 &7Nothing to see here. Really.
 dh lines add egg_vault 1 &8(Every veto ever cast is filed in here.)
 dh h setdisplayrange egg_vault 6
-dh h delete portal_nether
-dh h create portal_nether -l:%world%:%x+84.5%:%y+12.5%:%z-53.5% <#FF5252>&lTHE NETHER
-dh h setdisplayrange portal_nether 64
-dh h delete portal_wild
-dh h create portal_wild -l:%world%:%x+84.5%:%y+12.5%:%z-29.5% <#7CB342>&lTHE OVERWORLD
-dh h setdisplayrange portal_wild 64
-dh h delete portal_end
-dh h create portal_end -l:%world%:%x+84.5%:%y+12.5%:%z-5.5% <#B39DDB>&lTHE END
-dh h setdisplayrange portal_end 64
 dh h delete egg_portal
-dh h create egg_portal -l:%world%:%x+88.5%:%y+2.7%:%z+3.5% &7You looked behind the portal.
-dh lines add egg_portal 1 &7Nobody looks behind the portal.
+dh h create egg_portal -l:%world%:%x+68.5%:%y+2.7%:%z-15.5% &7There used to be portals here.
+dh lines add egg_portal 1 &7Now there's a present.
 dh h setdisplayrange egg_portal 5
 dh h delete rink
 dh h create rink -l:%world%:%x-44.5%:%y+4%:%z-29.5% <#4FC3F7>&lICE RINK
@@ -371,9 +365,6 @@ dh h setdisplayrange carolers 64
 
 # --- Walk-through portals (VetoCore /hubportal) ---
 hubportal clear
-hubportal add nether %world% %x+86% %y+0% %z-57% %x+86% %y+8% %z-51% tpr world_nether
-hubportal add wild %world% %x+86% %y+0% %z-33% %x+86% %y+8% %z-27% tpr world
-hubportal add end %world% %x+86% %y+0% %z-9% %x+86% %y+8% %z-3% say:The End opens at the launch event. Watch #announcements!
 hubportal add plinth_nether %world% %x+57% %y+0% %z-39% %x+59% %y+2% %z-37% wait:3 tpr world_nether
 hubportal add plinth_wild %world% %x+57% %y+0% %z-31% %x+59% %y+2% %z-29% wait:3 tpr world
 hubportal add plinth_end %world% %x+57% %y+0% %z-23% %x+59% %y+2% %z-21% say:The End opens at the launch event. Watch #announcements!
@@ -383,7 +374,7 @@ presents clear
 presents add %world% %x+0% %y+22% %z-80%
 presents add %world% %x+27% %y+37% %z-96%
 presents add %world% %x+3% %y-7% %z-114%
-presents add %world% %x+88% %y+0% %z+3%
+presents add %world% %x+68% %y+0% %z-16%
 presents add %world% %x-87% %y+0% %z-8%
 presents add %world% %x-74% %y+0% %z+59%
 presents add %world% %x+74% %y+0% %z+26%
