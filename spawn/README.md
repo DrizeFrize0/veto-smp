@@ -91,7 +91,7 @@ The generator builds the layout. Making it feel alive is the fun part:
 The harbour above was replaced by the Frozen Rotunda at 44 94 919 (built over RCON from `~/pi-work/spawnscan` on the Pi). What's set up around it:
 
 - **WorldGuard region `spawn`**: no ice/snow melt, no ice forming, no leaf decay, no item drops, no PvP or mob spawns.
-- **Guides** (FancyNpcs, each on a stone pedestal with a coloured centre): Wild (random teleport), Shop (`/ah`), Clans (`/clan`), Events (`/event`), Rules (`/rules`). Skins come from `skins/make_skins.py`: a vanilla default skin plus a beanie, scarf and mittens in the guide's colour. Copy the PNGs to `plugins/FancyNpcs/skins/` and run `/npc skin guide_wild guide_wild.png`.
+- **Guides** (FancyNpcs, each on a stone pedestal with a coloured centre): Wild (random teleport), Shop (`/ah`), Clans (`/clan`), Events (`/event`), Rules (`/rules`). Every NPC's skin is painted by `skins/npc_skins.py` (ours, no player skins): `skins/<npc>_v2.png`, preview in `skins/preview.png`. configure.py copies them to `plugins/FancyNpcs/skins/` and hub-commands.txt runs `npc skin <npc> <npc>_v2.png`. Change the pictures? Bump VERSION in npc_skins.py and SKIN_VERSION in build_xmas_hub.py, because FancyNpcs caches skins by file name.
 - **Portals** (AdvancedPortals, water curtains in the three deepslate arches): north = Wild (`tpr world`), east = Nether (`tpr world_nether`), west = The End (message only until `/endgate open`; then give it a destination). Random-teleport ranges are in `plugins/Essentials/tpr.yml` under `locations`.
 
 </details>
