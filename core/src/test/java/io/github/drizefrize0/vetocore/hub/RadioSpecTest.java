@@ -40,6 +40,29 @@ class RadioSpecTest {
     }
 
     @Test
+    void noteBlockCoversNeedNoPack() {
+        List<String> problems = new ArrayList<>();
+        RadioSpec r = RadioSpec.parse(Map.of("tracks", List.of(
+                Map.of("id", "last_christmas", "title", "Last Christmas", "nbs", "last_christmas.nbs"),
+                Map.of("id", "sneaky", "nbs", "../../secret.nbs"))), problems);
+        assertTrue(r.active());
+        assertFalse(r.needsPack());
+        assertEquals(1, r.tracks().size());
+        assertTrue(r.tracks().get(0).noteBlocks());
+        assertEquals(List.of("sneaky: nbs must be a file name ending in .nbs (no folders)"), problems);
+        assertEquals(212, r.withTracks(List.of(r.tracks().get(0).withSeconds(212))).tracks().get(0).seconds());
+    }
+
+    @Test
+    void mixedPlaylistStillNeedsThePack() {
+        RadioSpec r = RadioSpec.parse(Map.of("tracks", List.of(
+                Map.of("id", "silent_night", "seconds", 240),
+                Map.of("id", "last_christmas", "nbs", "last_christmas.nbs"))), new ArrayList<>());
+        assertTrue(r.needsPack());
+        assertFalse(r.active());   // recordings but no pack-sha1
+    }
+
+    @Test
     void missingFileIsOff() {
         assertFalse(RadioSpec.parse(null, new ArrayList<>()).active());
     }

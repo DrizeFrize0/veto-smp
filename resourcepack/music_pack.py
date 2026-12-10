@@ -3,9 +3,13 @@
 
     python3 resourcepack/music_pack.py --music ~/veto-music --server ~/vetosmp
 
---music holds ogg/<id>.ogg and tracks.json ([{"id","title","credit","license","source","seconds"}]). The audio stays
-out of the repo: only free-licence recordings (CC0 / public domain / CC BY with credit) go in it.
-Writes site/pack/VetoSMP-music.zip (served next to the main pack) and, with --server, plugins/VetoCore/radio.yml.
+--music holds tracks.json ([{"id","title","credit","license","source","seconds"}]) and the songs:
+  - recordings: ogg/<id>.ogg, packed into the optional music pack. Only free-licence recordings
+    (CC0 / public domain / CC BY with credit) go in it.
+  - note block covers: nbs/<file>.nbs, with "nbs": "<file>.nbs" in the track. VetoCore plays them with the game's
+    own note block sounds, so players hear them without the pack. They are copied to plugins/VetoCore/songs.
+The audio stays out of the repo. Writes site/pack/VetoSMP-music.zip (served next to the main pack) and, with
+--server, plugins/VetoCore/radio.yml + plugins/VetoCore/songs/.
 Then run /music reload (or POST /api/setup {"command":"music reload"}): no restart needed.
 """
 import argparse
@@ -13,6 +17,7 @@ import hashlib
 import json
 import pathlib
 import re
+import shutil
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -27,10 +32,14 @@ def load_tracks(music: pathlib.Path) -> list[dict]:
     for t in tracks:
         if not re.fullmatch(r"[a-z0-9_]{1,40}", t.get("id", "")):
             raise SystemExit(f"bad track id: {t.get('id')!r}")
-        if not (music / "ogg" / f"{t['id']}.ogg").is_file():
-            raise SystemExit(f"missing ogg/{t['id']}.ogg")
-        if not isinstance(t.get("seconds"), (int, float)) or t["seconds"] <= 0:
-            raise SystemExit(f"{t['id']}: seconds must be a positive number")
+        if t.get("nbs"):
+            if not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}\.nbs", t["nbs"]) or not (music / "nbs" / t["nbs"]).is_file():
+                raise SystemExit(f"{t['id']}: missing nbs/{t['nbs']}")
+        else:
+            if not (music / "ogg" / f"{t['id']}.ogg").is_file():
+                raise SystemExit(f"missing ogg/{t['id']}.ogg")
+            if not isinstance(t.get("seconds"), (int, float)) or t["seconds"] <= 0:
+                raise SystemExit(f"{t['id']}: seconds must be a positive number")
         if not t.get("license"):
             raise SystemExit(f"{t['id']}: say what licence it's under")
         out.append(t)
@@ -38,6 +47,7 @@ def load_tracks(music: pathlib.Path) -> list[dict]:
 
 
 def build(music: pathlib.Path, tracks: list[dict]) -> str:
+    tracks = [t for t in tracks if not t.get("nbs")]      # note block covers need no pack
     sounds = {f"music.{t['id']}": {"category": "record",
                                     "sounds": [{"name": f"veto:music/{t['id']}", "stream": True}]} for t in tracks}
     mcmeta = {"pack": {**PACK_FORMAT, "description": "Veto SMP: Christmas music for the hub"}}
@@ -66,8 +76,8 @@ def radio_yml(tracks: list[dict], sha1: str, url: str, radius: int) -> str:
     lines = ["# Hub radio: written by resourcepack/music_pack.py. /music reload applies it.",
              f"pack-url: {q(url)}", f"pack-sha1: {sha1}", f"radius: {radius}", "tracks:"]
     for t in tracks:
-        lines += [f"  - id: {t['id']}", f"    title: {q(t['title'])}", f"    credit: {q(t.get('credit', ''))}",
-                  f"    seconds: {int(-(-t['seconds'] // 1))}"]
+        lines += [f"  - id: {t['id']}", f"    title: {q(t['title'])}", f"    credit: {q(t.get('credit', ''))}"]
+        lines.append(f"    nbs: {q(t['nbs'])}" if t.get("nbs") else f"    seconds: {int(-(-t['seconds'] // 1))}")
     return "\n".join(lines) + "\n"
 
 
@@ -84,6 +94,11 @@ def main() -> None:
     if a.server:
         dest = a.server.expanduser() / "plugins" / "VetoCore" / "radio.yml"
         dest.write_text(radio_yml(tracks, sha1, a.url, a.radius), encoding="utf-8")
+        songs = dest.parent / "songs"
+        songs.mkdir(exist_ok=True)
+        for t in tracks:
+            if t.get("nbs"):
+                shutil.copyfile(a.music.expanduser() / "nbs" / t["nbs"], songs / t["nbs"])
         print(f"Wrote {dest}. Run /music reload.")
 
 

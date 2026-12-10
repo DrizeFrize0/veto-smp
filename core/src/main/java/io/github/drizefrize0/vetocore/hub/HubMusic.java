@@ -109,7 +109,7 @@ public final class HubMusic implements CommandExecutor {
         var data = p.getPersistentDataContainer();
         if (data.has(mutedKey, PersistentDataType.BYTE)) {
             data.remove(mutedKey);
-            if (real && !radio.hasPack(p)) {
+            if (real && !radio.hasPack(p) && !radio.playsWithoutPack()) {
                 p.sendMessage(Component.text("♫ Hub music on, but you didn't load the music pack. Rejoin and accept it to hear the songs.",
                         NamedTextColor.GOLD));
             } else {
