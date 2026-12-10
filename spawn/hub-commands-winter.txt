@@ -178,6 +178,8 @@ npc action caroler_3 any_click add message <#4FC3F7>♪ Silent night... <gray>sh
 npc action caroler_3 any_click add message <gray>Have you found all the hidden presents yet? <white>/presents
 
 # --- Old DecentHolograms now drawn by VetoCore displays (showcase.yml): remove them ---
+dh h delete parkour
+dh h delete egg_star
 dh h delete board
 dh h delete top_playtime
 dh h delete top_kills
