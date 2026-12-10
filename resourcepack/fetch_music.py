@@ -82,7 +82,7 @@ MIN_SECONDS = {"carol": 120, "hit": 80}
 SHORT_OK = {"sugar_plum", "trepak", "waltz_of_flowers"}   # Nutcracker pieces are short by nature
 # Old recordings Commons calls public domain because the Swiss/EU term ran out are still protected in the US
 # (Music Modernization Act: pre-1947 recordings until 2022-2067), so they're out.
-NOT_US_SAFE = re.compile(r"pdp|pd-old|pd-eu|pd-ch|pd-1923|pd-us-unpublished", re.I)
+NOT_US_SAFE = re.compile(r"\bpdp\b|78rpm|78 rpm|pd-old|pd-eu|pd-ch|pd-1923|pd-us-unpublished", re.I)
 
 
 def min_seconds(tid: str) -> int:
@@ -146,7 +146,8 @@ def commons_candidates(query: str) -> list[dict]:
         out.append({"file": page["title"], "url": info.get("url", ""), "mime": info.get("mime", ""),
                     "seconds": audio_seconds(info), "bytes": info.get("size", 0), "licence": licence,
                     "artist": " ".join(artist.split())[:80],
-                    "us_safe": not NOT_US_SAFE.search(terms) and not (year and int(year.group(1)) < 1947),
+                    "us_safe": not NOT_US_SAFE.search(terms + " " + page["title"])
+                    and not (year and int(year.group(1)) < 1947),
                     "page": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(page["title"].replace(" ", "_"))})
     return out
 
