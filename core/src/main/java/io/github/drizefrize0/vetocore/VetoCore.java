@@ -239,6 +239,9 @@ public final class VetoCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (pets != null) {
+            pets.removeAll();
+        }
         if (showcase != null) {
             showcase.stop();
         }
@@ -860,11 +863,14 @@ public final class VetoCore extends JavaPlugin {
         io.github.drizefrize0.vetocore.hub.HubPortals portals = new io.github.drizefrize0.vetocore.hub.HubPortals(this);
         getServer().getPluginManager().registerEvents(portals, this);
         register("hubportal", portals);
+        pets = new io.github.drizefrize0.vetocore.hub.HubPets(this, this::hubCenter);
+        getServer().getPluginManager().registerEvents(pets, this);
         getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SnowballFun(
                 this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110)), this);
     }
 
     private io.github.drizefrize0.vetocore.hub.HubRadio radio;
+    private io.github.drizefrize0.vetocore.hub.HubPets pets;
 
     private static final java.util.regex.Pattern VETO_PLACEHOLDER = java.util.regex.Pattern.compile("%vetocore_([a-z0-9_]+)%");
 

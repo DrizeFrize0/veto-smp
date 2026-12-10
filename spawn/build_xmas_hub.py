@@ -111,6 +111,7 @@ def holo(id_, x, y, z, lines, rng_=48):
 # Re-paste one area without the rest of the square: x0 z0 x1 z1 from the tree, full height.
 PATCHES = {"notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21), "portals": (69, -40, 97, 40), "mansion": (-34, -92, 34, -42)}   # VIEW_CLEAR + 5 (tree crowns)
 VIEW_CLEAR = [(-66, -40, -38, -20), (38, -38, 82, -20), (42, -16, 72, 16)]   # no trees between these boards and the square
+RETIRED_NPCS = ["pet_fox", "pet_wolf", "pet_cat", "pet_bear", "pet_parrot", "pet_rabbit", "pet_golem", "pet_panda"]
 RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
 SHOWCASE = []    # VetoCore display entities (showcase.yml): (id, type, x, y, z, options{})
 
@@ -1576,7 +1577,7 @@ def pedestals():
     WARPS.append(("spawn", SPAWN[0], G, SPAWN[1], 180))
 
 
-# --- Everyone else: helpers, carolers, pets --------------------------------------------------------------------
+# --- Everyone else: helpers, carolers --------------------------------------------------------------------------
 def people_and_pets(end_slide):
     npc("mayor", -6.5, MZ1 + 4.5, "<#FFD54F><b>THE MAYOR</b>", [("player_command", "mayor")], skin="Nulyx", y=G + 1)
     npc("banker", 30.5, -39.5, "<#FFD54F><b>BANKER</b>", [("player_command", "balance"),
@@ -1603,18 +1604,8 @@ def people_and_pets(end_slide):
     for i, (x, z) in enumerate([(-24.5, 22.5), (-26.5, 20.5), (-22.5, 20.5)]):
         npc(f"caroler_{i + 1}", x, z, "<#FFD54F>Caroler", [("execute_random_action", "")] + [("message", l) for l in lines])
     holo("carolers", -24.5, G + 3.4, 21.5, ["<#FFD54F>♪ <white>The Veto Carolers <#FFD54F>♪"], 16)
-    pets = [  # id, type, x, z, name, line
-        ("pet_fox", "FOX", 9.5, 17.5, "<#FFA040>Pip the fox", "<#FFA040>Pip sniffs the presents. He thinks one of them is a chicken."),
-        ("pet_wolf", "WOLF", -9.5, 26.5, "<white>Biscuit", "<white>Biscuit wags. Good boy. Best boy."),
-        ("pet_cat", "CAT", -51.5, -36.5, "<gray>Mayor Whiskers", "<gray>Mayor Whiskers won the last election. Nobody knows how."),
-        ("pet_bear", "POLAR_BEAR", -66.5, -30.5, "<white>Frost", "<white>Frost is the rink's lifeguard. Very serious."),
-        ("pet_parrot", "PARROT", 6.5, MZ1 + 6.5, "<#7CB342>Polly", "<#7CB342>Polly: \"VETO! VETO!\""),
-        ("pet_rabbit", "RABBIT", 30.5, 30.5, "<white>Snowdrop", "<white>Snowdrop hops away. Then hops back."),
-        ("pet_golem", "SNOW_GOLEM", 14.5, 40.5, "<#4FC3F7>Mr. Flurry", "<#4FC3F7>Mr. Flurry is melting? No. He's fine. Probably."),
-        ("pet_panda", "PANDA", 52.5, 52.5, "<white>Bamboo", "<white>Bamboo came for the snowball fight. Stayed for the snacks."),
-    ]
-    for pid, ptype, x, z, name, line in pets:
-        npc(pid, x, z, name, [("message", line), ("play_sound", "entity.experience_orb.pickup")], type_=ptype)
+    # The pets are real animals now: VetoCore hub.pets walks snow golems, snow foxes, snowy wolves, white
+    # rabbits, a white cat and a polar bear cub round the plaza (jado, 10 Dec). The old standing NPC pets go.
 
 
 # --- Forest and snow ------------------------------------------------------------------------------------------
@@ -1785,7 +1776,8 @@ def write_commands(path):
     out.append(f"player: /tp @s {rel(SPAWN[0] + 0.5, 'x')} {rel(G, 'y')} {rel(SPAWN[1] + 0.5, 'z')} 180 0")
     out.append("player: /setspawn")
     out.append(f"setworldspawn {rel(SPAWN[0], 'x')} {rel(G, 'y')} {rel(SPAWN[1], 'z')}")
-    out += ["", "# --- NPC guides, helpers, carolers and pets (FancyNpcs) ---"]
+    out += ["", "# --- NPC guides, helpers and carolers (FancyNpcs). The old standing pets go: VetoCore walks real ones ---"]
+    out += [f"npc remove {old}" for old in RETIRED_NPCS]
     for (nid, x, y, z, display, ntype, skin, actions, yaw) in NPCS:
         out.append(f"npc remove {nid}")
         type_arg = "" if ntype == "PLAYER" else f" --type {ntype}"
