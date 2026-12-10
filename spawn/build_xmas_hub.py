@@ -109,7 +109,7 @@ def holo(id_, x, y, z, lines, rng_=48):
 
 
 # Re-paste one area without the rest of the square: x0 z0 x1 z1 from the tree, full height.
-PATCHES = {"notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21), "portals": (69, -40, 97, 40), "mansion": (-34, -92, 34, -42)}   # VIEW_CLEAR + 5 (tree crowns)
+PATCHES = {"square": (-50, -41, 50, 50), "notice-board": (-71, -50, -33, -15), "hall-of-fame": (33, -50, 87, -15), "plinths": (37, -21, 77, 21), "portals": (69, -40, 97, 40), "mansion": (-34, -92, 34, -42)}   # VIEW_CLEAR + 5 (tree crowns)
 VIEW_CLEAR = [(-66, -40, -38, -20), (38, -38, 82, -20), (42, -16, 72, 16)]   # no trees between these boards and the square
 RETIRED_NPCS = ["pet_fox", "pet_wolf", "pet_cat", "pet_bear", "pet_parrot", "pet_rabbit", "pet_golem", "pet_panda"]
 RETIRED_HOLOS = ["board", "top_playtime", "top_kills", "top_coins"]
@@ -197,8 +197,11 @@ def lamp(x, z, h=5, base=G):
     LAMP_TOPS.append((x, base + h - 1, z))
 
 
-LIGHT_COLOURS = ["red_stained_glass", "glowstone", "lime_stained_glass", "glowstone", "light_blue_stained_glass",
-                 "glowstone", "yellow_stained_glass", "glowstone"]
+# Bulbs that really glow, each in its own colour (jado, 10 Dec: "make the christmas tree actually light").
+# Stained glass looked coloured but gave no light. Froglights: ochre = warm yellow, verdant = green,
+# pearlescent = pink; shroomlight = orange; sea lantern = icy blue-white. Red twinkles come from VetoCore particles.
+LIGHT_COLOURS = ["pearlescent_froglight", "ochre_froglight", "verdant_froglight", "shroomlight", "sea_lantern",
+                 "ochre_froglight", "verdant_froglight", "glowstone"]
 
 
 def string_lights(a, b, sag=2):
@@ -328,8 +331,8 @@ def giant_tree():
                         if d > r - 1.3:
                             roll = rng.random()
                             if roll < 0.15:
-                                b = rng.choice(["red_concrete", "gold_block", "light_blue_concrete", "red_concrete",
-                                                "shroomlight", "sea_lantern", "glowstone", "white_concrete"])
+                                b = rng.choice(["pearlescent_froglight", "gold_block", "sea_lantern", "verdant_froglight",
+                                                "shroomlight", "ochre_froglight", "glowstone", "red_concrete"])
                             elif roll < 0.22:
                                 b = "snow_block"          # snow resting on the branches
                         put(x, G + i, z, b)
@@ -342,7 +345,7 @@ def giant_tree():
         x, z = round(r * math.cos(ang)), round(r * math.sin(ang))
         yy = G + round(y)
         if not air(x, yy, z):
-            put(x, yy, z, "glowstone" if k % 3 == 0 else ("light_blue_stained_glass" if k % 2 else "red_stained_glass"))
+            put(x, yy, z, LIGHT_COLOURS[(k // 3) % len(LIGHT_COLOURS)])
     # the star
     sy = G + top + 3
     for (dx, dy) in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2),
@@ -1608,6 +1611,20 @@ def people_and_pets(end_slide):
     # rabbits, a white cat and a polar bear cub round the plaza (jado, 10 Dec). The old standing NPC pets go.
 
 
+# --- Soft light everywhere outdoors (jado, 10 Dec: "light the place around") ---------------------------------
+def light_grid(step=6, level=11):
+    """Invisible light blocks two above the ground on a grid, only under open sky and never in a walkway's head
+    room: no dark patches at night, no new lamps in the way. Skipped where the ground is water or ice rink."""
+    for x in range(-R + 2, R - 1, step):
+        for z in range(-R + 2, R - 1, step):
+            ground = get(x, SURF, z)
+            if not ground.endswith(("snow_block", "diorite", "quartz", "packed_ice", "calcite", "planks",
+                                    "grass_block", "moss_block", "netherrack", "end_stone", "deepslate")):
+                continue
+            if all(air(x, y, z) for y in range(G, H)):
+                put(x, G + 2, z, f"light[level={level}]")
+
+
 # --- Forest and snow ------------------------------------------------------------------------------------------
 def forest():
     spots = []
@@ -1655,6 +1672,7 @@ plaza_ring()
 pedestals()
 people_and_pets(end_slide)
 forest()
+light_grid()
 put(-7, G, MZ1 + 4, "gold_block")          # the mayor stands on this, by the steps
 put(-7, SURF, MZ1 + 4, "sea_lantern")
 WARPS += [("mansion", 0, G, MZ1 + 9, 180), ("rink", RINK[0] + RINK[2] + 6, G, 0, 90),

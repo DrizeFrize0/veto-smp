@@ -21,7 +21,7 @@ COLOURS = {
     "mossy_cobblestone": (110, 118, 94), "end_stone": (219, 222, 158), "crying_obsidian": (40, 10, 70),
     "crimson_roots": (126, 8, 41), "crimson_fungus": (141, 44, 29), "short_grass": (110, 170, 70),
     "poppy": (237, 48, 44), "dandelion": (255, 236, 79), "cornflower": (70, 110, 230), "oxeye_daisy": (240, 240, 230),
-    "fern": (90, 150, 60), "verdant_froglight": (229, 244, 228), "pearlescent_froglight": (245, 220, 235),
+    "fern": (90, 150, 60), 
     "snow_block": (238, 246, 252), "snow": (246, 250, 255), "powder_snow": (246, 250, 255),
     "water": (60, 110, 225), "ice": (150, 190, 250), "packed_ice": (141, 180, 250), "blue_ice": (110, 160, 250),
     "polished_diorite": (200, 200, 205), "diorite": (190, 190, 192), "smooth_quartz": (236, 230, 224),
@@ -65,8 +65,8 @@ COLOURS = {
     "sand": (220, 210, 160), "gravel": (130, 125, 122), "calcite": (223, 224, 220), "mud_bricks": (137, 104, 79),
     "light_weighted_pressure_plate": (246, 208, 62), "bookshelf": (110, 80, 50), "honeycomb_block": (229, 148, 29),
     "prismarine_bricks": (99, 171, 158), "dark_prismarine": (51, 91, 75), "tinted_glass": (44, 38, 46),
-    "white_glazed_terracotta": (188, 212, 202), "verdant_froglight": (229, 244, 228),
-    "pearlescent_froglight": (245, 240, 239), "ochre_froglight": (251, 245, 207),
+    "white_glazed_terracotta": (188, 212, 202), "verdant_froglight": (150, 235, 150),
+    "pearlescent_froglight": (240, 170, 220), "ochre_froglight": (250, 222, 120),
     "waxed_chiseled_copper": (184, 100, 72), "stripped_spruce_log": (115, 89, 52), "calcite": (223, 224, 220),
     "light_blue_glazed_terracotta": (94, 164, 208), "deepslate_tile_wall": (54, 54, 55), "deepslate_tile_slab": (54, 54, 55),
     "furnace": (110, 110, 110), "smoker": (95, 85, 75), "cake": (240, 225, 215), "candle_cake": (240, 225, 215),
@@ -117,7 +117,7 @@ def render_iso(blocks, R, H, path, flip=False, s=8, crop=None, night=False):
     solid = {p for p, b in blocks.items() if b != "minecraft:air" and shape(b) == (1, 1)
              and "glass" not in b and "leaves" not in b and "water" not in b}
     for (x, y, z), b in blocks.items():
-        if b == "minecraft:air":
+        if b == "minecraft:air" or key(b) == "light":
             continue
         vx = x * sx
         if (x, y + 1, z) in solid and (x + sx, y, z) in solid and (x, y, z + 1) in solid:

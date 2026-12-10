@@ -864,6 +864,7 @@ public final class VetoCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(portals, this);
         register("hubportal", portals);
         pets = new io.github.drizefrize0.vetocore.hub.HubPets(this, this::hubCenter);
+        new io.github.drizefrize0.vetocore.hub.TreeTwinkle(this, this::hubCenter);
         getServer().getPluginManager().registerEvents(pets, this);
         getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SnowballFun(
                 this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110)), this);
