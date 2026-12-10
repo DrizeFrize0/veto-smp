@@ -158,6 +158,286 @@ displays:
     bob: 0
     brightness: 15
     view: 96
+  room_office:
+    type: text
+    at: [0.5, 4.05, -104.5]
+    yaw: 0
+    text:
+      - "<#FFD54F><b>MAYOR'S OFFICE</b>"
+      - "<gray>Knock first."
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  stall_gingerbread:
+    type: text
+    at: [-26, 4.45, -108.5]
+    yaw: 0
+    text:
+      - "<#FFD54F>Gingerbread"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  stall_mince:
+    type: text
+    at: [-22, 4.45, -108.5]
+    yaw: 0
+    text:
+      - "<#FFD54F>Mince Pies"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  stall_roast:
+    type: text
+    at: [-18, 4.45, -108.5]
+    yaw: 0
+    text:
+      - "<#FFD54F>Roast Feast"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  stall_cocoa:
+    type: text
+    at: [-14, 4.45, -108.5]
+    yaw: 0
+    text:
+      - "<#FFD54F>Cocoa Bar"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  room_food:
+    type: text
+    at: [-19.5, 3.85, -98.5]
+    yaw: 0
+    text:
+      - "<#FF8A65><b>FOOD COURT</b>"
+      - "<gray>Grab a plate. It's all free."
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 18
+  room_lounge:
+    type: text
+    at: [18.5, 3.85, -91.5]
+    yaw: 0
+    text:
+      - "<#FF7043><b>FIRESIDE LOUNGE</b>"
+      - "<gray>Warm your hands. Stay a while."
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 18
+  room_mayors:
+    type: text
+    at: [0.5, 9.55, -110.5]
+    yaw: 0
+    text:
+      - "<#FFD54F><b>HALL OF MAYORS</b>"
+      - "<gray>Every mayor gets a portrait."
+      - "<white>Next one: <#FFD54F>%vetocore_mayor%"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 60
+    view: 16
+  room_council:
+    type: text
+    at: [-20.5, 10.75, -96.5]
+    yaw: 0
+    text:
+      - "<#FF5252><b>COUNCIL CHAMBER</b>"
+      - "<white>This month: <#FFD54F>%vetocore_rule_active%"
+      - "<gray>Election: %vetocore_election_when%"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 60
+    view: 20
+  booths:
+    type: text
+    at: [-21.5, 10.75, -113.5]
+    yaw: 0
+    text:
+      - "<white>Voting booths"
+      - "<gray>/mayor to vote"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  room_ballroom:
+    type: text
+    at: [18.5, 11.05, -86.5]
+    yaw: 0
+    text:
+      - "<#B39DDB><b>BALLROOM</b>"
+      - "<gray>New Year's Eve party here."
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 18
+  room_library:
+    type: text
+    at: [19.5, 10.95, -106.5]
+    yaw: 0
+    text:
+      - "<#8D6E63><b>LIBRARY</b>"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  room_guest1:
+    type: text
+    at: [-24.5, 18.05, -93.5]
+    yaw: 0
+    text:
+      - "<white>Guest Room 1"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  room_guest2:
+    type: text
+    at: [-14.5, 18.05, -93.5]
+    yaw: 0
+    text:
+      - "<white>Guest Room 2"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  room_guest3:
+    type: text
+    at: [15.5, 18.05, -93.5]
+    yaw: 0
+    text:
+      - "<white>Guest Room 3"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  room_guest4:
+    type: text
+    at: [25.5, 18.05, -93.5]
+    yaw: 0
+    text:
+      - "<white>Room 4: Booked by Santa"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  room_games:
+    type: text
+    at: [0.5, 17.35, -89.5]
+    yaw: 0
+    text:
+      - "<#4FC3F7><b>GAMES ROOM</b>"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
+  room_suite:
+    type: text
+    at: [0.5, 17.65, -102.5]
+    yaw: 0
+    text:
+      - "<#FFD54F><b>MAYOR'S SUITE</b>"
+      - "<gray>Do not disturb. Napping since the election."
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
   workshop_toy_0:
     type: item
     at: [-25.5, 15.35, -109.5]
@@ -208,6 +488,22 @@ displays:
     bob: 0.05
     brightness: 15
     view: 24
+  room_workshop:
+    type: text
+    at: [-19.5, 17.65, -106.5]
+    yaw: 0
+    text:
+      - "<#7CB342><b>SANTA'S WORKSHOP</b>"
+      - "<gray>Elves only. (You're an elf now.)"
+    scale: 0.9
+    line-width: 240
+    align: center
+    shadow: true
+    background: "#00000000"
+    brightness: 15
+    billboard: center
+    refresh: 0
+    view: 16
   notice_mayor:
     type: text
     at: [-54, 5.5, -72.98]
@@ -447,24 +743,24 @@ displays:
     view: 96
   plinth_nether_world:
     type: block
-    at: [58.5, 3.4, -37.5]
+    at: [58.5, 0.3, -37.5]
     yaw: 0
     block: magma_block
-    scale: 1.4
+    scale: 1.0
     spin: 12
-    bob: 0.15
+    bob: 0.12
     brightness: 15
     glow: "#FF5252"
     view: 96
   plinth_nether_title:
     type: text
-    at: [58.5, 5.3, -37.5]
+    at: [58.5, 1.75, -37.5]
     yaw: 90
     text:
       - "<#FF5252><b>THE NETHER</b>"
       - "<#BFD3E6>A random spot in the Nether"
       - "<gray>Stand on the ring"
-    scale: 1.4
+    scale: 1.1
     line-width: 200
     align: center
     shadow: true
@@ -475,24 +771,24 @@ displays:
     view: 96
   plinth_wild_world:
     type: block
-    at: [58.5, 3.4, -29.5]
+    at: [58.5, 0.3, -29.5]
     yaw: 0
     block: grass_block
-    scale: 1.4
+    scale: 1.0
     spin: 12
-    bob: 0.15
+    bob: 0.12
     brightness: 15
     glow: "#7CB342"
     view: 96
   plinth_wild_title:
     type: text
-    at: [58.5, 5.3, -29.5]
+    at: [58.5, 1.75, -29.5]
     yaw: 90
     text:
       - "<#7CB342><b>THE OVERWORLD</b>"
       - "<#BFD3E6>A random spot in the overworld"
       - "<gray>Stand on the ring"
-    scale: 1.4
+    scale: 1.1
     line-width: 200
     align: center
     shadow: true
@@ -503,24 +799,24 @@ displays:
     view: 96
   plinth_end_world:
     type: block
-    at: [58.5, 3.4, -21.5]
+    at: [58.5, 0.3, -21.5]
     yaw: 0
     block: end_stone
-    scale: 1.4
+    scale: 1.0
     spin: 12
-    bob: 0.15
+    bob: 0.12
     brightness: 15
     glow: "#B39DDB"
     view: 96
   plinth_end_title:
     type: text
-    at: [58.5, 5.3, -21.5]
+    at: [58.5, 1.75, -21.5]
     yaw: 90
     text:
       - "<#B39DDB><b>THE END</b>"
       - "<#FFD54F>Locked until the launch event"
       - "<gray>Stand on the ring"
-    scale: 1.4
+    scale: 1.1
     line-width: 200
     align: center
     shadow: true

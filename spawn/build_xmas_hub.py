@@ -101,7 +101,18 @@ def npc(id_, x, z, display, actions, type_="PLAYER", skin=None, y=G, yaw=None):
     NPCS.append((id_, x, y, z, display, type_, skin, actions, yaw))
 
 
+INDOOR_LABELS = ("room_", "stall_", "booths")
+
+
 def holo(id_, x, y, z, lines, rng_=48):
+    # jado (10 Dec): room labels inside the mansion showed through the walls and ceilings (DecentHolograms names
+    # render through blocks). Indoor labels are VetoCore text displays instead: walls hide them, they turn to face
+    # you, and they hang centred where the hologram's top line was.
+    if id_.startswith(INDOOR_LABELS):
+        RETIRED_HOLOS.append(id_)
+        show(id_, "text", x, y - 0.3 * (len(lines) - 1) - 0.25, z, billboard="center", scale=0.9, width=240,
+             text=lines, refresh=60 if any("%" in l for l in lines) else 0, view_exact=max(16, rng_ + 4))
+        return
     # jado (9 Dec): holograms should show from far away. Signs: at least 64 blocks; egg notes stay secret.
     if not id_.startswith("egg_"):
         rng_ = max(rng_, 64)
@@ -1327,9 +1338,11 @@ def plinths():
             put(x + dx, SURF, z + dz, tile)
         put(x, SURF, z, light)                                             # glows under your feet
         # block and text share the pad's exact centre; the text always turns to face you
-        show(f"plinth_{key}_world", "block", x + 0.5, G + 3.4, z + 0.5, block=block, scale=1.4, spin=12, bob=0.15,
+        # jado (10 Dec): the block floats right on top of the froglight, the text straight above it, both on the
+        # pad's exact centre (x + 0.5, z + 0.5)
+        show(f"plinth_{key}_world", "block", x + 0.5, G + 0.3, z + 0.5, block=block, scale=1.0, spin=12, bob=0.12,
              glow=glow)
-        show(f"plinth_{key}_title", "text", x + 0.5, G + 5.3, z + 0.5, yaw=90, scale=1.4, width=200, billboard="center",
+        show(f"plinth_{key}_title", "text", x + 0.5, G + 1.75, z + 0.5, yaw=90, scale=1.1, width=200, billboard="center",
              text=[f"{col}<b>{title}</b>", f"<#BFD3E6>{sub}" if not sub.startswith("<") else sub, "<gray>Stand on the ring"])
         PORTAL_BOXES.append((f"plinth_{key}", x - 1, G, z - 1, x + 1, G + 2, z + 1, action))
         WARPS.append((key, x - 4, G, z, -90))                              # /warp lands you facing the pad
@@ -1840,7 +1853,7 @@ def write_showcase(path):
             if o.get("billboard"):
                 out.append(f"    billboard: {o['billboard']}")
             out.append(f"    refresh: {o.get('refresh', 0)}")
-            out.append(f"    view: {max(o.get('view', 32), 96)}")
+            out.append(f"    view: {o['view_exact'] if 'view_exact' in o else max(o.get('view', 32), 96)}")
         elif typ in ("item", "block"):
             out.append(f"    {typ}: {o[typ]}")
             out.append(f"    scale: {o.get('scale', 1.0)}")
@@ -1968,7 +1981,7 @@ if __name__ == "__main__":
     print(f"{NAME}.schem: {len(schem)} bytes, {len(palette)} block types, {2 * R + 1}x{H}x{2 * R + 1}, "
           f"{sum(1 for b in blocks.values() if b != 'minecraft:air')} blocks; {len(NPCS)} NPCs, {len(HOLOS)} holograms, {len(SHOWCASE)} displays, "
           f"{len(PRESENTS)} hidden presents, {n} setup lines")
-    rooms = [(h[0], h[1], next(fy for fy in (G + 14, G + 7, G) if h[2] >= fy), h[3]) for h in HOLOS if h[0].startswith("room_")]
+    rooms = [(h[0], h[2], next(fy for fy in (G + 14, G + 7, G) if h[3] >= fy), h[4]) for h in SHOWCASE if h[0].startswith("room_")]
     missing, cells = walk_test(MX0 - 3, MZ0 - 1, MX1 + 3, MZ1 + 12, (0, G, MZ1 + 10), rooms)
     print(f"walk test: {cells} standing spots reached, {len(rooms)} rooms, "
           + ("all reachable" if not missing else "CAN'T REACH: " + ", ".join(missing)))
