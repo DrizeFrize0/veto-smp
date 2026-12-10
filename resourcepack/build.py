@@ -69,12 +69,13 @@ def tiled_font(font: dict, extra: dict) -> dict:
             a, b = img.crop((0, 0, TILE_MAX, img.height)), img.crop((TILE_MAX, 0, img.width, img.height))
             parts = [(chars, a, p["height"], p["ascent"]), (second, b, p["height"], p["ascent"])]
         else:
-            # small enough: still give the second char an empty glyph so the joined string works
-            transparent = Image.new("RGBA", (1, img.height), (0, 0, 0, 0))
+            # small enough: the second char gets an invisible glyph of the same size, so the joined string
+            # (first, back 129, second) still advances exactly like the big picture did
+            transparent = Image.new("RGBA", img.size, (0, 0, 0, 0))
             parts = [(chars, img, p["height"], p["ascent"]), (second, transparent, p["height"], p["ascent"])]
         for i, (ch, im, h, asc) in enumerate(parts):
             suffix = "_" + "ab"[i]
-            extra[base + suffix + ".png"] = png(keep_width(im) if im.width > 1 else im)
+            extra[base + suffix + ".png"] = png(keep_width(im))
             out.append({"type": "bitmap", "file": file_base + suffix + ".png", "ascent": asc, "height": h, "chars": [ch]})
     return {**font, "providers": out}
 
