@@ -16,9 +16,6 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class TreeTwinkle {
 
-    /** Red, green, gold, white, ice blue. */
-    static final int[] COLOURS = {0xFF2A2A, 0x2EE84A, 0xFFC930, 0xFFFFFF, 0x7FD7FF};
-
     private final JavaPlugin plugin;
     private final Supplier<Location> center;
 
@@ -26,15 +23,6 @@ public final class TreeTwinkle {
         this.plugin = plugin;
         this.center = center;
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 60L, 10L);
-    }
-
-    /**
-     * A point on the tree's outside, t = 0 at the bottom branches to 1 at the top, angle in radians. Same cone as
-     * build_xmas_hub.py's garland: radius 16.5 at the bottom shrinking to 1.6, from 4 to 44 blocks up.
-     */
-    static double[] onTree(double t, double angle) {
-        double r = 16.5 * (1 - t) + 1.6 + 0.6;
-        return new double[] {Math.cos(angle) * r, 4 + t * 40, Math.sin(angle) * r};
     }
 
     private void tick() {
@@ -53,8 +41,8 @@ public final class TreeTwinkle {
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         for (int i = 0; i < 14; i++) {
             double t = Math.sqrt(rnd.nextDouble());          // more near the wide bottom, where there's more tree
-            double[] p = onTree(1 - t, rnd.nextDouble() * Math.PI * 2);
-            Color col = Color.fromRGB(COLOURS[rnd.nextInt(COLOURS.length)]);
+            double[] p = TreeShape.onTree(1 - t, rnd.nextDouble() * Math.PI * 2);
+            Color col = Color.fromRGB(TreeShape.COLOURS[rnd.nextInt(TreeShape.COLOURS.length)]);
             w.spawnParticle(Particle.DUST, tree.clone().add(p[0], p[1], p[2]), 1, 0, 0, 0, 0,
                     new Particle.DustOptions(col, 1.6f));
         }
