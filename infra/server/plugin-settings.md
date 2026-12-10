@@ -184,6 +184,23 @@ Prices are in `infra/server/essentials/worth.yml`; `configure.py` copies it in. 
 
 Money sink: GriefPrevention `/buyclaimblocks` at $2 a block. Selling claim blocks back is off.
 
+## Quality of life: GSit + extras (configure.py sets these)
+
+Everyone gets these by default (no LuckPerms lines needed). Staff nodes are in `luckperms-setup.txt`.
+
+| Plugin | What players do | Our settings |
+| --- | --- | --- |
+| GSit | `/sit` `/lay` `/crawl` `/bellyflop` `/spin`, right-click stairs/slabs/carpet/snow to sit, sit on a friend | Stand up when hit (no dodging fights), no sitting on hub NPCs, max 3 stacked, can't `/tpa` `/home` `/spawn` `/warp` while sitting |
+| AxGraves | Die and your items + XP go in a grave (your head + hologram) | Only you or staff can open it, 15 min then it spills, max 3 graves each |
+| AxTrade | `/trade NAME` or shift-right-click a player: both put items in, both confirm | Not between accounts on the same IP (alts), 10 blocks max |
+| AxInventoryRestore | Staff: `/axir NAME` to see death/quit/join backups and give items back | Autosave 10 min, no backup on chest close (SD card), keep 7 days |
+| ChestSort | Double-click an empty slot to sort a chest, shulker or your inventory | Defaults |
+| ArmorStandEditor | Hold flint, right-click an armor stand to pose it, `/ase` for modes | Scale limited to 0.5-2x |
+
+Season wipe (`wipe.sh`) also clears graves and inventory backups, because they point at the old world.
+
+**VERIFY on the Pi:** double-click inside `/menu`, `/ah` and a crate: ChestSort must not reorder VetoCore menus. If it does, set ChestSort's permission off for menus or drop ChestSort.
+
 ## Scoreboard, tab list and chat format
 
 See `tab-config.md` (TAB + PlaceholderAPI, brand colours and icons).

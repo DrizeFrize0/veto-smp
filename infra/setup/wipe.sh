@@ -66,6 +66,10 @@ shopt -s nullglob
 for f in "$SERVER_DIR"/plugins/QuickShop-Hikari/*.db; do  # also matches .mv.db and .trace.db
   TARGETS+=("${f#"$SERVER_DIR"/}")
 done
+# Graves and inventory backups point at the old world: clear them too.
+for f in "$SERVER_DIR"/plugins/AxGraves/data* "$SERVER_DIR"/plugins/AxInventoryRestore/*.db; do
+  TARGETS+=("${f#"$SERVER_DIR"/}")
+done
 if (( RESET_CLANS )); then
   TARGETS+=("plugins/VetoCore/clans.db")
 fi

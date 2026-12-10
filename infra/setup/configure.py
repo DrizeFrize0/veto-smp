@@ -144,6 +144,51 @@ SETTINGS["plugins/Vulcan/config.yml"] = [
     (["violation-reset.enabled"], True),
 ]
 
+# GSit (sit/lay/crawl). Stand up when hit, so nobody can sit to dodge a fight. No sitting on the hub
+# NPCs. Lying in bed-less spots still counts toward skipping the night (lay-night-skip).
+SETTINGS["plugins/GSit/config.yml"] = [
+    (["Options.check-for-update"], False),
+    (["Options.get-up-damage"], True),
+    (["Options.PlayerSit.allow-sit-npc"], False),
+    (["Options.PlayerSit.max-stack"], 3),
+    (["Options.CommandBlacklist"], ["skin", "nick", "tpa", "tpahere", "home", "spawn", "warp"]),
+]
+
+# AxGraves: a grave keeps your items 15 min, only you (and staff) can open it, then it spills them.
+# Max 3 graves each so a death loop can't litter the world.
+SETTINGS["plugins/AxGraves/config.yml"] = [
+    (["despawn-time-seconds"], 900),
+    (["interact-only-own"], True),
+    (["instant-pickup-only-own"], True),
+    (["grave-limit"], 3),
+    (["update-notifier.on-join"], False),
+]
+
+# AxTrade: no trading between two accounts on the same IP (alts on a cracked server).
+SETTINGS["plugins/AxTrade/config.yml"] = [
+    (["disallow-same-ip-trade"], True),
+    (["trade-max-distance"], 10),
+    (["update-notifier.on-join"], False),
+]
+
+# AxInventoryRestore: the Pi runs off an SD card, so fewer writes: no backup on every chest close,
+# autosave every 10 min, keep 7 days, small DB pool.
+SETTINGS["plugins/AxInventoryRestore/config.yml"] = [
+    (["cleanup-after-days"], 7),
+    (["automatic-backup.seconds"], 600),
+    (["enabled-backups.container-close"], False),
+    (["database.pool.maximum-pool-size"], 2),
+    (["database.pool.minimum-idle"], 1),
+    (["update-notifier.on-join"], False),
+]
+
+# ArmorStandEditor: no giant or tiny stands, no update pings.
+SETTINGS["plugins/ArmorStandEditor/config.yml"] = [
+    (["maxScaleValue"], 2),
+    (["minScaleValue"], 0.5),
+    (["runTheUpdateChecker"], False),
+]
+
 # Essentials starter kit (kits.yml). Added only if there's no "starter" kit yet.
 STARTER_KIT = """  starter:
     delay: -1

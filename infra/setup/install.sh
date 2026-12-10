@@ -29,6 +29,13 @@ MODRINTH_PLUGINS=(
   gmusic             # Christmas songs (.nbs) from a jukebox at the spawn tree
   advanced-portals   # walk-through portals at spawn
   skript             # quick features in .sk files (infra/skript), e.g. /rules
+  gsit               # /sit /lay /crawl /bellyflop /spin, right-click stairs/slabs to sit
+  # Extras (PR "GSit + extras"): jado picks which stay. Settings in configure.py.
+  axgraves           # death chest: your items wait in a grave instead of despawning
+  axtrade            # /trade or shift-right-click a player: safe trade window, no drop scams
+  axinventoryrestore # staff: /axir restores a player's inventory from a death/quit backup
+  chestsort          # double-click an empty slot to sort a chest or your inventory
+  armorstandeditor-reborn  # pose armor stands with flint (decorating bases, Christmas builds)
 )
 # EssentialsX has no 26.x build on Modrinth, so these come from its GitHub releases.
 ESSENTIALS_MODULES=(EssentialsX EssentialsXChat EssentialsXSpawn)
