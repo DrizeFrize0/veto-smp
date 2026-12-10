@@ -22,6 +22,8 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -70,20 +72,38 @@ HITS = [
     ("snowman", "Snowman", "Sia", ["snowman", "sia"]),
 ]
 
-FREE_LICENCE = re.compile(r"^(public domain|pd\b|pd-|cc0|cc by(-sa)? [0-9.]+)", re.I)
-MIN_SECONDS = {"carol": 120, "hit": 90}
+# Share-alike is left out on purpose (the pack is handed out as one file under our own terms).
+FREE_LICENCE = re.compile(r"^(public domain|pd\b|pd-|cc0|cc by [0-9.]+)", re.I)
+AUDIO = re.compile(r"\.(ogg|oga|opus|mp3|wav|flac)$", re.I)
+MILITARY = re.compile(r"air force|usaf|army|navy|marine|coast guard|military|airmen|singing sergeants", re.I)
+MIN_SECONDS = {"carol": 120, "hit": 80}
 
 
 def get(url: str, params: dict | None = None) -> bytes:
     if params:
         url += "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 4:
+                raise
+            wait = int(e.headers.get("Retry-After") or 0) or 5 * 2 ** attempt
+            print(f"  (rate limited, waiting {wait}s)", file=sys.stderr)
+            time.sleep(wait)
+    raise RuntimeError("unreachable")
 
 
-def words(name: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9]+", name.lower().replace("'", "")))
+def compact(name: str) -> str:
+    """'Last_Christmas (Wham!).nbs' and 'lastchristmas.nbs' both become 'lastchristmaswhamnbs'."""
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def has_all(name: str, must: list[str]) -> bool:
+    c = compact(name)
+    return all(w in c for w in must)
 
 
 # --- Commons recordings ----------------------------------------------------------------------------------------
@@ -98,6 +118,7 @@ def audio_seconds(info: dict) -> float:
 
 
 def commons_candidates(query: str) -> list[dict]:
+    time.sleep(2)                                             # be polite: Commons rate-limits bursts
     data = json.loads(get(COMMONS, {
         "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 40,
         "gsrsearch": f'{query} filemime:audio', "prop": "imageinfo",
@@ -120,15 +141,15 @@ def pick_carol(must: list[str], query: str) -> dict | None:
     good = []
     for c in commons_candidates(query):
         name = c["file"].lower()
-        if not all(w in words(name) for w in must) or not FREE_LICENCE.search(c["licence"]):
+        if not has_all(name, must) or not FREE_LICENCE.search(c["licence"]) or not AUDIO.search(name):
             continue
         if any(bad in name for bad in ("ringtone", "excerpt", "sample", "midi", "lesson")):
             continue
-        if c["seconds"] and c["seconds"] < MIN_SECONDS["carol"] or c["seconds"] > 900:
+        if not MIN_SECONDS["carol"] <= c["seconds"] <= 900:       # unknown length (0) is skipped too
             continue
         good.append(c)
-    # Longest first; a file without a known length ranks by size.
-    good.sort(key=lambda c: (c["seconds"] or c["bytes"] / 16000), reverse=True)
+    # jado doesn't want a playlist of only US military bands: other performers first, then the longest.
+    good.sort(key=lambda c: (bool(MILITARY.search(c["file"] + " " + c["artist"])), -c["seconds"]))
     return good[0] if good else None
 
 
@@ -199,7 +220,7 @@ def nbs_seconds(data: bytes) -> float:
 
 
 def pick_hit(index: list[dict], must: list[str]) -> list[dict]:
-    hits = [f for f in index if all(w in words(pathlib.Path(f["path"]).stem) for w in must)]
+    hits = [f for f in index if has_all(pathlib.Path(f["path"]).stem, must)]
     return sorted(hits, key=lambda f: f["bytes"], reverse=True)
 
 
@@ -212,12 +233,24 @@ def main() -> None:
     music = a.music.expanduser()
     if not a.dry_run and not shutil.which("ffmpeg"):
         sys.exit("ffmpeg is needed: sudo apt install ffmpeg")
-    (music / "ogg").mkdir(parents=True, exist_ok=True)
-    (music / "nbs").mkdir(parents=True, exist_ok=True)
+    if not a.dry_run:
+        (music / "ogg").mkdir(parents=True, exist_ok=True)
+        (music / "nbs").mkdir(parents=True, exist_ok=True)
     tracks, missing = [], []
+    old_file = music / "tracks.json"
+    old = json.loads(old_file.read_text(encoding="utf-8")) if old_file.exists() else []
 
     print("Carols (real recordings, Wikimedia Commons):")
     for tid, title, by, query, must in CAROLS:
+        # A recording we already have for this song wins if it's long enough and not a military band.
+        kept = next((t for t in old if not t.get("nbs") and has_all(t.get("title", ""), must)
+                     and t.get("seconds", 0) >= MIN_SECONDS["carol"]
+                     and not MILITARY.search(t.get("credit", "") + " " + t.get("source", ""))
+                     and (music / "ogg" / f"{t['id']}.ogg").is_file()), None)
+        if kept:
+            tracks.append(kept)
+            print(f"  = {title}: keeping {kept['id']} ({round(kept['seconds'])}s, {kept.get('credit', '')})")
+            continue
         try:
             c = pick_carol(must, query)
         except Exception as e:
