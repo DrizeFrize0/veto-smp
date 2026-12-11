@@ -23,6 +23,10 @@ export interface Config {
   /** Website live data: where the bot sends its snapshot (vetosmp.net/api/live). Empty token = off. */
   sitePushUrl: string;
   sitePushToken: string | undefined;
+  /** Game XP for a right trivia answer: easy, medium, hard. TRIVIA_XP=10,25,50 */
+  triviaXp: { easy: number; medium: number; hard: number };
+  /** Most Game XP one person can earn from trivia per day (Amman). Stops farming. 0 = no cap. */
+  triviaDailyCap: number;
   /** Our own invite code, so automod doesn't delete links to our server. */
   inviteCode: string;
   /**
@@ -39,6 +43,13 @@ export interface Config {
 }
 
 const SNOWFLAKE = /^\d{17,20}$/;
+
+/** "10,25,50" -> { easy, medium, hard }. Returns null (reported as a problem) if it's not 3 positive whole numbers. */
+export function parseTriviaXp(raw: string | undefined): Config["triviaXp"] {
+  const parts = (raw?.trim() || "10,25,50").split(",").map((p) => Number(p.trim()));
+  if (parts.length !== 3 || !parts.every((n) => Number.isInteger(n) && n > 0 && n <= 10_000)) return null as never;
+  return { easy: parts[0]!, medium: parts[1]!, hard: parts[2]! };
+}
 
 export class ConfigError extends Error {}
 
@@ -79,6 +90,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     sitePushUrl: env.SITE_PUSH_URL?.trim() || "https://vetosmp.net/api/live",
     sitePushToken: env.SITE_PUSH_TOKEN?.trim() || undefined,
     inviteCode: env.INVITE_CODE?.trim() || "Hdzr5E5dHb",
+    triviaXp: parseTriviaXp(env.TRIVIA_XP),
+    triviaDailyCap: Number(env.TRIVIA_DAILY_CAP?.trim() || "300"),
     legacyIds: {
       bridgeChannel: optionalId("BRIDGE_CHANNEL_ID"),
       ticketCategory: optionalId("TICKET_CATEGORY_ID"),
@@ -90,6 +103,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   if (!Number.isInteger(config.eventsPort) || config.eventsPort < 1 || config.eventsPort > 65535) {
     problems.push("EVENTS_PORT must be a port number");
+  }
+  if (!config.triviaXp) problems.push("TRIVIA_XP must be three whole numbers, like 10,25,50");
+  if (!Number.isInteger(config.triviaDailyCap) || config.triviaDailyCap < 0) {
+    problems.push("TRIVIA_DAILY_CAP must be a whole number (0 = no cap)");
   }
   if (!Number.isInteger(config.aiDailyLimit) || config.aiDailyLimit < 0) {
     problems.push("AI_DAILY_LIMIT must be a whole number (0 turns AI off)");
