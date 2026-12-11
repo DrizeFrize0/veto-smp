@@ -24,7 +24,7 @@ Copy and paste these. Update the season dates each season.
 >
 > Java 1.21+, older versions supported. Non-premium players welcome.
 >
-> **IP:** play.vetosmp.net · **Discord:** discord.gg/Hdzr5E5dHb · **Website:** vetosmp.net
+> **IP:** play.vetosmp.net · **Discord:** vetosmp.net/discord · **Website:** vetosmp.net
 
 ## Tags to pick on server lists
 

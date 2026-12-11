@@ -23,6 +23,7 @@ import { handleVerifyButton } from "./features/verify.js";
 import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
+import { currentInvite } from "./features/invite.js";
 import { siteFeed, startWebsiteSync } from "./features/website.js";
 import { handleIdeaModeration, handleTownButton, handleTownModal, handleTownSelect, onTownEvent, startTownLoop } from "./features/town.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
@@ -67,6 +68,7 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers, // welcome messages and auto roles; turn on Server Members Intent in the Developer Portal
     GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildInvites, // notices when the website's invite is deleted, so a new one is made right away
     GatewayIntentBits.MessageContent, // reads messages for the bridge and automod; turn on Message Content Intent too
   ],
   partials: [Partials.GuildMember], // so "left" logs work for members who weren't cached
@@ -180,6 +182,9 @@ client.on(Events.GuildMemberAdd, (member) => {
 client.on(Events.GuildMemberRemove, (member) => {
   void onMemberLog(ctx, member, false).catch(() => undefined);
   void onMemberLeave(ctx, member).catch(() => undefined);
+});
+client.on(Events.InviteDelete, (invite) => {
+  if (invite.code === store.get().invite?.code) void currentInvite(ctx, true).catch(() => undefined);
 });
 client.on(Events.MessageDelete, (message) => void onMessageDelete(ctx, message).catch(() => undefined));
 client.on(Events.MessageUpdate, (before, after) => void onMessageUpdate(ctx, before, after).catch(() => undefined));

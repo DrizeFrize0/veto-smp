@@ -33,6 +33,8 @@ export interface State {
   applications: ApplicationsState;
   counting: { current: number; lastUser: string | null; record: number };
   trivia: { lastDaily: string | null };
+  /** The never-expiring invite the website uses (features/invite.ts). */
+  invite?: { code: string; createdAt: number };
   /** Monthly game leaderboard (trivia). Resets on the 1st, Amman time. */
   games: GamesState;
   /** Spendable Game XP per user, for the coming store. Never resets. See features/wallet.ts. */

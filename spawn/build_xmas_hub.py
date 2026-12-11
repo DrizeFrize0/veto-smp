@@ -1588,7 +1588,7 @@ def people_and_pets(end_slide):
         ("message", "<#D7A27A>Here you go! <gray>(It's very hot. And very pretend.)"),
         ("console_command", "effect give {player} minecraft:speed 30 0 true")])
     npc("postie", 11.5, 47.5, "<#FF5252><b>SANTA'S POSTIE</b>", [
-        ("message", "<white>Post your ideas in <#4FC3F7>#suggestions</#4FC3F7> on Discord: <u>discord.gg/Hdzr5E5dHb</u>")])
+        ("message", "<white>Post your ideas in <#4FC3F7>#suggestions</#4FC3F7> on Discord: <u>vetosmp.net/discord</u>")])
     cx, cz, rx, rz = ARENA
     npc("snowball_elf", cx - rx - 2.5, cz + 3.5, "<white><b>SNOWBALL ELF</b>", [
         ("console_command", "minecraft:give {player} snowball 16"), ("message", "<white>16 snowballs. Aim for the hat!")])

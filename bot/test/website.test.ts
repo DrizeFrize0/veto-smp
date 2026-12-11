@@ -83,3 +83,28 @@ describe("site feed", () => {
     expect(snap.feed).toHaveLength(1);
   });
 });
+
+describe("Discord invite", async () => {
+  const { inviteUsable } = await import("../src/features/invite.js");
+  const { checkRules } = await import("../src/features/automod.js");
+  const now = 1_000_000_000;
+
+  it("keeps a permanent invite, replaces dead or expiring ones", () => {
+    expect(inviteUsable({ expiresAt: null, maxUses: 0, uses: 500 }, now)).toBe(true);
+    expect(inviteUsable(null, now)).toBe(false);
+    expect(inviteUsable({ expiresAt: now + 10 * 60_000, maxUses: 0, uses: 0 }, now)).toBe(false);
+    expect(inviteUsable({ expiresAt: now + 3 * 86_400_000, maxUses: 0, uses: 0 }, now)).toBe(true);
+    expect(inviteUsable({ expiresAt: null, maxUses: 10, uses: 10 }, now)).toBe(false);
+  });
+
+  it("puts the invite in the snapshot", () => {
+    expect(buildSnapshot({ players: null, discord: null, town: null, top: {}, invite: "abcDEF12" }).invite).toBe("abcDEF12");
+    expect(buildSnapshot({ players: null, discord: null, town: null, top: {}, invite: null }).invite).toBeUndefined();
+  });
+
+  it("automod allows both the old and the new invite", () => {
+    expect(checkRules("join discord.gg/NewOne1", 0, [], now, [], ["Hdzr5E5dHb", "NewOne1"])).toBeNull();
+    expect(checkRules("join discord.gg/Hdzr5E5dHb", 0, [], now, [], ["Hdzr5E5dHb", "NewOne1"])).toBeNull();
+    expect(checkRules("join discord.gg/other", 0, [], now, [], ["Hdzr5E5dHb", "NewOne1"])?.rule).toBe("invite");
+  });
+});
