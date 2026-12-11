@@ -447,11 +447,14 @@ details p { margin: 0 0 14px; color: var(--muted); }
 /* ---- Christmas (html.xmas, 1 Dec to 6 Jan) ---- */
 .xmas-ribbon { display: none; }
 .xmas .xmas-ribbon { display: block; position: relative; z-index: 41; margin: 0; padding: 6px 12px; text-align: center; background: repeating-linear-gradient(135deg, var(--red) 0 14px, #e04454 14px 28px); color: var(--white); font-weight: 800; font-size: 14px; }
+.xmas .xmas-ribbon { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 33px; box-sizing: border-box; }
+@media (max-width: 600px) { .rib-more { display: none; } }
 .xmas.home-root .nav { top: 33px; }
+.xmas .nav { padding-top: 16px; }
 .xmas .nav.solid { top: 0; }
 .xmas .logo::after {
   /* Santa hat, centred on the hexagon's top point */
-  content: ""; position: absolute; left: 50%; top: -15px; width: 26px; height: 20px; transform: translateX(-50%); pointer-events: none;
+  content: ""; position: absolute; z-index: 1; left: 50%; top: -12px; width: 26px; height: 20px; transform: translateX(-50%); pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M3 15 13 2 23 15Z' fill='%23D62839'/%3E%3Cpath d='M13 2 23 15h-5Z' fill='%23A51F2D'/%3E%3Crect x='1' y='14' width='24' height='5' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='13' cy='3' r='3' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .lights { position: absolute; left: 0; right: 0; top: 0; height: 26px; z-index: 4; pointer-events: none; display: none; }
