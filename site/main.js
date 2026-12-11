@@ -123,7 +123,7 @@
 
   function makeSky(scene, canvas) {
     const ctx = canvas.getContext("2d");
-    let w = 0, h = 0, stars = [], flakes = [], visible = true, t = 0;
+    let w = 0, h = 0, stars = [], flakes = [], shots = [], visible = true, t = 0, nextShot = 4;
     const size = () => {
       const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
       w = r.width; h = r.height; canvas.width = Math.max(1, w * dpr); canvas.height = Math.max(1, h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -138,6 +138,14 @@
       ctx.clearRect(0, 0, w, h);
       for (const s of stars) { ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }
       ctx.globalAlpha = 1;
+      if (!calm && t > nextShot) { shots.push(shot()); nextShot = t + 6 + Math.random() * 10; }
+      shots = shots.filter((s) => s.life > 0);
+      for (const s of shots) {
+        s.x += s.vx; s.y += s.vy; s.life -= 1;
+        const g = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * 9, s.y - s.vy * 9);
+        g.addColorStop(0, `rgba(255,255,255,${Math.min(1, s.life / 20)})`); g.addColorStop(1, "rgba(191,233,255,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 9, s.y - s.vy * 9); ctx.stroke();
+      }
       ctx.fillStyle = "rgba(255,255,255,.92)";
       flakes = flakes.filter((f) => !(f.burst && f.y > h + 10));
       for (const f of flakes) {
@@ -146,12 +154,14 @@
         if (f.sq) ctx.fillRect(f.x, f.y, f.r * 1.6, f.r * 1.6); else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
       }
     };
+    const shot = () => ({ x: w * (0.2 + Math.random() * 0.7), y: h * Math.random() * 0.3, vx: -(6 + Math.random() * 5), vy: 2.5 + Math.random() * 2, life: 40 + Math.random() * 20 });
     const loop = () => { requestAnimationFrame(loop); if (!visible || document.hidden || !snowOn) return; t += 0.016; draw(); };
     if (calm) draw(); else requestAnimationFrame(loop);
     return {
       scene,
       burst(x, y) { for (let i = 0; i < 30; i++) flakes.push({ x, y, r: 2 + rnd() * 2.5, vx: (rnd() - 0.5) * 6, vy: -2 - rnd() * 5, sq: true, burst: true }); },
       clear() { ctx.clearRect(0, 0, w, h); },
+      shower() { for (let i = 0; i < 9; i++) setTimeout(() => shots.push(shot()), i * 160); if (calm) draw(); },
     };
   }
   function burst(button) {
@@ -580,6 +590,7 @@
   const c = (cls, text) => el("span", { class: cls, text });
   const say = (...parts) => { log.append(el("p", {}, ...parts)); while (log.children.length > 8) log.firstChild.remove(); };
   const go = (href) => { say(c("mc-grey", "Taking you there…")); setTimeout(() => (location.href = href), 350); };
+  const SECRET = Object.create(null);
   const COMMANDS = {
     "/help": () => say(c("mc-gold", "Commands: "), Object.keys(COMMANDS).join(" ")),
     "/ip": () => { say("Join at ", c("mc-aqua", cfg.serverAddress), " (Java, latest version)"); copyIp(null); },
@@ -604,7 +615,7 @@
     if (!v) return;
     hist.push(v); hp = hist.length;
     say(c("mc-grey", "<you> "), v);
-    const fn = COMMANDS[v.split(" ")[0]];
+    const fn = COMMANDS[v.split(" ")[0]] || (v.startsWith("/") ? SECRET[v.split(" ")[0].slice(1)] : null);
     if (fn) fn(); else if (v.startsWith("/")) say(c("mc-red", "Unknown command. Try /help")); else say(c("mc-aqua", "Nobody can hear you here. Join the server and say it there!"));
   }
   const openChat = (prefix = "") => { chat.classList.add("open"); suggest.hidden = false; input.value = prefix; input.focus(); if (!log.children.length) say(c("mc-gold", "[Veto] "), "This is the website's chat. Type ", c("mc-aqua", "/help")); };
@@ -624,4 +635,158 @@
     if (e.key === "t" || e.key === "T") { e.preventDefault(); openChat(); }
     else if (e.key === "/") { e.preventDefault(); openChat("/"); }
   });
+
+  // ---- Little extras: progress bar, back to top ------------------------------------------------------------
+  const bar = el("div", { class: "progress", "aria-hidden": "true" });
+  const up = el("button", { type: "button", class: "to-top", "aria-label": "Back to top", text: "↑" });
+  document.body.append(bar, up);
+  up.addEventListener("click", () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }));
+  const onScrollUi = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    up.classList.toggle("show", scrollY > innerHeight * 1.2);
+  };
+  addEventListener("scroll", onScrollUi, { passive: true });
+  onScrollUi();
+
+  // ---- Easter eggs ------------------------------------------------------------------------------------------------
+  // Each one pops a Minecraft-style "Advancement Made!" toast. Found ones are remembered in this browser only.
+  const EGGS = {
+    konami: ["Mayor of Cheats", "Entered the Konami code"],
+    logo: ["Spin Doctor", "Spun the logo"],
+    moon: ["Moonstruck", "Clicked the moon"],
+    sleigh: ["Caught Santa", "Clicked the sleigh"],
+    mayor: ["Campaign Season", "Typed MAYOR on the keyboard"],
+    creeper: ["That's a Nice Website", "Ran /creeper"],
+    op: ["Nice Try", "Asked for op"],
+    presents: ["Present Hunter", "Found every hidden present"],
+  };
+  const store = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const save = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } };
+  const found = new Set(store("veto-eggs", []));
+  const advQueue = [];
+  let advBusy = false;
+  function advancement(title, sub, icon = "★") {
+    advQueue.push([title, sub, icon]);
+    if (advBusy) return;
+    const next = () => {
+      const item = advQueue.shift();
+      if (!item) { advBusy = false; return; }
+      advBusy = true;
+      const t = el("div", { class: "adv", role: "status" }, el("i", { text: item[2] }), el("div", {}, el("b", { text: "Advancement Made!" }), item[0], el("br"), el("small", { text: item[1] })));
+      document.body.append(t);
+      requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("show")));
+      setTimeout(() => { t.classList.remove("show"); setTimeout(() => { t.remove(); next(); }, 450); }, 3600);
+    };
+    next();
+  }
+  function egg(id, icon) {
+    const [title, how] = EGGS[id];
+    const isNew = !found.has(id);
+    found.add(id);
+    save("veto-eggs", [...found]);
+    advancement(title, isNew ? `${how} · secrets ${found.size}/${Object.keys(EGGS).length}` : how, icon);
+  }
+  function stamp(text = "VETOED") {
+    if (calm) return toast(text);
+    const s = el("div", { class: "stamp-big", "aria-hidden": "true", text });
+    document.body.append(s);
+    const shaker = $("main") || document.body;
+    setTimeout(() => shaker.classList.add("shake"), 300);
+    setTimeout(() => shaker.classList.remove("shake"), 800);
+    setTimeout(() => s.remove(), 2400);
+  }
+  function confetti(colors = ["#FFD54F", "#4FC3F7", "#D62839", "#7EE2A8", "#fff"]) {
+    if (calm) return;
+    const cv = el("canvas", { class: "fx", "aria-hidden": "true" });
+    document.body.append(cv);
+    const ctx = cv.getContext("2d");
+    cv.width = innerWidth; cv.height = innerHeight;
+    const parts = Array.from({ length: 140 }, (_, i) => ({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.6, vy: 2 + Math.random() * 4, vx: (Math.random() - 0.5) * 2, r: Math.random() * 6, s: 5 + Math.random() * 6, c: colors[i % colors.length] }));
+    let frames = 0;
+    const go = () => {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const p of parts) { p.y += p.vy; p.x += p.vx; p.r += 0.05; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); ctx.restore(); }
+      if (++frames < 240) requestAnimationFrame(go); else cv.remove();
+    };
+    go();
+  }
+
+  // Konami code, and typing MAYOR
+  const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  let keys = [];
+  addEventListener("keydown", (e) => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+    keys = [...keys, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-10);
+    if (keys.join() === KONAMI.join()) { keys = []; stamp(); egg("konami", "⌨"); }
+    if (keys.slice(-5).join("") === "mayor") { keys = []; confetti(["#FFD54F", "#C9A227", "#fff"]); egg("mayor", "♛"); }
+  });
+
+  // Click the logo 5 times
+  let logoClicks = 0, logoTimer;
+  $$(".nav .brand").forEach((a) => a.addEventListener("click", (e) => {
+    const samePage = new URL(a.href, location.href).pathname === location.pathname || (here === "index.html" && /index\.html$|\/$/.test(a.href));
+    if (!samePage) return;
+    e.preventDefault();
+    clearTimeout(logoTimer);
+    logoTimer = setTimeout(() => (logoClicks = 0), 1500);
+    if (++logoClicks >= 5) {
+      logoClicks = 0;
+      const img = $(".logo img", a);
+      img.classList.remove("spin"); void img.offsetWidth; img.classList.add("spin");
+      egg("logo", "⟳");
+    } else if (logoClicks === 1) scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  }));
+
+  // The moon, Santa's sleigh and one hidden present per page
+  const MOON = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="1" width="8" height="14" fill="#EAF6FF"/><rect x="1" y="4" width="14" height="8" fill="#EAF6FF"/><rect x="2" y="2" width="12" height="12" fill="#EAF6FF"/><rect x="5" y="4" width="3" height="3" fill="#BFE9FF"/><rect x="10" y="8" width="2" height="2" fill="#BFE9FF"/><rect x="6" y="10" width="2" height="2" fill="#BFE9FF"/><rect x="11" y="4" width="1" height="1" fill="#BFE9FF"/></svg>';
+  const SLEIGH = '<svg viewBox="0 0 120 30" shape-rendering="crispEdges" fill="#071a33"><path d="M2 14h10l4-4h4v4h6l2 4H8z"/><path d="M28 16h10l4-4h4v4h6l2 4H34z"/><rect x="18" y="5" width="2" height="6"/><rect x="44" y="7" width="2" height="6"/><path d="M60 22h40l6-6v-6h-6v4H70v-6h-6v8h-4z"/><rect x="58" y="24" width="50" height="2"/><rect x="76" y="2" width="10" height="10"/><rect x="78" y="0" width="6" height="3" fill="#D62839"/><path d="M2 18 L60 20" stroke="#071a33" stroke-width="1"/></svg>';
+  $$("[data-scene]").forEach((scene) => {
+    const moon = el("button", { type: "button", class: "moon", "aria-label": "The moon" });
+    moon.innerHTML = MOON;
+    moon.addEventListener("click", () => { scenes.find((s) => s.scene === scene)?.shower(); egg("moon", "☾"); });
+    scene.append(moon);
+    if (festive && scene.classList.contains("scene") && !scene.classList.contains("mini") && !calm) {
+      const sleigh = el("button", { type: "button", class: "sleigh", "aria-label": "Santa's sleigh" });
+      sleigh.innerHTML = SLEIGH;
+      sleigh.addEventListener("click", () => { sleigh.style.animationPlayState = "paused"; confetti(["#D62839", "#fff", "#1F7A4D", "#FFD54F"]); egg("sleigh", "🎅"); setTimeout(() => (sleigh.style.animationPlayState = "running"), 1200); });
+      sleigh.addEventListener("animationend", () => sleigh.classList.remove("fly"));
+      scene.append(sleigh);
+      const fly = () => { if (!document.hidden && !sleigh.classList.contains("fly")) { void sleigh.offsetWidth; sleigh.classList.add("fly"); } };
+      setTimeout(fly, 7000);
+      setInterval(fly, 45000);
+    }
+  });
+
+  const PRESENT = '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="4" width="10" height="8" fill="#D62839"/><rect x="0" y="3" width="12" height="3" fill="#E04454"/><rect x="5" y="3" width="2" height="9" fill="#FFD54F"/><rect x="3" y="1" width="2" height="2" fill="#FFD54F"/><rect x="7" y="1" width="2" height="2" fill="#FFD54F"/></svg>';
+  const PRESENT_SPOTS = { "index.html": ["#ranks", "right:6%;top:40px"], "town.html": ["[data-scene]", "right:20%;bottom:14px"], "live.html": [".footer", "left:46%;top:18px"], "guide.html": ["#ranks", "right:14px;bottom:10px"], "rules.html": ["[data-scene]", "left:56%;bottom:10px"] };
+  const presents = new Set(store("veto-presents", []));
+  const spot = PRESENT_SPOTS[here];
+  const holder = spot && $(spot[0]);
+  if (holder && !presents.has(here)) {
+    if (getComputedStyle(holder).position === "static") holder.style.position = "relative";
+    const p = el("button", { type: "button", class: "present", style: spot[1], "aria-label": "A hidden present" });
+    p.innerHTML = PRESENT;
+    p.addEventListener("click", () => {
+      presents.add(here);
+      save("veto-presents", [...presents]);
+      p.classList.add("found");
+      setTimeout(() => p.remove(), 500);
+      const n = presents.size, all = Object.keys(PRESENT_SPOTS).length;
+      if (n >= all) { confetti(); egg("presents", "🎁"); }
+      else advancement(`Present ${n} of ${all}`, "One is hidden on every page. In game, find them all for $5,000.", "🎁");
+    });
+    holder.append(p);
+  }
+
+  // Secret chat commands (not in /help)
+  Object.assign(COMMANDS, {});
+  SECRET.op = SECRET.sudo = () => { say(c("mc-red", "You are not op. Nice try.")); egg("op", "⛔"); };
+  SECRET.creeper = () => { say(c("mc-green", "Sssssss…")); setTimeout(() => { stamp("BOOM"); egg("creeper", "💥"); }, 1200); };
+  SECRET.herobrine = () => say(c("mc-grey", "Removed Herobrine."));
+  SECRET.veto = () => { stamp(); say(c("mc-gold", "Only the mayor can veto. Run on the 22nd!")); };
+  SECRET.secrets = () => say(c("mc-gold", `Secrets found: ${found.size}/${Object.keys(EGGS).length}`), c("mc-grey", ` · presents ${presents.size}/${Object.keys(PRESENT_SPOTS).length}`));
+  SECRET.gamemode = () => say(c("mc-red", "Unknown or incomplete command. This is a website."));
+
+  console.log("%cVETO SMP%c\nCurious? The whole site is open source: https://github.com/DrizeFrize0/veto-smp\nPsst: try the Konami code, or press T and type /secrets.", "font:28px 'Lilita One',sans-serif;color:#4FC3F7;text-shadow:2px 2px 0 #0B3B66", "font:13px monospace;color:#1565C0");
 })();
