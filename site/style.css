@@ -120,6 +120,7 @@ kbd { font: 800 13px var(--body); background: #ffffff22; border-radius: 4px; pad
 .mts svg:nth-child(3) path { fill: #071c33; }
 
 .scene-in { position: relative; z-index: 5; width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 120px 16px 40px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; align-items: end; }
+.scene-in { pointer-events: none; } .scene-in > * { pointer-events: auto; }
 .scene .badge { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 6px 14px; border-radius: 999px; background: #ffffff14; border: 1px solid #bfe9ff44; font-weight: 800; font-size: 14px; color: var(--ice-blue); }
 .scene h1 { font-size: clamp(44px, 7vw, 84px); margin: 0 0 14px; text-shadow: 0 5px 0 var(--deep-navy); }
 .scene h1 .w { display: inline-block; opacity: 0; transform: translateY(28px); animation: rise .7s cubic-bezier(.2, .9, .3, 1.3) forwards; }
@@ -448,7 +449,11 @@ details p { margin: 0 0 14px; color: var(--muted); }
 .xmas .xmas-ribbon { display: block; position: relative; z-index: 41; margin: 0; padding: 6px 12px; text-align: center; background: repeating-linear-gradient(135deg, var(--red) 0 14px, #e04454 14px 28px); color: var(--white); font-weight: 800; font-size: 14px; }
 .xmas.home-root .nav { top: 33px; }
 .xmas .nav.solid { top: 0; }
-.xmas .logo::after { content: ""; position: absolute; left: 14px; top: -11px; width: 24px; height: 16px; background: linear-gradient(var(--red), var(--red)) 0 0 / 100% 11px no-repeat, linear-gradient(var(--white), var(--white)) 0 11px / 100% 5px no-repeat; clip-path: polygon(0 100%, 100% 100%, 100% 70%, 55% 0, 0 70%); }
+.xmas .logo::after {
+  /* Santa hat, centred on the hexagon's top point */
+  content: ""; position: absolute; left: 50%; top: -15px; width: 26px; height: 20px; transform: translateX(-50%); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M3 15 13 2 23 15Z' fill='%23D62839'/%3E%3Cpath d='M13 2 23 15h-5Z' fill='%23A51F2D'/%3E%3Crect x='1' y='14' width='24' height='5' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='13' cy='3' r='3' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .lights { position: absolute; left: 0; right: 0; top: 0; height: 26px; z-index: 4; pointer-events: none; display: none; }
 .xmas .lights { display: block; }
 .lights i { position: absolute; top: 6px; width: 8px; height: 12px; border-radius: 50% 50% 45% 45%; animation: twinkle 1.6s infinite alternate; }
@@ -466,3 +471,45 @@ details p { margin: 0 0 14px; color: var(--muted); }
 .home .lights { top: 72px; }
 .toast:not(.show) { visibility: hidden; transition: transform .3s, visibility 0s .3s; }
 @media (max-width: 600px) { .zone.nom { font-size: 0; } }
+
+/* ---- Polish (11 Dec): moon, sleigh, icicles, progress bar, shine, back to top ---- */
+.moon { position: absolute; z-index: 1; right: 9%; top: 15%; width: 64px; height: 64px; border: 0; padding: 0; cursor: pointer; background: none; image-rendering: pixelated; filter: drop-shadow(0 0 22px #bfe9ffaa); transition: transform .3s; }
+.moon:hover { transform: scale(1.08) rotate(-6deg); }
+.moon svg { width: 100%; height: 100%; display: block; }
+.mini .moon { width: 40px; height: 40px; top: 22%; right: 6%; }
+.sleigh { position: absolute; z-index: 3; top: 18%; left: -260px; width: 240px; height: 60px; border: 0; padding: 0; background: none; cursor: pointer; opacity: .9; }
+.sleigh.fly { animation: sleigh 14s linear forwards; }
+.sleigh svg { width: 100%; height: 100%; display: block; }
+@keyframes sleigh { 0% { transform: translate(0, 0); } 25% { transform: translate(30vw, -24px); } 50% { transform: translate(60vw, 8px); } 75% { transform: translate(90vw, -16px); } 100% { transform: translate(calc(100vw + 300px), 0); } }
+.band-night { position: relative; }
+.band-night::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 16px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16'%3E%3Cpath d='M0 0h64v4h-4v4h-4V4h-8v8h-4V4H32v4h-4V4h-8v10h-4V4H8v6H4V4H0Z' fill='%23EAF6FF'/%3E%3C/svg%3E") 0 0 / 64px 16px repeat-x; }
+.band-white + .band-night::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16'%3E%3Cpath d='M0 0h64v4h-4v4h-4V4h-8v8h-4V4H32v4h-4V4h-8v10h-4V4H8v6H4V4H0Z' fill='%23FFFFFF'/%3E%3C/svg%3E"); }
+.progress { position: fixed; z-index: 80; left: 0; top: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--sky), var(--mint), var(--gold)); pointer-events: none; }
+.btn { position: relative; overflow: hidden; }
+.btn::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, #ffffff55, transparent); transform: skewX(-20deg); transition: left .5s; pointer-events: none; }
+.btn:hover::after { left: 120%; }
+.to-top { position: fixed; z-index: 55; right: 16px; bottom: 16px; width: 48px; height: 48px; border: 0; border-radius: 10px; cursor: pointer; background: var(--ice-blue); color: var(--deep-navy); font: 22px var(--head); box-shadow: inset 0 -4px 0 #8cc8ea, 0 4px 0 var(--deep-navy); transform: translateY(90px); transition: transform .3s cubic-bezier(.2, .9, .3, 1.3); }
+.to-top.show { transform: none; }
+.to-top:hover { background: var(--white); }
+/* Minecraft-style "Advancement Made!" toast for the Easter eggs */
+.adv { position: fixed; z-index: 90; right: 16px; top: 16px; width: min(320px, calc(100vw - 32px)); display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 12px; background: #212121; border: 3px solid #555; outline: 2px solid #000; color: #fff; font: 15px/1.3 var(--pixel); transform: translateX(120%); transition: transform .4s cubic-bezier(.2, .9, .3, 1.2); }
+.adv.show { transform: none; }
+.adv i { width: 40px; height: 40px; display: grid; place-items: center; background: #8b8b8b; border: 2px solid #373737; font-style: normal; font-size: 22px; }
+.adv b { display: block; color: #FFFF55; font-weight: 600; }
+.adv small { color: #aaa; font-size: 13px; }
+.stamp-big { position: fixed; z-index: 95; left: 50%; top: 45%; font: clamp(60px, 14vw, 180px) var(--head); color: var(--red); border: 10px solid var(--red); border-radius: 18px; padding: 0 30px; background: #fffffff2; transform: translate(-50%, -50%) rotate(-14deg) scale(3); opacity: 0; pointer-events: none; animation: bigslam .5s cubic-bezier(.3, 1.6, .5, 1) forwards, bigfade .5s 1.8s forwards; }
+@keyframes bigslam { to { opacity: 1; transform: translate(-50%, -50%) rotate(-14deg) scale(1); } }
+@keyframes bigfade { to { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(1.1); } }
+.shake { animation: pageshake .45s; }
+@keyframes pageshake { 20% { transform: translate(-8px, 4px); } 40% { transform: translate(7px, -5px); } 60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -1px); } }
+.spin { animation: spin360 .8s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes spin360 { to { transform: rotate(360deg); } }
+.present { position: absolute; z-index: 7; width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; opacity: .85; transition: transform .2s; }
+.present:hover { transform: scale(1.3) rotate(-8deg); opacity: 1; }
+.present svg { width: 100%; height: 100%; display: block; }
+.present.found { animation: popaway .5s forwards; }
+@keyframes popaway { 40% { transform: scale(1.6); } 100% { transform: scale(0); opacity: 0; } }
+.fx { position: fixed; inset: 0; z-index: 85; pointer-events: none; width: 100%; height: 100%; }
+@media (max-width: 600px) { .moon { width: 40px; height: 40px; top: 92px; right: 18px; z-index: 6; } .sleigh { width: 160px; height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .sleigh { display: none; } }
