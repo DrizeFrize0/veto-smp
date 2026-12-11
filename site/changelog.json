@@ -1,0 +1,51 @@
+{
+  "_how": "Newest first. Add one object per change: date (YYYY-MM-DD), tag (new | changed | fixed | removed), title, text. The page groups by date by itself.",
+  "entries": [
+    { "date": "2026-12-11", "tag": "new", "title": "A brand new website", "text": "Night sky, northern lights and snow on every page. The Town Hall now shows the election like a results board, and vetoed laws get a big VETOED stamp." },
+    { "date": "2026-12-11", "tag": "new", "title": "Live page", "text": "See who's online right now, 6 leaderboards and a feed of what's happening on the server." },
+    { "date": "2026-12-11", "tag": "new", "title": "Press T to chat on the website", "text": "Opens a Minecraft-style chat. Try /help, /ip, /mayor or /laws. There are a few secrets hidden too." },
+    { "date": "2026-12-11", "tag": "new", "title": "Changelog page", "text": "You're reading it. Every update to the server, Discord and website lands here." },
+    { "date": "2026-12-11", "tag": "fixed", "title": "Christmas hat on phones", "text": "The logo's Santa hat no longer hides under the holiday ribbon on small screens." },
+
+    { "date": "2026-12-10", "tag": "new", "title": "Sit, lay and crawl", "text": "/sit, /lay, /crawl and /spin, or right-click stairs to sit. Perfect for screenshots." },
+    { "date": "2026-12-10", "tag": "new", "title": "Graves, safe trades and chest sorting", "text": "Your items wait in a grave only you can open when you die. /trade gives you a scam-proof trade window, and you can double-click to sort a chest." },
+    { "date": "2026-12-10", "tag": "new", "title": "Famous Christmas songs at the hub", "text": "The hub radio now plays the big Christmas hits as note block covers, plus real carol recordings." },
+    { "date": "2026-12-10", "tag": "new", "title": "Lit Christmas tree and Christmas animals", "text": "The hub tree glows at night, soft light spreads across the square, and festive animals wander around. Hostile mobs stay out." },
+    { "date": "2026-12-10", "tag": "changed", "title": "New look for all 16 hub guides", "text": "Every NPC at the hub has a fresh skin." },
+    { "date": "2026-12-10", "tag": "changed", "title": "Glowing portal plaza", "text": "The Overworld portal now sits in the middle, and each portal stands on its own dimension's ground." },
+    { "date": "2026-12-10", "tag": "changed", "title": "Cleaner scoreboard", "text": "The Veto logo sits inside the boxes and the Now Playing line shows the right song." },
+    { "date": "2026-12-10", "tag": "removed", "title": "Tree parkour", "text": "The parkour around the Christmas tree is gone." },
+    { "date": "2026-12-10", "tag": "fixed", "title": "Hub displays and labels", "text": "Leaderboards are centred, floating blocks sit straight, the clock looks right, and room labels no longer show through walls." },
+
+    { "date": "2026-12-09", "tag": "new", "title": "Safer logins", "text": "Stronger passwords and a captcha for non-premium players. Premium Minecraft accounts can log in automatically, no password needed." },
+    { "date": "2026-12-09", "tag": "new", "title": "Christmas scoreboard and tab list", "text": "A festive scoreboard and tab list built right into the server's resource pack." },
+    { "date": "2026-12-09", "tag": "new", "title": "Mayor's House and hub radio", "text": "The Mayor's House opens on the square, and the hub radio plays real Christmas songs." },
+    { "date": "2026-12-09", "tag": "changed", "title": "Hub blends into the hills", "text": "The land around the hub now slopes smoothly into the wild instead of ending in a wall." },
+
+    { "date": "2026-12-08", "tag": "new", "title": "The Mayor", "text": "Players elect a mayor. Every week new laws are proposed and the mayor can veto them. You can suggest laws and recall a bad mayor." },
+    { "date": "2026-12-08", "tag": "new", "title": "Mayor's Square, the new Christmas hub", "text": "Leaderboards, music, presents to find, and portals to the Wild, Nether and End with a 3-second countdown." },
+    { "date": "2026-12-08", "tag": "new", "title": "Hall of Fame", "text": "Monuments for the top players and a notice board that shows what the mayor is up to." },
+    { "date": "2026-12-08", "tag": "new", "title": "Clans", "text": "/clan create your own clan (up to 10 members) with clan chat, a clan home and no friendly fire." },
+    { "date": "2026-12-08", "tag": "new", "title": "Town Hall on the website", "text": "Follow the election, the laws and the mayor live from your browser." },
+
+    { "date": "2026-12-07", "tag": "changed", "title": "Tidier Discord", "text": "New Fun category with counting and games, and every bot message now has the Veto look." },
+
+    { "date": "2026-12-05", "tag": "new", "title": "Quests and login streaks", "text": "3 daily quests and 1 weekly quest in /quests. Log in every day for a growing streak reward." },
+    { "date": "2026-12-05", "tag": "new", "title": "Auction house, bounties and crates", "text": "Sell items with /ah, put a price on someone's head with /bounty, and open crates with keys from voting." },
+    { "date": "2026-12-05", "tag": "new", "title": "Cosmetics and extra homes", "text": "Buy trails, name colours, chat tags and hats in /cosmetics. They stay across season resets. /buyhome gets you more homes." },
+    { "date": "2026-12-05", "tag": "new", "title": "Ranks and the server guide", "text": "Rank up by playing, with badges to show it. The guide is in game (/info), on Discord and on the website." },
+    { "date": "2026-12-05", "tag": "new", "title": "Vote rewards and invites", "text": "Voting for Veto pays $250 and claim blocks. Bring a friend with /invitedby and you both get paid." },
+    { "date": "2026-12-05", "tag": "new", "title": "Staff applications", "text": "Apply for Helper, Builder or Developer right from Discord." },
+
+    { "date": "2026-12-04", "tag": "new", "title": "PvP on your terms", "text": "/pvp turns PvP on or off for you. A combat tag stops people logging out mid-fight." },
+    { "date": "2026-12-04", "tag": "new", "title": "Weekly events", "text": "A server event every Saturday at 7 PM Amman time, with reminders in game and on Discord." },
+    { "date": "2026-12-04", "tag": "new", "title": "The End is locked", "text": "The End opens at a launch event, so everyone gets a fair shot at the dragon." },
+    { "date": "2026-12-04", "tag": "new", "title": "Anti-cheat", "text": "Veto Shield catches cheaters and alerts staff right away." },
+
+    { "date": "2026-12-03", "tag": "new", "title": "Brand new Discord", "text": "Verify to get in, open tickets for help or appeals, level up by chatting, and join giveaways and polls." },
+    { "date": "2026-12-03", "tag": "new", "title": "Server stats in Discord", "text": "/stats and /top show playtime and leaderboards, and a status channel shows if the server is up." },
+    { "date": "2026-12-03", "tag": "changed", "title": "New ice-blue look", "text": "Veto SMP has a new logo, colours and Discord icon." },
+
+    { "date": "2026-12-02", "tag": "new", "title": "Veto SMP is being rebuilt", "text": "A fresh world, a new hub and a lot of new features, all ready for Season 1 on Friday 1 January." }
+  ]
+}

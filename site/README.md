@@ -23,6 +23,16 @@ ice-white content, the brand colours from `brand/BRAND-KIT.txt`. Press **T** on 
 
 To change the nav or footer, edit `header()` / `footer()` in `build_guide.py`, then run it.
 
+## Add a changelog entry (1 minute)
+
+Open `site/changelog.json` and add one line at the top of `entries`:
+
+```json
+{ "date": "2026-12-12", "tag": "new", "title": "Short title", "text": "One or two plain sentences a player understands." },
+```
+
+`tag` is `new`, `changed`, `fixed` or `removed`. The page groups entries by date itself. Write for players: no code, file names or PR numbers. Merge to main and Cloudflare publishes it.
+
 ## Preview locally
 
 `python3 -m http.server -d site 8000`, then open http://localhost:8000. (Opening the file directly works too, minus live data.)
