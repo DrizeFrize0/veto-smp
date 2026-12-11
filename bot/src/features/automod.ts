@@ -10,6 +10,7 @@ import { COLORS } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import type { ChannelKey } from "../setup/layout.js";
+import { ownInviteCodes } from "./invite.js";
 import { addWarning } from "./warnings.js";
 
 export type RuleHit = { rule: "invite" | "mentions" | "spam" | "duplicate" | "caps" | "word"; reason: string };
@@ -24,10 +25,11 @@ const DUPLICATE_WINDOW = 60_000;
 
 /** Pure rule checks. `recent` is this user's earlier messages, oldest first. */
 export function checkRules(
-  content: string, mentionCount: number, recent: RecentMessage[], now: number, words: string[], ownInvite: string,
+  content: string, mentionCount: number, recent: RecentMessage[], now: number, words: string[], ownInvite: string | string[],
 ): RuleHit | null {
+  const own = (Array.isArray(ownInvite) ? ownInvite : [ownInvite]).map((c) => c.toLowerCase());
   for (const match of content.matchAll(INVITE)) {
-    if (match[2]!.toLowerCase() !== ownInvite.toLowerCase()) return { rule: "invite", reason: "Invite links to other servers" };
+    if (!own.includes(match[2]!.toLowerCase())) return { rule: "invite", reason: "Invite links to other servers" };
   }
   if (mentionCount >= 5) return { rule: "mentions", reason: `Pinged ${mentionCount} people at once` };
   if (recent.filter((m) => now - m.at < SPAM_WINDOW).length + 1 >= SPAM_COUNT) return { rule: "spam", reason: "Sending messages too fast" };
@@ -109,7 +111,7 @@ export async function onMessageForAutomod(ctx: Ctx, message: Message) {
 
   const now = Date.now();
   const recent = history.get(message.author.id) ?? [];
-  const hit = checkRules(message.content, message.mentions.users.size, recent, now, settings.words, ctx.config.inviteCode);
+  const hit = checkRules(message.content, message.mentions.users.size, recent, now, settings.words, ownInviteCodes(ctx));
   recent.push({ at: now, content: message.content });
   history.set(message.author.id, recent.slice(-20));
 

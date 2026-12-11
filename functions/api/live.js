@@ -3,7 +3,7 @@
  *
  * Cloudflare Pages runs this file for us (a "Pages Function"). No build step.
  *
- *   GET  /api/live   anyone. Returns the last snapshot the bot sent (server + online names, mayor, laws,
+ *   GET  /api/live   anyone. Returns the last snapshot the bot sent (server + online names, mayor, laws, current Discord invite,
  *                    leaderboards, live feed)
  *                    plus the Discord member count, which this function asks Discord for itself.
  *   POST /api/live   the bot only (Authorization: Bearer SITE_PUSH_TOKEN). Saves a new snapshot.
@@ -14,13 +14,16 @@
  * Without them GET still works and returns only the Discord numbers.
  */
 
-const INVITE = "Hdzr5E5dHb";
+/** Fallback when the bot hasn't sent its own invite yet. Keep in step with site/config.js. */
+export const FALLBACK_INVITE = "Hdzr5E5dHb";
+export const INVITE_CODE = /^[A-Za-z0-9-]{2,32}$/;
 const KEY = "snapshot";
 const MAX_BODY = 32 * 1024;
 const DISCORD_CACHE_SECONDS = 120;
 
 export async function onRequestGet({ env, request, waitUntil }) {
-  const [snapshot, discord] = await Promise.all([readSnapshot(env), discordCounts(request, waitUntil)]);
+  const snapshot = await readSnapshot(env);
+  const discord = await discordCounts(request, waitUntil, snapshot?.invite || FALLBACK_INVITE);
   const body = { ...(snapshot ?? {}), discord: { ...(discord ?? {}), ...(snapshot?.discord ?? {}) } };
   if (!discord && !snapshot?.discord) delete body.discord;
   return json(body, 200, { "Cache-Control": "public, max-age=30" });
@@ -50,7 +53,7 @@ export function onRequest() {
 
 // ---- helpers ---------------------------------------------------------------
 
-async function readSnapshot(env) {
+export async function readSnapshot(env) {
   if (!env.LIVE) return null;
   try {
     const text = await env.LIVE.get(KEY);
@@ -61,10 +64,10 @@ async function readSnapshot(env) {
 }
 
 /** Member + online counts from our public invite. Cached so Discord sees at most one call per 2 minutes. */
-async function discordCounts(request, waitUntil) {
-  const url = `https://discord.com/api/v10/invites/${INVITE}?with_counts=true`;
+async function discordCounts(request, waitUntil, invite) {
+  const url = `https://discord.com/api/v10/invites/${invite}?with_counts=true`;
   const cache = globalThis.caches?.default;
-  const cacheKey = new Request(new URL("/api/_discord-counts", request.url).toString());
+  const cacheKey = new Request(new URL(`/api/_discord-counts/${invite}`, request.url).toString());
   try {
     const hit = cache && (await cache.match(cacheKey));
     if (hit) return await hit.json();
@@ -125,6 +128,7 @@ const name = (v) => (typeof v === "string" && /^[A-Za-z0-9_.*-]{1,20}$/.test(v) 
 export function clean(raw, now) {
   const r = obj(raw) ?? {};
   const out = { updatedAt: now };
+  if (typeof r.invite === "string" && INVITE_CODE.test(r.invite)) out.invite = r.invite;
 
   const s = obj(r.server);
   if (s) {

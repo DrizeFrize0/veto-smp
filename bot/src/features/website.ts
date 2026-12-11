@@ -8,6 +8,7 @@
  */
 import type { Ctx } from "../context.js";
 import { guildOf } from "../context.js";
+import { currentInvite } from "./invite.js";
 import type { OnlinePlayers, TopList, TownState } from "../vetocore.js";
 
 export const MIN_GAP_MS = 2 * 60_000;
@@ -22,6 +23,8 @@ export interface SnapshotInput {
   town: TownState | null;
   top: Partial<Record<TopStat, TopList | null>>;
   feed?: FeedEntry[];
+  /** Current Discord invite code (features/invite.ts). */
+  invite?: string | null;
 }
 
 // ---- Live feed: the last public things that happened in game, for the site's "server feed" ----
@@ -83,8 +86,9 @@ export class Feed {
 export const siteFeed = new Feed();
 
 export function buildSnapshot(input: SnapshotInput) {
-  const { players, discord, town, top, feed } = input;
+  const { players, discord, town, top, feed, invite } = input;
   return {
+    invite: invite || undefined,
     server: players
       ? { online: true, players: players.online, max: players.max, list: players.players.slice(0, 40).map((p) => p.name) }
       : { online: false },
@@ -145,13 +149,14 @@ export function startWebsiteSync(ctx: Ctx) {
   const tick = async () => {
     const players = await ctx.api.players().catch(() => null);
     const online = players !== null;
-    const [discord, town, ...tops] = await Promise.all([
+    const [invite, discord, town, ...tops] = await Promise.all([
+      currentInvite(ctx).catch(() => null),
       discordCounts(ctx).catch(() => null),
       online ? ctx.api.town().catch(() => null) : null,
       ...TOP_STATS.map((k) => (online ? ctx.api.top(k, 10).catch(() => null) : null)),
     ]);
     const top = Object.fromEntries(TOP_STATS.map((k, i) => [k, tops[i]]));
-    const body = JSON.stringify(buildSnapshot({ players, discord, town, top, feed: siteFeed.list() }));
+    const body = JSON.stringify(buildSnapshot({ players, discord, town, top, feed: siteFeed.list(), invite }));
     const now = Date.now();
     if (!gate.shouldSend(body, now)) return;
     try {
