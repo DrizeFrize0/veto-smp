@@ -9,6 +9,7 @@ import { isStaffMember } from "./features/automod.js";
 import * as mod from "./features/discordmod.js";
 import { endGiveaway, startGiveaway } from "./features/giveaways.js";
 import { levelsEmbed, rankEmbed } from "./features/levels.js";
+import { gameTopEmbed, gameXpEmbed } from "./features/trivia.js";
 import { formatStat, formatTop, STAT_LABELS } from "./features/stats.js";
 import { avatarEmbed, parsePoll, pollPayload, serverInfo, setAfk, userInfo } from "./features/utility.js";
 import { clearWarnings, warningsOf } from "./features/warnings.js";
@@ -95,6 +96,8 @@ export const COMMANDS: Record<string, Command> = {
   },
   rank: { usage: "rank [@user]", help: "Chat level", aliases: ["level"], run: async (ctx, m, args) => rankEmbed(ctx, (await userArg(ctx, args[0])) ?? m.author) },
   levels: { usage: "levels", help: "Chat level leaderboard", aliases: ["leaderboard", "lb"], run: async (ctx) => levelsEmbed(ctx) },
+  gametop: { usage: "gametop", help: "This month's trivia leaderboard", aliases: ["triviatop"], run: async (ctx) => gameTopEmbed(ctx) },
+  gamexp: { usage: "gamexp [@user]", help: "Game XP balance (for the store)", aliases: ["gxp"], run: async (ctx, m, args) => gameXpEmbed(ctx, (await userArg(ctx, args[0])) ?? m.author) },
   userinfo: {
     usage: "userinfo [@user]", help: "Info about someone", aliases: ["whois", "ui"],
     run: async (ctx, m, args) => {

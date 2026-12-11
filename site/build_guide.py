@@ -24,11 +24,23 @@ INFO = REPO / "infra" / "server" / "essentials" / "info.txt"
 CONFIG = REPO / "core" / "src" / "main" / "resources" / "config.yml"
 GUIDE = ROOT / "guide.html"
 DATA = ROOT / "data.js"
-PAGES = ["index.html", "town.html", "live.html", "rules.html", "apply.html", "404.html"]
+PAGES = ["index.html", "town.html", "live.html", "rules.html", "apply.html", "changelog.html", "404.html"]
 CODE = re.compile(r"(&#[0-9a-fA-F]{6}|&[0-9a-fk-or])")
 LAUNCH_LABEL = "Friday 1 January"
 
 # ---- shared chrome -----------------------------------------------------------------------
+
+THEME_ICONS = {
+    "light": '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+    "system": '<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',
+    "dark": '<path d="M20 14.6A8.5 8.5 0 0 1 9.4 4 8.5 8.5 0 1 0 20 14.6Z"/>',
+}
+THEME_BUTTONS = "".join(
+    f'<button type="button" data-theme-set="{mode}" aria-pressed="false" title="{label} theme">'
+    f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{THEME_ICONS[mode]}</svg>'
+    f'<span class="t-lbl">{label}</span><span class="sr"> theme</span></button>'
+    for mode, label in (("light", "Light"), ("system", "System"), ("dark", "Dark"))
+)
 
 NAV = [("town.html", "Town Hall"), ("live.html", "Live"), ("guide.html", "Guide"), ("rules.html", "Rules"), ("apply.html", "Apply")]
 
@@ -36,6 +48,7 @@ NAV = [("town.html", "Town Hall"), ("live.html", "Live"), ("guide.html", "Guide"
 def head(p: str) -> str:
     return f"""<!-- site:head -->
   <meta name="theme-color" content="#071a33">
+  <script>/* theme before first paint: localStorage veto-theme = light | dark | system */(function(){{var m,r=document.documentElement;try{{m=localStorage.getItem("veto-theme")}}catch(e){{}}if(m!=="light"&&m!=="dark")m="system";var t=m==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;r.dataset.mode=m;r.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#071a33":"#EAF6FF"}})()</script>
   <link rel="icon" href="{p}favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,6 +70,7 @@ def header(p: str) -> str:
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle><span></span><span></span><span></span><b class="sr">Menu</b></button>
     <nav id="nav-links" aria-label="Main">
 {links}
+      <div class="theme" role="group" aria-label="Colour theme" data-theme-switch>{THEME_BUTTONS}</div>
       <button class="chat-key" type="button" data-chat-open title="Open chat (press T)"><kbd>T</kbd> Chat</button>
       <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
     </nav>
@@ -75,7 +89,7 @@ def footer(p: str) -> str:
       </div>
       <div><h2>Play</h2><p><button class="link-btn" type="button" data-copy-ip><span data-ip>play.vetosmp.net</span></button></p><p><a href="{p}index.html#join">How to join</a></p><p><a href="{p}index.html#vote">Vote for Veto</a></p></div>
       <div><h2>The town</h2><p><a href="{p}town.html">Town Hall</a></p><p><a href="{p}live.html">Live stats</a></p><p><a href="{p}guide.html">Guide</a></p><p><a href="{p}rules.html">Rules</a></p></div>
-      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="{p}apply.html">Apply for staff</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
+      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="{p}apply.html">Apply for staff</a></p><p><a href="{p}changelog.html">Changelog</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
     </div>
     <p class="foot-small">Veto SMP · Not affiliated with Mojang or Microsoft.</p>
   </footer>

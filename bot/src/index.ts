@@ -38,7 +38,7 @@ import { handleGuideSelect } from "./features/guide.js";
 import { handleAppButton, handleApplicationsCommand, showApplyModal, submitApplication } from "./features/applications.js";
 import { onCountingMessage } from "./features/counting.js";
 import { onGameRank, onMemberRolesChanged } from "./features/ranksync.js";
-import { handleTriviaButton, handleTriviaCommand, startDailyTrivia } from "./features/trivia.js";
+import { handleGameTop, handleGameXp, handleTriviaButton, handleTriviaCommand, startDailyTrivia } from "./features/trivia.js";
 
 const config = (() => {
   try {
@@ -209,6 +209,8 @@ async function route(interaction: Interaction) {
       case "ticket": return handleTicketCommand(ctx, interaction);
       case "changelog": return handleChangelogCommand(ctx, interaction);
       case "trivia": return handleTriviaCommand(ctx, interaction);
+      case "gametop": return handleGameTop(ctx, interaction);
+      case "gamexp": return handleGameXp(ctx, interaction);
       case "applications": return handleApplicationsCommand(ctx, interaction);
     }
   } else if (interaction.isButton()) {

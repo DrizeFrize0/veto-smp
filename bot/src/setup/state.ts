@@ -35,6 +35,31 @@ export interface State {
   trivia: { lastDaily: string | null };
   /** The never-expiring invite the website uses (features/invite.ts). */
   invite?: { code: string; createdAt: number };
+  /** Monthly game leaderboard (trivia). Resets on the 1st, Amman time. */
+  games: GamesState;
+  /** Spendable Game XP per user, for the coming store. Never resets. See features/wallet.ts. */
+  wallet: { accounts: Record<string, { balance: number; earned: number; spent: number }>; ledger: WalletEntry[] };
+}
+
+export interface GamesState {
+  /** The month the board is counting, like "2026-12" (Amman). null until the bot first runs. */
+  month: string | null;
+  /** userId -> XP this month, right answers this month, and when they last scored (tie-break: first there wins). */
+  board: Record<string, { xp: number; wins: number; at: number }>;
+  /** Who holds the champion role now. */
+  champion: { userId: string; month: string; xp: number } | null;
+  /** Past champions, newest last (kept 24). */
+  history: { month: string; userId: string; xp: number }[];
+  /** Per-user Game XP earned today (Amman), for the daily cap. */
+  today: { day: string; by: Record<string, number> };
+}
+
+export interface WalletEntry {
+  at: number;
+  userId: string;
+  /** Positive = earned, negative = spent. */
+  amount: number;
+  reason: string;
 }
 
 export type Position = "helper" | "builder" | "dev";
@@ -110,6 +135,8 @@ export function emptyState(): State {
     applications: { open: true, counter: 0, lastBy: {}, items: {} },
     counting: { current: 0, lastUser: null, record: 0 },
     trivia: { lastDaily: null },
+    games: { month: null, board: {}, champion: null, history: [], today: { day: "", by: {} } },
+    wallet: { accounts: {}, ledger: [] },
   };
 }
 
@@ -134,6 +161,8 @@ export class StateStore {
         applications: { ...base.applications, ...parsed.applications },
         counting: { ...base.counting, ...parsed.counting },
         trivia: { ...base.trivia, ...parsed.trivia },
+        games: { ...base.games, ...parsed.games },
+        wallet: { ...base.wallet, ...parsed.wallet },
       };
     } catch {
       return emptyState();

@@ -7,6 +7,7 @@
   <meta name="description" content="Page not found.">
   <!-- site:head -->
   <meta name="theme-color" content="#071a33">
+  <script>/* theme before first paint: localStorage veto-theme = light | dark | system */(function(){var m,r=document.documentElement;try{m=localStorage.getItem("veto-theme")}catch(e){}if(m!=="light"&&m!=="dark")m="system";var t=m==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;r.dataset.mode=m;r.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#071a33":"#EAF6FF"})()</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +31,7 @@
       <a href="/guide.html">Guide</a>
       <a href="/rules.html">Rules</a>
       <a href="/apply.html">Apply</a>
+      <div class="theme" role="group" aria-label="Colour theme" data-theme-switch><button type="button" data-theme-set="light" aria-pressed="false" title="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span class="t-lbl">Light</span><span class="sr"> theme</span></button><button type="button" data-theme-set="system" aria-pressed="false" title="System theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg><span class="t-lbl">System</span><span class="sr"> theme</span></button><button type="button" data-theme-set="dark" aria-pressed="false" title="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4 8.5 8.5 0 1 0 20 14.6Z"/></svg><span class="t-lbl">Dark</span><span class="sr"> theme</span></button></div>
       <button class="chat-key" type="button" data-chat-open title="Open chat (press T)"><kbd>T</kbd> Chat</button>
       <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
     </nav>
@@ -57,7 +59,7 @@
       </div>
       <div><h2>Play</h2><p><button class="link-btn" type="button" data-copy-ip><span data-ip>play.vetosmp.net</span></button></p><p><a href="/index.html#join">How to join</a></p><p><a href="/index.html#vote">Vote for Veto</a></p></div>
       <div><h2>The town</h2><p><a href="/town.html">Town Hall</a></p><p><a href="/live.html">Live stats</a></p><p><a href="/guide.html">Guide</a></p><p><a href="/rules.html">Rules</a></p></div>
-      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="/apply.html">Apply for staff</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
+      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="/apply.html">Apply for staff</a></p><p><a href="/changelog.html">Changelog</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
     </div>
     <p class="foot-small">Veto SMP · Not affiliated with Mojang or Microsoft.</p>
   </footer>
