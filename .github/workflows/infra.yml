@@ -3,9 +3,9 @@ name: Infra scripts
 on:
   push:
     branches: [main]
-    paths: ["infra/**", "spawn/*.yml", "site/build_guide.py", ".github/workflows/infra.yml"]
+    paths: ["infra/**", "spawn/*.yml", "site/**", "core/src/main/resources/config.yml", ".github/workflows/infra.yml"]
   pull_request:
-    paths: ["infra/**", "spawn/*.yml", "site/build_guide.py", ".github/workflows/infra.yml"]
+    paths: ["infra/**", "spawn/*.yml", "site/**", "core/src/main/resources/config.yml", ".github/workflows/infra.yml"]
 
 permissions:
   contents: read
@@ -19,5 +19,5 @@ jobs:
         run: for f in $(git ls-files 'infra/*.sh'); do bash -n "$f"; done
       - name: configure.py and wipe.sh tests
         run: python3 -m unittest infra/setup/test_configure.py infra/setup/test_wipe.py
-      - name: Website guide matches info.txt
+      - name: Website matches info.txt and config.yml (guide, data.js, shared header/footer)
         run: python3 site/build_guide.py --check

@@ -5,28 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rules · Veto SMP</title>
   <meta name="description" content="The Veto SMP rules for Season 1.">
+  <!-- site:head -->
+  <meta name="theme-color" content="#071a33">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
+  <script src="data.js"></script>
   <script src="main.js" defer></script>
+  <!-- /site:head -->
 </head>
-<body>
-  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on 2 January ❄</p>
-  <header class="nav">
+<body class="sub">
+  <!-- site:header -->
+  <a class="skip" href="#main">Skip to content</a>
+  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on Friday 1 January ❄</p>
+  <header class="nav" data-nav>
     <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
-    <nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle><span></span><span></span><span></span><b class="sr">Menu</b></button>
+    <nav id="nav-links" aria-label="Main">
       <a href="town.html">Town Hall</a>
+      <a href="live.html">Live</a>
       <a href="guide.html">Guide</a>
       <a href="rules.html">Rules</a>
       <a href="apply.html">Apply</a>
+      <button class="chat-key" type="button" data-chat-open title="Open chat (press T)"><kbd>T</kbd> Chat</button>
       <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
     </nav>
   </header>
-  <main class="page">
-    <h1>Rules</h1>
+  <!-- /site:header -->
+  <main id="main">
+    <section class="scene mini" data-scene>
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="lights" aria-hidden="true" data-lights></div>
+      <div class="mts" aria-hidden="true" data-mountains></div>
+      <div class="scene-in"><h1>Rules</h1><p class="lead"></p></div>
+    </section>
+    <div class="page rules-page">
       <p class="lead">Short version: play fair, don&#x27;t wreck other people&#x27;s stuff, don&#x27;t be a jerk. Staff decide edge cases. Not knowing the rules is not an excuse.</p>
       <h2>1. Cheating</h2>
       <ol>
@@ -70,11 +87,26 @@
       <li value="1"><b>7.1</b> Staff decisions are final in game. Disagree? Open an appeal in Discord.</li>
       <li value="2"><b>7.2</b> Don&#x27;t impersonate staff.</li>
       </ol>
-    <p class="lead">Punished and think it was wrong? Open an appeal in our <a data-discord href="#">Discord</a>.</p>
+    <p class="lead" style="margin-top:24px">Punished and think it was wrong? Open an appeal in our <a data-discord href="#">Discord</a>.</p>
+      <h2>Punishments</h2>
+      <p>Most things start with a warning. Warnings stack: 3 warnings is a 1-day ban, 5 is a 7-day ban. Cheating, hate and ban evasion skip straight to a ban.</p>
+      <div class="ladder-row"><span>Warning</span><span>3 warnings: 1-day ban</span><span>5 warnings: 7-day ban</span><span>Permanent ban</span></div>
+    </div>
   </main>
+  <!-- site:footer -->
   <footer class="footer">
-    <p><a href="town.html">Town Hall</a> · <a href="guide.html">Guide</a> · <a href="rules.html">Rules</a> · <a href="apply.html">Apply</a> · <a data-discord href="#">Discord</a> · <a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p>
-    <p>Veto SMP · Not affiliated with Mojang or Microsoft.</p>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+        <p>A Java survival server where the players elect a mayor and the mayor vetoes the rules.</p>
+        <p class="foot-status"><span class="status" data-status><span class="dot"></span> Checking…</span></p>
+      </div>
+      <div><h2>Play</h2><p><button class="link-btn" type="button" data-copy-ip><span data-ip>play.vetosmp.net</span></button></p><p><a href="index.html#join">How to join</a></p><p><a href="index.html#vote">Vote for Veto</a></p></div>
+      <div><h2>The town</h2><p><a href="town.html">Town Hall</a></p><p><a href="live.html">Live stats</a></p><p><a href="guide.html">Guide</a></p><p><a href="rules.html">Rules</a></p></div>
+      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="apply.html">Apply for staff</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
+    </div>
+    <p class="foot-small">Veto SMP · Not affiliated with Mojang or Microsoft.</p>
   </footer>
+  <!-- /site:footer -->
 </body>
 </html>

@@ -3,7 +3,8 @@
  *
  * Cloudflare Pages runs this file for us (a "Pages Function"). No build step.
  *
- *   GET  /api/live   anyone. Returns the last snapshot the bot sent (server, mayor, votes, leaderboards)
+ *   GET  /api/live   anyone. Returns the last snapshot the bot sent (server + online names, mayor, laws,
+ *                    leaderboards, live feed)
  *                    plus the Discord member count, which this function asks Discord for itself.
  *   POST /api/live   the bot only (Authorization: Bearer SITE_PUSH_TOKEN). Saves a new snapshot.
  *
@@ -126,7 +127,11 @@ export function clean(raw, now) {
   const out = { updatedAt: now };
 
   const s = obj(r.server);
-  if (s) out.server = { online: s.online === true, players: num(s.players, 10000), max: num(s.max, 10000) };
+  if (s) {
+    out.server = { online: s.online === true, players: num(s.players, 10000), max: num(s.max, 10000) };
+    const names = list(s.list, 60, name);
+    if (names?.length) out.server.list = names;
+  }
 
   const d = obj(r.discord);
   if (d) out.discord = { members: num(d.members), online: num(d.online) };
@@ -192,13 +197,20 @@ export function clean(raw, now) {
   const top = obj(r.top);
   if (top) {
     out.top = {};
-    for (const stat of ["playtime", "kills", "money"]) {
-      const rows = list(top[stat], 5, (x) => {
+    for (const stat of ["playtime", "kills", "pvp", "mined", "walked", "deaths", "money"]) {
+      const rows = list(top[stat], 10, (x) => {
         const o = obj(x);
         return o && name(o.name) && num(o.value) !== undefined ? { name: o.name, value: num(o.value) } : null;
       });
       if (rows) out.top[stat] = rows;
     }
   }
+
+  const feed = list(r.feed, 25, (x) => {
+    const o = obj(x);
+    const kind = o && oneOf(o.kind, ["join", "vote", "invite", "rule", "veto", "election", "mayor", "recall", "end"]);
+    return kind && num(o.t) && str(o.text) ? { t: num(o.t), kind, text: str(o.text, 140) } : null;
+  });
+  if (feed?.length) out.feed = feed;
   return out;
 }

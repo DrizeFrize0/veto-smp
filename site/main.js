@@ -1,10 +1,19 @@
+/* Veto SMP website. Plain JS, no build step.
+   config.js = links and launch time (edit by hand). data.js = laws, events, ranks, town timings (generated
+   from the server's config by build_guide.py). /api/live = what the bot last sent (players, mayor, feed...). */
 (() => {
   const cfg = window.VETO || {};
+  const D = window.VETO_DATA || { town: {}, rules: [], events: { rotation: [] }, ranks: [], votes: { sites: [] }, season: {} };
+  const T = D.town || {};
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const fmt = (n) => (typeof n === "number" ? n.toLocaleString("en-GB") : "–");
+  const pad = (n) => String(n).padStart(2, "0");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const head = (name, size = 64) => `https://mc-heads.net/avatar/${encodeURIComponent(name)}/${size}`;
+  document.documentElement.classList.add("js");
 
-  /** Makes an element. Text is always set with textContent, so nothing from the server can inject HTML. */
+  /** Makes an element. Text always goes in with textContent, so nothing from the server can inject HTML. */
   function el(tag, props = {}, ...kids) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
@@ -17,192 +26,370 @@
     for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) node.append(kid);
     return node;
   }
-
-  /** replaceChildren that skips empty slots (null would otherwise show up as the text "null"). */
   const fill = (node, ...kids) => node.replaceChildren(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
 
-  // ---- Links and address (from config.js) ----------------------------------
+  // ---- Amman time (UTC+3 all year) ---------------------------------------------------------
+  const AMMAN = 3 * 3600e3;
+  const ammanParts = (ms = Date.now()) => { const d = new Date(ms + AMMAN); return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() }; };
+  const ammanAt = (y, mo, d, hhmm = "00:00") => { const [h, m] = String(hhmm).split(":").map(Number); return Date.UTC(y, mo, d, h || 0, m || 0) - AMMAN; };
+  const daysIn = (y, mo) => new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+  const ord = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+  const localTime = (ms, opts = {}) => new Date(ms).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...opts });
 
-  $$("[data-discord]").forEach((a) => {
-    a.href = cfg.discordUrl;
-    a.target = "_blank";
-    a.rel = "noopener";
-  });
+  function nextLawDrop(now = Date.now()) {
+    const days = T.ruleDays || [1, 8, 15, 22];
+    const p = ammanParts(now);
+    for (let i = 0; i < 2; i++) {
+      const y = p.y + (p.mo + i > 11 ? 1 : 0), mo = (p.mo + i) % 12;
+      for (const d of days) { const t = ammanAt(y, mo, d, T.ruleTime || "12:00"); if (t > now) return t; }
+    }
+    return null;
+  }
+
+  // ---- Christmas, page flags --------------------------------------------------------------------
+  const today = new Date();
+  const festive = cfg.christmas === true || (cfg.christmas === "auto" && (today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)));
+  if (festive) document.documentElement.classList.add("xmas");
+  if (document.body.classList.contains("home")) document.documentElement.classList.add("home-root");
+
+  // ---- Links, address, copy -----------------------------------------------------------------------
+  $$("[data-discord]").forEach((a) => { a.href = cfg.discordUrl; a.target = "_blank"; a.rel = "noopener"; });
   $$("[data-ip]").forEach((node) => (node.textContent = cfg.serverAddress));
 
-  const ipButton = $("[data-copy-ip]");
-  const hint = $("[data-ip-hint]");
-  ipButton?.addEventListener("click", async () => {
+  const toastEl = el("div", { class: "toast", role: "status", "aria-live": "polite" });
+  document.body.append(toastEl);
+  let toastTimer;
+  function toast(text) { toastEl.textContent = text; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400); }
+
+  async function copyIp(button) {
     try {
       await navigator.clipboard.writeText(cfg.serverAddress);
-      ipButton.textContent = "Copied!";
-      hint.textContent = "Paste it in Multiplayer → Add Server";
+      toast("Copied! Paste it in Multiplayer → Add Server");
+      if (button?.classList.contains("btn")) { const old = button.textContent; button.textContent = "Copied!"; setTimeout(() => (button.textContent = old), 1800); }
+      burst(button);
     } catch {
-      hint.textContent = "Select the address and copy it";
+      toast(`Copy this: ${cfg.serverAddress}`);
     }
-    setTimeout(() => {
-      ipButton.textContent = "Copy IP";
-      hint.innerHTML = "&nbsp;";
-    }, 2500);
+  }
+  $$("[data-copy-ip]").forEach((b) => b.addEventListener("click", () => copyIp(b)));
+
+  // ---- Nav --------------------------------------------------------------------------------------------
+  const nav = $("[data-nav]");
+  const toggle = $("[data-nav-toggle]");
+  const links = $("#nav-links");
+  toggle?.addEventListener("click", () => { const open = toggle.getAttribute("aria-expanded") !== "true"; toggle.setAttribute("aria-expanded", String(open)); links.classList.toggle("open", open); });
+  const here = location.pathname.split("/").pop() || "index.html";
+  $$("#nav-links a").forEach((a) => { if (a.getAttribute("href")?.split("/").pop() === here) a.setAttribute("aria-current", "page"); });
+  if (document.body.classList.contains("home") && nav) {
+    const solid = () => nav.classList.toggle("solid", scrollY > 40);
+    solid();
+    addEventListener("scroll", solid, { passive: true });
+  }
+
+  // ---- The night scene: mountains, stars, snow, parallax ---------------------------------------------
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const scenes = [];
+  let snowOn = true;
+  $$("[data-scene]").forEach((scene) => {
+    const box = $("[data-mountains]", scene);
+    const layers = [[190, 110, 40, 3, 36], [250, 80, 30, 11, 20], [315, 56, 24, 29, 9]];
+    if (box) {
+      box.innerHTML = layers.map(([base, amp, step, s]) => {
+        seed = s;
+        let y = base, d = `M0 400 L0 ${y}`;
+        for (let x = 0; x <= 1200; x += step) {
+          y = Math.max(40, Math.min(380, y + (rnd() - 0.5) * amp));
+          d += ` L${x} ${y} L${x + step} ${y}`;
+        }
+        return `<svg viewBox="0 0 1200 400" preserveAspectRatio="none"><path d="${d} L1200 400 Z"/></svg>`;
+      }).join("");
+    }
+    const svgs = box ? $$("svg", box) : [];
+    const lights = $("[data-lights]", scene);
+    if (lights && festive) {
+      const cols = ["#FFD54F", "#D62839", "#4FC3F7", "#7EE2A8"];
+      lights.innerHTML = Array.from({ length: 40 }, (_, i) => `<i style="left:${(i + 0.5) * 2.5}%;color:${cols[i % 4]};background:${cols[i % 4]};animation-delay:${(i % 5) * 0.3}s"></i>`).join("");
+    }
+    let px = 0, py = 0;
+    const place = () => svgs.forEach((s, i) => { const depth = layers[i][4]; s.style.transform = `translate(${-px * depth}px, ${-py * depth * 0.4 + scrollY * depth * 0.012}px)`; });
+    if (!calm) {
+      scene.addEventListener("pointermove", (e) => { const r = scene.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - 0.5; py = (e.clientY - r.top) / r.height - 0.5; place(); });
+      addEventListener("scroll", place, { passive: true });
+    }
+    const canvas = $("canvas.sky", scene);
+    if (canvas) scenes.push(makeSky(scene, canvas));
   });
 
-  // ---- Countdowns: launch, and anything with data-ends="<ms>" ---------------
+  function makeSky(scene, canvas) {
+    const ctx = canvas.getContext("2d");
+    let w = 0, h = 0, stars = [], flakes = [], visible = true, t = 0;
+    const size = () => {
+      const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      w = r.width; h = r.height; canvas.width = Math.max(1, w * dpr); canvas.height = Math.max(1, h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seed = 5;
+      stars = Array.from({ length: Math.round((w * h) / 9000) }, () => ({ x: rnd() * w, y: rnd() * h * 0.6, r: rnd() * 1.4 + 0.3, p: rnd() * 6 }));
+      flakes = Array.from({ length: Math.round(Math.min(140, (w * h) / 9000)) }, () => ({ x: rnd() * w, y: rnd() * h, r: 1 + rnd() * 2.4, v: 0.3 + rnd() * 0.9, d: rnd() * 6, sq: rnd() < 0.35 }));
+    };
+    size();
+    new ResizeObserver(size).observe(canvas);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(scene);
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) { ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      flakes = flakes.filter((f) => !(f.burst && f.y > h + 10));
+      for (const f of flakes) {
+        if (!calm) { if (f.burst) { f.vy += 0.12; f.x += f.vx; f.y += f.vy; } else { f.y += f.v; f.d += 0.01; f.x += Math.sin(f.d) * 0.4; } }
+        if (!f.burst && f.y > h + 5) { f.y = -5; f.x = rnd() * w; }
+        if (f.sq) ctx.fillRect(f.x, f.y, f.r * 1.6, f.r * 1.6); else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+      }
+    };
+    const loop = () => { requestAnimationFrame(loop); if (!visible || document.hidden || !snowOn) return; t += 0.016; draw(); };
+    if (calm) draw(); else requestAnimationFrame(loop);
+    return {
+      scene,
+      burst(x, y) { for (let i = 0; i < 30; i++) flakes.push({ x, y, r: 2 + rnd() * 2.5, vx: (rnd() - 0.5) * 6, vy: -2 - rnd() * 5, sq: true, burst: true }); },
+      clear() { ctx.clearRect(0, 0, w, h); },
+    };
+  }
+  function burst(button) {
+    if (!button || calm) return;
+    const sky = scenes.find((s) => s.scene.contains(button));
+    if (!sky) return;
+    const r = button.getBoundingClientRect(), sr = sky.scene.getBoundingClientRect();
+    sky.burst(r.left - sr.left + r.width / 2, r.top - sr.top);
+  }
 
+  // Headline words rise one by one
+  $$("[data-words]").forEach((h1) => {
+    const words = h1.textContent.trim().split(/\s+/);
+    fill(h1, words.flatMap((w, i) => [el("span", { class: `w${/veto|rules/i.test(w) ? " gold" : ""}`, text: w, style: `animation-delay:${0.15 + i * 0.11}s` }), i < words.length - 1 ? " " : null]));
+  });
+
+  // ---- Reveal on scroll, card tilt ---------------------------------------------------------------------
+  let pending = $$(".reveal");
+  let queued = false;
+  const reveal = () => {
+    queued = false;
+    const edge = innerHeight * 0.94;
+    pending = pending.filter((n) => { if (n.getBoundingClientRect().top < edge) { n.classList.add("in"); return false; } return true; });
+    if (!pending.length) removeEventListener("scroll", onScroll);
+  };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(reveal); } };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  reveal();
+  addEventListener("beforeprint", () => $$(".reveal").forEach((n) => n.classList.add("in")));
+  if (!calm && matchMedia("(hover: hover)").matches) {
+    $$(".feature").forEach((card) => {
+      card.addEventListener("pointermove", (e) => { const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; card.style.transform = `translateY(-4px) rotateX(${-y * 6}deg) rotateY(${x * 8}deg)`; });
+      card.addEventListener("pointerleave", () => (card.style.transform = ""));
+    });
+  }
+
+  // ---- Text from data.js -------------------------------------------------------------------------------
+  const seasonEnd = D.season?.end ? new Date(`${D.season.end}T23:59:00+03:00`) : null;
+  const texts = {
+    ...Object.fromEntries(Object.entries(T).map(([k, v]) => [k, String(v)])),
+    ruleDaysText: (T.ruleDays || [1, 8, 15, 22]).map(ord).join(", ").replace(/, ([^,]*)$/, " and $1"),
+    nominationsDay: ord(T.nominationsDay || 22).replace(/\D+$/, ""),
+    votingDay: ord(T.votingDay || 26).replace(/\D+$/, ""),
+    mayorPay: fmt(T.mayorPay ?? 1000),
+    seasonEnd: seasonEnd ? seasonEnd.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "",
+  };
+  $$("[data-t]").forEach((n) => { const v = texts[n.dataset.t]; if (v) n.textContent = v; });
+
+  // ---- Countdowns ------------------------------------------------------------------------------------------
   const launch = new Date(cfg.launchAt).getTime();
   const box = $("[data-countdown]");
   const note = $("[data-launch-note]");
-  const pad = (n) => String(n).padStart(2, "0");
-  function left(ms) {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
+  const left = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 }; };
+  const span = (ms) => { const t = left(ms); return t.d > 0 ? `${t.d}d ${t.h}h` : t.h > 0 ? `${t.h}h ${pad(t.m)}m` : `${t.m}m ${pad(t.s)}s`; };
+  if (!Number.isNaN(launch)) {
+    const opts = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
+    if (note) note.textContent = `${new Date(launch + AMMAN).toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" })}, ${new Date(launch + AMMAN).toLocaleTimeString("en-GB", { hour: "numeric", hour12: true, timeZone: "UTC" }).toUpperCase()} Amman · ${localTime(launch, { weekday: undefined })} your time`;
+    $$("[data-launch-short]").forEach((n) => (n.textContent = new Date(launch + AMMAN).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })));
   }
+  function setFlip(node, value) { if (node.textContent === value) return; node.textContent = value; if (!calm) { node.classList.remove("flip"); void node.offsetWidth; node.classList.add("flip"); } }
   function tick() {
     const now = Date.now();
     if (box && !Number.isNaN(launch)) {
-      if (launch - now <= 0) {
-        box.hidden = true;
-        if (note) note.textContent = "Season 1 is live. Hop on!";
-      } else {
-        const t = left(launch - now);
-        $("[data-d]", box).textContent = t.d;
-        $("[data-h]", box).textContent = pad(t.h);
-        $("[data-m]", box).textContent = pad(t.m);
-        $("[data-s]", box).textContent = pad(t.s);
-      }
+      if (launch - now <= 0) { box.hidden = true; if (note) note.textContent = "Season 1 is live. Hop on!"; $$("[data-launch-short]").forEach((n) => (n.textContent = "live now")); }
+      else { const t = left(launch - now); setFlip($("[data-d]", box), String(t.d)); setFlip($("[data-h]", box), pad(t.h)); setFlip($("[data-m]", box), pad(t.m)); setFlip($("[data-s]", box), pad(t.s)); }
     }
-    $$("[data-ends]").forEach((node) => {
-      const t = left(Number(node.dataset.ends) - now);
-      node.textContent = t.d > 0 ? `${t.d}d ${t.h}h left` : t.h > 0 ? `${t.h}h ${t.m}m left` : `${t.m}m ${pad(t.s)}s left`;
-    });
+    $$("[data-ends]").forEach((n) => (n.textContent = `${span(Number(n.dataset.ends) - now)} left`));
+    const drop = nextLawDrop(now);
+    $$("[data-next-law]").forEach((n) => (n.textContent = drop ? `in ${span(drop - now)}` : "–"));
   }
   tick();
   setInterval(tick, 1000);
 
-  // ---- Christmas --------------------------------------------------------------
-
-  const today = new Date();
-  const festive = cfg.christmas === true
-    || (cfg.christmas === "auto" && (today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)));
-  if (festive) {
-    document.documentElement.classList.add("xmas");
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!calm) startSnow();
-  }
-
-  function startSnow() {
-    const canvas = el("canvas", { class: "snow", "aria-hidden": "true" });
-    document.body.append(canvas);
-    const ctx = canvas.getContext("2d");
-    let w = 0, h = 0, flakes = [];
-    const resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      w = innerWidth; h = innerHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(90, (w * h) / 16000));
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        r: 1 + Math.random() * 2.6, v: 0.3 + Math.random() * 0.9, drift: Math.random() * Math.PI * 2,
-        square: Math.random() < 0.35, // a few blocky, Minecraft-style flakes
-      }));
+  // ---- Veto it yourself (home) ---------------------------------------------------------------------------------
+  const deck = $("[data-deck]");
+  if (deck && D.rules?.length) {
+    const meter = $("[data-meter]");
+    const max = T.vetoesPerMonth || 2;
+    let used = 0;
+    const showMeter = () => fill(meter, Array.from({ length: max }, (_, i) => el("i", { class: i < max - used ? "" : "used" })), el("span", { text: used >= max ? "No vetoes left. Tap one to take it back." : `${max - used} of ${max} vetoes left` }));
+    const lawCard = (r) => {
+      const b = el("button", { type: "button", class: `law ${r.kind}`, "aria-pressed": "false" },
+        el("span", { class: "kind", text: r.kind === "good" ? "Good law" : "Bad law" }), el("b", { text: r.name }), el("span", { class: "d", text: r.description }), el("span", { class: "stamp", "aria-hidden": "true", text: "VETOED" }));
+      b.addEventListener("click", () => {
+        const on = b.classList.contains("vetoed");
+        if (on) { b.classList.remove("vetoed"); used--; }
+        else if (used < max) { b.classList.add("vetoed"); used++; }
+        else { toast("Out of vetoes this month!"); return; }
+        b.setAttribute("aria-pressed", String(!on));
+        showMeter();
+      });
+      return b;
     };
-    resize();
-    addEventListener("resize", resize);
-    let running = true;
-    document.addEventListener("visibilitychange", () => {
-      running = !document.hidden;
-      if (running) requestAnimationFrame(frame);
-    });
-    function frame() {
-      if (!running) return;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,.95)";
-      ctx.strokeStyle = "rgba(79,163,217,.45)";
-      for (const f of flakes) {
-        f.y += f.v; f.drift += 0.01; f.x += Math.sin(f.drift) * 0.4;
-        if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
-        if (f.square) { ctx.fillRect(f.x, f.y, f.r * 1.6, f.r * 1.6); ctx.strokeRect(f.x, f.y, f.r * 1.6, f.r * 1.6); }
-        else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
+    const deal = () => {
+      used = 0;
+      const good = D.rules.filter((r) => r.kind === "good"), bad = D.rules.filter((r) => r.kind === "bad");
+      const pick = (arr) => arr.splice(Math.floor(Math.random() * arr.length), 1)[0];
+      const hand = [pick(bad), pick(good), Math.random() < 0.5 ? pick(bad) : pick(good)].filter(Boolean).sort(() => Math.random() - 0.5);
+      fill(deck, hand.map(lawCard));
+      showMeter();
+    };
+    deal();
+    $("[data-deal]")?.addEventListener("click", deal);
   }
 
-  // ---- Live data ------------------------------------------------------------------
-  // 1. /api/live (Cloudflare function): what the bot last sent + Discord member count.
-  // 2. If the bot's server info is old or missing, ask mcsrvstat.us (public ping) instead.
+  // Full deck (Town Hall)
+  const full = $("[data-deck-full]");
+  if (full) {
+    const draw = (f) => fill(full, D.rules.filter((r) => f === "all" || r.kind === f).map((r) =>
+      el("article", { class: `law ${r.kind}` }, el("span", { class: "kind", text: r.kind === "good" ? "Good law" : "Bad law" }), el("b", { text: r.name }), el("span", { class: "d", text: r.description }))));
+    draw("all");
+    $$("[data-deck-filter] button").forEach((b) => b.addEventListener("click", () => { $$("[data-deck-filter] button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); draw(b.dataset.f); }));
+  }
 
+  // ---- The month timeline -------------------------------------------------------------------------------------------
+  const month = $("[data-month]");
+  if (month) {
+    const p = ammanParts();
+    const n = daysIn(p.y, p.mo);
+    const at = (day) => `${((day - 1) / n) * 100}%`;
+    const width = (a, b) => `${((b - a) / n) * 100}%`;
+    const bar = $(".month-bar", month);
+    const nom = T.nominationsDay || 22, vote = T.votingDay || 26;
+    fill(bar,
+      el("span", { class: "zone nom", style: `left:${at(nom)};width:${width(nom, vote)}`, text: "Nominations" }),
+      el("span", { class: "zone vote", style: `left:${at(vote)};width:${width(vote, n + 1)}`, text: "Voting" }),
+      (T.ruleDays || [1, 8, 15, 22]).map((d) => el("span", { class: "tick", style: `left:calc(${at(d)} + ${d === 1 ? 0 : -1}px)`, title: `Law drop on the ${ord(d)}` })));
+    const hourFrac = ((Date.now() + AMMAN) % 86400e3) / 86400e3;
+    const todayMark = el("span", { class: "month-today", "data-label": "Today", style: "left:0" });
+    month.append(todayMark);
+    requestAnimationFrame(() => setTimeout(() => (todayMark.style.left = `${((p.d - 1 + hourFrac) / n) * 100}%`), 300));
+    const name = new Date(Date.UTC(p.y, p.mo, 1)).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+    fill($(".month-days", month), [...new Set([1, ...(T.ruleDays || []), nom, vote, n])].map((d) => el("span", { style: `left:${((d - 0.5) / n) * 100}%`, text: `${d} ${d === 1 ? name : ""}`.trim() })));
+  }
+
+  // ---- Events ------------------------------------------------------------------------------------------------------
+  const ev = D.events;
+  if ($("[data-event-name]") && ev?.rotation?.length) {
+    const dayIdx = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"].indexOf(ev.day);
+    const [fy, fm, fd] = String(ev.first).split("-").map(Number);
+    const first = ammanAt(fy, fm - 1, fd, ev.time);
+    let next = first;
+    const now = Date.now();
+    if (now > first) {
+      const p = ammanParts(now);
+      next = ammanAt(p.y, p.mo, p.d + ((dayIdx - p.wd + 7) % 7), ev.time);
+      if (next + 3600e3 < now) next += 7 * 86400e3;
+    }
+    const idx = Math.max(0, Math.round((next - first) / (7 * 86400e3))) % ev.rotation.length;
+    const e = ev.rotation[idx];
+    $("[data-event-name]").textContent = e.name;
+    $("[data-event-desc]").textContent = e.description;
+    const when = $("[data-event-when]");
+    fill(when, `${localTime(next)} your time · `, el("span", { "data-ends": String(next) }));
+    $("[data-event-meet]").textContent = ev.meetAt;
+    fill($("[data-rotation]"), ev.rotation.map((r, i) => el("li", { class: i === idx ? "next" : "", text: r.name })));
+    tick();
+  }
+
+  // ---- Ranks, vote sites ---------------------------------------------------------------------------------------------
+  const ladder = $("[data-ladder]");
+  if (ladder && D.ranks?.length) fill(ladder, D.ranks.map((r) => el("li", { style: `--c:${r.color}` }, el("b", { text: r.name }), el("span", { class: "hrs", text: `${r.hours}h played` }), el("p", { text: r.perks }))));
+  const sites = $("[data-vote-sites]");
+  if (sites && D.votes?.sites?.length) fill(sites, D.votes.sites.filter((s) => /^https:\/\//.test(s.url)).map((s) => el("a", { class: "btn btn-ghost", href: s.url, target: "_blank", rel: "noopener", text: s.name })));
+
+  // ---- Live data ----------------------------------------------------------------------------------------------------------
+  // 1. /api/live (Cloudflare function): what the bot last sent + Discord counts.
+  // 2. If the bot's server info is old or missing, ask mcsrvstat.us (public ping) instead.
   const FRESH_MS = 20 * 60_000;
+  let live = {};
+  const state = {};
 
   async function getLive() {
     if (!cfg.liveUrl || location.protocol === "file:") return null;
-    try {
-      const res = await fetch(cfg.liveUrl, { cache: "no-store" });
-      return res.ok ? await res.json() : null;
-    } catch {
-      return null;
-    }
+    try { const res = await fetch(cfg.liveUrl, { cache: "no-store" }); return res.ok ? await res.json() : null; } catch { return null; }
   }
-
   async function pingServer() {
     if (!cfg.serverAddress) return null;
     try {
       const res = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(cfg.serverAddress)}`);
       const data = await res.json();
-      return { online: !!data.online, players: data.players?.online ?? 0, max: data.players?.max };
-    } catch {
-      return null;
-    }
+      return { online: !!data.online, players: data.players?.online ?? 0, max: data.players?.max, list: (data.players?.list ?? []).map((p) => p?.name).filter((n) => /^[A-Za-z0-9_.*-]{1,20}$/.test(n ?? "")) };
+    } catch { return null; }
   }
 
   async function refresh() {
-    const live = (await getLive()) || {};
+    live = (await getLive()) || {};
     const fresh = live.updatedAt && Date.now() - live.updatedAt < FRESH_MS;
     const server = fresh && live.server ? live.server : await pingServer();
+    const town = fresh ? live.town : undefined;
     showServer(server);
     showDiscord(live.discord);
-    showMayorTile(fresh ? live.town : undefined);
-    showRulesPreview(fresh ? live.town : undefined);
+    showMayor(town);
+    showRulesPreview(town);
+    showHomeBoard(town);
+    showFeed(fresh ? live.feed : undefined);
+    showStrip(server, live.discord, town);
+    showOnline(server);
     showTop(fresh ? live.top : undefined);
-    if ($("[data-town]")) renderTownHall(fresh ? live : {});
+    showSeason();
+    if ($("[data-town-mayor]")) renderTownHall(fresh ? live : {});
+    const upd = $("[data-town-updated]");
+    if (upd && fresh) upd.textContent = `Live from the server · updated ${new Date(live.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    state.server = server; state.town = town;
   }
   refresh();
   setInterval(refresh, 60_000);
 
   function showServer(s) {
     $$("[data-status]").forEach((node) => {
-      if (!s) { node.hidden = true; return; }
-      node.hidden = false;
-      node.classList.toggle("up", !!s.online);
-      node.classList.toggle("down", !s.online);
-      node.lastChild.textContent = s.online
-        ? ` Online · ${fmt(s.players ?? 0)}${s.max ? `/${fmt(s.max)}` : ""} playing`
-        : " Offline right now";
+      node.classList.toggle("up", !!s?.online);
+      node.classList.toggle("down", !!s && !s.online);
+      const text = node.closest(".ipbox") ? "" : !s ? " Checking…" : s.online ? ` Online · ${fmt(s.players ?? 0)}${s.max ? `/${fmt(s.max)}` : ""}` : " Offline right now";
+      fill(node, el("span", { class: "dot" }), text || null);
     });
-    $$("[data-players]").forEach((node) => (node.textContent = s?.online ? fmt(s.players ?? 0) : s ? "Offline" : "–"));
+    $$("[data-players]").forEach((n) => (n.textContent = s?.online ? fmt(s.players ?? 0) : s ? "Offline" : "–"));
   }
 
   function showDiscord(d) {
-    $$("[data-discord-members]").forEach((node) => (node.textContent = d?.members ? fmt(d.members) : "Join"));
-    $$("[data-discord-online]").forEach((node) => (node.textContent = d?.online ? `${fmt(d.online)} online now` : "Chat, events, votes"));
-    $$("[data-discord-count]").forEach((node) => {
-      node.hidden = !d?.members;
-      if (d?.members) node.textContent = fmt(d.members);
-    });
-  }
-
-  function showMayorTile(town) {
-    const name = town?.mayor?.name;
-    $$("[data-mayor-name]").forEach((node) => (node.textContent = name || "Up for grabs"));
-    $$("[data-mayor-sub]").forEach((node) => {
-      const phase = town?.election?.phase;
-      node.textContent = phase && phase !== "none" ? `Election: ${PHASES[phase] ?? phase}` : name ? `${vetoText(town.mayor)}` : "First election at launch";
-    });
+    $$("[data-discord-members]").forEach((n) => (n.textContent = d?.members ? fmt(d.members) : "Join"));
+    $$("[data-discord-online]").forEach((n) => (n.textContent = d?.online ? `members · ${fmt(d.online)} online` : "on Discord"));
+    $$("[data-discord-members-n]").forEach((n) => (n.textContent = d?.members ? fmt(d.members) : "–"));
+    $$("[data-discord-online-n]").forEach((n) => (n.textContent = d?.online ? fmt(d.online) : "–"));
+    $$("[data-discord-count]").forEach((n) => { n.hidden = !d?.members; if (d?.members) n.textContent = fmt(d.members); });
   }
 
   const PHASES = { signatures: "signatures + campaigning", campaign: "signatures + campaigning", voting: "voting open" };
   const vetoText = (m) => (typeof m?.vetoesLeft === "number" ? `${m.vetoesLeft} of ${m.vetoesMax ?? 2} vetoes left` : "Mayor this month");
+  function showMayor(town) {
+    const name = town?.mayor?.name;
+    $$("[data-mayor-name]").forEach((n) => (n.textContent = name || "Up for grabs"));
+    $$("[data-mayor-sub]").forEach((n) => {
+      const phase = town?.election?.phase;
+      n.textContent = phase && phase !== "none" ? `Election: ${PHASES[phase] ?? phase}` : name ? vetoText(town.mayor) : "First election at launch";
+    });
+    $$("[data-mayor-head]").forEach((n) => fill(n, name ? el("img", { class: n.className, src: head(name, 64), alt: "", width: 64, height: 64 }) : null));
+  }
 
   function ruleItem(r) {
     const status = { active: "In force", vetoed: "Vetoed", upcoming: "Coming up", voting: "On the ballot" }[r.status] ?? "";
@@ -211,172 +398,230 @@
       el("b", { text: r.name }),
       r.description ? el("span", { class: "rule-desc", text: r.description }) : null,
       typeof r.votes === "number" && r.status === "voting" ? el("span", { class: "rule-votes", text: `${fmt(r.votes)} votes` }) : null,
-    );
+      r.status === "vetoed" ? el("span", { class: "stamp", "aria-hidden": "true", text: "VETOED" }) : null);
   }
-
   function showRulesPreview(town) {
     const list = $("[data-rules-preview]");
     if (!list || !town?.rules?.length) return;
-    fill(list, ...town.rules.filter((r) => r.status !== "upcoming").slice(0, 4).map(ruleItem));
+    fill(list, town.rules.slice(0, 5).map(ruleItem));
     $("[data-rules-example]")?.setAttribute("hidden", "");
   }
 
-  const STAT_LABEL = { playtime: "Most hours played", kills: "Most mob kills", money: "Richest" };
-  const statValue = (stat, v) => (stat === "playtime" ? `${fmt(Math.round(v / 3600))}h` : fmt(v));
-  function showTop(top) {
-    const wrap = $("[data-top]");
-    if (!wrap) return;
-    const boards = Object.entries(top || {}).filter(([, rows]) => rows?.length);
-    wrap.closest("section").hidden = boards.length === 0;
-    fill(wrap, ...boards.map(([stat, rows]) =>
-      el("article", { class: "card board" },
-        el("h3", { text: STAT_LABEL[stat] ?? stat }),
-        el("ol", {}, rows.map((r) => el("li", {},
-          el("img", { src: `https://mc-heads.net/avatar/${encodeURIComponent(r.name)}/32`, alt: "", width: 24, height: 24, loading: "lazy" }),
-          el("span", { text: r.name }),
-          el("b", { text: statValue(stat, r.value) }),
-        ))),
-      )));
+  function electionBoard(target, town, compact) {
+    const e = town?.election;
+    const phase = e?.phase === "campaign" ? "signatures" : e?.phase ?? "none";
+    const needed = e?.signaturesNeeded ?? T.signaturesNeeded ?? 5;
+    const cands = [...(e?.candidates ?? [])].sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0) || (b.signatures ?? 0) - (a.signatures ?? 0));
+    const total = cands.reduce((n, c) => n + (c.votes ?? 0), 0);
+    const order = ["signatures", "voting"];
+    fill(target,
+      el(compact ? "h3" : "h2", {}, phase === "voting" ? "Live results" : "Election", e?.endsAt ? el("span", { class: "closes", "data-ends": String(e.endsAt) }) : null),
+      el("ol", { class: "phases" }, order.map((p, i) => el("li", { class: p === phase ? "now" : order.indexOf(phase) > i ? "done" : "", text: { signatures: "1. Signatures + campaign", voting: "2. Vote" }[p] }))),
+      phase === "none" ? el("p", { class: "muted", text: `No election running. Nominations open on the ${ord(T.nominationsDay || 22)}.` }) : null,
+      cands.length
+        ? el("ul", { class: "candidates" }, cands.map((c) => el("li", {},
+            el("img", { src: head(c.name, 48), alt: "", width: 44, height: 44, loading: "lazy" }),
+            el("div", {}, el("b", { text: c.name }), c.slogan ? el("span", { class: "slogan", text: `“${c.slogan}”` }) : null,
+              el("span", { class: "bar" }, el("i", { "data-w": String(phase === "voting" ? (total ? Math.round(((c.votes ?? 0) / total) * 100) : 0) : Math.min(100, Math.round(((c.signatures ?? 0) / needed) * 100))) }))),
+            el("span", { class: "count", text: phase === "voting" ? `${fmt(c.votes ?? 0)} votes` : `${fmt(c.signatures ?? 0)}/${fmt(needed)}` }))))
+        : phase !== "none" ? el("p", { class: "muted", text: "No candidates yet. Be the first: /mayor run <slogan>" }) : null,
+      phase === "voting" ? el("p", { class: "muted small", style: "margin:12px 0 0", text: "Vote in game with /mayor vote <name>, or in Discord #town-hall." }) : null);
+    requestAnimationFrame(() => setTimeout(() => $$(".bar i[data-w]", target).forEach((i) => (i.style.width = `${i.dataset.w}%`)), 60));
+    tick();
+  }
+  function showHomeBoard(town) {
+    const b = $("[data-home-board]");
+    if (!b) return;
+    const phase = town?.election?.phase;
+    b.hidden = !phase || phase === "none";
+    if (!b.hidden) { electionBoard(b, town, true); b.style.marginBottom = "16px"; }
   }
 
-  // ---- Town Hall page (town.html) -------------------------------------------------------
+  function showFeed(feed) {
+    $$("[data-feed-list]").forEach((list) => {
+      if (!feed?.length) return;
+      fill(list, feed.slice(0, list.closest(".page") ? 20 : 8).map((f) => el("li", {},
+        el("time", { text: new Date(f.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }),
+        el("span", { class: `k-${f.kind}`, text: f.text }))));
+    });
+  }
 
-  function renderTownHall(live) {
-    const town = live.town;
-    const root = $("[data-town]");
-    root.classList.toggle("has-data", !!town);
+  function showStrip(server, discord, town) {
+    const strip = $("[data-strip]");
+    if (!strip) return;
+    const items = [];
+    const it = (...kids) => el("span", { class: "strip-item" }, ...kids);
+    if (server) items.push(it(el("span", { class: `dot${server.online ? " live" : ""}` }), server.online ? el("b", { text: `${fmt(server.players ?? 0)} playing` }) : "Server offline right now"));
+    if (Date.now() < launch) items.push(it("Season 1 opens ", el("b", { text: $("[data-launch-short]")?.textContent || "1 Jan" })));
+    if (discord?.members) items.push(it(el("b", { text: fmt(discord.members) }), " on Discord"));
+    items.push(it("Mayor: ", el("b", { class: "gold", text: town?.mayor?.name || "up for grabs" })));
+    const active = town?.rules?.filter((r) => r.status === "active").map((r) => r.name);
+    if (active?.length) items.push(it("In force: ", el("b", { text: active.join(", ") })));
+    const vetoed = town?.rules?.filter((r) => r.status === "vetoed").map((r) => r.name);
+    if (vetoed?.length) items.push(it("Vetoed: ", el("b", { text: vetoed.join(", ") })));
+    const drop = nextLawDrop();
+    if (drop) items.push(it("Next law ", el("b", { text: localTime(drop) })));
+    const evName = $("[data-event-name]")?.textContent;
+    if (evName) items.push(it("Saturday: ", el("b", { text: evName })));
+    if (live.feed?.[0]) items.push(it(el("b", { text: live.feed[0].text })));
+    fill(strip, items, items.map((n) => { const c = n.cloneNode(true); c.setAttribute("aria-hidden", "true"); return c; }));
+  }
+
+  function showOnline(server) {
+    const wrap = $("[data-online]");
+    if (!wrap || !server?.online || !server.list?.length) return;
+    fill(wrap, server.list.map((name) => el("div", {}, el("img", { src: head(name, 48), alt: "", width: 48, height: 48, loading: "lazy" }), el("span", { text: name }))));
+  }
+
+  const STAT = { playtime: "Hours played", kills: "Mob kills", pvp: "Player kills", mined: "Blocks mined", walked: "Km walked", deaths: "Deaths", money: "Richest" };
+  const statValue = (stat, v) => (stat === "playtime" ? `${fmt(Math.round(v / 60))}h` : stat === "money" ? `$${fmt(v)}` : fmt(v));
+  let lbStat = null;
+  function showTop(top) {
+    const tabs = $("[data-lb-tabs]"), list = $("[data-lb]");
+    if (!tabs || !list) return;
+    const boards = Object.entries(top || {}).filter(([, rows]) => rows?.length);
+    if (!boards.length) return;
+    if (!lbStat || !top[lbStat]?.length) lbStat = boards[0][0];
+    const draw = () => {
+      fill(tabs, boards.map(([k]) => { const b = el("button", { type: "button", role: "tab", "aria-selected": String(k === lbStat), text: STAT[k] ?? k }); b.addEventListener("click", () => { lbStat = k; draw(); }); return b; }));
+      const rows = top[lbStat];
+      const max = Math.max(...rows.map((r) => r.value), 1);
+      fill(list, rows.map((r, i) => el("li", {},
+        el("span", { class: "pos", text: String(i + 1) }), el("img", { src: head(r.name, 40), alt: "", width: 36, height: 36, loading: "lazy" }),
+        el("span", { class: "who", text: r.name }), el("span", { class: "val", text: statValue(lbStat, r.value) }),
+        el("span", { class: "lbar" }, el("i", { "data-w": String(Math.round((r.value / max) * 100)) })))));
+      requestAnimationFrame(() => setTimeout(() => $$(".lbar i", list).forEach((i) => (i.style.width = `${i.dataset.w}%`)), 40));
+    };
+    draw();
+  }
+
+  function showSeason() {
+    const n = $("[data-season-left]");
+    if (!n || !seasonEnd) return;
+    const start = Number.isNaN(launch) ? 0 : launch;
+    if (Date.now() < start) { n.textContent = String(left(start - Date.now()).d); $("[data-season-sub]").textContent = "days until Season 1"; }
+    else { n.textContent = String(left(seasonEnd - Date.now()).d); $("[data-season-sub]").textContent = `days left in ${D.season.name}`; }
+  }
+
+  // ---- Town Hall page ------------------------------------------------------------------------------------------------
+  function renderTownHall(data) {
+    const town = data.town;
     $("[data-town-empty]").hidden = !!town;
     if (!town) return;
-
-    // Mayor
     const m = town.mayor;
     const mayorBox = $("[data-town-mayor]");
     mayorBox.hidden = false;
     if (m) {
-      const max = m.vetoesMax ?? 2;
-      const leftV = m.vetoesLeft ?? max;
-      fill(mayorBox, 
-        el("img", { class: "mayor-head", src: `https://mc-heads.net/avatar/${encodeURIComponent(m.name)}/96`, alt: "", width: 72, height: 72 }),
+      const max = m.vetoesMax ?? 2, leftV = m.vetoesLeft ?? max;
+      fill(mayorBox,
+        el("img", { class: "mayor-head", src: head(m.name, 96), alt: "", width: 84, height: 84 }),
         el("div", {},
           el("p", { class: "eyebrow", text: town.month ? `Mayor · ${monthName(town.month)}` : "Mayor" }),
           el("h2", { class: "mayor-name", text: m.name }),
           el("div", { class: "vetoes", "aria-label": `${leftV} of ${max} vetoes left` },
-            Array.from({ length: max }, (_, i) => el("span", { class: i < leftV ? "veto left" : "veto used", title: i < leftV ? "Veto ready" : "Veto used" })),
-            el("span", { class: "veto-text", text: `${leftV} of ${max} vetoes left` }),
-          ),
-        ),
-      );
+            Array.from({ length: max }, (_, i) => el("span", { class: i < leftV ? "veto" : "veto used", title: i < leftV ? "Veto ready" : "Veto used" })),
+            el("span", { class: "veto-text", text: `${leftV} of ${max} vetoes left` }))));
     } else {
-      fill(mayorBox, el("div", {},
-        el("p", { class: "eyebrow", text: "Mayor" }),
-        el("h2", { class: "mayor-name", text: "No mayor yet" }),
-        el("p", { class: "muted", text: "Anyone can run. Get 5 signatures in game to get on the ballot." })));
+      fill(mayorBox, el("div", {}, el("p", { class: "eyebrow", text: "Mayor" }), el("h2", { class: "mayor-name", text: "No mayor yet" }),
+        el("p", { class: "muted", text: `Anyone can run. Get ${T.signaturesNeeded ?? 5} signatures in game to get on the ballot.` })));
     }
 
-    // Election
-    const e = town.election;
     const elBox = $("[data-town-election]");
-    const order = ["signatures", "voting"];
-    const phase = e?.phase === "campaign" ? "signatures" : e?.phase ?? "none";
-    const needed = e?.signaturesNeeded ?? 5;
     elBox.hidden = false;
-    const cands = [...(e?.candidates ?? [])].sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0) || (b.signatures ?? 0) - (a.signatures ?? 0));
-    const total = cands.reduce((n, c) => n + (c.votes ?? 0), 0);
-    fill(elBox, 
-      el("h2", { text: "Election" }),
-      el("ol", { class: "phases" }, order.map((p, i) => el("li", {
-        class: p === phase ? "now" : order.indexOf(phase) > i ? "done" : "",
-        text: { signatures: "1. Signatures + campaign", voting: "2. Vote" }[p],
-      }))),
-      phase === "none"
-        ? el("p", { class: "muted", text: "No election running. The next one opens at the end of the month." })
-        : el("p", { class: "muted" }, el("b", { text: `Now: ${PHASES[phase]}. ` }), e.endsAt ? el("span", { "data-ends": e.endsAt }) : null),
-      cands.length
-        ? el("ul", { class: "candidates" }, cands.map((c) => el("li", {},
-            el("img", { src: `https://mc-heads.net/avatar/${encodeURIComponent(c.name)}/40`, alt: "", width: 32, height: 32, loading: "lazy" }),
-            el("div", {},
-              el("b", { text: c.name }),
-              c.slogan ? el("span", { class: "slogan", text: `“${c.slogan}”` }) : null,
-              phase === "voting"
-                ? el("span", { class: "bar" }, el("i", { style: `width:${total ? Math.round(((c.votes ?? 0) / total) * 100) : 0}%` }))
-                : null,
-            ),
-            el("span", { class: "count", text: phase === "voting" ? `${fmt(c.votes ?? 0)} votes` : `${fmt(c.signatures ?? 0)}/${fmt(needed)} signatures` }),
-          )))
-        : phase !== "none" ? el("p", { class: "muted", text: "No candidates yet. Be the first." }) : null,
-    );
-    tick();
+    electionBoard(elBox, town, false);
 
-    // Recall
     const r = town.recall;
     const recallBox = $("[data-town-recall]");
     recallBox.hidden = !r?.active;
     if (r?.active) {
       const pct = r.needed ? Math.min(100, Math.round(((r.signatures ?? 0) / r.needed) * 100)) : 0;
-      fill(recallBox, 
+      fill(recallBox,
         el("h2", { text: "⚠ Recall in progress" }),
-        el("p", { text: r.phase === "voting"
-          ? `Enough players signed. The server is voting on removing the mayor.${typeof r.yes === "number" ? ` Remove: ${fmt(r.yes)} · Keep: ${fmt(r.no ?? 0)}.` : ""}`
-          : `Players are signing a petition to remove the mayor: ${fmt(r.signatures ?? 0)} of ${fmt(r.needed ?? 0)} signatures.` }),
+        el("p", { text: r.phase === "voting" ? `Enough players signed. The server is voting on removing the mayor.${typeof r.yes === "number" ? ` Remove: ${fmt(r.yes)} · Keep: ${fmt(r.no ?? 0)}.` : ""}` : `Players are signing a petition to remove the mayor: ${fmt(r.signatures ?? 0)} of ${fmt(r.needed ?? 0)} signatures.` }),
         r.phase !== "voting" ? el("span", { class: "bar" }, el("i", { style: `width:${pct}%` })) : null,
-        r.endsAt ? el("p", { class: "muted" }, el("span", { "data-ends": r.endsAt })) : null,
-      );
+        r.endsAt ? el("p", { class: "muted" }, el("span", { "data-ends": String(r.endsAt) })) : null);
     }
 
-    // Rules
-    const groups = [
-      ["active", "In force this month"],
-      ["voting", "On the ballot"],
-      ["vetoed", "Vetoed by the mayor"],
-      ["upcoming", "Coming up"],
-    ];
+    const groups = [["active", "In force this month"], ["voting", "On the ballot"], ["upcoming", "Coming up (the mayor can still veto)"], ["vetoed", "Vetoed by the mayor"]];
     const rulesBox = $("[data-town-rules]");
     rulesBox.hidden = false;
     const rules = town.rules ?? [];
-    fill(rulesBox, 
-      el("h2", { text: "This month's rules" }),
-      rules.length ? null : el("p", { class: "muted", text: "No rules drawn yet." }),
-      ...groups.map(([status, title]) => {
-        const items = rules.filter((x) => x.status === status);
-        return items.length ? el("div", { class: "rule-group" }, el("h3", { text: title }), el("ul", { class: "rules" }, items.map(ruleItem))) : null;
-      }),
-    );
+    fill(rulesBox, el("h2", { text: "Laws this month" }), rules.length ? null : el("p", { class: "muted", text: "No laws drawn yet." }),
+      groups.map(([status, title]) => { const items = rules.filter((x) => x.status === status); return items.length ? el("div", { class: "rule-group" }, el("h3", { text: title }), el("ul", { class: "rules" }, items.map(ruleItem))) : null; }));
 
-    // Suggestions
     const sugBox = $("[data-town-suggestions]");
     const sug = town.suggestions ?? [];
     sugBox.hidden = sug.length === 0;
-    fill(sugBox, 
-      el("h2", { text: "Player suggestions" }),
-      el("ul", { class: "suggestions" }, sug.map((s) => el("li", {},
-        el("b", { text: s.name }),
-        s.by ? el("span", { class: "muted", text: ` by ${s.by}` }) : null,
-        el("span", { class: "count", text: `▲ ${fmt(s.votes ?? 0)}` }),
-      ))),
-    );
+    fill(sugBox, el("h2", { text: "Player ideas" }), el("ul", { class: "suggestions" }, sug.map((s) => el("li", {}, el("span", {}, el("b", { text: s.name }), s.by ? el("span", { class: "muted", text: ` by ${s.by}` }) : null), el("span", { class: "count", text: `▲ ${fmt(s.votes ?? 0)}` })))));
 
-    // Weekly Veto Vote, if one is open
-    const v = live.vote;
+    const v = data.vote;
     const voteBox = $("[data-town-vote]");
     voteBox.hidden = !v?.open;
     if (v?.open) {
       const sum = (v.tally ?? []).reduce((a, b) => a + b, 0);
-      fill(voteBox, 
-        el("h2", { text: "Open vote" }),
-        el("ul", { class: "candidates" }, v.options.map((o, i) => el("li", {},
+      fill(voteBox, el("h2", { text: "Open vote" }),
+        el("ul", { class: "candidates" }, v.options.map((o, i) => el("li", { style: "grid-template-columns:minmax(0,1fr) auto" },
           el("div", {}, el("b", { text: o }), el("span", { class: "bar" }, el("i", { style: `width:${sum ? Math.round(((v.tally[i] ?? 0) / sum) * 100) : 0}%` }))),
-          el("span", { class: "count", text: `${fmt(v.tally[i] ?? 0)} votes` }),
-        ))),
-        el("p", { class: "muted", text: "Vote in game with /veto, or with the buttons in our Discord." }),
-      );
+          el("span", { class: "count", text: `${fmt(v.tally[i] ?? 0)} votes` })))),
+        el("p", { class: "muted", text: "Vote in game with /veto, or with the buttons in our Discord." }));
     }
-
-    const upd = $("[data-town-updated]");
-    if (upd && live.updatedAt) upd.textContent = `Live from the server · updated ${new Date(live.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
   }
+  function monthName(ym) { const [y, mo] = ym.split("-").map(Number); return y && mo ? new Date(y, mo - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : ym; }
 
-  function monthName(ym) {
-    const [y, mo] = ym.split("-").map(Number);
-    return y && mo ? new Date(y, mo - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : ym;
+  // ---- Minecraft chat: press T (or /) anywhere -------------------------------------------------------------------------
+  const chat = el("div", { class: "chat", "aria-live": "polite" });
+  const log = el("div", { class: "chat-log" });
+  const input = el("input", { type: "text", "aria-label": "Chat command", placeholder: "Type a command, like /mayor", maxlength: "40", autocomplete: "off", spellcheck: "false", enterkeyhint: "send" });
+  const close = el("button", { type: "button", class: "x", "aria-label": "Close chat", text: "Esc" });
+  const form = el("form", {}, input, close);
+  const suggest = el("div", { class: "suggest" });
+  chat.append(log, form);
+  document.body.append(chat);
+  const c = (cls, text) => el("span", { class: cls, text });
+  const say = (...parts) => { log.append(el("p", {}, ...parts)); while (log.children.length > 8) log.firstChild.remove(); };
+  const go = (href) => { say(c("mc-grey", "Taking you there…")); setTimeout(() => (location.href = href), 350); };
+  const COMMANDS = {
+    "/help": () => say(c("mc-gold", "Commands: "), Object.keys(COMMANDS).join(" ")),
+    "/ip": () => { say("Join at ", c("mc-aqua", cfg.serverAddress), " (Java, latest version)"); copyIp(null); },
+    "/join": () => say("1. Copy ", c("mc-aqua", cfg.serverAddress), " 2. Multiplayer → Add Server 3. Non-premium: ", c("mc-aqua", "/register <password>")),
+    "/discord": () => { say(c("mc-blue", cfg.discordUrl.replace("https://", "")), live.discord?.members ? ` · ${fmt(live.discord.members)} members` : ""); window.open(cfg.discordUrl, "_blank", "noopener"); },
+    "/mayor": () => { const m = state.town?.mayor; say(c("mc-gold", m ? `[Mayor] ${m.name}` : "[Mayor] nobody yet"), m ? ` · ${vetoText(m)}` : ` · run with /mayor run <slogan> from the ${ord(T.nominationsDay || 22)}`); },
+    "/laws": () => { const rules = state.town?.rules; if (!rules?.length) { say(c("mc-grey", "No laws yet. The deck has "), c("mc-aqua", `${D.rules.length} laws`), c("mc-grey", ": /town to see them")); return; } rules.slice(0, 5).forEach((r) => say(c(r.status === "vetoed" ? "mc-red" : r.kind === "good" ? "mc-green" : "mc-gold", `${r.status === "vetoed" ? "✖" : "✔"} ${r.name}`), c("mc-grey", ` (${r.status})`))); },
+    "/next": () => { const d = nextLawDrop(); say("Next law drops ", c("mc-aqua", d ? localTime(d) : "soon"), d ? ` (in ${span(d - Date.now())})` : ""); },
+    "/event": () => say(c("mc-gold", `Saturday: ${$("[data-event-name]")?.textContent || D.events?.rotation?.[0]?.name || "event"}`), " at 7 PM Amman, /warp events"),
+    "/online": () => { const s = state.server; say(s?.online ? c("mc-green", `${fmt(s.players)} online`) : c("mc-red", "Server offline"), s?.list?.length ? `: ${s.list.slice(0, 10).join(", ")}` : ""); },
+    "/launch": () => say("Season 1 opens ", c("mc-aqua", note?.textContent || "1 January"), Date.now() < launch ? ` (in ${span(launch - Date.now())})` : ""),
+    "/snow": () => { snowOn = !snowOn; if (!snowOn) scenes.forEach((s) => s.clear()); say(c("mc-aqua", snowOn ? "Snow on." : "Snow off.")); },
+    "/town": () => go("town.html"), "/live": () => go("live.html"), "/guide": () => go("guide.html"), "/rules": () => go("rules.html"), "/apply": () => go("apply.html"), "/vote": () => go("index.html#vote"),
+  };
+  fill(suggest, ["/help", "/ip", "/mayor", "/laws", "/next", "/event", "/discord"].map((k) => { const b = el("button", { type: "button", text: k }); b.addEventListener("click", () => run(k)); return b; }));
+  chat.append(suggest);
+  suggest.hidden = true;
+  const hist = [];
+  let hp = 0;
+  function run(raw) {
+    const v = raw.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!v) return;
+    hist.push(v); hp = hist.length;
+    say(c("mc-grey", "<you> "), v);
+    const fn = COMMANDS[v.split(" ")[0]];
+    if (fn) fn(); else if (v.startsWith("/")) say(c("mc-red", "Unknown command. Try /help")); else say(c("mc-aqua", "Nobody can hear you here. Join the server and say it there!"));
   }
+  const openChat = (prefix = "") => { chat.classList.add("open"); suggest.hidden = false; input.value = prefix; input.focus(); if (!log.children.length) say(c("mc-gold", "[Veto] "), "This is the website's chat. Type ", c("mc-aqua", "/help")); };
+  const closeChat = () => { chat.classList.remove("open"); suggest.hidden = true; input.blur(); };
+  form.addEventListener("submit", (e) => { e.preventDefault(); run(input.value); input.value = ""; });
+  close.addEventListener("click", closeChat);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeChat();
+    else if (e.key === "ArrowUp" && hist.length) { hp = Math.max(0, hp - 1); input.value = hist[hp]; e.preventDefault(); }
+    else if (e.key === "ArrowDown" && hist.length) { hp = Math.min(hist.length, hp + 1); input.value = hist[hp] ?? ""; e.preventDefault(); }
+    else if (e.key === "Tab" && input.value) { const m = Object.keys(COMMANDS).find((k) => k.startsWith(input.value.toLowerCase())); if (m) { input.value = m; e.preventDefault(); } }
+  });
+  $$("[data-chat-open]").forEach((b) => b.addEventListener("click", () => { links?.classList.remove("open"); toggle?.setAttribute("aria-expanded", "false"); openChat("/"); }));
+  addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "t" || e.key === "T") { e.preventDefault(); openChat(); }
+    else if (e.key === "/") { e.preventDefault(); openChat("/"); }
+  });
 })();

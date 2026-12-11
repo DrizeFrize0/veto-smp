@@ -23,7 +23,7 @@ import { handleVerifyButton } from "./features/verify.js";
 import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
 import { startStatusLoop } from "./features/status.js";
-import { startWebsiteSync } from "./features/website.js";
+import { siteFeed, startWebsiteSync } from "./features/website.js";
 import { handleIdeaModeration, handleTownButton, handleTownModal, handleTownSelect, onTownEvent, startTownLoop } from "./features/town.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
 import { COLORS, brandEmbed } from "./brand.js";
@@ -82,6 +82,7 @@ function strings(value: unknown): string[] {
 
 async function onServerEvent(event: ServerEvent) {
   const d = event.data;
+  siteFeed.record(event.type, d); // public events only; feedEntry() ignores chat, staff and anticheat events
   switch (event.type) {
     case "unlink":
       if (typeof d.discordId === "string") await onGameUnlink(ctx, d.discordId);

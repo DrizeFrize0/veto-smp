@@ -2,23 +2,30 @@
 
 Plain HTML, CSS and JS. No build step. Hosted on Cloudflare Pages at vetosmp.net.
 
+Look: **Polar Night** (picked by jado, 11 Dec 2026): a night sky with aurora, blocky mountains and snow on every page,
+ice-white content, the brand colours from `brand/BRAND-KIT.txt`. Press **T** on any page for the Minecraft-style chat.
+
 | File | What it is |
 | --- | --- |
-| `config.js` | Server address, Discord link, launch time, Christmas switch. **The only file to edit for launch.** |
-| `index.html` | The home page: mayor pitch, live tiles (players, Discord, mayor), rules preview, top players |
-| `town.html` | Town Hall: live mayor, vetoes left, election, recall, this month's rules, suggestions |
-| `apply.html` | How to apply for staff (the form itself is in Discord #apply) |
-| `rules.html` | Season 1 rules |
+| `config.js` | Server address, Discord link, launch time, Christmas switch. **The only file to edit by hand for launch.** |
+| `data.js` | **Generated.** Every law in the deck, town timings, the event rotation, ranks and vote sites, read from the server's `config.yml` and `info.txt`. Don't edit: run `python3 site/build_guide.py` |
+| `index.html` | Home: night scene with IP + countdown + live card, live strip, how Veto works + the "veto it yourself" game, the month timeline, live Town Hall (results board, server feed), next event, ranks, features, how to join, Discord, voting, FAQ |
+| `town.html` | Town Hall: mayor + vetoes left, election results board, recall, laws this month (vetoed ones get stamped), player ideas, every law in the deck |
+| `live.html` | Live stats: server and Discord numbers, who's online (heads), leaderboards (tabs), the server feed |
+| `guide.html` | **Generated** from `infra/server/essentials/info.txt` (the in-game `/info` pages) |
+| `rules.html`, `apply.html`, `404.html` | Rules, staff applications, "Lost in the snow" |
 | `style.css` | Look. Brand colours are the variables at the top. |
-| `main.js` | Copy-address button, countdowns, live data, Town Hall, Christmas snow |
+| `main.js` | Night scene, chat (T), countdowns, the veto game, the month timeline, live data, Town Hall, leaderboards |
+| `build_guide.py` | Writes `guide.html` and `data.js`, and copies the shared head, header and footer into every page (between the `<!-- site:... -->` markers). CI runs it with `--check` |
 | `../functions/api/live.js` | Cloudflare Pages Function at `/api/live`. The bot POSTs a snapshot, the pages GET it. Also asks Discord for the member count |
 | `_headers` | Security and cache headers for Cloudflare |
-| `404.html` | Shown for any missing page (Cloudflare Pages uses it automatically) |
 | `robots.txt`, `sitemap.xml` | Help Google find the site. Add new pages to the sitemap |
+
+To change the nav or footer, edit `header()` / `footer()` in `build_guide.py`, then run it.
 
 ## Preview locally
 
-Open `site/index.html` in a browser. That's it.
+`python3 -m http.server -d site 8000`, then open http://localhost:8000. (Opening the file directly works too, minus live data.)
 
 ## One-time Cloudflare setup (about 10 minutes)
 
@@ -33,7 +40,7 @@ After that, every push to `main` updates the site within a minute.
 
 ## Live data (5 minutes, after the site is up)
 
-The pages show players online, Discord members, the mayor, votes and top players. The flow:
+The pages show players online (and who), Discord members, the mayor, laws, the election, leaderboards and a feed of public events (joins, votes, new laws, vetoes, elections; never chat or staff events). The flow:
 
 ```
 VetoCore (game) --> bot (every minute) --POST--> vetosmp.net/api/live --GET--> the pages
