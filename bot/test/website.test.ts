@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEARTBEAT_MS, MIN_GAP_MS, PushGate, buildSnapshot } from "../src/features/website.js";
+import { Feed, HEARTBEAT_MS, MIN_GAP_MS, PushGate, buildSnapshot, feedEntry } from "../src/features/website.js";
 import { loadConfig } from "../src/config.js";
 
 describe("website snapshot", () => {
@@ -16,7 +16,7 @@ describe("website snapshot", () => {
       top: { playtime: { stat: "playtime", entries: [{ name: "Nulyx", uuid: "secret-uuid", value: 60 }] } },
     });
     expect(JSON.stringify(snap)).not.toContain("secret-uuid");
-    expect(snap.server).toEqual({ online: true, players: 3, max: 50 });
+    expect(snap.server).toEqual({ online: true, players: 3, max: 50, list: ["Nulyx"] });
     expect(snap.town?.mayor?.name).toBe("Nulyx");
     expect(snap.top.playtime).toEqual([{ name: "Nulyx", value: 60 }]);
   });
@@ -50,5 +50,36 @@ describe("website config", () => {
   });
   it("rejects a short token", () => {
     expect(() => loadConfig({ ...base, SITE_PUSH_TOKEN: "short" })).toThrow(/SITE_PUSH_TOKEN/);
+  });
+});
+
+describe("site feed", () => {
+  it("turns public events into plain lines and ignores the rest", () => {
+    expect(feedEntry("town_rule_vetoed", { name: "Pearl Ban", mayor: "Nulyx" }, 1)).toEqual({ t: 1, kind: "veto", text: "Mayor Nulyx vetoed Pearl Ban" });
+    expect(feedEntry("chat", { name: "Nulyx", message: "hi" }, 1)).toBeNull();
+    expect(feedEntry("guard", { name: "Nulyx" }, 1)).toBeNull();
+    expect(feedEntry("join", { name: "<b>bad</b>" }, 1)).toBeNull();
+  });
+
+  it("keeps the newest first and one join per player per half hour", () => {
+    const feed = new Feed(3);
+    feed.record("join", { name: "Nulyx" }, 0);
+    feed.record("join", { name: "nulyx" }, 60_000);
+    feed.record("server_vote", { name: "Steve" }, 120_000);
+    expect(feed.list().map((e) => e.kind)).toEqual(["vote", "join"]);
+    feed.record("join", { name: "Nulyx" }, 31 * 60_000);
+    feed.record("end_open", {}, 32 * 60_000);
+    expect(feed.list()).toHaveLength(3);
+    expect(feed.list()[0].kind).toBe("end");
+  });
+
+  it("goes into the snapshot, with up to 6 leaderboards", () => {
+    const snap = buildSnapshot({
+      players: null, discord: null, town: null,
+      top: { mined: { stat: "mined", entries: [{ name: "A", uuid: "u", value: 5 }] } },
+      feed: [{ t: 1, kind: "join", text: "A joined the game" }],
+    });
+    expect(snap.top).toEqual({ mined: [{ name: "A", value: 5 }] });
+    expect(snap.feed).toHaveLength(1);
   });
 });

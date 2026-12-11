@@ -83,3 +83,20 @@ test("GET still answers when Discord and KV are both missing", async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test("clean keeps online names, more leaderboards and a safe feed", () => {
+  const out = clean({
+    server: { online: true, players: 2, list: ["Nulyx", "<img src=x>", "Steve"] },
+    top: { mined: [{ name: "Nulyx", value: 9 }], walked: [{ name: "Steve", value: 3 }] },
+    feed: [
+      { t: 5, kind: "veto", text: "Mayor Nulyx vetoed Pearl Ban", extra: 1 },
+      { t: 6, kind: "chat", text: "nope" },
+      { t: 7, kind: "join", text: "x".repeat(500) },
+    ],
+  }, 9);
+  assert.deepEqual(out.server.list, ["Nulyx", "Steve"]);
+  assert.deepEqual(Object.keys(out.top), ["mined", "walked"]);
+  assert.deepEqual(out.feed[0], { t: 5, kind: "veto", text: "Mayor Nulyx vetoed Pearl Ban" });
+  assert.equal(out.feed.length, 2);
+  assert.equal(out.feed[1].text.length, 140);
+});

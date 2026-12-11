@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live · Veto SMP</title>
+  <meta name="description" content="Live Veto SMP stats: server status, players online, Discord members, leaderboards and the server feed.">
+  <!-- site:head -->
+  <meta name="theme-color" content="#071a33">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="main.js" defer></script>
+  <!-- /site:head -->
+</head>
+<body class="sub">
+  <!-- site:header -->
+  <a class="skip" href="#main">Skip to content</a>
+  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on Friday 1 January ❄</p>
+  <header class="nav" data-nav>
+    <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle><span></span><span></span><span></span><b class="sr">Menu</b></button>
+    <nav id="nav-links" aria-label="Main">
+      <a href="town.html">Town Hall</a>
+      <a href="live.html">Live</a>
+      <a href="guide.html">Guide</a>
+      <a href="rules.html">Rules</a>
+      <a href="apply.html">Apply</a>
+      <button class="chat-key" type="button" data-chat-open title="Open chat (press T)"><kbd>T</kbd> Chat</button>
+      <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
+    </nav>
+  </header>
+  <!-- /site:header -->
+  <main id="main">
+    <section class="scene mini" data-scene>
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="lights" aria-hidden="true" data-lights></div>
+      <div class="mts" aria-hidden="true" data-mountains></div>
+      <div class="scene-in"><h1>Live from Veto</h1><p class="lead">Who's on, who's winning, and what just happened. Updates every minute.</p></div>
+    </section>
+    <div class="page">
+      <div class="status-big">
+        <div class="card stat reveal"><span class="eyebrow">Server</span><span class="num" data-players>–</span><span class="status" data-status><span class="dot"></span> Checking…</span></div>
+        <div class="card stat reveal"><span class="eyebrow">Discord members</span><span class="num" data-discord-members-n>–</span><a data-discord href="#">Join the Discord</a></div>
+        <div class="card stat reveal"><span class="eyebrow">On Discord now</span><span class="num" data-discord-online-n>–</span><span class="muted">online</span></div>
+        <div class="card stat reveal"><span class="eyebrow">Season</span><span class="num" data-season-left>–</span><span class="muted" data-season-sub>days left</span></div>
+      </div>
+
+      <h2 class="reveal" style="margin-top:36px">Online now</h2>
+      <div class="card reveal"><div class="heads" data-online><p class="empty">Nobody online right now, or the server hasn't reported in yet.</p></div></div>
+
+      <div class="split" style="margin-top:36px">
+        <div class="reveal">
+          <h2>Leaderboards</h2>
+          <div class="tabs" role="tablist" aria-label="Leaderboards" data-lb-tabs></div>
+          <div class="card"><ol class="lb" data-lb><li class="empty">Leaderboards show up once Season 1 starts.</li></ol></div>
+        </div>
+        <div class="reveal">
+          <h2>Server feed</h2>
+          <div class="feed" data-feed>
+            <div class="feed-head"><span>last events</span><span class="status"><span class="dot live"></span> live</span></div>
+            <ol data-feed-list><li><time>--:--</time><span class="k-rule">Nothing yet. Joins, votes, new laws and vetoes show here.</span></li></ol>
+          </div>
+        </div>
+      </div>
+      <p class="muted small" data-town-updated style="margin-top:18px"></p>
+    </div>
+  </main>
+  <!-- site:footer -->
+  <footer class="footer">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+        <p>A Java survival server where the players elect a mayor and the mayor vetoes the rules.</p>
+        <p class="foot-status"><span class="status" data-status><span class="dot"></span> Checking…</span></p>
+      </div>
+      <div><h2>Play</h2><p><button class="link-btn" type="button" data-copy-ip><span data-ip>play.vetosmp.net</span></button></p><p><a href="index.html#join">How to join</a></p><p><a href="index.html#vote">Vote for Veto</a></p></div>
+      <div><h2>The town</h2><p><a href="town.html">Town Hall</a></p><p><a href="live.html">Live stats</a></p><p><a href="guide.html">Guide</a></p><p><a href="rules.html">Rules</a></p></div>
+      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="apply.html">Apply for staff</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
+    </div>
+    <p class="foot-small">Veto SMP · Not affiliated with Mojang or Microsoft.</p>
+  </footer>
+  <!-- /site:footer -->
+</body>
+</html>

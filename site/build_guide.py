@@ -1,18 +1,96 @@
 #!/usr/bin/env python3
-"""Writes site/guide.html from infra/server/essentials/info.txt (the in-game /info pages).
+"""Keeps the website in step with the game. Run after editing any of the sources below:
 
-Run after editing info.txt:  python3 site/build_guide.py
-CI fails if guide.html is out of date, so the website, the game and Discord always match.
+    python3 site/build_guide.py           writes the files
+    python3 site/build_guide.py --check   CI: fails if anything is out of date
+
+It does three things:
+  1. site/guide.html  from infra/server/essentials/info.txt (the in-game /info pages)
+  2. site/data.js     from core/src/main/resources/config.yml (rule deck, town timings, events, votes)
+                      and the #ranks page of info.txt, so the site never shows old numbers
+  3. the shared <head>, header and footer of every page (between the <!-- site:... --> markers)
+
+No PyYAML needed: config.yml is read with a few small regexes, so it runs on any Python 3.
 """
 import html
+import json
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-INFO = ROOT.parent / "infra" / "server" / "essentials" / "info.txt"
-OUT = ROOT / "guide.html"
+REPO = ROOT.parent
+INFO = REPO / "infra" / "server" / "essentials" / "info.txt"
+CONFIG = REPO / "core" / "src" / "main" / "resources" / "config.yml"
+GUIDE = ROOT / "guide.html"
+DATA = ROOT / "data.js"
+PAGES = ["index.html", "town.html", "live.html", "rules.html", "apply.html", "404.html"]
 CODE = re.compile(r"(&#[0-9a-fA-F]{6}|&[0-9a-fk-or])")
+LAUNCH_LABEL = "Friday 1 January"
+
+# ---- shared chrome -----------------------------------------------------------------------
+
+NAV = [("town.html", "Town Hall"), ("live.html", "Live"), ("guide.html", "Guide"), ("rules.html", "Rules"), ("apply.html", "Apply")]
+
+
+def head(p: str) -> str:
+    return f"""<!-- site:head -->
+  <meta name="theme-color" content="#071a33">
+  <link rel="icon" href="{p}favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{p}style.css">
+  <script src="{p}config.js"></script>
+  <script src="{p}data.js"></script>
+  <script src="{p}main.js" defer></script>
+  <!-- /site:head -->"""
+
+
+def header(p: str) -> str:
+    links = "\n".join(f'      <a href="{p}{href}">{label}</a>' for href, label in NAV)
+    return f"""<!-- site:header -->
+  <a class="skip" href="#main">Skip to content</a>
+  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on {LAUNCH_LABEL} ❄</p>
+  <header class="nav" data-nav>
+    <a class="brand" href="{p}index.html"><span class="logo"><img src="{p}img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle><span></span><span></span><span></span><b class="sr">Menu</b></button>
+    <nav id="nav-links" aria-label="Main">
+{links}
+      <button class="chat-key" type="button" data-chat-open title="Open chat (press T)"><kbd>T</kbd> Chat</button>
+      <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
+    </nav>
+  </header>
+  <!-- /site:header -->"""
+
+
+def footer(p: str) -> str:
+    return f"""<!-- site:footer -->
+  <footer class="footer">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="{p}index.html"><span class="logo"><img src="{p}img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+        <p>A Java survival server where the players elect a mayor and the mayor vetoes the rules.</p>
+        <p class="foot-status"><span class="status" data-status><span class="dot"></span> Checking…</span></p>
+      </div>
+      <div><h2>Play</h2><p><button class="link-btn" type="button" data-copy-ip><span data-ip>play.vetosmp.net</span></button></p><p><a href="{p}index.html#join">How to join</a></p><p><a href="{p}index.html#vote">Vote for Veto</a></p></div>
+      <div><h2>The town</h2><p><a href="{p}town.html">Town Hall</a></p><p><a href="{p}live.html">Live stats</a></p><p><a href="{p}guide.html">Guide</a></p><p><a href="{p}rules.html">Rules</a></p></div>
+      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="{p}apply.html">Apply for staff</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
+    </div>
+    <p class="foot-small">Veto SMP · Not affiliated with Mojang or Microsoft.</p>
+  </footer>
+  <!-- /site:footer -->"""
+
+
+def apply_chrome(text: str, p: str) -> str:
+    for name, block in (("head", head(p)), ("header", header(p)), ("footer", footer(p))):
+        pattern = re.compile(rf"<!-- site:{name} -->.*?<!-- /site:{name} -->", re.S)
+        if not pattern.search(text):
+            raise SystemExit(f"missing <!-- site:{name} --> markers")
+        text = pattern.sub(lambda _m: block, text, count=1)
+    return text
+
+# ---- guide.html ----------------------------------------------------------------------------
 
 
 def line_html(line: str) -> str:
@@ -58,70 +136,167 @@ def parse(text: str):
     return result
 
 
-def render(text: str) -> str:
+def render_guide(text: str) -> str:
     chapters = parse(text)
     toc = "\n".join(f'        <li><a href="#{k}">{html.escape(t)}</a></li>' for k, t, _ in chapters)
     sections = []
     for key, title, lines in chapters:
         body = "\n".join(f"        <p>{line_html(l)}</p>" for l in lines)
-        sections.append(f'      <section id="{key}">\n        <h2>{html.escape(title)}</h2>\n{body}\n        <p class="ingame">In game: <code>/info {key}</code></p>\n      </section>')
-    return f"""<!doctype html>
+        sections.append(f'      <section id="{key}" class="card reveal">\n        <h2>{html.escape(title)}</h2>\n{body}\n        <p class="ingame">In game: <code>/info {key}</code></p>\n      </section>')
+    page = f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guide · Veto SMP</title>
-  <meta name="description" content="How Veto SMP works: claims, money, PvP, clans, ranks and staff.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="config.js"></script>
-  <script src="main.js" defer></script>
+  <meta name="description" content="How Veto SMP works: claims, money, PvP, clans, the mayor, ranks and staff.">
+  <!-- site:head --><!-- /site:head -->
 </head>
-<body>
+<body class="sub">
   <!-- Generated by site/build_guide.py from infra/server/essentials/info.txt. Edit that file, not this one. -->
-  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on 2 January ❄</p>
-  <header class="nav">
-    <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
-    <nav>
-      <a href="town.html">Town Hall</a>
-      <a href="guide.html">Guide</a>
-      <a href="rules.html">Rules</a>
-      <a href="apply.html">Apply</a>
-      <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
-    </nav>
-  </header>
-  <main class="page guide">
-    <h1>Server guide</h1>
-    <p class="lead">Everything you need for your first day. The same guide is in game (<code>/guide</code>) and in our Discord.</p>
-    <nav class="toc" aria-label="Pages">
+  <!-- site:header --><!-- /site:header -->
+  <main id="main" class="page guide">
+    <div class="page-head">
+      <h1>Server guide</h1>
+      <p class="lead">Everything for your first day. The same pages are in game (<code>/info</code>) and in our Discord.</p>
+    </div>
+    <nav class="toc" aria-label="Guide pages">
       <ul>
 {toc}
       </ul>
     </nav>
+    <div class="guide-list">
 {chr(10).join(sections)}
+    </div>
   </main>
-  <footer class="footer">
-    <p><a href="town.html">Town Hall</a> · <a href="guide.html">Guide</a> · <a href="rules.html">Rules</a> · <a href="apply.html">Apply</a> · <a data-discord href="#">Discord</a> · <a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p>
-    <p>Veto SMP · Not affiliated with Mojang or Microsoft.</p>
-  </footer>
+  <!-- site:footer --><!-- /site:footer -->
 </body>
 </html>
 """
+    return apply_chrome(page, "")
+
+# ---- data.js -------------------------------------------------------------------------------
+
+
+def yaml_value(raw: str):
+    raw = raw.strip()
+    if raw.startswith("'") and raw.endswith("'"):
+        return raw[1:-1].replace("''", "'")
+    if raw.startswith('"') and raw.endswith('"'):
+        return raw[1:-1]
+    if raw.startswith("[") and raw.endswith("]"):
+        return [yaml_value(x) for x in raw[1:-1].split(",") if x.strip()]
+    if re.fullmatch(r"-?\d+", raw):
+        return int(raw)
+    if raw in ("true", "false"):
+        return raw == "true"
+    return raw
+
+
+def section(text: str, key: str) -> str:
+    m = re.search(rf"^{key}:\n(.*?)(?=^\S)", text, re.S | re.M)
+    if not m:
+        raise SystemExit(f"config.yml has no '{key}:' section")
+    return m.group(1)
+
+
+def scalar(block: str, key: str, indent: int = 2):
+    m = re.search(rf"^ {{{indent}}}{re.escape(key)}:[ \t]*(.+)$", block, re.M)
+    if not m:
+        raise SystemExit(f"config.yml: '{key}' not found")
+    return yaml_value(m.group(1))
+
+
+FLOW_PAIR = re.compile(r"(\w[\w-]*):\s*('(?:[^']|'')*'|[^,}]+)")
+
+
+def flow_map(line: str) -> dict:
+    return {k: yaml_value(v) for k, v in FLOW_PAIR.findall(line[line.index("{") + 1: line.rindex("}")])}
+
+
+def ranks_from_info(text: str):
+    ranks = []
+    for key, _title, lines in parse(text):
+        if key != "ranks":
+            continue
+        for line in lines:
+            m = re.match(r"&#([0-9A-Fa-f]{6})(\w+) &7\((\d+)h\) (.*)$", line)
+            if m:
+                perks = CODE.sub("", m.group(4)).strip()
+                ranks.append({"name": m.group(2), "color": "#" + m.group(1).upper(), "hours": int(m.group(3)), "perks": perks})
+    return ranks
+
+
+def build_data(config: str, info: str) -> str:
+    town = section(config, "town")
+    rules = [flow_map(l) for l in town.splitlines() if re.match(r"^\s{4}- \{id:", l)]
+    events = section(config, "events")
+    rotation = re.findall(r"- name: '((?:[^']|'')*)'\n\s+description: '((?:[^']|'')*)'", events)
+    recall = re.search(r"^  recall:\n(.*?)(?=^  \S)", town, re.S | re.M).group(1)
+    mayor = re.search(r"^  mayor:\n(.*?)(?=^  \S)", town, re.S | re.M).group(1)
+    season = section(config, "season")
+    votes = section(config, "votes")
+    sites = [{"name": yaml_value(n), "url": yaml_value(u)} for n, u in re.findall(r"- name: (.+)\n\s+url: (.+)", votes.split("sites:", 1)[1].split("monthly-winner", 1)[0])]
+    data = {
+        "season": {"name": scalar(season, "name"), "end": scalar(season, "end-date")},
+        "town": {
+            "zone": scalar(town, "zone"),
+            "ruleDays": scalar(town, "rule-days"),
+            "ruleTime": scalar(town, "rule-time"),
+            "vetoHours": scalar(town, "veto-hours"),
+            "vetoesPerMonth": scalar(town, "vetoes-per-month"),
+            "nominationsDay": scalar(town, "nominations-day"),
+            "votingDay": scalar(town, "voting-day"),
+            "signaturesNeeded": scalar(town, "signatures-needed"),
+            "minPlaytimeMinutes": scalar(town, "min-playtime-minutes"),
+            "maxTermsInRow": scalar(town, "max-terms-in-row"),
+            "recallSignatures": scalar(recall, "signatures", 4),
+            "recallYesPercent": scalar(recall, "yes-percent", 4),
+            "mayorPay": scalar(mayor, "pay", 4),
+            "maxTaxPercent": scalar(mayor, "max-tax-percent", 4),
+        },
+        "rules": [{"id": r["id"], "name": r["name"], "kind": r["kind"], "description": r["description"]} for r in rules],
+        "events": {
+            "day": scalar(events, "day"),
+            "time": scalar(events, "time"),
+            "zone": scalar(events, "zone"),
+            "first": scalar(events, "first"),
+            "meetAt": scalar(events, "meet-at"),
+            "rotation": [{"name": n.replace("''", "'"), "description": d.replace("''", "'")} for n, d in rotation],
+        },
+        "votes": {"sites": sites},
+        "ranks": ranks_from_info(info),
+    }
+    body = json.dumps(data, indent=1, ensure_ascii=False)
+    return ("// Generated by site/build_guide.py from core/src/main/resources/config.yml and info.txt.\n"
+            "// Edit those files, then run: python3 site/build_guide.py\n"
+            f"window.VETO_DATA = {body};\n")
+
+# ---- main ------------------------------------------------------------------------------------
+
+
+def wanted_files() -> dict:
+    info = INFO.read_text(encoding="utf-8")
+    out = {GUIDE: render_guide(info), DATA: build_data(CONFIG.read_text(encoding="utf-8"), info)}
+    for name in PAGES:
+        path = ROOT / name
+        out[path] = apply_chrome(path.read_text(encoding="utf-8"), "/" if name == "404.html" else "")
+    return out
 
 
 def main() -> int:
-    wanted = render(INFO.read_text(encoding="utf-8"))
+    stale = []
+    for path, text in wanted_files().items():
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            stale.append(path)
+            if "--check" not in sys.argv:
+                path.write_text(text, encoding="utf-8")
+                print(f"Wrote {path.relative_to(REPO)}")
     if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_text(encoding="utf-8") != wanted:
-            print("site/guide.html is out of date. Run: python3 site/build_guide.py")
+        if stale:
+            print("Out of date: " + ", ".join(str(p.relative_to(REPO)) for p in stale) + ". Run: python3 site/build_guide.py")
             return 1
-        print("site/guide.html is up to date.")
-        return 0
-    OUT.write_text(wanted, encoding="utf-8")
-    print(f"Wrote {OUT.relative_to(ROOT.parent)}")
+        print("Website is up to date with info.txt and config.yml.")
     return 0
 
 

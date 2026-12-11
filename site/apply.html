@@ -4,47 +4,62 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Apply · Veto SMP</title>
-  <meta name="description" content="Join the Veto SMP team as a Helper, Builder or Developer, or run for mayor.">
-  <meta name="theme-color" content="#BFE9FF">
+  <meta name="description" content="How to apply for Helper, Builder or Developer on Veto SMP.">
+  <!-- site:head -->
+  <meta name="theme-color" content="#071a33">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
+  <script src="data.js"></script>
   <script src="main.js" defer></script>
+  <!-- /site:head -->
 </head>
-<body>
-  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on 2 January ❄</p>
-  <header class="nav">
+<body class="sub">
+  <!-- site:header -->
+  <a class="skip" href="#main">Skip to content</a>
+  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on Friday 1 January ❄</p>
+  <header class="nav" data-nav>
     <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
-    <nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle><span></span><span></span><span></span><b class="sr">Menu</b></button>
+    <nav id="nav-links" aria-label="Main">
       <a href="town.html">Town Hall</a>
+      <a href="live.html">Live</a>
       <a href="guide.html">Guide</a>
       <a href="rules.html">Rules</a>
       <a href="apply.html">Apply</a>
+      <button class="chat-key" type="button" data-chat-open title="Open chat (press T)"><kbd>T</kbd> Chat</button>
       <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
     </nav>
   </header>
-  <main class="page">
-    <h1>Help run Veto</h1>
-    <p class="lead">Applications happen in our Discord, so staff can talk to you. It takes about 5 minutes.</p>
+  <!-- /site:header -->
+  <main id="main">
+    <section class="scene mini" data-scene>
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="lights" aria-hidden="true" data-lights></div>
+      <div class="mts" aria-hidden="true" data-mountains></div>
+      <div class="scene-in"><h1>Help run Veto</h1><p class="lead">Applications happen in our Discord, so staff can talk to you. It takes about 5 minutes.</p></div>
+    </section>
+    <div class="page">
 
     <div class="grid">
-      <article class="card"><h3>Helper</h3><p>Answer questions, keep chat friendly, report problems to mods. The first step to becoming a moderator.</p></article>
-      <article class="card"><h3>Builder</h3><p>Build spawn, event arenas and the mayor's mansion. Send screenshots of your best builds.</p></article>
-      <article class="card"><h3>Developer</h3><p>Plugins (Java), the Discord bot (TypeScript), the resource pack. Link your GitHub or past work.</p></article>
+      <article class="card reveal"><h3>Helper</h3><p>Answer questions, keep chat friendly, report problems to mods. The first step to becoming a moderator.</p></article>
+      <article class="card reveal"><h3>Builder</h3><p>Build spawn, event arenas and the mayor's mansion. Send screenshots of your best builds.</p></article>
+      <article class="card reveal"><h3>Developer</h3><p>Plugins (Java), the Discord bot (TypeScript), the resource pack. Link your GitHub or past work.</p></article>
     </div>
 
-    <h2>How to apply</h2>
-    <ol class="steps">
-      <li><b>1. Join the Discord</b> <a data-discord href="#">Open the invite</a> and press <b>Verify</b> in #verify.</li>
-      <li><b>2. Link your account</b> Type <code>/link</code> in game, then <code>/link</code> in Discord with the code.</li>
-      <li><b>3. Open #📝・apply</b> Press <b>Apply</b>, pick the role and fill in the form.</li>
-      <li><b>4. Interview</b> If staff like it, they open a private interview channel with you.</li>
+    <h2 style="margin-top:36px">How to apply</h2>
+    <ol class="join" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))">
+      <li class="card"><h3>Join the Discord</h3> <a data-discord href="#">Open the invite</a> and press <b>Verify</b> in #verify.</li>
+      <li class="card"><h3>Link your account</h3> Type <code>/link</code> in game, then <code>/link</code> in Discord with the code.</li>
+      <li class="card"><h3>Open #📝・apply</h3> Press <b>Apply</b>, pick the role and fill in the form.</li>
+      <li class="card"><h3>Interview</h3> If staff like it, they open a private interview channel with you.</li>
     </ol>
 
-    <h2>What we look for</h2>
+    <h2 style="margin-top:36px">What we look for</h2>
     <ul>
       <li>You're active and you've played on Veto for a while.</li>
       <li>No recent warnings or bans.</li>
@@ -52,16 +67,27 @@
       <li>New staff start with a 2-week trial.</li>
     </ul>
 
-    <div class="card gold-card">
+    <div class="board" style="margin:28px 0 20px">
       <h3>Want power without the paperwork?</h3>
       <p>Run for mayor. Get 5 signatures in game, campaign, win the vote, and you get 2 vetoes over next month's rules. See the <a href="town.html">Town Hall</a>.</p>
     </div>
     <p><a class="btn" data-discord href="#">Apply in Discord</a></p>
+    </div>
   </main>
-
+  <!-- site:footer -->
   <footer class="footer">
-    <p><a href="town.html">Town Hall</a> · <a href="guide.html">Guide</a> · <a href="rules.html">Rules</a> · <a href="apply.html">Apply</a> · <a data-discord href="#">Discord</a> · <a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p>
-    <p>Veto SMP · Not affiliated with Mojang or Microsoft.</p>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+        <p>A Java survival server where the players elect a mayor and the mayor vetoes the rules.</p>
+        <p class="foot-status"><span class="status" data-status><span class="dot"></span> Checking…</span></p>
+      </div>
+      <div><h2>Play</h2><p><button class="link-btn" type="button" data-copy-ip><span data-ip>play.vetosmp.net</span></button></p><p><a href="index.html#join">How to join</a></p><p><a href="index.html#vote">Vote for Veto</a></p></div>
+      <div><h2>The town</h2><p><a href="town.html">Town Hall</a></p><p><a href="live.html">Live stats</a></p><p><a href="guide.html">Guide</a></p><p><a href="rules.html">Rules</a></p></div>
+      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="apply.html">Apply for staff</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
+    </div>
+    <p class="foot-small">Veto SMP · Not affiliated with Mojang or Microsoft.</p>
   </footer>
+  <!-- /site:footer -->
 </body>
 </html>

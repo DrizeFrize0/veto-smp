@@ -1,6 +1,6 @@
 /**
- * Sends the website (vetosmp.net) a public snapshot: server online/players, Discord members,
- * the mayor system and top players. The site's /api/live function keeps it.
+ * Sends the website (vetosmp.net) a public snapshot: server online/players (and their names), Discord members,
+ * the mayor system, top players and a short feed of public events (joins, votes, laws, vetoes, elections). The site's /api/live function keeps it.
  *
  * Only public info goes out: names, counts and rule text. No UUIDs, IPs or Discord IDs.
  * Cloudflare's free KV allows 1000 writes a day, so we send at most every 2 minutes,
@@ -13,17 +13,81 @@ import type { OnlinePlayers, TopList, TownState } from "../vetocore.js";
 export const MIN_GAP_MS = 2 * 60_000;
 export const HEARTBEAT_MS = 15 * 60_000;
 
+export const TOP_STATS = ["playtime", "kills", "pvp", "mined", "walked", "deaths"] as const;
+type TopStat = (typeof TOP_STATS)[number];
+
 export interface SnapshotInput {
   players: OnlinePlayers | null;
   discord: { members?: number; online?: number } | null;
   town: TownState | null;
-  top: { playtime?: TopList | null; kills?: TopList | null };
+  top: Partial<Record<TopStat, TopList | null>>;
+  feed?: FeedEntry[];
 }
 
+// ---- Live feed: the last public things that happened in game, for the site's "server feed" ----
+
+export type FeedKind = "join" | "vote" | "invite" | "rule" | "veto" | "election" | "mayor" | "recall" | "end";
+export interface FeedEntry { t: number; kind: FeedKind; text: string }
+
+const plain = (v: unknown, max = 40) => String(v ?? "").replace(/[\u0000-\u001f]/g, "").slice(0, max).trim();
+const player = (v: unknown) => (typeof v === "string" && /^[A-Za-z0-9_.*-]{1,20}$/.test(v) ? v : "");
+
+/** One plain-text line for the website feed, or null for events the public site shouldn't show. */
+export function feedEntry(type: string, d: Record<string, unknown>, now: number): FeedEntry | null {
+  const name = player(d.name);
+  const e = (kind: FeedKind, text: string): FeedEntry => ({ t: now, kind, text: text.slice(0, 140) });
+  switch (type) {
+    case "join": return name ? e("join", `${name} joined the game`) : null;
+    case "server_vote": return name ? e("vote", `${name} voted for Veto and got a Vote Crate key`) : null;
+    case "invite_reward": return name && player(d.inviter) ? e("invite", `${player(d.inviter)} brought ${name} to Veto`) : null;
+    case "end_open": return e("end", "The End is open! First clan to kill the dragon wins");
+    case "town_rule_announced": return e("rule", `New law: ${plain(d.name)} (${d.kind === "bad" ? "bad" : "good"}). Live in 48h unless vetoed`);
+    case "town_rule_live": return e("rule", `${plain(d.name)} is now law`);
+    case "town_rule_vetoed": return e("veto", `Mayor ${player(d.mayor) || "?"} vetoed ${plain(d.name)}`);
+    case "town_nominations_open": return e("election", "Mayor nominations are open: /mayor run <slogan>");
+    case "town_voting_open": return e("election", "Voting for mayor is open: /mayor vote <name>");
+    case "town_candidate_running": return name ? e("election", `${name} is running for mayor: "${plain(d.slogan, 60)}"`) : null;
+    case "town_candidate_qualified": return name ? e("election", `${name} made the ballot`) : null;
+    case "town_mayor_elected": return name ? e("mayor", `${name} ${d.reelected ? "is re-elected mayor" : "is the new mayor of Veto"}`) : null;
+    case "town_mayor_left": return name && d.why === "recalled" ? e("recall", `${name} was recalled by the people`) : null;
+    case "town_recall_started": return e("recall", "A recall petition against the mayor has started");
+    case "town_recall_voting": return e("recall", "The recall vote is open: keep or remove the mayor?");
+    default: return null;
+  }
+}
+
+/** Keeps the newest entries, and only one join per player per half hour so rejoins don't flood it. */
+export class Feed {
+  private items: FeedEntry[] = [];
+  private lastJoin = new Map<string, number>();
+  constructor(private readonly max = 25) {}
+
+  record(type: string, d: Record<string, unknown>, now = Date.now()) {
+    const entry = feedEntry(type, d, now);
+    if (!entry) return;
+    if (type === "join") {
+      const key = player(d.name).toLowerCase();
+      if (now - (this.lastJoin.get(key) ?? -Infinity) < 30 * 60_000) return;
+      this.lastJoin.set(key, now);
+      if (this.lastJoin.size > 500) this.lastJoin.clear();
+    }
+    this.items.unshift(entry);
+    this.items.length = Math.min(this.items.length, this.max);
+  }
+
+  list(): FeedEntry[] {
+    return [...this.items];
+  }
+}
+
+export const siteFeed = new Feed();
+
 export function buildSnapshot(input: SnapshotInput) {
-  const { players, discord, town, top } = input;
+  const { players, discord, town, top, feed } = input;
   return {
-    server: players ? { online: true, players: players.online, max: players.max } : { online: false },
+    server: players
+      ? { online: true, players: players.online, max: players.max, list: players.players.slice(0, 40).map((p) => p.name) }
+      : { online: false },
     discord: discord ?? undefined,
     town: town
       ? {
@@ -40,10 +104,10 @@ export function buildSnapshot(input: SnapshotInput) {
           suggestions: town.suggestions,
         }
       : undefined,
-    top: {
-      playtime: top.playtime?.entries.slice(0, 5).map(({ name, value }) => ({ name, value })),
-      kills: top.kills?.entries.slice(0, 5).map(({ name, value }) => ({ name, value })),
-    },
+    top: Object.fromEntries(
+      TOP_STATS.filter((k) => top[k]).map((k) => [k, top[k]!.entries.slice(0, 10).map(({ name, value }) => ({ name, value }))]),
+    ),
+    feed: feed?.length ? feed : undefined,
   };
 }
 
@@ -81,13 +145,13 @@ export function startWebsiteSync(ctx: Ctx) {
   const tick = async () => {
     const players = await ctx.api.players().catch(() => null);
     const online = players !== null;
-    const [discord, town, playtime, kills] = await Promise.all([
+    const [discord, town, ...tops] = await Promise.all([
       discordCounts(ctx).catch(() => null),
       online ? ctx.api.town().catch(() => null) : null,
-      online ? ctx.api.top("playtime", 5).catch(() => null) : null,
-      online ? ctx.api.top("kills", 5).catch(() => null) : null,
+      ...TOP_STATS.map((k) => (online ? ctx.api.top(k, 10).catch(() => null) : null)),
     ]);
-    const body = JSON.stringify(buildSnapshot({ players, discord, town, top: { playtime, kills } }));
+    const top = Object.fromEntries(TOP_STATS.map((k, i) => [k, tops[i]]));
+    const body = JSON.stringify(buildSnapshot({ players, discord, town, top, feed: siteFeed.list() }));
     const now = Date.now();
     if (!gate.shouldSend(body, now)) return;
     try {
