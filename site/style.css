@@ -489,10 +489,10 @@ details p { margin: 0 0 14px; color: var(--muted); }
 .footer p { margin: 0 0 8px; }
 .footer a, .footer .link-btn { color: #d6ecfb; }
 .footer .brand { margin-bottom: 10px; }
-.foot-legal { max-width: var(--wrap); margin: 30px auto 0; padding-top: 16px; border-top: 1px solid #bfe9ff1f; font-size: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: baseline; }
+.foot-legal { max-width: var(--wrap); margin: 30px auto 0; padding-top: 16px; border-top: 1px solid #bfe9ff1f; font-size: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: center; }
 .foot-copy { color: #d6ecfb; font-weight: 700; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: flex-end; }
-.foot-mojang { grid-column: 1 / -1; color: #7f9fba; font-size: 13px; }
+.foot-mojang { color: #7f9fba; font-size: 13px; }
 @media (max-width: 760px) { .foot-legal { grid-template-columns: minmax(0, 1fr); } .foot-links { justify-content: flex-start; } }
 @media (max-width: 760px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot-brand { grid-column: 1 / -1; } }
 
@@ -579,18 +579,23 @@ details p { margin: 0 0 14px; color: var(--muted); }
    night in both themes; only the content bands and the scene change. */
 .demo .law { --surface: #FFFFFF; --ink: #0B2A4A; --muted: #3D5A78; }
 
-/* Theme switch in the header: three small icon buttons */
-.theme { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid #bfe9ff44; }
-.theme button { display: grid; place-items: center; gap: 6px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 7px; background: none; color: #d6ecfb; cursor: pointer; font: 700 14px var(--body); transition: background .15s, color .15s; }
+/* Theme switch: lives in the footer (11 Dec), the header stays clean. Default is System (follows the device).
+   The footer is night in both themes, so one look works everywhere. */
+.foot-theme { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.foot-theme-lbl { color: #a9c8e0; font-size: 13px; font-weight: 700; }
+@media (max-width: 760px) { .foot-theme { justify-content: flex-start; padding-bottom: 56px; } }
+.theme { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: #ffffff0d; border: 1px solid #bfe9ff2e; }
+.theme button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px; background: none; color: #a9c8e0; cursor: pointer; transition: background .15s, color .15s; }
 .theme button:hover { color: var(--white); background: #ffffff14; }
-.theme button[aria-pressed="true"] { background: var(--ice-blue); color: var(--deep-navy); }
-.theme svg { width: 18px; height: 18px; display: block; }
-.theme .t-lbl { display: none; }
-@media (max-width: 880px) {
-  .theme { align-self: flex-start; margin: 6px 0 4px; }
-  .theme button { width: auto; height: 40px; padding: 0 12px; grid-auto-flow: column; }
-  .theme .t-lbl { display: inline; }
-}
+.theme button:focus-visible { outline: 2px solid var(--ice-blue); outline-offset: 1px; }
+.theme button[aria-pressed="true"] { background: #bfe9ff2e; color: var(--white); box-shadow: inset 0 0 0 1px #bfe9ff55; }
+.theme svg { width: 16px; height: 16px; display: block; }
+
+/* No mayor yet: a "?" instead of an empty grey square */
+span.mayor-head:empty, span.head[data-mayor-head]:empty { display: grid; place-items: center; }
+span.mayor-head:empty::before, span.head[data-mayor-head]:empty::before { content: "?"; font: 28px var(--head); color: var(--gold); opacity: .85; }
+span.head[data-mayor-head]:empty::before { font-size: 22px; }
+[data-theme="light"] span.mayor-head:empty::before, [data-theme="light"] span.head[data-mayor-head]:empty::before { color: var(--royal); }
 
 /* Dark: the content bands go night too */
 :root[data-theme="dark"] {
@@ -635,10 +640,6 @@ details p { margin: 0 0 14px; color: var(--muted); }
 [data-theme="light"] .chat-key:hover { border-color: var(--royal); color: var(--navy); }
 [data-theme="light"] .nav kbd { background: #0b2a4a14; }
 [data-theme="light"] .nav-toggle span { background: var(--navy); }
-[data-theme="light"] .theme { border-color: #0b2a4a26; }
-[data-theme="light"] .theme button { color: var(--deep-navy); }
-[data-theme="light"] .theme button:hover { color: var(--navy); background: #0b2a4a0f; }
-[data-theme="light"] .theme button[aria-pressed="true"] { background: var(--royal); color: var(--white); }
 @media (max-width: 880px) {
   [data-theme="light"] .nav nav, [data-theme="light"] .home .nav nav { background: var(--white); border-bottom-color: #0b2a4a1a; box-shadow: 0 10px 20px #0b2a4a14; }
 }
