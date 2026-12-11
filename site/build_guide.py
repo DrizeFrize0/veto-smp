@@ -24,9 +24,10 @@ INFO = REPO / "infra" / "server" / "essentials" / "info.txt"
 CONFIG = REPO / "core" / "src" / "main" / "resources" / "config.yml"
 GUIDE = ROOT / "guide.html"
 DATA = ROOT / "data.js"
-PAGES = ["index.html", "town.html", "live.html", "rules.html", "apply.html", "404.html"]
+PAGES = ["index.html", "town.html", "live.html", "rules.html", "apply.html", "404.html", "terms.html", "privacy.html", "brand.html"]
 CODE = re.compile(r"(&#[0-9a-fA-F]{6}|&[0-9a-fk-or])")
 LAUNCH_LABEL = "Friday 1 January"
+YEAR = "2026"
 
 # ---- shared chrome -----------------------------------------------------------------------
 
@@ -77,7 +78,11 @@ def footer(p: str) -> str:
       <div><h2>The town</h2><p><a href="{p}town.html">Town Hall</a></p><p><a href="{p}live.html">Live stats</a></p><p><a href="{p}guide.html">Guide</a></p><p><a href="{p}rules.html">Rules</a></p></div>
       <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="{p}apply.html">Apply for staff</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
     </div>
-    <p class="foot-small">Veto SMP · Not affiliated with Mojang or Microsoft.</p>
+    <div class="foot-legal">
+      <p class="foot-copy">© {YEAR} Veto SMP™. All rights reserved. The Veto SMP name, logo and artwork belong to the Veto SMP team.</p>
+      <p class="foot-links"><a href="{p}terms.html">Terms</a><a href="{p}privacy.html">Privacy</a><a href="{p}brand.html">Brand &amp; copyright</a><a href="{p}rules.html">Rules</a></p>
+      <p class="foot-mojang">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.</p>
+    </div>
   </footer>
   <!-- /site:footer -->"""
 

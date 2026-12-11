@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · Veto SMP</title>
+  <meta name="description" content="What Veto SMP collects on the server, website and Discord, and how to get it deleted.">
+  <!-- site:head -->
+  <meta name="theme-color" content="#071a33">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="main.js" defer></script>
+  <!-- /site:head -->
+</head>
+<body class="sub">
+  <!-- site:header -->
+  <a class="skip" href="#main">Skip to content</a>
+  <p class="xmas-ribbon">❄ Happy holidays from Veto<span class="rib-more"> · Season 1 unwraps on Friday 1 January</span> ❄</p>
+  <header class="nav" data-nav>
+    <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle><span></span><span></span><span></span><b class="sr">Menu</b></button>
+    <nav id="nav-links" aria-label="Main">
+      <a href="town.html">Town Hall</a>
+      <a href="live.html">Live</a>
+      <a href="guide.html">Guide</a>
+      <a href="rules.html">Rules</a>
+      <a href="apply.html">Apply</a>
+      <button class="chat-key" type="button" data-chat-open title="Open chat (press T)"><kbd>T</kbd> Chat</button>
+      <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
+    </nav>
+  </header>
+  <!-- /site:header -->
+  <main id="main">
+    <section class="scene mini" data-scene>
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="lights" aria-hidden="true" data-lights></div>
+      <div class="mts" aria-hidden="true" data-mountains></div>
+      <div class="scene-in"><h1>Privacy</h1><p class="lead">What we collect, why, and how to get it deleted.</p></div>
+    </section>
+    <div class="page legal-page">
+      <nav class="legal-tabs" aria-label="Legal pages">
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="brand.html">Brand &amp; copyright</a>
+        <a href="rules.html">Rules</a>
+      </nav>
+      <p class="legal-date">Last updated 11 December 2026</p>
+      <aside class="tldr card">
+        <h2><span aria-hidden="true">❄</span> The short version</h2>
+        <ul>
+          <li>We only collect what we need to run the server, stop cheaters and alts, and moderate chat.</li>
+          <li>We never sell your data and there are no ads or tracking cookies on this site.</li>
+          <li>Your IP is hashed for alt detection, and checked once against a VPN list when you join.</li>
+          <li>Want your data deleted? Open a ticket in Discord.</li>
+        </ul>
+      </aside>
+      <section class="legal-sec card" id="game">
+        <h2><span class="num">01</span> On the Minecraft server</h2>
+        <ul class="data-list">
+          <li><b>Username and UUID</b> &mdash; to know who you are, save your stuff and show you on leaderboards.</li>
+          <li><b>IP address</b> &mdash; the login plugin uses it to keep your account safe and keep you logged in. For alt detection we only keep a <b>hashed</b> (scrambled, one-way) version, so we can spot linked accounts without reading your real IP.</li>
+          <li><b>VPN check</b> &mdash; when you join, your IP is sent to <a href="https://proxycheck.io" rel="noopener">proxycheck.io</a> to see if it's a VPN or proxy.</li>
+          <li><b>Login password</b> &mdash; if you use /register, it's stored hashed. We can't see it.</li>
+          <li><b>Chat, commands and block logs</b> &mdash; kept so staff can investigate griefing, scams and rule breaks, and roll damage back.</li>
+          <li><b>Gameplay stats</b> &mdash; playtime, kills, money, votes, quests and similar, shown on leaderboards and the <a href="live.html">live page</a>.</li>
+          <li><b>Anti-cheat data</b> &mdash; movement and combat checks flag possible cheating to staff.</li>
+        </ul>
+      </section>
+      <section class="legal-sec card" id="discord">
+        <h2><span class="num">02</span> On Discord and the Veto bot</h2>
+        <ul class="data-list">
+          <li><b>Discord user ID and username</b> &mdash; for roles, levels, verification, warnings and tickets.</li>
+          <li><b>Account linking</b> &mdash; if you link Discord to Minecraft, we store which accounts are linked.</li>
+          <li><b>Messages in our server</b> &mdash; automod checks them for spam and abuse. Messages that might break the rules can be sent to an AI model (Anthropic's Claude) to help staff decide. It isn't used to train their models by default.</li>
+          <li><b>Tickets and applications</b> &mdash; what you write is saved so staff can follow up, plus a short summary when the ticket closes.</li>
+        </ul>
+      </section>
+      <section class="legal-sec card" id="site">
+        <h2><span class="num">03</span> On this website</h2>
+        <ul class="data-list">
+          <li><b>No accounts, no ads, no tracking cookies, no analytics.</b></li>
+          <li>Your browser saves things like the Easter eggs you've found in its own local storage. That stays on your device.</li>
+          <li>The site is hosted by Cloudflare, loads fonts from Google Fonts and checks server status with mcsrvstat.us. Like any website, those services see your IP address when your browser asks them for something.</li>
+          <li>The <a href="live.html">live page</a> shows usernames of players who are online and on leaderboards.</li>
+        </ul>
+      </section>
+      <section class="legal-sec card" id="share">
+        <h2><span class="num">04</span> Who sees it</h2>
+        <p>Only the Veto SMP team and trusted staff, and the services listed above that we need to run things. We <b>never sell</b> your data or give it to advertisers. We'd only hand anything over if the law makes us.</p>
+      </section>
+      <section class="legal-sec card" id="keep">
+        <h2><span class="num">05</span> How long we keep it</h2>
+        <p>As long as it's useful for running the server. Most game data goes away with the season reset. Ban and warning records can be kept longer so banned players can't just come back. Backups roll over and old ones are deleted.</p>
+      </section>
+      <section class="legal-sec card" id="rights">
+        <h2><span class="num">06</span> Your choices</h2>
+        <p>You can ask to see what we have about you, fix it, or delete it. Open a <b>ticket in our <a data-discord href="#">Discord</a></b> and tell us your Minecraft username and/or Discord name. We'll remove what we can; we may keep ban records needed to enforce a ban. You can also unlink your accounts or leave the Discord at any time.</p>
+      </section>
+      <section class="legal-sec card" id="kids">
+        <h2><span class="num">07</span> Younger players</h2>
+        <p>Lots of Minecraft players are young, and so are some of us. Don't share your real name, address, school or other personal info in chat. That's against the <a href="rules.html">rules</a> for a reason. If you're a parent and want your child's data removed, open a ticket in Discord.</p>
+      </section>
+      <p class="legal-note">Questions about anything on this page? Open a ticket in our <a data-discord href="#">Discord</a> and the Veto SMP team will answer.</p>
+    </div>
+  </main>
+  <!-- site:footer -->
+  <footer class="footer">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><span class="logo"><img src="img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
+        <p>A Java survival server where the players elect a mayor and the mayor vetoes the rules.</p>
+        <p class="foot-status"><span class="status" data-status><span class="dot"></span> Checking…</span></p>
+      </div>
+      <div><h2>Play</h2><p><button class="link-btn" type="button" data-copy-ip><span data-ip>play.vetosmp.net</span></button></p><p><a href="index.html#join">How to join</a></p><p><a href="index.html#vote">Vote for Veto</a></p></div>
+      <div><h2>The town</h2><p><a href="town.html">Town Hall</a></p><p><a href="live.html">Live stats</a></p><p><a href="guide.html">Guide</a></p><p><a href="rules.html">Rules</a></p></div>
+      <div><h2>Community</h2><p><a data-discord href="#">Discord</a></p><p><a href="apply.html">Apply for staff</a></p><p><a href="https://github.com/DrizeFrize0/veto-smp">Source on GitHub</a></p></div>
+    </div>
+    <div class="foot-legal">
+      <p class="foot-copy">© 2026 Veto SMP™. All rights reserved. The Veto SMP name, logo and artwork belong to the Veto SMP team.</p>
+      <p class="foot-links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="brand.html">Brand &amp; copyright</a><a href="rules.html">Rules</a></p>
+      <p class="foot-mojang">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.</p>
+    </div>
+  </footer>
+  <!-- /site:footer -->
+</body>
+</html>
