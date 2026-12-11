@@ -406,6 +406,45 @@ details p { margin: 0 0 14px; color: var(--muted); }
 .ladder-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .ladder-row span { padding: 4px 12px; border-radius: 8px; font-weight: 800; font-size: 15px; background: var(--surface); border: 2px solid var(--line); }
 
+/* Legal pages (terms, privacy, brand) */
+.legal-page { max-width: 880px; display: grid; gap: 16px; }
+.legal-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.legal-tabs a { padding: 8px 16px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); text-decoration: none; font-weight: 800; color: var(--ink); }
+.legal-tabs a:hover { border-color: var(--link); }
+.legal-tabs a[aria-current="page"] { background: var(--royal); border-color: var(--royal); color: var(--white); }
+.legal-date { margin: 0; font: 14px var(--mono); color: var(--muted); }
+.legal-page h2 { font-size: 24px; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+.legal-page .num { font: 700 14px var(--mono); color: var(--link); background: var(--track); border-radius: 8px; padding: 3px 8px; }
+.legal-sec p { margin: 0; }
+.legal-sec p + p { margin-top: 10px; }
+.legal-page ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.tldr { background: linear-gradient(135deg, var(--navy), var(--royal)); color: var(--white); border-color: var(--deep-navy); box-shadow: 0 4px 0 var(--deep-navy); }
+.tldr h2 { color: var(--white); }
+.tldr a { color: var(--ice-blue); }
+.tldr li::marker { color: var(--sky); }
+.data-list li::marker { color: var(--link); }
+.brand-hero { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: radial-gradient(circle at 15% 50%, #1565c055, transparent 60%), var(--night-2); color: #d6ecfb; border-color: var(--deep-navy); box-shadow: 0 4px 0 var(--deep-navy); }
+.brand-hero > div { flex: 1 1 280px; }
+.brand-hero p { margin: 0 0 6px; }
+.brand-hero .muted { color: #a9c8e0; }
+.brand-mark { width: 120px; height: 120px; flex: none; filter: drop-shadow(0 0 18px #4fc3f788); animation: brand-float 4s ease-in-out infinite; }
+.brand-mark img { width: 100%; height: 100%; }
+.brand-claim { font: clamp(38px, 6vw, 56px)/1 var(--head); color: var(--white); letter-spacing: .02em; }
+.brand-claim sup { font-size: .35em; color: var(--sky); vertical-align: super; }
+@keyframes brand-float { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .brand-mark { animation: none; } }
+.do-dont { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.do-dont .do { border-color: var(--mint); box-shadow: 0 4px 0 var(--mint); }
+.do-dont .do h2 { color: var(--ok); }
+[data-theme="dark"] .do-dont .do h2 { color: #9BEBBD; }
+[data-theme="dark"] .do-dont .dont h2 { color: #FFB3C1; }
+[data-theme="dark"] .do-dont .do { border-color: #2E9E5B; box-shadow: 0 4px 0 #14432A; }
+[data-theme="dark"] .do-dont .dont { border-color: #a8435a; box-shadow: 0 4px 0 #4D1726; }
+.do-dont .dont { border-color: #f3b6c2; box-shadow: 0 4px 0 #f3b6c2; }
+.do-dont .dont h2 { color: var(--bad); }
+@media (max-width: 700px) { .do-dont { grid-template-columns: minmax(0, 1fr); } }
+.legal-note { margin: 8px 0 0; color: var(--muted); text-align: center; }
+
 /* Town Hall */
 .town-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
 .town-grid .wide { grid-column: 1 / -1; }
@@ -450,7 +489,11 @@ details p { margin: 0 0 14px; color: var(--muted); }
 .footer p { margin: 0 0 8px; }
 .footer a, .footer .link-btn { color: #d6ecfb; }
 .footer .brand { margin-bottom: 10px; }
-.foot-small { max-width: var(--wrap); margin: 30px auto 0 !important; padding-top: 16px; border-top: 1px solid #bfe9ff1f; font-size: 14px; }
+.foot-legal { max-width: var(--wrap); margin: 30px auto 0; padding-top: 16px; border-top: 1px solid #bfe9ff1f; font-size: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: baseline; }
+.foot-copy { color: #d6ecfb; font-weight: 700; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: flex-end; }
+.foot-mojang { grid-column: 1 / -1; color: #7f9fba; font-size: 13px; }
+@media (max-width: 760px) { .foot-legal { grid-template-columns: minmax(0, 1fr); } .foot-links { justify-content: flex-start; } }
 @media (max-width: 760px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot-brand { grid-column: 1 / -1; } }
 
 /* Toast */
