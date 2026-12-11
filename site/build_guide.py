@@ -51,7 +51,7 @@ def header(p: str) -> str:
     links = "\n".join(f'      <a href="{p}{href}">{label}</a>' for href, label in NAV)
     return f"""<!-- site:header -->
   <a class="skip" href="#main">Skip to content</a>
-  <p class="xmas-ribbon">❄ Happy holidays from Veto · Season 1 unwraps on {LAUNCH_LABEL} ❄</p>
+  <p class="xmas-ribbon">❄ Happy holidays from Veto<span class="rib-more"> · Season 1 unwraps on {LAUNCH_LABEL}</span> ❄</p>
   <header class="nav" data-nav>
     <a class="brand" href="{p}index.html"><span class="logo"><img src="{p}img/logo-mark.svg" alt="" width="34" height="34"></span>VETO SMP</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle><span></span><span></span><span></span><b class="sr">Menu</b></button>
