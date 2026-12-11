@@ -1,6 +1,6 @@
 {
   "name": "veto-bot",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Veto SMP Discord bot: server layout, chat bridge, linking, stats, Veto Vote, status, tickets and moderation",
   "type": "module",

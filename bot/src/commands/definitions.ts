@@ -141,7 +141,12 @@ export const commands = [
     .setName("cleanup")
     .setDescription("Find old channels and roles that aren't in the new layout, then archive or delete them (admin)")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
-  new SlashCommandBuilder().setName("trivia").setDescription("A Minecraft trivia question. First right answer wins 100 XP"),
+  new SlashCommandBuilder().setName("trivia").setDescription("A Minecraft trivia question. Easy 10 XP, medium 25, hard 50")
+    .addStringOption((o) => o.setName("level").setDescription("How hard (empty = random)")
+      .addChoices({ name: "🟢 Easy", value: "easy" }, { name: "🟡 Medium", value: "medium" }, { name: "🔴 Hard", value: "hard" })),
+  new SlashCommandBuilder().setName("gametop").setDescription("This month's trivia leaderboard. #1 gets the Trivia Champion role"),
+  new SlashCommandBuilder().setName("gamexp").setDescription("Your Game XP balance and leaderboard place")
+    .addUserOption((o) => o.setName("user").setDescription("Someone else")),
   new SlashCommandBuilder().setName("applications").setDescription("Staff applications (admin)").setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
     .addSubcommand((c) => c.setName("open").setDescription("Open applications"))
     .addSubcommand((c) => c.setName("close").setDescription("Close applications"))

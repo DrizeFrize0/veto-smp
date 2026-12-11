@@ -63,6 +63,6 @@ describe("trivia", () => {
     }
   });
   it("knows Amman time", () => {
-    expect(ammanNow(new Date("2027-01-02T15:30:00Z"))).toEqual({ day: "2027-01-02", hour: 18 });
+    expect(ammanNow(new Date("2027-01-02T15:30:00Z"))).toEqual({ day: "2027-01-02", hour: 18, month: "2027-01" });
   });
 });

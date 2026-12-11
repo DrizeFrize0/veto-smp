@@ -52,6 +52,32 @@
   if (festive) document.documentElement.classList.add("xmas");
   if (document.body.classList.contains("home")) document.documentElement.classList.add("home-root");
 
+  // ---- Theme: light / dark / system --------------------------------------------------------------
+  // The inline script in <head> already set html[data-theme] before the first paint (no flash).
+  // Here: the header switch, saving the choice, and following the OS live while on "system".
+  const root = document.documentElement;
+  const osDark = matchMedia("(prefers-color-scheme: dark)");
+  const themeMeta = $('meta[name="theme-color"]');
+  const day = () => root.dataset.theme === "light";
+  function setTheme(mode, save) {
+    const theme = mode === "system" ? (osDark.matches ? "dark" : "light") : mode;
+    const swap = () => {
+      root.dataset.mode = mode;
+      root.dataset.theme = theme;
+      if (themeMeta) themeMeta.content = theme === "dark" ? "#071a33" : "#EAF6FF";
+      $$("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode)));
+      dispatchEvent(new Event("veto:theme"));
+    };
+    if (save) { try { localStorage.setItem("veto-theme", mode); } catch {} }
+    if (save && !calm && document.startViewTransition && theme !== root.dataset.theme) document.startViewTransition(swap);
+    else swap();
+  }
+  setTheme(root.dataset.mode || "system", false);
+  $$("[data-theme-set]").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.themeSet, true)));
+  osDark.addEventListener("change", () => { if (root.dataset.mode === "system") setTheme("system", false); });
+  // Another tab changed it
+  addEventListener("storage", (e) => { if (e.key === "veto-theme") setTheme(e.newValue || "system", false); });
+
   // ---- Links, address, copy -----------------------------------------------------------------------
   $$("[data-discord]").forEach((a) => { a.href = cfg.discordUrl; a.target = "_blank"; a.rel = "noopener"; });
   $$("[data-ip]").forEach((node) => (node.textContent = cfg.serverAddress));
@@ -123,7 +149,7 @@
 
   function makeSky(scene, canvas) {
     const ctx = canvas.getContext("2d");
-    let w = 0, h = 0, stars = [], flakes = [], shots = [], visible = true, t = 0, nextShot = 4;
+    let sun0 = day(), w = 0, h = 0, stars = [], flakes = [], shots = [], visible = true, t = 0, nextShot = 4;
     const size = () => {
       const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
       w = r.width; h = r.height; canvas.width = Math.max(1, w * dpr); canvas.height = Math.max(1, h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -136,9 +162,10 @@
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(scene);
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      for (const s of stars) { ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }
+      const sun = day();
+      if (!sun) for (const s of stars) { ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }
       ctx.globalAlpha = 1;
-      if (!calm && t > nextShot) { shots.push(shot()); nextShot = t + 6 + Math.random() * 10; }
+      if (!calm && !sun && t > nextShot) { shots.push(shot()); nextShot = t + 6 + Math.random() * 10; }
       shots = shots.filter((s) => s.life > 0);
       for (const s of shots) {
         s.x += s.vx; s.y += s.vy; s.life -= 1;
@@ -146,7 +173,7 @@
         g.addColorStop(0, `rgba(255,255,255,${Math.min(1, s.life / 20)})`); g.addColorStop(1, "rgba(191,233,255,0)");
         ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 9, s.y - s.vy * 9); ctx.stroke();
       }
-      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ctx.fillStyle = sun ? "#fff" : "rgba(255,255,255,.92)";
       flakes = flakes.filter((f) => !(f.burst && f.y > h + 10));
       for (const f of flakes) {
         if (!calm) { if (f.burst) { f.vy += 0.12; f.x += f.vx; f.y += f.vy; } else { f.y += f.v; f.d += 0.01; f.x += Math.sin(f.d) * 0.4; } }
@@ -157,11 +184,15 @@
     const shot = () => ({ x: w * (0.2 + Math.random() * 0.7), y: h * Math.random() * 0.3, vx: -(6 + Math.random() * 5), vy: 2.5 + Math.random() * 2, life: 40 + Math.random() * 20 });
     const loop = () => { requestAnimationFrame(loop); if (!visible || document.hidden || !snowOn) return; t += 0.016; draw(); };
     if (calm) draw(); else requestAnimationFrame(loop);
+    addEventListener("veto:theme", () => { if (sun0 !== day()) { sun0 = day(); shots = []; draw(); } });
     return {
       scene,
       burst(x, y) { for (let i = 0; i < 30; i++) flakes.push({ x, y, r: 2 + rnd() * 2.5, vx: (rnd() - 0.5) * 6, vy: -2 - rnd() * 5, sq: true, burst: true }); },
       clear() { ctx.clearRect(0, 0, w, h); },
-      shower() { for (let i = 0; i < 9; i++) setTimeout(() => shots.push(shot()), i * 160); if (calm) draw(); },
+      shower() {
+        if (day()) { this.burst(w * 0.85, h * 0.2); if (calm) draw(); return; } // no shooting stars by day: the sun throws snow
+        for (let i = 0; i < 9; i++) setTimeout(() => shots.push(shot()), i * 160); if (calm) draw();
+      },
     };
   }
   function burst(button) {
@@ -740,11 +771,14 @@
 
   // The moon, Santa's sleigh and one hidden present per page
   const MOON = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="1" width="8" height="14" fill="#EAF6FF"/><rect x="1" y="4" width="14" height="8" fill="#EAF6FF"/><rect x="2" y="2" width="12" height="12" fill="#EAF6FF"/><rect x="5" y="4" width="3" height="3" fill="#BFE9FF"/><rect x="10" y="8" width="2" height="2" fill="#BFE9FF"/><rect x="6" y="10" width="2" height="2" fill="#BFE9FF"/><rect x="11" y="4" width="1" height="1" fill="#BFE9FF"/></svg>';
+  const SUN = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="#FFD54F"/><rect x="7" y="14" width="2" height="2" fill="#FFD54F"/><rect x="0" y="7" width="2" height="2" fill="#FFD54F"/><rect x="14" y="7" width="2" height="2" fill="#FFD54F"/><rect x="2" y="2" width="2" height="2" fill="#FFD54F"/><rect x="12" y="2" width="2" height="2" fill="#FFD54F"/><rect x="2" y="12" width="2" height="2" fill="#FFD54F"/><rect x="12" y="12" width="2" height="2" fill="#FFD54F"/><rect x="5" y="3" width="6" height="10" fill="#FFC107"/><rect x="3" y="5" width="10" height="6" fill="#FFC107"/><rect x="4" y="4" width="8" height="8" fill="#FFC107"/><rect x="5" y="5" width="4" height="3" fill="#FFE082"/></svg>';
   const SLEIGH = '<svg viewBox="0 0 120 30" shape-rendering="crispEdges" fill="#071a33"><path d="M2 14h10l4-4h4v4h6l2 4H8z"/><path d="M28 16h10l4-4h4v4h6l2 4H34z"/><rect x="18" y="5" width="2" height="6"/><rect x="44" y="7" width="2" height="6"/><path d="M60 22h40l6-6v-6h-6v4H70v-6h-6v8h-4z"/><rect x="58" y="24" width="50" height="2"/><rect x="76" y="2" width="10" height="10"/><rect x="78" y="0" width="6" height="3" fill="#D62839"/><path d="M2 18 L60 20" stroke="#071a33" stroke-width="1"/></svg>';
   $$("[data-scene]").forEach((scene) => {
-    const moon = el("button", { type: "button", class: "moon", "aria-label": "The moon" });
-    moon.innerHTML = MOON;
-    moon.addEventListener("click", () => { scenes.find((s) => s.scene === scene)?.shower(); egg("moon", "☾"); });
+    const moon = el("button", { type: "button", class: "moon" });
+    moon.innerHTML = MOON.replace("<svg", '<svg class="luna"') + SUN.replace("<svg", '<svg class="sun"');
+    const label = () => moon.setAttribute("aria-label", day() ? "The sun" : "The moon");
+    label(); addEventListener("veto:theme", label);
+    moon.addEventListener("click", () => { scenes.find((s) => s.scene === scene)?.shower(); egg("moon", day() ? "☀" : "☾"); });
     scene.append(moon);
     if (festive && scene.classList.contains("scene") && !scene.classList.contains("mini") && !calm) {
       const sleigh = el("button", { type: "button", class: "sleigh", "aria-label": "Santa's sleigh" });
