@@ -7,7 +7,7 @@ import { PermissionFlagsBits } from "discord.js";
 
 export type RoleKey =
   | "owner" | "admin" | "dev" | "srMod" | "mod" | "trialMod" | "helper" | "builder" | "staff"
-  | "founder" | "creator" | "bots"
+  | "founder" | "creator" | "triviaChampion" | "bots"
   | "legend" | "veteran" | "explorer" | "settler"
   | "clanLeader" | "member" | "linked"
   | "pingEvents" | "pingVote" | "pingDevlog";
@@ -44,6 +44,8 @@ export const ROLES: RoleSpec[] = [
   { key: "staff", name: "Staff", color: 0, hoist: false, mentionable: true, aliases: ["Staff Team"] },
   { key: "founder", name: "Founder", color: 0xffd54f, hoist: true, mentionable: false },
   { key: "creator", name: "Creator", color: 0xb388ff, hoist: true, mentionable: false, aliases: ["Content Creator"] },
+  // Last month's trivia winner. The bot moves it on the 1st of each month (features/trivia.ts).
+  { key: "triviaChampion", name: "🏆 Trivia Champion", color: 0xffca28, hoist: true, mentionable: false, aliases: ["Trivia Champion"] },
   // Other bot accounts (music, tickets...). The bot gives it to every bot account automatically.
   { key: "bots", name: "Bots", color: 0x78909c, hoist: true, mentionable: false, aliases: ["Bot"], perms: [] },
   // Playtime ranks, earned in game (VetoCore ranks.playtime). Not shown separately, only coloured.
@@ -145,7 +147,7 @@ export const LAYOUT: CategorySpec[] = [
   {
     key: "fun", name: "▬ 🎲 FUN ▬", access: "public", channels: [
       { key: "counting", name: "🔢・counting", access: "public", topic: "Count up one number at a time. Same person twice in a row or a wrong number = back to 1." },
-      { key: "games", name: "🎲・games", access: "public", topic: "Daily Minecraft trivia at 6 PM (Amman). /trivia for one now." },
+      { key: "games", name: "🎲・games", access: "public", topic: "Minecraft trivia: easy 10 XP, medium 25, hard 50. Daily one at 6 PM (Amman). /trivia, /gametop, /gamexp" },
       { key: "botCommands", name: "🤖・bot-commands", access: "public", topic: "/stats, /top, /online" },
     ],
   },
