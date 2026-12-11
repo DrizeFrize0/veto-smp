@@ -27,7 +27,7 @@ header-footer:
       footer:
         - ""
         - "\ue000 &#FFFFFF%vault_eco_balance_formatted%   \ue00c &#FFFFFF%vetocore_playtime%   &#BFE9FFᴏɴʟɪɴᴇ &#4FC3F7%online%   &#BFE9FFᴘɪɴɢ &#4FC3F7%ping%ᴍꜱ"
-        - "&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFdiscord.gg/Hdzr5E5dHb"
+        - "&#BFE9FFplay.vetosmp.net &#4FA3D9· &#BFE9FFvetosmp.net/discord"
         - "%vetocore_hud_tab_footer%"
 
 scoreboard:

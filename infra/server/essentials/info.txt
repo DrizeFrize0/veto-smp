@@ -53,7 +53,7 @@
 &7Friendly fire is off inside a clan. Recruit in Discord #clans.
 #discord
 &b&lDiscord
-&7discord.gg/Hdzr5E5dHb
+&7vetosmp.net/discord
 &7Type &b/link &7here, then press &bLink account &7in #link-account.
 &7First link pays &a$250&7. Linked players chat with the game from Discord
 &7and run, vote and veto in #town-hall.

@@ -53,7 +53,13 @@
   if (document.body.classList.contains("home")) document.documentElement.classList.add("home-root");
 
   // ---- Links, address, copy -----------------------------------------------------------------------
-  $$("[data-discord]").forEach((a) => { a.href = cfg.discordUrl; a.target = "_blank"; a.rel = "noopener"; });
+  // Discord: config.js has a fallback invite; /api/live swaps in the bot's current one (it makes a new one if it dies).
+  const setDiscord = (url) => {
+    cfg.discordUrl = url;
+    $$("[data-discord]").forEach((a) => { a.href = url; a.target = "_blank"; a.rel = "noopener"; });
+    $$("[data-discord-text]").forEach((node) => (node.textContent = url.replace("https://", "")));
+  };
+  setDiscord(cfg.discordUrl);
   $$("[data-ip]").forEach((node) => (node.textContent = cfg.serverAddress));
 
   const toastEl = el("div", { class: "toast", role: "status", "aria-live": "polite" });
@@ -350,6 +356,7 @@
 
   async function refresh() {
     live = (await getLive()) || {};
+    if (/^[A-Za-z0-9-]{2,32}$/.test(live.invite ?? "")) setDiscord(`https://discord.gg/${live.invite}`);
     const fresh = live.updatedAt && Date.now() - live.updatedAt < FRESH_MS;
     const server = fresh && live.server ? live.server : await pingServer();
     const town = fresh ? live.town : undefined;

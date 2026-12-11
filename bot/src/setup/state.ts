@@ -33,6 +33,8 @@ export interface State {
   applications: ApplicationsState;
   counting: { current: number; lastUser: string | null; record: number };
   trivia: { lastDaily: string | null };
+  /** The never-expiring invite the website uses (features/invite.ts). */
+  invite?: { code: string; createdAt: number };
 }
 
 export type Position = "helper" | "builder" | "dev";
