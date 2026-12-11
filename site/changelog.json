@@ -5,7 +5,9 @@
     { "date": "2026-12-11", "tag": "new", "title": "Live page", "text": "See who's online right now, 6 leaderboards and a feed of what's happening on the server." },
     { "date": "2026-12-11", "tag": "new", "title": "Press T to chat on the website", "text": "Opens a Minecraft-style chat. Try /help, /ip, /mayor or /laws. There are a few secrets hidden too." },
     { "date": "2026-12-11", "tag": "new", "title": "Changelog page", "text": "You're reading it. Every update to the server, Discord and website lands here." },
-    { "date": "2026-12-11", "tag": "fixed", "title": "Christmas hat on phones", "text": "The logo's Santa hat no longer hides under the holiday ribbon on small screens." },
+    { "date": "2026-12-11", "tag": "new", "title": "Light and dark mode", "text": "Pick Light, Dark or System in the menu bar. Light mode swaps the night sky for a snowy day with a pixel sun." },
+    { "date": "2026-12-11", "tag": "new", "title": "Trivia levels and a monthly champion", "text": "Discord trivia now has easy, medium and hard questions worth more XP. The top player each month wins the Trivia Champion role. Try /trivia, /gametop and /gamexp." },
+    { "date": "2026-12-11", "tag": "fixed", "title": "Christmas hat on the logo", "text": "The Santa hat sits straight and centred, and no longer hides under the holiday ribbon on phones." },
 
     { "date": "2026-12-10", "tag": "new", "title": "Sit, lay and crawl", "text": "/sit, /lay, /crawl and /spin, or right-click stairs to sit. Perfect for screenshots." },
     { "date": "2026-12-10", "tag": "new", "title": "Graves, safe trades and chest sorting", "text": "Your items wait in a grave only you can open when you die. /trade gives you a scam-proof trade window, and you can double-click to sort a chest." },
