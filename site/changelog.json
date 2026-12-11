@@ -8,6 +8,7 @@
     { "date": "2026-12-11", "tag": "new", "title": "Light and dark mode", "text": "Pick Light, Dark or System in the menu bar. Light mode swaps the night sky for a snowy day with a pixel sun." },
     { "date": "2026-12-11", "tag": "new", "title": "Trivia levels and a monthly champion", "text": "Discord trivia now has easy, medium and hard questions worth more XP. The top player each month wins the Trivia Champion role. Try /trivia, /gametop and /gamexp." },
     { "date": "2026-12-11", "tag": "new", "title": "Terms, privacy and brand pages", "text": "Plain-English pages on the rules of using Veto SMP, what data we keep and why, and how creators can use the Veto name and logo. Find them in the footer." },
+    { "date": "2026-12-11", "tag": "new", "title": "Easy Discord link: vetosmp.net/discord", "text": "One short link that always takes you to our Discord. The invite on the website keeps itself working, so it never expires." },
     { "date": "2026-12-11", "tag": "fixed", "title": "Christmas hat on the logo", "text": "The Santa hat sits straight and centred, and no longer hides under the holiday ribbon on phones." },
 
     { "date": "2026-12-10", "tag": "new", "title": "Sit, lay and crawl", "text": "/sit, /lay, /crawl and /spin, or right-click stairs to sit. Perfect for screenshots." },
