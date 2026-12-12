@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import pathlib
+import re
 import zipfile
 
 from PIL import Image
@@ -110,7 +111,12 @@ def main() -> None:
     SHA_FILE.write_text(sha1 + "\n")
     print(f"Built {OUT.relative_to(ROOT.parent)} ({OUT.stat().st_size} bytes, {len(files)} files)")
     print(f"SHA-1: {sha1}")
-    print("Put this in server.properties as resource-pack-sha1, then restart the server.")
+    # Keep the repo's server.properties template in step (infra/setup/test_pack_sha.py checks it).
+    props = ROOT.parent / "infra" / "server" / "server.properties"
+    if props.exists():
+        text = props.read_text(encoding="utf-8")
+        props.write_text(re.sub(r"^resource-pack-sha1=.*$", f"resource-pack-sha1={sha1}", text, flags=re.M), encoding="utf-8")
+    print("Put this in the live server.properties as resource-pack-sha1, then restart the server.")
 
 
 if __name__ == "__main__":
