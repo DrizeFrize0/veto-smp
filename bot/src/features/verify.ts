@@ -95,7 +95,14 @@ export async function handleVerifyButton(ctx: Ctx, interaction: ButtonInteractio
   }
 
   fails.delete(userId);
-  await interaction.member.roles.add(memberRole, "Verified");
+  const added = await interaction.member.roles.add(memberRole, "Verified").then(() => true).catch((e) => {
+    console.error("Verify: could not give the Member role (is the bot's role above Member?):", (e as Error).message);
+    return false;
+  });
+  if (!added) {
+    await postTo(ctx, "staffLog", `⚠️ ${interaction.member} answered the verify question but I couldn't give them Member. Check that my role is above Member in Server Settings → Roles.`);
+    return interaction.update({ content: "✅ Right answer, but I couldn't unlock the server for you. Staff have been told and will sort it soon.", components: [] });
+  }
   await interaction.update({ content: "✅ You're in! The rest of the server is unlocked. Start with the rules.", components: [] });
   await afterVerify(ctx, interaction.member);
 }

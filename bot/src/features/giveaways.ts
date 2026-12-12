@@ -35,7 +35,8 @@ export async function startGiveaway(ctx: Ctx, channel: { send: (o: MessageCreate
 
 export async function handleEnter(ctx: Ctx, interaction: ButtonInteraction) {
   const g = ctx.store.get().giveaways[interaction.message.id];
-  if (!g || g.ended) return void (await interaction.reply({ content: "This giveaway is over.", flags: MessageFlags.Ephemeral }));
+  // endsAt check: the sweeper runs every 20s, so don't take late entries in that gap
+  if (!g || g.ended || Date.now() >= g.endsAt) return void (await interaction.reply({ content: "This giveaway is over.", flags: MessageFlags.Ephemeral }));
   const inIt = g.entrants.includes(interaction.user.id);
   ctx.store.update((s) => {
     const entry = s.giveaways[interaction.message.id]!;
@@ -51,6 +52,8 @@ export async function endGiveaway(ctx: Ctx, messageId: string, reroll = false): 
   if (!g) return "❌ No giveaway with that message ID.";
   if (g.ended && !reroll) return "That giveaway already ended. Use reroll for new winners.";
   const pool = reroll ? g.entrants.filter((id) => !g.winnerIds.includes(id)) : g.entrants;
+  // Rerolling with nobody left would wipe the current winners: keep them instead.
+  if (reroll && !pool.length) return "Nobody else entered, so the winners stay the same.";
   const winnerIds = pickWinners(pool, g.winners);
   ctx.store.update((s) => { Object.assign(s.giveaways[messageId]!, { ended: true, winnerIds }); });
   const channel = await ctx.client.channels.fetch(g.channelId).catch(() => null);
