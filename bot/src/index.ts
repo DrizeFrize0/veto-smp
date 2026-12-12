@@ -291,6 +291,20 @@ client.once(Events.ClientReady, async (ready) => {
   startTownLoop(ctx);
 });
 
+// Keep the bot up through Discord hiccups: log them instead of crashing.
+client.on(Events.Error, (error) => console.error("Discord client error:", error));
+client.on(Events.Warn, (message) => console.warn("Discord warning:", message));
+process.on("unhandledRejection", (reason) => console.error("Unhandled promise rejection:", reason));
+process.on("uncaughtException", (error) => {
+  // State may be broken now: save XP, then exit so Docker restarts a clean bot.
+  console.error("Uncaught exception, restarting:", error);
+  try {
+    store.flush();
+  } finally {
+    process.exit(1);
+  }
+});
+
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     console.log("Shutting down");
