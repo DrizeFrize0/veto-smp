@@ -407,7 +407,13 @@
     state.server = server; state.town = town;
   }
   refresh();
-  setInterval(refresh, 60_000);
+  // Every minute while the tab is open; paused in background tabs (fewer calls to /api/live and mcsrvstat),
+  // and refreshed straight away when you come back to a tab that missed an update.
+  let lastRefresh = Date.now();
+  setInterval(() => { if (!document.hidden) { lastRefresh = Date.now(); refresh(); } }, 60_000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - lastRefresh > 60_000) { lastRefresh = Date.now(); refresh(); }
+  });
 
   function showServer(s) {
     $$("[data-status]").forEach((node) => {

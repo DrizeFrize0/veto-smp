@@ -16,6 +16,8 @@
   <meta name="theme-color" content="#071a33">
   <script>/* theme before first paint: localStorage veto-theme = light | dark | system */(function(){var m,r=document.documentElement;try{m=localStorage.getItem("veto-theme")}catch(e){}if(m!=="light"&&m!=="dark")m="system";var t=m==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;r.dataset.mode=m;r.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#071a33":"#EAF6FF"})()</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -26,18 +28,18 @@
   <!-- /site:head -->
   <style>
     .cl-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
-    .cl-filters button { font: 800 15px var(--body); padding: 6px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--white); color: var(--navy); cursor: pointer; }
+    .cl-filters button { font: 800 15px var(--body); padding: 6px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
     .cl-filters button[aria-pressed="true"] { background: var(--royal); border-color: var(--royal); color: var(--white); }
     .cl-day { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 26px 0; border-top: 2px solid var(--line); }
     .cl-day h2 { font-size: 22px; margin: 0; line-height: 1.2; }
     .cl-day h2 small { display: block; font: 700 13px var(--mono); color: var(--muted); margin-top: 4px; }
     .cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-    .cl-item { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; background: var(--white); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px 18px; box-shadow: 0 4px 0 var(--line); }
-    .cl-item b { display: block; font-size: 18px; color: var(--navy); }
+    .cl-item { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px 18px; box-shadow: 0 4px 0 var(--line); }
+    .cl-item b { display: block; font-size: 18px; color: var(--ink); }
     .cl-item p { margin: 4px 0 0; }
     .cl-tag { justify-self: start; font: 700 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 6px 9px; border-radius: 8px; color: var(--white); }
-    .cl-tag.new { background: var(--ok); } .cl-tag.changed { background: var(--royal); }
-    .cl-tag.fixed { background: var(--gold); color: var(--navy); } .cl-tag.removed { background: var(--bad); }
+    .cl-tag.new { background: #1F7A45; } .cl-tag.changed { background: var(--royal); }
+    .cl-tag.fixed { background: var(--gold); color: var(--navy); } .cl-tag.removed { background: #B8304B; }
     .cl-empty { padding: 26px 0; color: var(--muted); }
     @media (max-width: 700px) { .cl-day { grid-template-columns: minmax(0, 1fr); gap: 12px; } .cl-item { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
   </style>
