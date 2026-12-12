@@ -169,6 +169,13 @@ def render_guide(text: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guide · Veto SMP</title>
   <meta name="description" content="How Veto SMP works: claims, money, PvP, clans, the mayor, ranks and staff.">
+  <meta property="og:title" content="Guide · Veto SMP">
+  <meta property="og:description" content="How Veto SMP works: claims, money, PvP, clans, the mayor, ranks and staff.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vetosmp.net/guide.html">
+  <meta property="og:image" content="https://vetosmp.net/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://vetosmp.net/guide.html">
   <!-- site:head --><!-- /site:head -->
 </head>
 <body class="sub">
