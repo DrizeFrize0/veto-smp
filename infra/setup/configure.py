@@ -35,6 +35,12 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         # The End world exists from day one; VetoCore keeps the portal locked until /endgate open.
         (["settings.allow-end"], True),
     ],
+    # /restart (and Spigot's restart-on-crash) runs this script after the server stops. The default,
+    # ./start.sh, would start a second server beside the one systemd runs. Ours does nothing:
+    # vetosmp.service has Restart=always, so systemd starts the server again by itself.
+    "spigot.yml": [
+        (["settings.restart-script"], "./restart.sh"),
+    ],
     "plugins/Essentials/config.yml": [
         (["sethome-multiple.default"], 3),
         (["tpa-accept-cancellation"], 120),

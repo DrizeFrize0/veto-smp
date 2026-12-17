@@ -1,0 +1,102 @@
+"""Tests for preflight.py. Run: python3 -m unittest infra/setup/test_preflight.py"""
+import sys
+import tempfile
+import unittest
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import preflight  # noqa: E402
+
+PROPS = """online-mode=false
+white-list=true
+enable-rcon=false
+max-players=50
+resource-pack=https://vetosmp.net/pack/VetoSMP.zip
+resource-pack-sha1=5f11458aa66e1c6ab73e6556ccee2e61d5602c84
+require-resource-pack=true
+"""
+
+VETOCORE = """api:
+  enabled: true
+  host: 127.0.0.1
+  token: 'abc'
+bot:
+  url: 'http://127.0.0.1:3000/events'
+season:
+  end-date: '2027-04-15'
+founder:
+  until: '2027-01-16T23:59:59+03:00' # two weeks
+events:
+  first: '2027-01-02'
+anticheat:
+  punish: false
+"""
+
+JARS = ["VetoCore.jar", "LuckPerms-Bukkit-5.5.jar", "VaultUnlocked-2.jar", "EssentialsX-2.21.jar",
+        "AuthMe-5.7.jar", "FastLoginBukkit.jar", "GriefPrevention-17.jar", "worldedit-bukkit-7.jar",
+        "worldguard-bukkit-7.jar", "CoreProtect-dev.jar", "Vulcan-2.9.jar", "packetevents-spigot-2.jar",
+        "TAB.v5.jar", "PlaceholderAPI-2.11.6.jar", "ViaVersion-5.jar", "QuickShop-Hikari-6.jar",
+        "nuvotifier-2.7.jar", "voicechat-bukkit-2.5.jar", "Chunky-1.4.jar", "spark-1.10.jar"]
+
+BEFORE = datetime.fromisoformat("2026-12-20T12:00:00+03:00")
+
+
+class PreflightTest(unittest.TestCase):
+    def server(self, props=PROPS, vetocore=VETOCORE, jars=JARS, spigot="settings:\n  restart-script: ./restart.sh\n"):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "server.properties").write_text(props)
+        (tmp / "plugins" / "VetoCore").mkdir(parents=True)
+        (tmp / "plugins" / "VetoCore" / "config.yml").write_text(vetocore)
+        for jar in jars:
+            (tmp / "plugins" / jar).write_text("x")
+        (tmp / "spigot.yml").write_text(spigot)
+        (tmp / "restart.sh").write_text("exit 0\n")
+        return tmp
+
+    def run_on(self, server, launch=False):
+        return preflight.run(server, launch, home=server, repo=server, today=BEFORE, system=False)
+
+    def fails(self, report):
+        return [t for lvl, t in report.lines if lvl == preflight.FAIL]
+
+    def test_ready_beta_server_has_no_fails(self):
+        self.assertEqual(self.fails(self.run_on(self.server())), [])
+
+    def test_launch_mode_fails_on_whitelist(self):
+        fails = self.fails(self.run_on(self.server(), launch=True))
+        self.assertTrue(any("whitelist" in f for f in fails), fails)
+
+    def test_cracked_without_authme_fails(self):
+        jars = [j for j in JARS if not j.startswith("AuthMe")]
+        fails = self.fails(self.run_on(self.server(jars=jars)))
+        self.assertTrue(any("anyone can join as anyone" in f for f in fails), fails)
+
+    def test_duplicate_jars_fail(self):
+        fails = self.fails(self.run_on(self.server(jars=JARS + ["VetoCore-0.17.jar"])))
+        self.assertTrue(any("VetoCore: 2 jars" in f for f in fails), fails)
+
+    def test_old_founder_date_fails(self):
+        cfg = VETOCORE.replace("2027-01-16T23:59:59+03:00", "2026-12-01T00:00:00+03:00")
+        fails = self.fails(self.run_on(self.server(vetocore=cfg)))
+        self.assertTrue(any("founder.until" in f for f in fails), fails)
+
+    def test_api_open_to_internet_fails(self):
+        fails = self.fails(self.run_on(self.server(vetocore=VETOCORE.replace("127.0.0.1\n", "0.0.0.0\n"))))
+        self.assertTrue(any("api.host" in f for f in fails), fails)
+
+    def test_default_restart_script_fails(self):
+        fails = self.fails(self.run_on(self.server(spigot="settings:\n  restart-script: ./start.sh\n")))
+        self.assertTrue(any("SECOND server" in f for f in fails), fails)
+
+    def test_bad_pack_sha_fails(self):
+        fails = self.fails(self.run_on(self.server(props=PROPS.replace("5f11458a", "nope"))))
+        self.assertTrue(any("resource-pack-sha1" in f for f in fails), fails)
+
+    def test_main_exit_codes(self):
+        self.assertEqual(preflight.main([]), 2)
+        self.assertEqual(preflight.main([str(Path(tempfile.mkdtemp()))]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

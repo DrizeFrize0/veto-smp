@@ -19,6 +19,7 @@ def make_server(root: Path) -> Path:
     (server / "plugins/AuthMe/authme.db").write_text("passwords")
     (server / "plugins/VetoCore/links.db").write_text("links")
     (server / "plugins/VetoCore/votes.db").write_text("votes")
+    (server / "plugins/VetoCore/town.json").write_text("{\"mayor\": \"beta tester\"}")
     (server / "plugins/QuickShop-Hikari/shops.mv.db").write_text("shops")
     (server / "plugins/VetoCore/clans.db").write_text("clans")
     (server / "plugins/LuckPerms/luckperms-h2.mv.db").write_text("ranks")
@@ -48,7 +49,7 @@ class WipeTest(unittest.TestCase):
             result = run(server, root, "--yes", "--label", "beta")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             for gone in ["world", "world_nether", "plugins/Essentials/userdata", "plugins/VetoCore/votes.db",
-                         "plugins/QuickShop-Hikari/shops.mv.db"]:
+                         "plugins/VetoCore/town.json", "plugins/QuickShop-Hikari/shops.mv.db"]:
                 self.assertFalse((server / gone).exists(), gone)
             for kept in ["plugins/AuthMe/authme.db", "plugins/VetoCore/links.db",
                          "plugins/VetoCore/clans.db", "plugins/LuckPerms/luckperms-h2.mv.db"]:

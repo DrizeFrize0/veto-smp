@@ -9,7 +9,8 @@
 #
 # Resets: the three worlds (and with them Minecraft's stats), money + homes (Essentials userdata),
 #   warps and spawn point, land claims, CoreProtect history, chest shops, vote counts, invites,
-#   quests, bounties, auctions, crate keys, bought extra homes.
+#   quests, bounties, auctions, crate keys, bought extra homes, the town (mayor, this month's laws,
+#   rule ideas, election and recall: otherwise a beta election would crown a mayor on launch night).
 # Keeps: accounts + passwords (AuthMe), ranks (LuckPerms), Discord links, Founder tags, warnings,
 #   bans, whitelist, ops, PvP choice, alt history, cosmetics (/cosmetics), every plugin's settings.
 #   Clans too, unless --reset-clans.
@@ -60,6 +61,7 @@ TARGETS=(
   plugins/VetoCore/auction.db
   plugins/VetoCore/crates.db
   plugins/VetoCore/homes.db   # extra homes bought with /buyhome (cosmetics.db is kept)
+  plugins/VetoCore/town.json  # mayor, laws, ideas, election, recall: the new season starts with no mayor
 )
 # Chest shops: QuickShop-Hikari keeps them in an H2 or SQLite file whose name changes between versions.
 shopt -s nullglob

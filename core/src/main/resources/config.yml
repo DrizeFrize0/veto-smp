@@ -32,7 +32,7 @@ season:
 
 founder:
   # Everyone who joins before this time gets the Founder tag, forever.
-  # Default: 2 weeks after launch (launch is 2 Jan 2027, 6 PM Amman time).
+  # Default: about 2 weeks after launch (launch is Fri 1 Jan 2027, 6 PM Amman time).
   enabled: true
   until: '2027-01-16T23:59:59+03:00'
   # Console commands run once per new founder. %player% = name, %uuid% = UUID.
@@ -178,7 +178,7 @@ events:
   day: SATURDAY
   time: '19:00'
   zone: 'Asia/Amman'
-  # Date of the first event (launch day). The rotation below starts here and repeats.
+  # Date of the first event: Sat 2 Jan, the day after launch (Fri 1 Jan). The rotation starts here and repeats weekly.
   first: '2027-01-02'
   meet-at: 'Meet at /warp events.'
   rotation:
