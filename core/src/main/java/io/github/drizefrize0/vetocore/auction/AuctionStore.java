@@ -103,13 +103,14 @@ public final class AuctionStore implements AutoCloseable {
         return l.isEmpty() ? null : l.get(0);
     }
 
-    /** Marks it sold if it's still for sale. True = this buyer won it. */
+    /** Marks it sold if it's still for sale and the buyer isn't the seller. True = this buyer won it. */
     public synchronized boolean buy(long id, UUID buyer, Instant now) throws SQLException {
         try (PreparedStatement s = connection.prepareStatement(
-                "UPDATE listings SET status = 'sold', buyer = ? WHERE id = ? AND status = 'active' AND expires_at > ?")) {
+                "UPDATE listings SET status = 'sold', buyer = ? WHERE id = ? AND status = 'active' AND expires_at > ? AND seller <> ?")) {
             s.setString(1, buyer.toString());
             s.setLong(2, id);
             s.setLong(3, now.toEpochMilli());
+            s.setString(4, buyer.toString());
             return s.executeUpdate() == 1;
         }
     }
@@ -148,6 +149,14 @@ public final class AuctionStore implements AutoCloseable {
             s.setLong(1, id);
             s.setString(2, seller.toString());
             return s.executeUpdate() == 1;
+        }
+    }
+
+    /** Undo a collect when the seller logged out before the item reached them. */
+    public synchronized void uncollect(long id) throws SQLException {
+        try (PreparedStatement s = connection.prepareStatement("UPDATE listings SET status = 'returned' WHERE id = ? AND status = 'collected'")) {
+            s.setLong(1, id);
+            s.executeUpdate();
         }
     }
 

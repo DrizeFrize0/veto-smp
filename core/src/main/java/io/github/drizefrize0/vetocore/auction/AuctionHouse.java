@@ -205,14 +205,14 @@ public final class AuctionHouse implements TabExecutor {
                     return;
                 }
                 Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (!buyer.isOnline()) {
+                        // Logged out between the click and now: an offline inventory isn't saved, so they'd pay
+                        // and lose the item. Put it back on sale instead.
+                        putBack(id);
+                        return;
+                    }
                     if (!money.take(buyer, l.price())) {
-                        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-                            try {
-                                store.unbuy(id);
-                            } catch (Exception e) {
-                                plugin.getLogger().log(Level.WARNING, "Could not put listing " + id + " back on sale", e);
-                            }
-                        });
+                        putBack(id);
                         buyer.sendMessage(Component.text("You need $" + l.price() + ".", NamedTextColor.RED));
                         return;
                     }
@@ -232,6 +232,16 @@ public final class AuctionHouse implements TabExecutor {
                 });
             } catch (Exception e) {
                 plugin.getLogger().log(Level.WARNING, "Auction purchase failed for " + buyer.getName(), e);
+            }
+        });
+    }
+
+    private void putBack(long id) {
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            try {
+                store.unbuy(id);
+            } catch (Exception e) {
+                plugin.getLogger().log(Level.WARNING, "Could not put listing " + id + " back on sale", e);
             }
         });
     }
@@ -288,6 +298,10 @@ public final class AuctionHouse implements TabExecutor {
                 AuctionStore.Listing l = store.get(id);
                 if (l != null && store.collect(id, player.getUniqueId())) {
                     Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (!player.isOnline()) {
+                            uncollect(id); // logged out: keep it waiting in /ah mine instead of losing it
+                            return;
+                        }
                         ItemStack item = ItemStack.deserializeBytes(l.item());
                         player.getInventory().addItem(item).values().forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
                         openMine(player);
@@ -295,6 +309,16 @@ public final class AuctionHouse implements TabExecutor {
                 }
             } catch (Exception e) {
                 plugin.getLogger().log(Level.WARNING, "Could not collect listing " + id, e);
+            }
+        });
+    }
+
+    private void uncollect(long id) {
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            try {
+                store.uncollect(id);
+            } catch (Exception e) {
+                plugin.getLogger().log(Level.WARNING, "Could not return listing " + id + " to its seller", e);
             }
         });
     }

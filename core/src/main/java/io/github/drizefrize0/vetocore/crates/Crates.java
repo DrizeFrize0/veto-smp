@@ -145,6 +145,17 @@ public final class Crates implements TabExecutor {
                 }
                 CrateRoll.Reward reward = CrateRoll.pick(c.rewards(), ThreadLocalRandom.current());
                 Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (!player.isOnline()) {
+                        // Logged out mid-open: reward commands like "give" would miss them. Hand the key back.
+                        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+                            try {
+                                store.give(player.getUniqueId(), c.id(), 1);
+                            } catch (Exception e) {
+                                plugin.getLogger().log(Level.WARNING, "Could not return a " + c.id() + " key to " + player.getName(), e);
+                            }
+                        });
+                        return;
+                    }
                     if (reward == null) {
                         player.sendMessage(Component.text("This crate is empty. Tell staff.", NamedTextColor.RED));
                         return;
