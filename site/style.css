@@ -282,6 +282,7 @@ kbd { font: 800 13px var(--body); background: #ffffff22; border-radius: 4px; pad
 .board h2, .board h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .board .closes { font: 14px var(--mono); color: var(--gold); }
 .board .muted { color: #a9c8e0; }
+.board a { color: #7CC8F5; } /* the board is navy in both themes */
 .candidates { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
 .candidates li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .candidates img { width: 44px; height: 44px; border-radius: 6px; image-rendering: pixelated; border: 2px solid var(--white); background: #ffffff22; }
@@ -415,6 +416,7 @@ details p { margin: 0 0 14px; color: var(--muted); }
 .legal-date { margin: 0; font: 14px var(--mono); color: var(--muted); }
 .legal-page h2 { font-size: 24px; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
 .legal-page .num { font: 700 14px var(--mono); color: var(--link); background: var(--track); border-radius: 8px; padding: 3px 8px; }
+:root:not([data-theme="dark"]) .legal-page .num { color: var(--deep-navy); }
 .legal-sec p { margin: 0; }
 .legal-sec p + p { margin-top: 10px; }
 .legal-page ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }

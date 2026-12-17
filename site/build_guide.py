@@ -57,6 +57,8 @@ def head(p: str) -> str:
   <meta name="theme-color" content="#071a33">
   <script>/* theme before first paint: localStorage veto-theme = light | dark | system */(function(){{var m,r=document.documentElement;try{{m=localStorage.getItem("veto-theme")}}catch(e){{}}if(m!=="light"&&m!=="dark")m="system";var t=m==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;r.dataset.mode=m;r.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#071a33":"#EAF6FF"}})()</script>
   <link rel="icon" href="{p}favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -175,6 +177,13 @@ def render_guide(text: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guide · Veto SMP</title>
   <meta name="description" content="How Veto SMP works: claims, money, PvP, clans, the mayor, ranks and staff.">
+  <meta property="og:title" content="Guide · Veto SMP">
+  <meta property="og:description" content="How Veto SMP works: claims, money, PvP, clans, the mayor, ranks and staff.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vetosmp.net/guide.html">
+  <meta property="og:image" content="https://vetosmp.net/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://vetosmp.net/guide.html">
   <!-- site:head --><!-- /site:head -->
 </head>
 <body class="sub">

@@ -17,6 +17,12 @@ services:
       - ../docs/staff-rules:/app/content/staff-rules:ro # posted in the staff rank-rules channels
       - ../infra/server/essentials/info.txt:/app/content/guide.txt:ro # posted in #guide by /setup (same as in-game /info)
     mem_limit: 256m # plenty for the bot; keeps the Pi's RAM for Minecraft
+    # Cap Docker's log file so it can't slowly fill the SD card (3 x 10 MB, oldest dropped)
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   bot-data:

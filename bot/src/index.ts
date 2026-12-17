@@ -277,18 +277,44 @@ client.once(Events.ClientReady, async (ready) => {
   await registerCommands(config.discordToken, config.clientId, config.guildId)
     .then(() => console.log("Slash commands registered"))
     .catch((e) => console.error("Could not register slash commands:", e));
-  await startEventsServer(config.eventsPort, config.vetocoreToken, (event) => void onServerEvent(event).catch((e) => console.warn("Event failed:", e)));
-  console.log(`Listening for VetoCore events on 127.0.0.1:${config.eventsPort}/events`);
+  // If the events port is taken (e.g. an old bot still running), keep the Discord side working and say why.
+  await startEventsServer(config.eventsPort, config.vetocoreToken, (event) => void onServerEvent(event).catch((e) => console.warn("Event failed:", e)))
+    .then(() => console.log(`Listening for VetoCore events on 127.0.0.1:${config.eventsPort}/events`))
+    .catch((e) => console.error(`Could not listen on 127.0.0.1:${config.eventsPort} (${(e as Error).message}). Game chat/joins won't reach Discord until the bot restarts with the port free.`));
   if (!store.channel("welcome")) console.log("Layout not built yet. Run /setup in Discord.");
-  startStatusLoop(ctx);
-  startWebsiteSync(ctx);
-  startTicketSweeper(ctx);
-  startChangelogLoop(ctx);
-  startTempbanSweeper(ctx);
-  startGiveawaySweeper(ctx);
-  startDailyTrivia(ctx);
+  // One loop failing to start must not stop the others.
+  const loops: [string, (c: typeof ctx) => unknown][] = [
+    ["status", startStatusLoop],
+    ["website sync", startWebsiteSync],
+    ["ticket sweeper", startTicketSweeper],
+    ["changelog", startChangelogLoop],
+    ["tempban sweeper", startTempbanSweeper],
+    ["giveaways", startGiveawaySweeper],
+    ["daily trivia", startDailyTrivia],
+    ["town hall", startTownLoop],
+  ];
+  for (const [name, start] of loops) {
+    try {
+      start(ctx);
+    } catch (e) {
+      console.error(`Could not start the ${name} loop:`, e);
+    }
+  }
   console.log(ai.enabled ? `AI moderation on (max ${config.aiDailyLimit} calls a day)` : "AI off (no ANTHROPIC_API_KEY in .env)");
-  startTownLoop(ctx);
+});
+
+// Keep the bot up through Discord hiccups: log them instead of crashing.
+client.on(Events.Error, (error) => console.error("Discord client error:", error));
+client.on(Events.Warn, (message) => console.warn("Discord warning:", message));
+process.on("unhandledRejection", (reason) => console.error("Unhandled promise rejection:", reason));
+process.on("uncaughtException", (error) => {
+  // State may be broken now: save XP, then exit so Docker restarts a clean bot.
+  console.error("Uncaught exception, restarting:", error);
+  try {
+    store.flush();
+  } finally {
+    process.exit(1);
+  }
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
