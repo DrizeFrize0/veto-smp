@@ -5,7 +5,7 @@
     { "date": "2026-12-11", "tag": "new", "title": "Live page", "text": "See who's online right now, 6 leaderboards and a feed of what's happening on the server." },
     { "date": "2026-12-11", "tag": "new", "title": "Press T to chat on the website", "text": "Opens a Minecraft-style chat. Try /help, /ip, /mayor or /laws. There are a few secrets hidden too." },
     { "date": "2026-12-11", "tag": "new", "title": "Changelog page", "text": "You're reading it. Every update to the server, Discord and website lands here." },
-    { "date": "2026-12-11", "tag": "new", "title": "Light and dark mode", "text": "Pick Light, Dark or System in the menu bar. Light mode swaps the night sky for a snowy day with a pixel sun." },
+    { "date": "2026-12-11", "tag": "new", "title": "Light and dark mode", "text": "The site follows your device's light or dark setting by itself. To pick one yourself, use the Theme switch at the bottom of any page. Light mode swaps the night sky for a snowy day with a pixel sun." },
     { "date": "2026-12-11", "tag": "new", "title": "Trivia levels and a monthly champion", "text": "Discord trivia now has easy, medium and hard questions worth more XP. The top player each month wins the Trivia Champion role. Try /trivia, /gametop and /gamexp." },
     { "date": "2026-12-11", "tag": "new", "title": "Terms, privacy and brand pages", "text": "Plain-English pages on the rules of using Veto SMP, what data we keep and why, and how creators can use the Veto name and logo. Find them in the footer." },
     { "date": "2026-12-11", "tag": "new", "title": "Easy Discord link: vetosmp.net/discord", "text": "One short link that always takes you to our Discord. The invite on the website keeps itself working, so it never expires." },
