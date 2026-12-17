@@ -34,12 +34,31 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
     "bukkit.yml": [
         # The End world exists from day one; VetoCore keeps the portal locked until /endgate open.
         (["settings.allow-end"], True),
+        # Performance (launch night, 30-50 players): slightly fewer natural mobs. Vanilla 70/10.
+        (["spawn-limits.monsters"], 55),
+        (["spawn-limits.animals"], 8),
+    ],
+    # Paper world settings (Purpur reads them too). Standard SMP tuning plus anti-xray.
+    "config/paper-world-defaults.yml": [
+        # Anti-xray: hides ores from x-ray packs and clients. Engine 1 is the cheap one. Vulcan doesn't do x-ray.
+        (["anticheat.anti-xray.enabled"], True),
+        (["anticheat.anti-xray.engine-mode"], 1),
+        (["environment.optimize-explosions"], True),
+        # Faster, lag-free redstone that behaves like vanilla for almost every build.
+        (["misc.redstone-implementation"], "ALTERNATE_CURRENT"),
+        # Mob farms with 100 cows in one block stop costing the whole server.
+        (["collisions.max-entity-collisions"], 2),
+        (["chunks.max-auto-save-chunks-per-tick"], 8),
+        (["entities.behavior.disable-chest-cat-detection"], True),
     ],
     # /restart (and Spigot's restart-on-crash) runs this script after the server stops. The default,
     # ./start.sh, would start a second server beside the one systemd runs. Ours does nothing:
     # vetosmp.service has Restart=always, so systemd starts the server again by itself.
     "spigot.yml": [
         (["settings.restart-script"], "./restart.sh"),
+        # Items and XP orbs on the ground merge from a bit further away (fewer entities). Vanilla-ish 2.5/3.
+        (["world-settings.default.merge-radius.item"], 3.5),
+        (["world-settings.default.merge-radius.exp"], 4.0),
     ],
     "plugins/Essentials/config.yml": [
         (["sethome-multiple.default"], 3),
