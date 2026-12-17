@@ -21,7 +21,10 @@ bought by **22 Dec** at the latest.
 
 ## Now → 23 Dec: the real server
 
+Step by step: **`docs/vps-install.md`**. Hub: **`docs/hub-move.md`**.
+
 - [ ] **J** Buy the **OVH VPS-3** (Ubuntu 24.04, Frankfurt) with your dad. Send Claude the IP. **By 22 Dec.**
+- [ ] **J** Log in once, run `infra/setup/vps-bootstrap.sh`, start Remote Control (`docs/vps-install.md` step 2)
 - [ ] **J** Cloudflare: point `play.vetosmp.net` at the VPS IP (A record, **DNS only / grey cloud**). Delete the old `panel.vetosmp.net` record (it points at a dead IP)
 - [ ] **C** `infra/setup/install.sh`, first start, `configure.py`, `luckperms-setup.txt`
 - [ ] **J** Drop the Vulcan jar into `plugins/` (`docs/manual-plugins.md`)
@@ -33,12 +36,12 @@ bought by **22 Dec** at the latest.
 - [ ] **C** Test AuthMe + FastLogin with a cracked and a premium account
 - [ ] **C** `python3 infra/setup/preflight.py ~/vetosmp` shows **0 fail**
 - [ ] **J** Ask 1-2 trusted friends to be staff. Give them `docs/staff-handbook.md`
-- [ ] **J** Record the 30 s trailer (`docs/trailer.md`), post **23 Dec**
+- [ ] **J** Record the 30 s trailer (`docs/trailer.md`, now about the mayor + vetoes), post **23 Dec**
 - [ ] **J+C** **23 Dec decision point:** anything broken gets cut or turned off, launch date stays
 
 ## Closed beta (24-30 Dec)
 
-- [ ] **J** Invite friends + staff (whitelist on). Ask them to break: claims, shops, `/ah`, `/pvp`, login, `/link`, `/mayor`, tickets
+- [ ] **J** Invite friends + staff (whitelist on) and send them **`docs/beta-test.md`** (what to break, how to report)
 - [ ] **C** Fix what breaks. Watch spark for lag and #anticheat for false flags
 - [ ] **J** List the server on 2-3 sites (`docs/listings-and-announcements.md`), add each vote link to VetoCore `votes.sites`, press each site's test-vote button
 - [ ] **J** Post beta clips + daily countdown
