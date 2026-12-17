@@ -15,9 +15,20 @@
 # While it runs, VetoCore writes the worlds to disk and pauses autosave (through its local API),
 # so the backup never catches a half-written chunk. Saving turns back on even if the backup fails.
 # Optional: BACKUP_WEBHOOK=<Discord webhook URL> in ~/.veto-backup.env posts to Discord if it fails.
+#
+# Off-site copy (second repo in the cloud, so a dead disk or SD card loses nothing). In ~/.veto-backup.env:
+#   OFFSITE_REPOSITORY=s3:https://<endpoint>/<bucket>/vetosmp     (Backblaze B2 or Cloudflare R2, S3 API)
+#   AWS_ACCESS_KEY_ID=...  AWS_SECRET_ACCESS_KEY=...                (the bucket's application key)
+# After the local backup, every new snapshot is copied there with "restic copy" (only new data is uploaded),
+# then the same keep-policy prunes it. Same password file for both. One-time init (shares chunking, so the
+# copy deduplicates): restic -r "$OFFSITE_REPOSITORY" init --from-repo "$RESTIC_REPOSITORY" --copy-chunker-params
 set -euo pipefail
 
-[[ -f "$HOME/.veto-backup.env" ]] && source "$HOME/.veto-backup.env"
+if [[ -f "$HOME/.veto-backup.env" ]]; then
+  set -a  # export everything in it: restic reads the cloud keys from its environment
+  source "$HOME/.veto-backup.env"
+  set +a
+fi
 SERVER_DIR=${SERVER_DIR:-$HOME/vetosmp}
 export RESTIC_REPOSITORY=${RESTIC_REPOSITORY:-sftp:pi@vetopi:/srv/backups/vetosmp}
 export RESTIC_PASSWORD_FILE=${RESTIC_PASSWORD_FILE:-$HOME/.restic-pass}
@@ -67,5 +78,13 @@ restic forget --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --pr
 
 say "Checking 5% of the data"
 restic check --read-data-subset=5%
+
+if [[ -n "${OFFSITE_REPOSITORY:-}" ]]; then
+  say "Copying new snapshots off-site"
+  restic -r "$OFFSITE_REPOSITORY" copy --from-repo "$RESTIC_REPOSITORY" --from-password-file "$RESTIC_PASSWORD_FILE" --tag nightly
+  restic -r "$OFFSITE_REPOSITORY" forget --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+  say "Checking 1% of the off-site data"   # small: every byte read from the cloud can cost money
+  restic -r "$OFFSITE_REPOSITORY" check --read-data-subset=1%
+fi
 
 say "Done"
