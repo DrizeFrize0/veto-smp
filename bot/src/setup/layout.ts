@@ -115,7 +115,7 @@ export const LAYOUT: CategorySpec[] = [
   },
   {
     key: "start", name: "▬ ❄ START HERE ▬", access: "readonly", channels: [
-      { key: "welcome", name: "👋・welcome", access: "readonly", topic: "Welcome to Veto SMP" },
+      { key: "welcome", name: "👋・welcome", access: "readonly", topic: "Welcome to Veto SMP. New members are greeted here" },
       { key: "rules", name: "📜・rules", access: "readonly", topic: "Read these. Not knowing them is not an excuse." },
       { key: "guide", name: "📘・guide", access: "readonly", topic: "How everything works. Pick a page from the menu", aliases: ["server-guide", "info"] },
       { key: "howToJoin", name: "❓・how-to-join", access: "readonly", topic: "Server address, versions, first steps" },
