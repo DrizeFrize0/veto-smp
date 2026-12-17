@@ -1,4 +1,4 @@
-/** New members: a welcome card in general, a DM with the essentials, goodbyes. Plus ping-role buttons. */
+/** New members: a welcome card in 👋・welcome, a DM with the essentials, goodbyes (also in welcome). Plus ping-role buttons. */
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags,
   type ButtonInteraction, type GuildMember, type MessageCreateOptions, type PartialGuildMember,
@@ -10,6 +10,9 @@ import { syncLinkedRoles } from "../commands/link.js";
 import type { RoleKey } from "../setup/layout.js";
 
 export const PING_ROLES: RoleKey[] = ["pingEvents", "pingVote", "pingDevlog"];
+
+/** Where welcome cards and goodbyes go. Tested, so they never drift back into general. */
+export const WELCOME_CHANNEL = "welcome" as const;
 
 /** Fills {user} {name} {server} {count} in the welcome text. Pure, tested. */
 export function fillWelcome(template: string, v: { mention: string; name: string; server: string; count: number }): string {
@@ -53,9 +56,9 @@ export async function onMemberJoin(ctx: Ctx, member: GuildMember) {
   await syncLinkedRoles(ctx, member); // someone who left and came back gets Linked/Founder again
 }
 
-/** After verifying: welcome card in general and the essentials by DM. */
+/** After verifying: welcome card in 👋・welcome (not general, jado 17 Dec) and the essentials by DM. */
 export async function welcomeVerified(ctx: Ctx, member: GuildMember) {
-  await postTo(ctx, "general", welcomeCard(ctx, member));
+  await postTo(ctx, WELCOME_CHANNEL, welcomeCard(ctx, member));
   if (ctx.store.get().welcome.dm) {
     await member.send({
       embeds: [brandEmbed().setTitle("❄ Welcome to Veto SMP!").setDescription(
@@ -70,7 +73,7 @@ export async function welcomeVerified(ctx: Ctx, member: GuildMember) {
 
 export async function onMemberLeave(ctx: Ctx, member: GuildMember | PartialGuildMember) {
   if (member.user?.bot || member.guild.id !== ctx.config.guildId || !ctx.store.get().welcome.goodbye) return;
-  await postTo(ctx, "general", `👋 **${member.user?.username ?? "Someone"}** left. We're ${member.guild.memberCount.toLocaleString("en-US")} now.`);
+  await postTo(ctx, WELCOME_CHANNEL, `👋 **${member.user?.username ?? "Someone"}** left. We're ${member.guild.memberCount.toLocaleString("en-US")} now.`);
 }
 
 /** /welcome message|dm|goodbye|test */
