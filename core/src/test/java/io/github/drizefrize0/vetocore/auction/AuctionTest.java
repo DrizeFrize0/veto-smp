@@ -45,6 +45,20 @@ class AuctionTest {
             assertTrue(store.collect(b, seller));
             assertFalse(store.collect(b, seller));
             assertEquals(0, store.mine(seller).size());
+            store.uncollect(b); // seller logged out before the item reached them
+            assertEquals(1, store.mine(seller).size());
+            assertTrue(store.collect(b, seller));
+        }
+    }
+
+    @Test
+    void sellerCantBuyTheirOwnListing() throws Exception {
+        try (AuctionStore store = new AuctionStore(Files.createTempDirectory("ah").resolve("auction.db"))) {
+            UUID seller = UUID.randomUUID();
+            Instant now = Instant.parse("2027-01-05T10:00:00Z");
+            long a = store.add(seller, "Seller", new byte[] {1}, 100, now, now.plus(Duration.ofHours(48)));
+            assertFalse(store.buy(a, seller, now));
+            assertTrue(store.buy(a, UUID.randomUUID(), now));
         }
     }
 }
