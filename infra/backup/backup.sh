@@ -21,7 +21,7 @@
 #   AWS_ACCESS_KEY_ID=...  AWS_SECRET_ACCESS_KEY=...                (the bucket's application key)
 # After the local backup, every new snapshot is copied there with "restic copy" (only new data is uploaded),
 # then the same keep-policy prunes it. Same password file for both. One-time init (shares chunking, so the
-# copy deduplicates): restic -r "$OFFSITE_REPOSITORY" init --from-repo "$RESTIC_REPOSITORY" --copy-chunker-params
+# copy deduplicates) and first upload: infra/backup/offsite-setup.sh
 set -euo pipefail
 
 if [[ -f "$HOME/.veto-backup.env" ]]; then

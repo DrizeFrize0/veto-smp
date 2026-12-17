@@ -23,7 +23,7 @@ Moving to a new VM (for example Hetzner if Oracle kills the account) is the same
 
 ## Restoring from the off-site copy (the disk or SD card itself died)
 
-Any Linux machine with restic works (a new VPS, the Pi, a laptop with WSL). You need two things that are **not on
+Set up once with `infra/backup/offsite-setup.sh` (bucket: Backblaze B2, S3 endpoint). Any Linux machine with restic works (a new VPS, the Pi, a laptop with WSL). You need two things that are **not on
 the server**: the restic password (in jado's password manager) and the bucket key (in the cloud account).
 
 ```bash
