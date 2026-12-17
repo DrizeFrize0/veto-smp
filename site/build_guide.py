@@ -12,6 +12,7 @@ It does three things:
 
 No PyYAML needed: config.yml is read with a few small regexes, so it runs on any Python 3.
 """
+import hashlib
 import html
 import json
 import pathlib
@@ -37,13 +38,18 @@ THEME_ICONS = {
     "dark": '<path d="M20 14.6A8.5 8.5 0 0 1 9.4 4 8.5 8.5 0 1 0 20 14.6Z"/>',
 }
 THEME_BUTTONS = "".join(
-    f'<button type="button" data-theme-set="{mode}" aria-pressed="false" title="{label} theme">'
+    f'<button type="button" data-theme-set="{mode}" aria-pressed="false" title="{label}{" (follows your device)" if mode == "system" else ""}">'
     f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{THEME_ICONS[mode]}</svg>'
-    f'<span class="t-lbl">{label}</span><span class="sr"> theme</span></button>'
+    f'<span class="sr">{label} theme</span></button>'
     for mode, label in (("light", "Light"), ("system", "System"), ("dark", "Dark"))
 )
 
 NAV = [("town.html", "Town Hall"), ("live.html", "Live"), ("guide.html", "Guide"), ("rules.html", "Rules"), ("apply.html", "Apply")]
+
+
+def asset_version(name: str) -> str:
+    """Short content hash, so browsers and Cloudflare never pair new HTML with an old cached file."""
+    return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:10]
 
 
 def head(p: str) -> str:
@@ -54,10 +60,10 @@ def head(p: str) -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{p}style.css">
+  <link rel="stylesheet" href="{p}style.css?v={asset_version("style.css")}">
   <script src="{p}config.js"></script>
   <script src="{p}data.js"></script>
-  <script src="{p}main.js" defer></script>
+  <script src="{p}main.js?v={asset_version("main.js")}" defer></script>
   <!-- /site:head -->"""
 
 
@@ -71,7 +77,6 @@ def header(p: str) -> str:
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle><span></span><span></span><span></span><b class="sr">Menu</b></button>
     <nav id="nav-links" aria-label="Main">
 {links}
-      <div class="theme" role="group" aria-label="Colour theme" data-theme-switch>{THEME_BUTTONS}</div>
       <button class="chat-key" type="button" data-chat-open title="Open chat (press T)"><kbd>T</kbd> Chat</button>
       <a class="btn btn-small" data-discord href="#">Discord <span class="pill" data-discord-count hidden></span></a>
     </nav>
@@ -96,6 +101,7 @@ def footer(p: str) -> str:
       <p class="foot-copy">© {YEAR} Veto SMP™. All rights reserved. The Veto SMP name, logo and artwork belong to the Veto SMP team.</p>
       <p class="foot-links"><a href="{p}terms.html">Terms</a><a href="{p}privacy.html">Privacy</a><a href="{p}brand.html">Brand &amp; copyright</a><a href="{p}rules.html">Rules</a></p>
       <p class="foot-mojang">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.</p>
+      <div class="foot-theme"><span class="foot-theme-lbl" id="theme-lbl">Theme</span><div class="theme" role="group" aria-labelledby="theme-lbl" data-theme-switch>{THEME_BUTTONS}</div></div>
     </div>
   </footer>
   <!-- /site:footer -->"""
