@@ -16,7 +16,7 @@ Post on 23 Dec to TikTok, YouTube Shorts and Instagram Reels. Also pin it in Dis
 | 6.0-8.0 | Clan tags in chat, 4 players walking together in armour | "Build your clan." | |
 | 8.0-10.0 | Chest shop sign, a trade happens, money in chat | "Run the market." | |
 | 10.0-12.0 | `/veto` vote menu in chat, options light up as votes come in | "And every week…" | Build-up |
-| 12.0-13.0 | Chat: "The Veto Vote is closed! This week: **Double ore**" | "**…YOU make the rules.**" | **Beat drop** |
+| 12.0-13.0 | Chat: "⚖ New law this week: **Gold Rush** (ores drop double)" | "**…YOU make the rules.**" | **Beat drop** |
 | 13.0-19.0 | Fast cuts, 0.5 s each: diamonds, PvP duel (both opted in), boat race, build battle, Ender dragon silhouette behind a locked End portal | (no text) | Full music |
 | 19.0-22.0 | Locked End portal, camera pushes in | "The End opens… when the server decides." | |
 | 22.0-25.0 | Founder tag `[F]` next to a name in chat, glowing | "Join in the first 2 weeks. Founder. Forever." | |

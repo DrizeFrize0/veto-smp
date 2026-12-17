@@ -101,7 +101,7 @@ export const PANELS: Panel[] = [
     channel: "linkAccount",
     build: () => ({
       embeds: [brandEmbed().setTitle("🔗 Link your Minecraft account").setDescription(
-        "**Why?** $250 in game the first time you link, talk in the game chat from Discord, vote in the Veto Vote here, see your /stats, and get your Founder role.\n\n" +
+        "**Why?** $250 in game the first time you link, talk in the game chat from Discord, vote for mayor and sign petitions here, see your /stats, and get your Founder role.\n\n" +
           "**How:**\n1. Join the server and type `/link` in game. You get a 6-digit code.\n2. Press **Link account** below and paste the code.",
       )],
       components: [row(
@@ -144,7 +144,7 @@ export const PANELS: Panel[] = [
     channel: "suggestions",
     build: () => ({
       embeds: [brandEmbed().setTitle("💡 Suggestions").setDescription(
-        "Post **one idea per message**. Everyone votes with 👍 👎 and you can discuss it in the thread the bot opens.\nThe best ideas end up in the Veto Vote.",
+        "Post **one idea per message**. Everyone votes with 👍 👎 and you can discuss it in the thread the bot opens.\nIdeas for a new **law** go in 🏛・town-hall (💡 Suggest a rule) or in game with `/laws suggest`: the most-voted one becomes a weekly law.",
       )],
     }),
   },
