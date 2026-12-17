@@ -17,7 +17,8 @@ One event every weekend, Saturday at 7 PM Amman time (good for Europe too). Rota
 
 | When | Event |
 | --- | --- |
-| Launch day, Sat 2 Jan | Spawn tour at launch +10 min, then the first event: treasure hunt (easy, everyone can join) |
+| Launch, Fri 1 Jan 6 PM | Spawn tour at launch +10 min (no event: everyone is busy claiming land) |
+| Sat 2 Jan, 7 PM | First weekly event: treasure hunt (easy, everyone can join) |
 | Week 4-6 | **End opening race**: an admin runs `/endgate open` live (title + sound for everyone, @everyone in #announcements), first clan to kill the dragon wins the trophy item + Discord role |
 | Last week of the season | Final clan war + Hall of Fame ceremony at spawn, then the reset announcement |
 
