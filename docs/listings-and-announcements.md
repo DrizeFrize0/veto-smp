@@ -45,11 +45,11 @@ Set up NuVotifier first so votes give rewards, which keeps you higher in the lis
 **Now (rebuild teaser):**
 > 🔨 **Veto SMP is coming back.**
 > We're rebuilding from zero: new world, new plugins, our own custom plugin and bot.
-> Season 1 launches **Saturday 2 January 2027**.
+> Season 1 launches **Friday 1 January 2027, 6 PM Amman time**.
 > Follow the build on TikTok, and invite your friends. Everyone who joins in the first 2 weeks gets a permanent **Founder** tag.
 
 **Beta sign-up (21 Dec):**
-> 🧪 **Closed beta: 24 Dec to 1 Jan.**
+> 🧪 **Closed beta: 24 Dec to 30 Dec.**
 > Want to help test (and break) the new server before launch? React with ✅ and we'll whitelist you.
 > The beta world gets wiped before launch, but beta testers get the Founder tag early.
 

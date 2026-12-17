@@ -10,7 +10,9 @@ Wants=network-online.target
 User=ubuntu
 WorkingDirectory=/home/ubuntu/vetosmp
 ExecStart=/home/ubuntu/vetosmp/start.sh
-Restart=on-failure
+# always: /restart, a crash and the 'stop' console command all bring it back. To really stop it:
+#   sudo systemctl stop vetosmp   (systemd never restarts a unit you stopped yourself)
+Restart=always
 RestartSec=15
 # Give the server time to save the world on shutdown.
 TimeoutStopSec=90

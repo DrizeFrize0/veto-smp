@@ -12,4 +12,4 @@ Everything behind the Veto SMP Minecraft server: a public Java SMP running on Pu
 | `brand/` | The brand kit from Claude Design: logos, colours, fonts, Discord and social templates |
 | `docs/` | Rules, staff handbook, events, server-list texts |
 
-Season 1 launches on 2 January 2027 at **play.vetosmp.net**.
+Season 1 launches on Friday 1 January 2027 (6 PM Amman time) at **play.vetosmp.net**.

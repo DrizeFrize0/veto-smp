@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Veto SMP: one-command server install. Works on a fresh Ubuntu VM (Oracle Cloud ARM)
+# Veto SMP: one-command server install. Works on a fresh Ubuntu 24.04 VPS (OVH, x86 or ARM; Oracle images too)
 # and on a Raspberry Pi 5 running 64-bit Raspberry Pi OS (the demo server). It detects which.
 #
 #   git clone https://github.com/DrizeFrize0/veto-smp ~/vetosmp-repo
@@ -7,7 +7,8 @@
 #   bash ~/vetosmp-repo/infra/setup/install.sh --dry-run  # only print what it would do
 #
 # Safe to run again: each step skips what's already done.
-# It does NOT touch the Oracle Cloud security list (do that in the console) and never deletes worlds.
+# It does NOT touch a cloud provider's own firewall panel (OVH Network Firewall, Oracle security list)
+# and never deletes worlds.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -59,7 +60,7 @@ need_cmd() { command -v "$1" >/dev/null 2>&1; }
 IS_PI=0
 grep -qi "raspberry pi" /proc/device-tree/model 2>/dev/null && IS_PI=1
 if (( IS_PI )); then
-  info "Raspberry Pi detected: demo-server mode (no Oracle firewall, Docker left to the bot setup)."
+  info "Raspberry Pi detected: demo-server mode (no VPS firewall, Docker left to the bot setup)."
   [[ "$(uname -m)" == "aarch64" ]] || { echo "Needs 64-bit Raspberry Pi OS (uname -m says $(uname -m))."; exit 1; }
 fi
 
@@ -78,7 +79,17 @@ if (( IS_PI )); then
     PKGS+=(temurin-25-jre)
   fi
 else
-  PKGS=("$JAVA_PKG" curl jq unzip tmux restic iptables-persistent docker.io docker-compose-v2)
+  PKGS=(curl jq unzip tmux restic iptables-persistent docker.io docker-compose-v2)
+  # Ubuntu 24.04 has openjdk-25 in noble-updates. If this image doesn't, fall back to Temurin like the Pi.
+  if dpkg -s "$JAVA_PKG" >/dev/null 2>&1 || apt-cache policy "$JAVA_PKG" 2>/dev/null | grep -q 'Candidate: [0-9]'; then
+    PKGS+=("$JAVA_PKG")
+  elif ! dpkg -s temurin-25-jre >/dev/null 2>&1; then
+    info "No $JAVA_PKG in this OS, adding the Adoptium (Temurin) repo"
+    run sudo mkdir -p /etc/apt/keyrings
+    run sh -c "curl -fsSL https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo gpg --dearmor -o /etc/apt/keyrings/adoptium.gpg"
+    run sh -c "echo 'deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release; echo "$VERSION_CODENAME") main' | sudo tee /etc/apt/sources.list.d/adoptium.list >/dev/null"
+    PKGS+=(temurin-25-jre)
+  fi
 fi
 MISSING=()
 for p in "${PKGS[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || MISSING+=("$p"); done
@@ -116,8 +127,9 @@ fi
 # ---------------------------------------------------------------------------
 say "3/8  Server files"
 run cp -n "$REPO_DIR/infra/server/start.sh" "$SERVER_DIR/start.sh"
+run cp -n "$REPO_DIR/infra/server/restart.sh" "$SERVER_DIR/restart.sh"  # /restart: systemd brings it back
 run cp -n "$REPO_DIR/infra/server/server-icon.png" "$SERVER_DIR/server-icon.png"
-run chmod +x "$SERVER_DIR/start.sh"
+run chmod +x "$SERVER_DIR/start.sh" "$SERVER_DIR/restart.sh"
 if [[ ! -f "$SERVER_DIR/eula.txt" ]]; then
   info "By running this you accept the Minecraft EULA: https://aka.ms/MinecraftEULA"
   (( DRY_RUN )) || echo "eula=true" > "$SERVER_DIR/eula.txt"
@@ -260,21 +272,34 @@ say "5/8  Network (Pi)"
 info "Nothing to open on the Pi itself. Demo is home Wi-Fi only: players join with this Pi's local IP (hostname -I). See infra/server/pi-network.md."
 info "Never forward 8765 (VetoCore API) or the bot's EVENTS_PORT (3000 by default) on your router."
 else
-say "5/8  Firewall on the VM (Oracle images block ports with iptables)"
-open_port() { # proto port comment
-  if sudo iptables -C INPUT -p "$1" --dport "$2" -j ACCEPT 2>/dev/null; then
-    info "ok $1/$2 ($3) already open"
-  else
-    # Insert near the top so it comes before Oracle's default REJECT rule.
-    run sudo iptables -I INPUT 5 -p "$1" --dport "$2" -m state --state NEW -j ACCEPT
-    info "opened $1/$2 ($3)"
-  fi
-}
-open_port tcp 25565 "Minecraft"
-open_port udp 24454 "Simple Voice Chat"
-run sudo netfilter-persistent save
+say "5/8  Firewall on the VPS"
+if need_cmd ufw && sudo ufw status 2>/dev/null | grep -q "Status: active"; then
+  # Ubuntu's own firewall is on (some OVH images): open the ports there.
+  run sudo ufw allow 25565/tcp comment "Minecraft"
+  run sudo ufw allow 24454/udp comment "Simple Voice Chat"
+  info "ufw: opened 25565/tcp and 24454/udp"
+else
+  open_port() { # proto port comment
+    if sudo iptables -C INPUT -p "$1" --dport "$2" -j ACCEPT 2>/dev/null; then
+      info "ok $1/$2 ($3) already open"
+    else
+      # Oracle images end INPUT with a REJECT rule, so insert near the top (rule 5 keeps their SSH and
+      # loopback rules first). A plain OVH image has an empty chain: then rule 1, because iptables
+      # refuses to insert past the end ("Index of insertion too big").
+      local rules pos
+      rules=$(sudo iptables -S INPUT 2>/dev/null | grep -c '^-A' || true)
+      pos=$(( rules >= 4 ? 5 : 1 ))
+      run sudo iptables -I INPUT "$pos" -p "$1" --dport "$2" -m state --state NEW -j ACCEPT
+      info "opened $1/$2 ($3)"
+    fi
+  }
+  open_port tcp 25565 "Minecraft"
+  open_port udp 24454 "Simple Voice Chat"
+  run sudo netfilter-persistent save
+fi
 info "Port 8765 (VetoCore API) and 3000 (bot) stay closed on purpose."
-info "ALSO open TCP 25565 and UDP 24454 in Oracle Console -> VCN -> Security List -> Ingress Rules."
+info "If your provider has its own firewall panel (OVH: Network Firewall in the control panel; Oracle: VCN"
+info "Security List), allow TCP 25565 and UDP 24454 there too, or leave that firewall off."
 fi
 
 # ---------------------------------------------------------------------------
@@ -321,5 +346,6 @@ if (( IS_PI )); then
 else
   info "3. Set the border and pregen: /worldborder center 0 0, /worldborder set 20000, /chunky radius 10000, /chunky start"
 fi
+info "Before beta and on launch morning: python3 $REPO_DIR/infra/setup/preflight.py $SERVER_DIR [--launch]"
 (( DRY_RUN )) && info "(dry run: nothing was changed)"
 exit 0

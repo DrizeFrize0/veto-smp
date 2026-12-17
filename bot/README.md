@@ -107,7 +107,7 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/setup/cleanup.ts` | `/cleanup`: find leftovers (pure, tested), archive or delete |
 | `src/setup/state.ts` | Saves channel, role and message IDs in `data/state.json` |
 | `src/features/stats.ts` | `/stats` and `/top` |
-| `src/features/vote.ts` | Veto Vote message and buttons |
+| `src/features/town.ts` | Town hall panel: mayor, election, laws, rule ideas, recall (replaces the old Veto Vote) |
 | `src/features/status.ts` | Live status message, bot status line, down alerts |
 | `src/features/welcome.ts` | Member role, welcome card, DM, goodbye, ping-role buttons |
 | `src/features/moderation.ts` | `/mc warn|kick|tempban|ban|unban` (in game) |

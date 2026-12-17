@@ -7,7 +7,7 @@ python3 ~/vetosmp-repo/infra/setup/configure.py ~/vetosmp --check   # see what i
 python3 ~/vetosmp-repo/infra/setup/configure.py ~/vetosmp           # change it
 ```
 
-It sets every value below (Essentials, kits, AuthMe, GriefPrevention, QuickShop, bukkit.yml), keeps the plugins' own comments and backs each file up first. Anything it can't find in your plugin version is listed at the end to set by hand. Default configs change between versions, so we edit in place instead of shipping whole files.
+It sets every value below (Essentials, kits, AuthMe, GriefPrevention, QuickShop, bukkit.yml, spigot.yml, paper-world-defaults.yml), keeps the plugins' own comments and backs each file up first. Anything it can't find in your plugin version is listed at the end to set by hand. Default configs change between versions, so we edit in place instead of shipping whole files.
 
 Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hangar.papermc.io) or the plugin's own GitHub. Avoid random re-upload sites.
 
@@ -18,6 +18,9 @@ Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hang
 | World border | 10,000 blocks from spawn each way (20,000 wide, confirmed) | `/worldborder center 0 0` then `/worldborder set 20000` |
 | Nether border | Same command in the Nether, `/worldborder set 2500` | Nether is 1:8 |
 | End | Locked until the opening event | `bukkit.yml` `settings.allow-end: true` (configure.py sets it). VetoCore blocks End portals until an admin runs `/endgate open` at the event |
+| /restart | systemd brings the server back | `spigot.yml` `settings.restart-script: ./restart.sh` (configure.py sets it; the script does nothing). `vetosmp.service` has `Restart=always`. The default `./start.sh` would start a second server. To really stop: `sudo systemctl stop vetosmp` |
+| Performance | Fewer natural mobs, merged drops, light collisions | `bukkit.yml` `spawn-limits` monsters 55 / animals 8; `spigot.yml` `merge-radius` item 3.5 / exp 4.0; `config/paper-world-defaults.yml` `optimize-explosions`, `redstone-implementation: ALTERNATE_CURRENT`, `max-entity-collisions: 2`, `max-auto-save-chunks-per-tick: 8`, `disable-chest-cat-detection` |
+| Anti-xray | Ores hidden from x-ray | `config/paper-world-defaults.yml` `anticheat.anti-xray.enabled: true`, `engine-mode: 1` (configure.py sets both) |
 | Pregen | Whole overworld inside the border | Chunky: `/chunky radius 10000` then `/chunky start`. Takes hours, so run it overnight with nobody online |
 
 ## EssentialsX (`plugins/Essentials/config.yml`)
