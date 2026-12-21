@@ -21,10 +21,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=25f90e9bc5">
+  <link rel="stylesheet" href="style.css?v=9b08735a90">
   <script src="config.js"></script>
   <script src="data.js"></script>
-  <script src="main.js?v=2cf6c7a275" defer></script>
+  <script src="main.js?v=bcffcba660" defer></script>
   <!-- /site:head -->
 </head>
 <body class="home">
@@ -102,7 +102,7 @@
       <div class="wrap">
         <h2 class="reveal">How Veto works</h2>
         <p class="intro reveal">Every month the server elects a mayor. Every week a new law drops. The mayor decides which laws never happen.</p>
-        <ol class="steps4 reveal">
+        <ol class="steps4 reveal stag">
           <li><span class="ico">1</span><b>Run</b><span>Anyone can run. Get <span data-t="signaturesNeeded">5</span> signatures to make the ballot.</span></li>
           <li><span class="ico">2</span><b>Campaign</b><span>Slogan, spawn board, Discord, one rally a day.</span></li>
           <li><span class="ico">3</span><b>Vote</b><span>Everyone votes, in game or on Discord. Most votes wins.</span></li>
@@ -129,7 +129,7 @@
           <div class="month-bar"></div>
           <div class="month-days"></div>
         </div>
-        <div class="month-legend reveal">
+        <div class="month-legend reveal stag">
           <div><i style="background:var(--royal)"></i><span><b>Law drops</b> on the <span data-t="ruleDaysText">1st, 8th, 15th and 22nd</span> at noon. Live <span data-t="vetoHours">48</span>h later unless vetoed.</span></div>
           <div><i style="background:#fff1c2"></i><span><b>Nominations</b> from the <span data-t="nominationsDay">22</span>th: <code>/mayor run</code> and collect signatures.</span></div>
           <div><i style="background:var(--gold)"></i><span><b>Voting</b> from the <span data-t="votingDay">26</span>th to the end. The winner takes office on the 1st.</span></div>
@@ -148,7 +148,7 @@
               <div><p class="eyebrow">Mayor</p><p class="mayor-name" data-mayor-name>Up for grabs</p><p class="muted" data-mayor-sub>First election at launch</p></div>
             </div>
             <h3 style="margin-top:22px">Laws this month</h3>
-            <ul class="rules" data-rules-preview>
+            <ul class="rules reveal stag" data-rules-preview>
               <li class="rule good active"><span class="rule-tag">In force</span><b>Double XP</b><span class="rule-desc">All XP is doubled.</span></li>
               <li class="rule bad vetoed"><span class="rule-tag">Vetoed</span><b>Pearl Ban</b><span class="rule-desc">Ender pearls cannot be thrown.</span><span class="stamp" aria-hidden="true">VETOED</span></li>
               <li class="rule good upcoming"><span class="rule-tag">Coming up</span><b>Harvest Festival</b><span class="rule-desc">Fully grown crops drop double.</span></li>
@@ -180,7 +180,7 @@
         </div>
         <div class="reveal">
           <h3>Every Saturday, 7 PM Amman</h3>
-          <ol class="rotation" data-rotation></ol>
+          <ol class="rotation reveal stag" data-rotation></ol>
         </div>
       </div>
     </section>
@@ -189,8 +189,8 @@
       <div class="wrap">
         <h2 class="reveal">Play to rank up</h2>
         <p class="intro reveal">Ranks come from playtime, nothing else. They stay when the season resets. Type <code>/rank</code> in game to see your progress.</p>
-        <ol class="ladder reveal" data-ladder></ol>
-        <div class="tags reveal">
+        <ol class="ladder reveal stag" data-ladder></ol>
+        <div class="tags reveal stag">
           <span class="tag-gold">Founder · joined in the first 2 weeks, kept forever</span>
           <span class="tag-purple">Creator · make Veto videos</span>
           <span class="tag-gold">Mayor · gold tag for the month</span>
@@ -240,6 +240,7 @@
             <div class="dw-msg"><i></i><div><b>VetoSMP</b><small>BOT</small><div class="dw-embed">📜 <b>New law: Harvest Festival</b> (🟢 good)<br>Fully grown crops drop double. It starts in 48 hours unless the mayor vetoes it.</div></div></div>
             <div class="dw-msg"><i style="background:#2E9E5B"></i><div><b>Kiraa</b><br>mayor pls don't veto this one 🙏</div></div>
             <div class="dw-msg"><i></i><div><b>VetoSMP</b><small>BOT</small><div class="dw-embed" style="border-color:#FFD54F">✋ <b>Mayor vetoed Pearl Ban!</b> 1 veto left this month.</div></div></div>
+            <p class="dw-typing"><i></i><i></i><i></i> <b>Kiraa</b> is typing…</p>
           </div>
         </div>
       </div>
@@ -249,7 +250,7 @@
       <div class="wrap">
         <h2 class="reveal">Vote for Veto, get paid</h2>
         <p class="intro reveal">Voting on server lists brings new players. Every vote pays you in game, even if you're offline.</p>
-        <div class="vote-grid reveal" style="color:var(--ink)">
+        <div class="vote-grid reveal stag" style="color:var(--ink)">
           <div class="card"><b style="color:var(--link)">$250</b>in-game money</div>
           <div class="card"><b style="color:var(--link)">+100</b>claim blocks</div>
           <div class="card"><b style="color:var(--link)">1 key</b>for the Vote Crate</div>
@@ -261,7 +262,7 @@
     <section id="faq" class="section">
       <div class="wrap">
         <h2 class="reveal">FAQ</h2>
-        <div class="faq reveal">
+        <div class="faq reveal stag">
           <details><summary>What version do I need?</summary><p>Java Edition. Join on the latest version for the best experience. Older versions work too.</p></details>
           <details><summary>Do I need to own Minecraft?</summary><p>No. Non-premium players register a password with <code>/register</code> on first join. Premium players log in automatically.</p></details>
           <details><summary>Bedrock?</summary><p>Not for now. Veto is Java only.</p></details>
@@ -275,7 +276,10 @@
       </div>
     </section>
 
-    <section class="section band-night cta">
+    <section class="section band-night cta" data-scene="end">
+      <div class="aurora" aria-hidden="true"></div>
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="mts" aria-hidden="true" data-mountains></div>
       <div class="wrap reveal">
         <h2>See you at spawn</h2>
         <p class="intro" style="margin:0 auto 18px">Founder tags go to everyone who joins in the first two weeks.</p>
