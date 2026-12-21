@@ -82,7 +82,7 @@ export type Access = "verify" | "public" | "readonly" | "linked" | "staff" | "hi
 
 export type ChannelKey =
   | "verify"
-  | "welcome" | "rules" | "guide" | "howToJoin" | "linkAccount" | "roles"
+  | "welcome" | "about" | "rules" | "guide" | "howToJoin" | "linkAccount" | "roles"
   | "announcements" | "devlog" | "events" | "vetoVote" | "serverStatus"
   | "changelog"
   | "general" | "mcChat" | "suggestions" | "clans" | "trading" | "creators" | "screenshots" | "botCommands"
@@ -121,6 +121,7 @@ export const LAYOUT: CategorySpec[] = [
   {
     key: "start", name: "▬ ❄ START HERE ▬", access: "readonly", channels: [
       { key: "welcome", name: "👋・welcome", access: "readonly", topic: "Welcome to Veto SMP. New members are greeted here" },
+      { key: "about", name: "ℹ・about-us", access: "readonly", topic: "Who we are, our website and our social media", aliases: ["about"] },
       { key: "rules", name: "📜・rules", access: "readonly", topic: "Read these. Not knowing them is not an excuse." },
       { key: "guide", name: "📘・guide", access: "readonly", topic: "How everything works. Pick a page from the menu", aliases: ["server-guide", "info"] },
       { key: "howToJoin", name: "❓・how-to-join", access: "readonly", topic: "Server address, versions, first steps" },

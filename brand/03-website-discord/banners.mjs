@@ -25,6 +25,7 @@ const BANNERS = {
   apply: ["JOIN THE TEAM", "#2EE6C5"],
   suggestions: ["SUGGESTIONS", "#C09BFF"],
   "town-hall": ["TOWN HALL", "#FFD54F"],
+  "about-us": ["ABOUT US", "#4FC3F7"],
 };
 const W = 1200, H = 300;
 

@@ -1,4 +1,5 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { SOCIALS } from "../features/about.js";
 import { STAT_LABELS } from "../features/stats.js";
 import { STAFF_RANKS, roleName } from "../features/staffranks.js";
 
@@ -8,6 +9,8 @@ const reasonOption = (o: import("discord.js").SlashCommandStringOption) =>
   o.setName("reason").setDescription("Why (the player sees this)").setMaxLength(180);
 const staffOnly = PermissionFlagsBits.ModerateMembers;
 const modsUp = PermissionFlagsBits.BanMembers; // Mod, Sr. Mod, Admin (see MOD_PERMS in setup/layout.ts)
+
+const socialChoices = Object.entries(SOCIALS).map(([value, s]) => ({ name: s.name, value }));
 
 /** All slash commands. The bot registers them by itself on every start. */
 export const commands = [
@@ -139,6 +142,12 @@ export const commands = [
     .setDescription("Build or repair the whole Discord layout: roles, channels, permissions, panels (admin)")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addBooleanOption((o) => o.setName("preview").setDescription("Only show what would change")),
+  new SlashCommandBuilder().setName("socials").setDescription("Social media links in about-us (admin)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand((c) => c.setName("set").setDescription("Add or change a link")
+      .addStringOption((o) => o.setName("platform").setDescription("Which one").setRequired(true).addChoices(...socialChoices))
+      .addStringOption((o) => o.setName("link").setDescription("The full link to our profile").setRequired(true).setMaxLength(500)))
+    .addSubcommand((c) => c.setName("remove").setDescription("Take a link down")
+      .addStringOption((o) => o.setName("platform").setDescription("Which one").setRequired(true).addChoices(...socialChoices))),
   new SlashCommandBuilder().setName("staff").setDescription("Give, change or remove staff ranks (admin)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand((c) => c.setName("set").setDescription("Give a rank: adds the Staff role too and swaps out the old rank")
       .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))

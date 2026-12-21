@@ -21,7 +21,7 @@ export const SERVER_ADDRESS = "play.vetosmp.net";
 export const WEBSITE = "https://vetosmp.net";
 
 /** Header pictures for the fixed panels: site/img/discord/<name>.jpg, drawn by brand/03-website-discord/banners.mjs. */
-export const BANNERS = ["verify", "welcome", "rules", "guide", "how-to-join", "link-account", "roles", "support", "apply", "suggestions", "town-hall"] as const;
+export const BANNERS = ["verify", "welcome", "rules", "guide", "how-to-join", "link-account", "roles", "support", "apply", "suggestions", "town-hall", "about-us"] as const;
 export type Banner = (typeof BANNERS)[number];
 export const bannerUrl = (banner: Banner) => `${WEBSITE}/img/discord/${banner}.jpg`;
 

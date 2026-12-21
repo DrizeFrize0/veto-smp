@@ -12,6 +12,7 @@ import type { ChannelKey } from "./layout.js";
 import { panelButtons } from "../tickets.js";
 import { verifyPanel } from "../features/verify.js";
 import { guidePanel, loadGuide } from "../features/guide.js";
+import { aboutPanel } from "../features/about.js";
 import { applyPanel } from "../features/applications.js";
 
 interface Panel {
@@ -57,6 +58,7 @@ export const PANELS: Panel[] = [
       components: [row(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Website").setURL(WEBSITE))],
     }),
   },
+  { key: "about", channel: "about", theme: ["about-us", COLORS.sky], build: aboutPanel },
   {
     key: "rules",
     channel: "rules",
