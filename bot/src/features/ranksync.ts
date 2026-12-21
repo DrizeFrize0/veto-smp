@@ -67,6 +67,53 @@ export async function onMemberRolesChanged(ctx: Ctx, oldMember: GuildMember | Pa
   }
 }
 
+/** Ranks with real power in game. Creator and booster are only tags, so they stay. */
+const POWER: RoleKey[] = ["admin", "dev", "srMod", "mod", "trialMod", "helper", "builder"];
+
+/** The powerful game groups that go with the Discord roles someone has. */
+export function powerGroups(ctx: Ctx, roleIds: Iterable<string>): string[] {
+  const has = new Set(roleIds);
+  return POWER.filter((k) => has.has(ctx.store.role(k) ?? "")).map((k) => STAFF_GROUPS[k]!);
+}
+
+async function dropGroups(ctx: Ctx, uuid: string, name: string, groups: string[], why: string) {
+  for (const group of groups) {
+    const result = await ctx.api.setRank(uuid, group, false).catch((e) => {
+      if (e instanceof VetoCoreError) return { ok: false as const, error: "offline" };
+      throw e;
+    });
+    await postTo(ctx, "staffLog", result.ok
+      ? `🔻 **${name}** lost ${group} in game: ${why}.`
+      : `🚨 **${name}** ${why}, but still has ${group} in game (${result.error}). Run \`lp user ${name} parent remove ${group}\` now.`);
+  }
+}
+
+/** Staff left, was kicked or was banned: Discord sends no role change for that, so take the game rank here. */
+export async function onStaffLeft(ctx: Ctx, member: GuildMember | PartialGuildMember) {
+  if (member.partial || member.guild.id !== ctx.config.guildId) return;
+  const groups = powerGroups(ctx, member.roles.cache.keys());
+  if (!groups.length) return;
+  const link = await ctx.api.findByDiscord(member.id).catch(() => undefined);
+  if (link === undefined) {
+    await postTo(ctx, "staffLog", `🚨 ${member.user.tag} (${groups.join(", ")}) left Discord while the server is offline. Remove their game rank by hand.`);
+  } else if (link) {
+    await dropGroups(ctx, link.uuid, link.name, groups, "left the Discord");
+  }
+}
+
+/** Staff unlinked: later role changes can't reach that account any more, so it can't keep the rank. */
+export async function onStaffUnlinked(ctx: Ctx, member: GuildMember | null | undefined, uuid: string, name: string) {
+  if (member) await dropGroups(ctx, uuid, name, powerGroups(ctx, member.roles.cache.keys()), "unlinked their Discord");
+}
+
+/** Staff linked an account. Never hand out power by itself: tell admins, who re-give the role if it's right. */
+export async function onStaffLinked(ctx: Ctx, member: GuildMember | null | undefined, name: string) {
+  const groups = member ? powerGroups(ctx, member.roles.cache.keys()) : [];
+  if (member && groups.length) {
+    await postTo(ctx, "staffLog", `🔗 ${member.user.tag} (${groups.join(", ")}) linked **${name}**. To give the rank in game too, take the role off them and give it back.`);
+  }
+}
+
 /** VetoCore "rank" event: a linked player reached a playtime rank. */
 export async function onGameRank(ctx: Ctx, uuid: string, rank: string) {
   const key = PLAYTIME_ROLES[rank];

@@ -305,7 +305,7 @@ fi
 # ---------------------------------------------------------------------------
 say "6/8  systemd service"
 if [[ ! -f /etc/systemd/system/vetosmp.service ]]; then
-  run sh -c "sed -e 's#/home/ubuntu/vetosmp#$SERVER_DIR#g' -e 's#^User=ubuntu#User=$USER#' '$REPO_DIR/infra/server/vetosmp.service' | sudo tee /etc/systemd/system/vetosmp.service >/dev/null"
+  run sh -c "sed -e 's#/home/ubuntu/vetosmp\([ /]\|\$\)#$SERVER_DIR\1#g' -e 's#/home/ubuntu/vetosmp-repo#$REPO_DIR#g' -e 's#/home/ubuntu#$HOME#g' -e 's#^User=ubuntu#User=$USER#' '$REPO_DIR/infra/server/vetosmp.service' | sudo tee /etc/systemd/system/vetosmp.service >/dev/null"
   run sudo systemctl daemon-reload
   run sudo systemctl enable vetosmp
   info "Installed and enabled (not started yet)"
@@ -346,6 +346,7 @@ if (( IS_PI )); then
 else
   info "3. Set the border and pregen: /worldborder center 0 0, /worldborder set 20000, /chunky radius 10000, /chunky start"
 fi
+(( IS_PI )) || info "Lock the VPS down (firewall + SSH keys only): bash $REPO_DIR/infra/setup/harden.sh --dry-run, then without --dry-run"
 info "Before beta and on launch morning: python3 $REPO_DIR/infra/setup/preflight.py $SERVER_DIR [--launch]"
 (( DRY_RUN )) && info "(dry run: nothing was changed)"
 exit 0

@@ -81,6 +81,7 @@ export async function handleStaffCommand(ctx: Ctx, interaction: ChatInputCommand
     case "say": {
       if (!channel?.isSendable()) return ephemeral(interaction, "Can't post here.");
       await channel.send({ content: opts.getString("text", true), allowedMentions: { parse: [] } });
+      await modLog(ctx, interaction, "🗣 Used /say", [{ name: "Channel", value: `${channel}` }, { name: "Text", value: opts.getString("text", true).slice(0, 1000) }]);
       return ephemeral(interaction, "Sent.");
     }
     case "giveaway": {
@@ -129,6 +130,7 @@ export async function handleStaffCommand(ctx: Ctx, interaction: ChatInputCommand
     }
     case "clearwarnings": {
       const user = opts.getUser("user", true);
+      if (user.id === interaction.user.id) return ephemeral(interaction, "Ask someone else to clear your own.");
       const removed = clearWarnings(ctx.store, user.id);
       await modLog(ctx, interaction, `🧽 Cleared ${removed} warnings for ${user.tag}`, []);
       return ephemeral(interaction, `Cleared ${removed} warning(s).`);

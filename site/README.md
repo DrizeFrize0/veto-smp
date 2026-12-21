@@ -48,6 +48,13 @@ Open `site/changelog.json` and add one line at the top of `entries`:
 
 After that, every push to `main` updates the site within a minute.
 
+## Security headers
+
+`site/_headers` tells browsers which scripts, fonts, images and servers our pages may use (a Content-Security-Policy). Anything else is blocked. So when you:
+
+- **edit or add an inline `<script>`**: run `node --test tests/site/headers.test.mjs`. It prints the new hash to put in `script-src`. Code in `main.js` needs nothing.
+- **use a new outside host** (font, image, API): add it to the right line there, and to the test.
+
 ## Live data (5 minutes, after the site is up)
 
 The pages show players online (and who), Discord members, the mayor, laws, the election, leaderboards and a feed of public events (joins, votes, new laws, vetoes, elections; never chat or staff events). The flow:

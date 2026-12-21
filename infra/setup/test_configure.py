@@ -340,5 +340,25 @@ class NpcSkinsTest(unittest.TestCase):
             self.assertEqual(r2.changed, [])
 
 
+class CoreProtectBlacklistTest(unittest.TestCase):
+    def test_adds_login_commands_once_and_keeps_other_lines(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / "plugins" / "CoreProtect"
+            folder.mkdir(parents=True)
+            target = folder / "blacklist.txt"
+            target.write_text("#creeper\n/login", encoding="utf-8")
+            first = configure.Result()
+            configure.install_coreprotect_blacklist(Path(d), False, first)
+            lines = [line.split(";")[0].strip() for line in target.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(lines[:2], ["#creeper", "/login"])
+            self.assertEqual(lines.count("/login"), 1)
+            self.assertIn("/register", lines)
+            self.assertIn("/authme:login", lines)
+            self.assertEqual(len(first.changed), 1)
+            second = configure.Result()
+            configure.install_coreprotect_blacklist(Path(d), False, second)
+            self.assertEqual(second.changed, [])
+
+
 if __name__ == "__main__":
     unittest.main()

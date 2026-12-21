@@ -1,0 +1,32 @@
+/login ; AuthMe: CoreProtect saves every command a player types, so without this list
+/l ; passwords would sit in its database as plain text, readable with /co lookup
+/log
+/register
+/reg
+/unregister
+/unreg
+/changepassword
+/changepass
+/cp
+/email
+/totp
+/2fa
+/captcha
+/verification
+/authme
+/authme:login
+/authme:l
+/authme:log
+/authme:register
+/authme:reg
+/authme:unregister
+/authme:unreg
+/authme:changepassword
+/authme:changepass
+/authme:cp
+/authme:email
+/authme:totp
+/authme:2fa
+/authme:captcha
+/authme:verification
+/authme:authme

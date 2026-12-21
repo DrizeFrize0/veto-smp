@@ -14,7 +14,7 @@ import { guildOf } from "../context.js";
 import { RateLimiter } from "../rate-limit.js";
 import type { RoleKey } from "../setup/layout.js";
 import { VetoCoreError } from "../vetocore.js";
-import { playtimeRoleKeys } from "../features/ranksync.js";
+import { onStaffLinked, onStaffUnlinked, playtimeRoleKeys } from "../features/ranksync.js";
 
 // 5 tries per 10 minutes per Discord user. Guessing a 6-digit code becomes hopeless.
 const linkTries = new RateLimiter(5, 10 * 60 * 1000);
@@ -63,7 +63,9 @@ async function confirm(ctx: Ctx, interaction: ChatInputCommandInteraction | Moda
   try {
     const result = await ctx.api.confirmLink(code, userId);
     if (result.ok) {
-      await syncLinkedRoles(ctx, await memberById(ctx, userId));
+      const member = await memberById(ctx, userId);
+      await syncLinkedRoles(ctx, member);
+      await onStaffLinked(ctx, member, result.link.name);
       await interaction.editReply(`✅ Linked to **${result.link.name}**. You can now chat in the game channel and vote.`);
     } else if (result.reason === "discord_taken") {
       await interaction.editReply("Your Discord is already linked to another Minecraft account. Unlink first.");
@@ -111,9 +113,11 @@ export async function handleUnlink(ctx: Ctx, interaction: ChatInputCommandIntera
   }
 }
 
-/** Unlinked in game: take the Linked role away. */
-export async function onGameUnlink(ctx: Ctx, discordId: string) {
-  await setRole(ctx, await memberById(ctx, discordId), "linked", false, "Unlinked in game");
+/** An account was unlinked (in game or with /unlink here): take the Linked role and any staff rank in game away. */
+export async function onGameUnlink(ctx: Ctx, discordId: string, uuid?: string, name?: string) {
+  const member = await memberById(ctx, discordId);
+  await setRole(ctx, member, "linked", false, "Unlinked in game");
+  if (uuid && name) await onStaffUnlinked(ctx, member, uuid, name);
 }
 
 export async function handleOnline(ctx: Ctx, interaction: ChatInputCommandInteraction) {
