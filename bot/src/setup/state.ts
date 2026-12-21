@@ -31,6 +31,8 @@ export interface State {
   /** Prefix for text commands, like "!" in "!ban". */
   prefix: string;
   applications: ApplicationsState;
+  /** Our social media links, shown in about-us. Set with /socials. */
+  socials: Partial<Record<"tiktok" | "youtube" | "instagram" | "x" | "twitch", string>>;
   counting: { current: number; lastUser: string | null; record: number };
   trivia: { lastDaily: string | null };
   /** The never-expiring invite the website uses (features/invite.ts). */
@@ -133,6 +135,7 @@ export function emptyState(): State {
     },
     prefix: "!",
     applications: { open: true, counter: 0, lastBy: {}, items: {} },
+    socials: {},
     counting: { current: 0, lastUser: null, record: 0 },
     trivia: { lastDaily: null },
     games: { month: null, board: {}, champion: null, history: [], today: { day: "", by: {} } },
@@ -159,6 +162,7 @@ export class StateStore {
         changelog: { ...base.changelog, ...parsed.changelog },
         welcome: { ...base.welcome, ...parsed.welcome },
         applications: { ...base.applications, ...parsed.applications },
+        socials: { ...base.socials, ...parsed.socials },
         counting: { ...base.counting, ...parsed.counting },
         trivia: { ...base.trivia, ...parsed.trivia },
         games: { ...base.games, ...parsed.games },
