@@ -22,10 +22,10 @@ describe("socialUrl", () => {
 });
 
 describe("aboutPanel", () => {
-  it("leaves socials out until there are some", () => {
+  it("says socials are coming soon until there are some", () => {
     const p = aboutPanel(ctxWith({}));
     expect(p.components).toHaveLength(1);
-    expect((p.embeds![0] as unknown as Json).toJSON().fields!.map((f) => f.name)).not.toContain("📱 Follow us");
+    expect((p.embeds![0] as unknown as Json).toJSON().fields!.find((f) => f.name === "📱 Follow us")!.value).toMatch(/^Coming soon/);
   });
   it("shows each saved account as a link and a button", () => {
     const p = aboutPanel(ctxWith({ youtube: "https://youtube.com/@veto" }));

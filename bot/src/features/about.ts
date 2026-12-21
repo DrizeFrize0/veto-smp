@@ -52,7 +52,7 @@ export function aboutPanel(ctx: Ctx): MessageCreateOptions {
     { name: "🎮 Server", value: `\`${SERVER_ADDRESS}\`\nJava Edition`, inline: true },
     { name: "🌐 Website", value: "[vetosmp.net](https://vetosmp.net)", inline: true },
     { name: "💬 Invite friends", value: "[vetosmp.net/discord](https://vetosmp.net/discord)", inline: true },
-    ...(socials.length ? [{ name: "📱 Follow us", value: socials.map((s) => `${s.emoji} [${s.name}](${s.url})`).join(" · ") }] : []),
+    { name: "📱 Follow us", value: socials.map((s) => `${s.emoji} [${s.name}](${s.url})`).join(" · ") || "Coming soon: TikTok, YouTube and Instagram." },
     { name: "✉️ Talk to us", value: `Open a ticket in <#${ctx.store.channel("support")}>. Want to help run Veto? <#${ctx.store.channel("apply")}>. Make videos? Post them in <#${ctx.store.channel("creators")}>.` },
   );
   const rows = [row([

@@ -33,6 +33,7 @@ import { COLORS, brandEmbed } from "./brand.js";
 import { discordToGame, formatEvent, formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
+import { publishPanel } from "./setup/panels.js";
 import { StateStore } from "./setup/state.js";
 import { claimTicket, closeTicket, createTicket, handleTicketCommand, showTicketModal, startTicketSweeper, type TicketKind } from "./tickets.js";
 import { mayUse } from "./permissions.js";
@@ -300,6 +301,8 @@ client.once(Events.ClientReady, async (ready) => {
     .catch((e) => console.error(`Could not listen on 127.0.0.1:${config.eventsPort} (${(e as Error).message}). Game chat/joins won't reach Discord until the bot restarts with the port free.`));
   if (!store.channel("welcome")) console.log("Layout not built yet. Run /setup in Discord.");
   // One loop failing to start must not stop the others.
+  // The about-us text can change with a bot update: refresh it here so that doesn't need another /setup.
+  if (store.channel("about")) await publishPanel(ctx, "about").catch((e) => console.warn("Could not refresh about-us:", (e as Error).message));
   const loops: [string, (c: typeof ctx) => unknown][] = [
     ["status", startStatusLoop],
     ["website sync", startWebsiteSync],
