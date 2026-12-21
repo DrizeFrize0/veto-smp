@@ -443,6 +443,64 @@ def caroler(seed, coat, hat_fn, scarf, tone, hair_col, style, beard=None):
     return s
 
 
+def townsfolk(seed, tone, hair_col, style, coat, pants, hat=None, beard=None, extra=None, cuff=None, glove=None, boots="#2A2220",
+              eye="#4A3A2A", **outfit):
+    """A Frost Vault local (22 Dec): the shared parts, then whatever makes this one different."""
+    s = Skin(seed); t = TONES[tone]
+    body_skin(s, t); face(s, t, eye=eye, brow=hair_col, beard=beard)
+    hair(s, hair_col, style)
+    if hat:
+        hat(s)
+    outfit_body(s, coat, **outfit)
+    arms(s, coat, cuff=cuff, glove=glove, tone=t)
+    legs(s, pants, boots=boots, boot_from=9)
+    if extra:
+        extra(s)
+    return s
+
+
+def headlamp(s):
+    cap(s, "#F9A825", visor="#C17900")
+    for u in (3, 4):
+        s.px("hat", "front", u, 1, "#FFFDE7", noise=0)
+
+
+def chef_hat(s):
+    s.paint("hat", lambda f, u, v, w, h: None if f == "bottom" else "#FFFFFF" if f == "top" or v < 2 else "#DADADA" if v == 2 else None, noise=4)
+
+
+def helmet(s, metal, trim):
+    s.paint("hat", lambda f, u, v, w, h: None if f == "bottom" or (f == "front" and v > 2 and u in (1, 2, 5, 6)) or (f == "front" and v > 4)
+            else trim if v == 2 and f != "top" else metal, noise=6)
+
+
+VAULT = {
+    "guide_quests": lambda: townsfolk("quests", "tan", "#3A2414", "short", "#C75B12", "#4E3B2A", lambda s: cap(s, "#6D4C41", visor="#4E342E", badge="#F0C040"),
+                                      belt="#3E2723", scarf="#0277BD", cuff="#8D6E63", glove="#4E342E"),
+    "innkeeper": lambda: townsfolk("innkeeper", "light", "#A0522D", "short", "#F3E5D0", "#4E342E", beard="#A0522D", apron="#6D4C41", cuff="#C9B79C"),
+    "baker": lambda: townsfolk("baker", "brown", "#1A100A", "short", "#FAFAFA", "#5C6B7A", chef_hat, buttons="#B0BEC5", apron="#F1F1F1", cuff="#DADADA"),
+    "librarian": lambda: townsfolk("librarian", "fair", "#8E3B1F", "long", "#5E35B1", "#311B92", lambda s: face(s, TONES["fair"], eye="#2E7D32", brow="#8E3B1F",
+                                                                                                          glasses="#C0A040"), trim="#D1C4E9", collar="#FFFFFF"),
+    "keykeeper": lambda: townsfolk("keykeeper", "deep", "#D8D8D8", "short", "#263238", "#1C262B", lambda s: top_hat(s, "#263238", "#F0C040"), beard="#D8D8D8",
+                                   buttons="#F0C040", belt="#5D4037", cuff="#F0C040"),
+    "blacksmith": lambda: townsfolk("blacksmith", "tan", "#1A1210", "short", "#5D4037", "#37474F", beard="#1A1210", apron="#3E2723", glove="#212121",
+                                    boots="#111111"),
+    "fishmonger": lambda: townsfolk("fishmonger", "light", "#C77B30", "long", "#0288D1", "#01579B", lambda s: beanie(s, "#FFFFFF", band="#0288D1", pom="#0288D1"),
+                                    apron="#E1F5FE", cuff="#FFFFFF"),
+    "tailor": lambda: townsfolk("tailor", "deep", "#1A100A", "long", "#D81B60", "#4A148C", open_front="#FFF3E0", scarf="#FFD54F", cuff="#F8BBD0"),
+    "fisher": lambda: townsfolk("fisher", "fair", "#EDEDED", "short", "#F9A825", "#37474F", lambda s: cap(s, "#F9A825", visor="#C17900"), beard="#F2F2F2",
+                                buttons="#5D4037", glove="#263238", eye="#3E6FB0"),
+    "snowball_kid": lambda: townsfolk("snowball_kid", "brown", "#2A1A10", "fringe", "#E53935", "#1565C0", lambda s: earmuffs(s, "#FFFFFF"), scarf="#FFFFFF",
+                                      cuff="#FFFFFF", glove="#FFFFFF"),
+    "miner": lambda: townsfolk("miner", "light", "#4A3020", "short", "#546E7A", "#3E2723", headlamp, beard="#4A3020", belt="#3E2723", glove="#5D4037"),
+    "lamplighter": lambda: townsfolk("lamplighter", "light", "#BDBDBD", "short", "#37474F", "#263238", lambda s: top_hat(s, "#37474F", "#FFB300"), beard="#BDBDBD",
+                                     scarf="#FFB300", buttons="#FFB300", glove="#212121"),
+    "capitol_guard": lambda: townsfolk("capitol_guard", "brown", "#1A100A", "short", "#1565C0", "#0B2A4A", lambda s: helmet(s, "#CFD8DC", "#F0C040"),
+                                       trim="#F0C040", belt="#0B2A4A", buckle="#F0C040", cuff="#F0C040", glove="#FFFFFF", boots="#101820"),
+    "end_guard": lambda: townsfolk("end_guard", "light", "#1A1A1A", "short", "#4A3F6B", "#1F1A2E", lambda s: helmet(s, "#6A5A9A", "#E1D5FF"), trim="#B39DDB",
+                                   belt="#1F1A2E", buckle="#E1D5FF", glove="#1F1A2E", boots="#15111F"),
+}
+
 CAST = {
     "guide_santa": santa, "guide_shop": businessman, "guide_wild": tree_guide, "guide_clans": knight,
     "guide_events": lambda: elf("events"), "guide_rules": judge,
@@ -452,6 +510,7 @@ CAST = {
     "caroler_1": lambda: caroler("caroler_1", "#8E1B1B", lambda s: top_hat(s, band="#2E7D32"), "#2E7D32", "light", "#4A3020", "short", beard="#4A3020"),
     "caroler_2": lambda: caroler("caroler_2", "#1B5E20", lambda s: beanie(s, "#FFFFFF", band="#C62828", pom="#C62828"), "#C62828", "brown", "#1A100A", "long"),
     "caroler_3": lambda: caroler("caroler_3", "#4A148C", lambda s: earmuffs(s, "#F48FB1"), "#FFD54F", "fair", "#C77B30", "long"),
+    **VAULT,
 }
 
 

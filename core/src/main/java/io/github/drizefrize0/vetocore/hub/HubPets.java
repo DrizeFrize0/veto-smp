@@ -63,6 +63,11 @@ public final class HubPets implements Listener {
         return e.getPersistentDataContainer().has(key, PersistentDataType.INTEGER);
     }
 
+    /** hub.plaza-offset: where the middle of the plaza is, north (-) of the spawn point. */
+    private int plazaDz() {
+        return plugin.getConfig().getInt("hub.plaza-offset", PetRules.TREE_DZ);
+    }
+
     /** Every 2 seconds: respawn missing pets while someone is near, keep them in, clear hostile mobs out. */
     private void tick() {
         Location c = center.get();
@@ -70,7 +75,7 @@ public final class HubPets implements Listener {
             return;
         }
         World w = c.getWorld();
-        Location tree = c.clone().add(0, 0, PetRules.TREE_DZ);
+        Location tree = c.clone().add(0, 0, plazaDz());
         if (!tree.isChunkLoaded() || w.getNearbyPlayers(tree, PetRules.HALF + 16).isEmpty()) {
             return;
         }
@@ -111,7 +116,7 @@ public final class HubPets implements Listener {
 
     /** Pet i's home, moved to the nearest spot with ground under it and room to stand. Null if none nearby. */
     private Location spot(int i, Location c) {
-        double[] h = PetRules.home(i, roster.size());
+        double[] h = PetRules.home(i, roster.size(), plazaDz());
         World w = c.getWorld();
         int bx = (int) Math.floor(c.getX() + h[0]);
         int bz = (int) Math.floor(c.getZ() + h[1]);
@@ -186,7 +191,7 @@ public final class HubPets implements Listener {
             return;
         }
         Location l = event.getLocation();
-        if (l.getWorld().equals(c.getWorld()) && PetRules.inHub(l.getX() - c.getX(), l.getZ() - c.getZ())) {
+        if (l.getWorld().equals(c.getWorld()) && PetRules.inHub(l.getX() - c.getX(), l.getZ() - c.getZ(), plazaDz())) {
             event.setCancelled(true);
         }
     }

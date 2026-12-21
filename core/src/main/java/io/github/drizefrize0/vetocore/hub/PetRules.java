@@ -34,7 +34,10 @@ public final class PetRules {
     /** Further than this and they are teleported home instead of walked back. */
     public static final double LOST = 80;
 
-    /** The tree is this far north of the spawn point (build_xmas_hub.py SPAWN). */
+    /**
+     * The plaza's middle (the tree) is this far north of the spawn point in Mayor's Square (build_xmas_hub.py SPAWN).
+     * Other hubs set their own in config: hub.plaza-offset.
+     */
     public static final int TREE_DZ = -30;
 
     /** Half the hub's width (build_xmas_hub.py R): hostile mobs inside this box are removed. */
@@ -73,17 +76,17 @@ public final class PetRules {
     }
 
     /** Inside the hub square (x, z relative to the spawn point)? Hostile mobs there are removed. */
-    public static boolean inHub(double dx, double dz) {
-        return Math.abs(dx) <= HALF && Math.abs(dz - TREE_DZ) <= HALF;
+    public static boolean inHub(double dx, double dz, int plazaDz) {
+        return Math.abs(dx) <= HALF && Math.abs(dz - plazaDz) <= HALF;
     }
 
     /**
      * A home spot for pet number i of n: spread evenly round the tree in a ring between 16 and 36 blocks,
      * so they don't start on top of each other or inside the tree. Offsets from the spawn point.
      */
-    public static double[] home(int i, int n) {
+    public static double[] home(int i, int n, int plazaDz) {
         double a = (i * 2 * Math.PI) / Math.max(1, n) + 0.3;
         double r = 16 + (i % 3) * 10;
-        return new double[] {Math.cos(a) * r, TREE_DZ + Math.sin(a) * r};
+        return new double[] {Math.cos(a) * r, plazaDz + Math.sin(a) * r};
     }
 }

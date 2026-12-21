@@ -1,4 +1,35 @@
-# Season 1 spawn: Mayor's Square (Christmas)
+# The Frost Vault (new spawn, picked 21 Dec 2026)
+
+![Arriving](renders/vault-arrive.jpg)
+
+A city inside a glacier, 189 x 195 blocks and 83 high, completely underground. You arrive facing north: six guides, then the law stone between two giant crystals, then the Capitol cut into the far wall.
+
+`build_frost_vault.py` makes everything: `patches/frost-vault.schem`, `hub-commands-vault.txt` (NPCs, holograms, warps, region, portals, presents), `showcase-vault.yml` (boards, law stone, signs, floating items) and `renders/vault-*.jpg`. It also tests itself: every shop, room, ledge, present and NPC has to be reachable on foot and bright enough. `render_vault.py [names] [--draft]` redraws only the pictures. They use the game's own light (no shaders), plain colours instead of real textures, and made-up names on the boards.
+
+| Where (from the spawn point) | What |
+| --- | --- |
+| 0, 0 | Guides: Wild, Shop, Clans, Events, Rules, Quests. The Old Lamplighter stands behind you |
+| 0, -58 | Plaza and law stone: mayor, this week's law, next election. Click it for `/mayor` |
+| 0, -140 | The Capitol: hall, council chamber, treasury / Hall of Mayors, library, ballroom / office, bedroom, lounge, speech balcony |
+| -46 (west shore) | Tavern, Bakery, Library, Post Office, three leaderboards, Banker |
+| +46 (east shore) | Crate Vault, Blacksmith, Fishmonger, Tailor, portals to the Nether, the wild and the End |
+| 18 and 33 up | Houses on the walls joined by bridges. Stairs at the north end of each shore |
+
+14 hidden presents and one secret room. Where they are is in the script, so don't show the code on stream.
+
+## Putting it in the world
+
+Needs VetoCore 0.18+ (run once, so its config has `hub.plaza-offset`). Pick a spot where the ground is at least Y 55 everywhere in the box: not under an ocean. Spawn point about Y -20, so the box goes from Y -30 to Y 52.
+
+1. Back up the world. Stop the server, `python3 infra/setup/configure.py <server> --hub=vault`, start it.
+2. `/vetosetup hub <x> -20 <z>`: sets the hub centre. NPCs land inside solid rock for now, that's fine.
+3. `/vetosetup patch frost-vault confirm`: 3 million blocks, spread over ticks.
+4. `/vetosetup hub <x> -20 <z>` again, then `/showcase reload`.
+5. Walk it. Then `/setspawn` is already done, but check `/spawn` with a second account.
+
+Never run `/vetosetup blend` here (VetoCore refuses it). Back to Mayor's Square: `configure.py <server> --hub=square`, then `/vetosetup hub` with its old spawn point. The square itself is untouched by all this if the vault gets its own spot.
+
+# Christmas spawn: Mayor's Square
 
 ![Night render](renders/mayors-square-night.png)
 

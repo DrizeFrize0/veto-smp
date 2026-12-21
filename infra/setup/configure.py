@@ -3,6 +3,7 @@
 
     python3 infra/setup/configure.py ~/vetosmp            # change the files
     python3 infra/setup/configure.py ~/vetosmp --check    # only show what would change
+    python3 infra/setup/configure.py ~/vetosmp --hub=vault   # use the Frost Vault as the hub (--hub=square goes back)
 
 Run it with the server STOPPED, after the plugins have started once and written their default configs.
 Safe to run again. It edits values in place, so every comment in the plugin's own file stays.
@@ -237,6 +238,13 @@ SKRIPT_DIR = Path(__file__).resolve().parent.parent / "skript" / "veto"
 HUB_COMMANDS = Path(__file__).resolve().parent.parent.parent / "spawn" / "hub-commands.txt"
 # VetoCore display entities (leaderboards, notice board): /showcase reload after copying.
 SHOWCASE = Path(__file__).resolve().parent.parent.parent / "spawn" / "showcase.yml"
+# The hubs you can pick with --hub=<name>: the files each uses, and its VetoCore settings. The choice is remembered
+# in VetoCore's config (setup.hub-file), so later runs without --hub keep it.
+HUBS: dict[str, dict] = {
+    "square": {"commands": "hub-commands.txt", "showcase": "showcase.yml", "plaza-offset": -30, "tree-twinkle": True, "music-radius": 110},
+    "vault": {"commands": "hub-commands-vault.txt", "showcase": "showcase-vault.yml", "plaza-offset": -58, "tree-twinkle": False,
+              "music-radius": 180},
+}
 PATCHES = Path(__file__).resolve().parent.parent.parent / "spawn" / "patches"
 # Commands CoreProtect must not save (logins: they contain passwords).
 COREPROTECT_BLACKLIST = Path(__file__).resolve().parent.parent / "server" / "coreprotect" / "blacklist.txt"
@@ -483,6 +491,24 @@ def install_hub_commands(server: Path, check: bool, result: "Result", source: Pa
         dest.write_text(new, encoding="utf-8")
 
 
+def choose_hub(server: Path, check: bool, result: "Result", wanted: str | None) -> str:
+    """Switches VetoCore's config to another hub (wanted), or finds out which one this server uses (None)."""
+    label = "plugins/VetoCore/config.yml"
+    file = server / label
+    text = file.read_text(encoding="utf-8") if file.exists() else ""
+    if wanted is None:
+        return next((name for name, hub in HUBS.items() if re.search(rf"^\s+hub-file:\s*['\"]?{re.escape(hub['commands'])}\b", text, re.M)), "square")
+    hub = HUBS[wanted]
+    after = apply(text, [(["setup.hub-file"], hub["commands"])]
+                  + [([f"hub.{key}"], hub[key]) for key in ("plaza-offset", "tree-twinkle", "music-radius")], result, label)
+    if after != text and not check:
+        backup = file.with_name(file.name + ".veto-backup")
+        if not backup.exists():
+            shutil.copy2(file, backup)
+        file.write_text(after, encoding="utf-8")
+    return wanted
+
+
 def install_patches(server: Path, check: bool, result: "Result", source: Path = PATCHES) -> None:
     """Copies the hub patch schematics into plugins/VetoCore/patches for /vetosetup patch. Skipped until VetoCore
     has run once."""
@@ -573,7 +599,8 @@ def install_tab_layout(server: Path, check: bool, result: "Result", source: Path
 def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     check = "--check" in argv
-    if len(args) != 1:
+    hub = next((a.split("=", 1)[1] for a in argv if a.startswith("--hub=")), None)
+    if len(args) != 1 or (hub is not None and hub not in HUBS):
         print(__doc__)
         return 2
     server = Path(args[0]).expanduser()
@@ -606,8 +633,10 @@ def main(argv: list[str]) -> int:
     install_essentials_files(server, check, result)
     install_coreprotect_blacklist(server, check, result)
     install_skript_scripts(server, check, result)
-    install_hub_commands(server, check, result)
-    install_hub_commands(server, check, result, SHOWCASE, "showcase.yml")
+    hub = choose_hub(server, check, result, hub)
+    for name in (h["commands"] for h in HUBS.values()):
+        install_hub_commands(server, check, result, HUB_COMMANDS.parent / name, name)
+    install_hub_commands(server, check, result, HUB_COMMANDS.parent / HUBS[hub]["showcase"], "showcase.yml")
     install_patches(server, check, result)
     install_npc_skins(server, check, result)
     install_tab_layout(server, check, result)
