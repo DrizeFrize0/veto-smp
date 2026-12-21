@@ -248,9 +248,11 @@ export async function handleAppButton(ctx: Ctx, interaction: ButtonInteraction, 
     }
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const applicant = await guild.members.fetch(app.userId).catch(() => null);
+    if (action === "accept" && !applicant) return void (await interaction.editReply("They left the server, so there's nobody to give the role to. Press Deny to close it."));
     if (action === "accept" && applicant) {
       const roles = [ctx.store.role(p.role), p.staff ? ctx.store.role("staff") : undefined].filter((r): r is string => !!r);
-      await applicant.roles.add(roles, `${p.label} application #${id} accepted by ${interaction.user.tag}`).catch(() => undefined);
+      const given = await applicant.roles.add(roles, `${p.label} application #${id} accepted by ${interaction.user.tag}`).then(() => true, () => false);
+      if (!given) return void (await interaction.editReply("I couldn't give them the role, so nothing was decided. Drag the Veto bot role to the top in Server Settings → Roles, then press Accept again."));
     }
     ctx.store.update((s) => {
       const a = s.applications.items[id]!;
@@ -276,8 +278,8 @@ export async function handleApplicationsCommand(ctx: Ctx, interaction: ChatInput
   const sub = interaction.options.getSubcommand();
   if (sub === "open" || sub === "close") {
     ctx.store.update((s) => { s.applications.open = sub === "open"; });
-    const { upsertMessage } = await import("../setup/panels.js");
-    await upsertMessage(ctx, "apply", "apply", applyPanel(sub === "open"));
+    const { publishPanel } = await import("../setup/panels.js");
+    await publishPanel(ctx, "apply");
     await interaction.reply({ content: `Applications are now ${sub === "open" ? "open" : "closed"}.`, flags: MessageFlags.Ephemeral });
     return;
   }

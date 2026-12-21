@@ -122,6 +122,13 @@
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const scenes = [];
+  // Wind: scrolling and moving the mouse push the snow around, then it settles.
+  const wind = { x: 0, y: 0 };
+  if (!calm) {
+    let lastY = scrollY, lastX = null;
+    addEventListener("scroll", () => { wind.y = Math.max(-7, Math.min(7, wind.y - (scrollY - lastY) * 0.03)); lastY = scrollY; }, { passive: true });
+    addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; if (lastX !== null) wind.x = Math.max(-4, Math.min(4, wind.x + (e.clientX - lastX) * 0.01)); lastX = e.clientX; }, { passive: true });
+  }
   let snowOn = true;
   $$("[data-scene]").forEach((scene) => {
     const box = $("[data-mountains]", scene);
@@ -143,30 +150,77 @@
       const cols = ["#FFD54F", "#D62839", "#4FC3F7", "#7EE2A8"];
       lights.innerHTML = Array.from({ length: 40 }, (_, i) => `<i style="left:${(i + 0.5) * 2.5}%;color:${cols[i % 4]};background:${cols[i % 4]};animation-delay:${(i % 5) * 0.3}s"></i>`).join("");
     }
-    let px = 0, py = 0;
-    const place = () => svgs.forEach((s, i) => { const depth = layers[i][4]; s.style.transform = `translate(${-px * depth}px, ${-py * depth * 0.4 + scrollY * depth * 0.012}px)`; });
-    if (!calm) {
-      scene.addEventListener("pointermove", (e) => { const r = scene.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - 0.5; py = (e.clientY - r.top) / r.height - 0.5; place(); });
-      addEventListener("scroll", place, { passive: true });
-    }
+    // Pointer and scroll only set targets; the sky's loop eases towards them, so nothing jumps.
+    const cam = { x: 0, y: 0, tx: 0, ty: 0 };
+    const content = $(".scene-in", scene);
+    const roomy = matchMedia("(min-width: 861px)");
+    const place = () => {
+      if (calm) return;
+      cam.x += (cam.tx - cam.x) * 0.07; cam.y += (cam.ty - cam.y) * 0.07;
+      const drop = scene.dataset.scene === "end" ? 0 : scrollY;
+      svgs.forEach((s, i) => { const depth = layers[i][4]; s.style.transform = `translate3d(${(-cam.x * depth).toFixed(2)}px, ${(-cam.y * depth * 0.4 + drop * depth * 0.012).toFixed(2)}px, 0)`; });
+      // On the home hero the text drifts slower than the page and fades as it leaves (not on phones: it fills the screen there)
+      if (content && !scene.classList.contains("mini")) {
+        const gone = roomy.matches ? Math.min(1, scrollY / Math.max(1, scene.offsetHeight)) : 0;
+        content.style.transform = gone ? `translate3d(0, ${(gone * 90).toFixed(1)}px, 0)` : "";
+        content.style.opacity = gone > 0.35 ? String(Math.max(0, 1 - (gone - 0.35) * 2).toFixed(2)) : "";
+      }
+    };
+    if (!calm) scene.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const r = scene.getBoundingClientRect(); cam.tx = (e.clientX - r.left) / r.width - 0.5; cam.ty = (e.clientY - r.top) / r.height - 0.5; }, { passive: true });
     const canvas = $("canvas.sky", scene);
-    if (canvas) scenes.push(makeSky(scene, canvas));
+    if (canvas) scenes.push(makeSky(scene, canvas, place));
   });
 
-  function makeSky(scene, canvas) {
+  /** Northern lights in big pixels: a tiny canvas (one pixel = one block of light) that CSS stretches over the sky. */
+  function makeAurora(scene) {
+    const box = $(".aurora", scene);
+    if (!box) return null;
+    const cv = el("canvas", { "aria-hidden": "true" });
+    const W = Math.max(44, Math.min(170, Math.round(box.clientWidth / 11))), H = 44; // about 11px blocks on any screen
+    cv.width = W; cv.height = H;
+    box.append(cv);
+    box.classList.add("live");
+    const ctx = cv.getContext("2d");
+    // One pre-drawn ray per colour: bright at the foot, fading upwards
+    const ray = (rgb) => { const c = el("canvas"); c.width = 1; c.height = 32; const g = c.getContext("2d"), grad = g.createLinearGradient(0, 0, 0, 32); grad.addColorStop(0, `rgba(${rgb},0)`); grad.addColorStop(0.72, `rgba(${rgb},.55)`); grad.addColorStop(0.92, `rgba(${rgb},1)`); grad.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = grad; g.fillRect(0, 0, 1, 32); return c; };
+    const curtains = [
+      { ray: ray("79,195,247"), y: 24, amp: 5, f: 0.045, v: 0.16, tall: 22, a: 0.5 },
+      { ray: ray("126,226,168"), y: 31, amp: 6, f: 0.034, v: -0.12, tall: 27, a: 0.62 },
+      { ray: ray("150,140,255"), y: 19, amp: 4, f: 0.06, v: 0.1, tall: 16, a: 0.32 },
+    ];
+    return (t) => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      for (const [n, k] of curtains.entries()) {
+        for (let x = 0; x < W; x++) {
+          const foot = k.y + Math.sin(x * k.f + t * k.v * 2 + n * 2) * k.amp + Math.sin(x * k.f * 2.7 - t * k.v) * k.amp * 0.4;
+          const shimmer = 0.55 + 0.45 * Math.sin(x * 0.55 + n + Math.sin(t * 0.7 + x * 0.08) * 2.2);
+          const patch = Math.max(0, 0.5 + 0.5 * Math.sin(x * 0.05 - t * k.v * 1.6 + n * 1.9));
+          const tall = k.tall * (0.65 + 0.35 * shimmer);
+          ctx.globalAlpha = k.a * patch * (0.45 + 0.55 * shimmer);
+          ctx.drawImage(k.ray, x, Math.round(foot - tall), 1, Math.round(tall));
+        }
+      }
+    };
+  }
+
+  function makeSky(scene, canvas, place) {
     const ctx = canvas.getContext("2d");
-    let sun0 = day(), w = 0, h = 0, stars = [], flakes = [], shots = [], visible = true, t = 0, nextShot = 4;
+    const end = scene.dataset.scene === "end";
+    const day = () => !end && root.dataset.theme === "light"; // the closing scene is night in both themes
+    const aurora = makeAurora(scene);
+    let sun0 = day(), w = 0, h = 0, stars = [], flakes = [], shots = [], visible = true, t = 20, nextShot = 24, lights = 0;
+    let low = false, slow = 0, frames = 0; // low = this device can't keep up: less snow, still aurora
     const size = () => {
-      const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
       w = r.width; h = r.height; canvas.width = Math.max(1, w * dpr); canvas.height = Math.max(1, h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       seed = 5;
       stars = Array.from({ length: Math.round((w * h) / 9000) }, () => ({ x: rnd() * w, y: rnd() * h * 0.6, r: rnd() * 1.4 + 0.3, p: rnd() * 6 }));
-      flakes = Array.from({ length: Math.round(Math.min(140, (w * h) / 9000)) }, () => ({ x: rnd() * w, y: rnd() * h, r: 1 + rnd() * 2.4, v: 0.3 + rnd() * 0.9, d: rnd() * 6, sq: rnd() < 0.35 }));
+      // z = how close a flake is: close ones are bigger, faster and catch more wind
+      flakes = Array.from({ length: Math.round(Math.min(140, (w * h) / 9000) * (low ? 0.4 : 1)) }, () => { const z = rnd(); return { x: rnd() * w, y: rnd() * h, z, r: 0.8 + z * z * 2.8, v: 0.3 + z * 1.1, d: rnd() * 6, sq: rnd() < 0.35 }; });
+      if (calm) draw(0);
     };
-    size();
-    new ResizeObserver(size).observe(canvas);
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(scene);
-    const draw = () => {
+    const draw = (k) => {
       ctx.clearRect(0, 0, w, h);
       const sun = day();
       if (!sun) for (const s of stars) { ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t + s.p)); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }
@@ -174,39 +228,79 @@
       if (!calm && !sun && t > nextShot) { shots.push(shot()); nextShot = t + 6 + Math.random() * 10; }
       shots = shots.filter((s) => s.life > 0);
       for (const s of shots) {
-        s.x += s.vx; s.y += s.vy; s.life -= 1;
+        s.x += s.vx * k; s.y += s.vy * k; s.life -= k;
         const g = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * 9, s.y - s.vy * 9);
-        g.addColorStop(0, `rgba(255,255,255,${Math.min(1, s.life / 20)})`); g.addColorStop(1, "rgba(191,233,255,0)");
+        g.addColorStop(0, `rgba(255,255,255,${Math.max(0, Math.min(1, s.life / 20))})`); g.addColorStop(1, "rgba(191,233,255,0)");
         ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 9, s.y - s.vy * 9); ctx.stroke();
       }
       ctx.fillStyle = sun ? "#fff" : "rgba(255,255,255,.92)";
       flakes = flakes.filter((f) => !(f.burst && f.y > h + 10));
       for (const f of flakes) {
-        if (!calm) { if (f.burst) { f.vy += 0.12; f.x += f.vx; f.y += f.vy; } else { f.y += f.v; f.d += 0.01; f.x += Math.sin(f.d) * 0.4; } }
-        if (!f.burst && f.y > h + 5) { f.y = -5; f.x = rnd() * w; }
+        if (f.burst) { f.vy += 0.12 * k; f.x += f.vx * k; f.y += f.vy * k; }
+        else {
+          f.d += 0.01 * k;
+          f.y += (f.v + wind.y * f.z) * k; f.x += (Math.sin(f.d) * 0.4 + wind.x * f.z) * k;
+          if (f.y > h + 5) { f.y = -5; f.x = rnd() * w; } else if (f.y < -6) f.y = h + 4;
+          if (f.x > w + 5) f.x = -5; else if (f.x < -6) f.x = w + 4;
+        }
         if (f.sq) ctx.fillRect(f.x, f.y, f.r * 1.6, f.r * 1.6); else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
       }
     };
     const shot = () => ({ x: w * (0.2 + Math.random() * 0.7), y: h * Math.random() * 0.3, vx: -(6 + Math.random() * 5), vy: 2.5 + Math.random() * 2, life: 40 + Math.random() * 20 });
-    const loop = () => { requestAnimationFrame(loop); if (!visible || document.hidden || !snowOn) return; t += 0.016; draw(); };
-    if (calm) draw(); else requestAnimationFrame(loop);
-    addEventListener("veto:theme", () => { if (sun0 !== day()) { sun0 = day(); shots = []; draw(); } });
+    size();
+    new ResizeObserver(size).observe(canvas);
+    let last = 0;
+    const loop = (now) => {
+      requestAnimationFrame(loop);
+      if (!visible || document.hidden) { last = 0; return; }
+      const dt = last ? now - last : 16.7;
+      last = now;
+      const k = Math.min(3, dt / 16.7); // same speed on 60 Hz and 144 Hz screens
+      place();
+      if (!snowOn) return;
+      // Too slow for about two seconds: drop to the light version for good
+      if (!low && dt < 250) { frames++; if (dt > 30) slow++; if (frames >= 90) { if (slow > 50) { low = true; size(); } frames = slow = 0; } }
+      t += 0.016 * k;
+      draw(k);
+      if (aurora && !day() && !low && now - lights > 50) { lights = now; aurora(t); }
+    };
+    aurora?.(t);
+    if (calm) draw(0);
+    else {
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(scene);
+      requestAnimationFrame(loop);
+    }
+    addEventListener("veto:theme", () => { if (sun0 !== day()) { sun0 = day(); shots = []; draw(0); } });
     return {
       scene,
       burst(x, y) { for (let i = 0; i < 30; i++) flakes.push({ x, y, r: 2 + rnd() * 2.5, vx: (rnd() - 0.5) * 6, vy: -2 - rnd() * 5, sq: true, burst: true }); },
       clear() { ctx.clearRect(0, 0, w, h); },
       shower() {
-        if (day()) { this.burst(w * 0.85, h * 0.2); if (calm) draw(); return; } // no shooting stars by day: the sun throws snow
-        for (let i = 0; i < 9; i++) setTimeout(() => shots.push(shot()), i * 160); if (calm) draw();
+        if (calm) return;
+        if (day()) { this.burst(w * 0.85, h * 0.2); return; } // no shooting stars by day: the sun throws snow
+        for (let i = 0; i < 9; i++) setTimeout(() => shots.push(shot()), i * 160);
       },
     };
   }
   function burst(button) {
     if (!button || calm) return;
     const sky = scenes.find((s) => s.scene.contains(button));
-    if (!sky) return;
+    if (!sky) { shards(button, ["#fff", "#BFE9FF", "#4FC3F7"]); return; }
     const r = button.getBoundingClientRect(), sr = sky.scene.getBoundingClientRect();
     sky.burst(r.left - sr.left + r.width / 2, r.top - sr.top);
+  }
+
+  /** A few square bits fly off an element (a veto stamp landing, Copy IP outside the snow). */
+  function shards(node, colors, count = 14) {
+    if (calm || !node.animate) return;
+    const r = node.getBoundingClientRect();
+    for (let i = 0; i < count; i++) {
+      const size = 4 + Math.random() * 6, a = Math.random() * Math.PI * 2, far = 40 + Math.random() * 70;
+      const bit = el("i", { class: "shard", "aria-hidden": "true", style: `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;width:${size}px;height:${size}px;background:${colors[i % colors.length]}` });
+      document.body.append(bit);
+      const x = Math.cos(a) * far, y = Math.sin(a) * far * 0.7;
+      bit.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${x}px, ${y - 20}px) rotate(120deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(${x * 1.15}px, ${y + 50}px) rotate(220deg)`, opacity: 0 }], { duration: 650 + Math.random() * 250, easing: "cubic-bezier(.15,.7,.4,1)" }).onfinish = () => bit.remove();
+    }
   }
 
   // Headline words rise one by one
@@ -221,13 +315,26 @@
   const reveal = () => {
     queued = false;
     const edge = innerHeight * 0.94;
-    pending = pending.filter((n) => { if (n.getBoundingClientRect().top < edge) { n.classList.add("in"); return false; } return true; });
+    const now = pending.filter((n) => n.getBoundingClientRect().top < edge);
+    pending = pending.filter((n) => !now.includes(n));
+    // Neighbours that come in together follow each other instead of popping in as one block
+    const order = new Map();
+    for (const n of now) {
+      const i = order.get(n.parentNode) ?? 0;
+      order.set(n.parentNode, i + 1);
+      n.style.setProperty("--wait", `${Math.min(i, 5) * 80}ms`);
+      n.classList.add("in");
+      n.dispatchEvent(new Event("veto:seen"));
+      setTimeout(() => n.classList.add("done"), 1200); // hover effects take over from here
+    }
     if (!pending.length) removeEventListener("scroll", onScroll);
   };
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(reveal); } };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
-  reveal();
+  /** Runs fn when the reveal block around this node is on screen. */
+  const whenSeen = (node, fn) => { const r = node.closest(".reveal"); if (!r || calm || r.classList.contains("in")) fn(); else r.addEventListener("veto:seen", fn, { once: true }); };
+  requestAnimationFrame(reveal); // after the rest of this file has filled the lists
   addEventListener("beforeprint", () => $$(".reveal").forEach((n) => n.classList.add("in")));
   if (!calm && matchMedia("(hover: hover)").matches) {
     $$(".feature").forEach((card) => {
@@ -259,11 +366,32 @@
     if (note) note.textContent = `${new Date(launch + AMMAN).toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" })}, ${new Date(launch + AMMAN).toLocaleTimeString("en-GB", { hour: "numeric", hour12: true, timeZone: "UTC" }).toUpperCase()} Amman · ${localTime(launch, { weekday: undefined })} your time`;
     $$("[data-launch-short]").forEach((n) => (n.textContent = new Date(launch + AMMAN).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })));
   }
+  /** Numbers count up to their value the first time you see them, and roll to the new one when it changes. */
+  const rolling = new WeakMap();
+  function count(node, to) {
+    const old = rolling.get(node);
+    if (old?.to === to) return;
+    const job = { to, from: old?.to ?? 0 };
+    rolling.set(node, job);
+    if (calm || document.hidden) { node.textContent = fmt(to); return; }
+    whenSeen(node, () => {
+      const t0 = performance.now();
+      const step = (now) => {
+        if (rolling.get(node) !== job) return;
+        const p = Math.max(0, Math.min(1, (now - t0) / 1100));
+        node.textContent = fmt(Math.round(job.from + (to - job.from) * (1 - (1 - p) ** 4)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  const plain = (node, text) => { rolling.delete(node); node.textContent = text; };
   function setFlip(node, value) { if (node.textContent === value) return; node.textContent = value; if (!calm) { node.classList.remove("flip"); void node.offsetWidth; node.classList.add("flip"); } }
+  let waiting = Date.now() < launch;
   function tick() {
     const now = Date.now();
     if (box && !Number.isNaN(launch)) {
-      if (launch - now <= 0) { box.hidden = true; if (note) note.textContent = "Season 1 is live. Hop on!"; $$("[data-launch-short]").forEach((n) => (n.textContent = "live now")); }
+      if (launch - now <= 0) { if (waiting) { waiting = false; stamp("OPEN!"); confetti(); } box.hidden = true; if (note) note.textContent = "Season 1 is live. Hop on!"; $$("[data-launch-short]").forEach((n) => (n.textContent = "live now")); }
       else { const t = left(launch - now); setFlip($("[data-d]", box), String(t.d)); setFlip($("[data-h]", box), pad(t.h)); setFlip($("[data-m]", box), pad(t.m)); setFlip($("[data-s]", box), pad(t.s)); }
     }
     $$("[data-ends]").forEach((n) => (n.textContent = `${span(Number(n.dataset.ends) - now)} left`));
@@ -281,12 +409,14 @@
     let used = 0;
     const showMeter = () => fill(meter, Array.from({ length: max }, (_, i) => el("i", { class: i < max - used ? "" : "used" })), el("span", { text: used >= max ? "No vetoes left. Tap one to take it back." : `${max - used} of ${max} vetoes left` }));
     const lawCard = (r) => {
-      const b = el("button", { type: "button", class: `law ${r.kind}`, "aria-pressed": "false" },
+      const b = el("button", { type: "button", class: `law deal ${r.kind}`, "aria-pressed": "false" },
         el("span", { class: "kind", text: r.kind === "good" ? "Good law" : "Bad law" }), el("b", { text: r.name }), el("span", { class: "d", text: r.description }), el("span", { class: "stamp", "aria-hidden": "true", text: "VETOED" }));
+      b.addEventListener("animationend", (e) => { if (e.animationName === "deal") b.classList.remove("deal"); });
       b.addEventListener("click", () => {
+        b.classList.remove("deal");
         const on = b.classList.contains("vetoed");
         if (on) { b.classList.remove("vetoed"); used--; }
-        else if (used < max) { b.classList.add("vetoed"); used++; }
+        else if (used < max) { b.classList.add("vetoed"); used++; setTimeout(() => shards(b, ["#D62839", "#FF6B81", "#fff"]), calm ? 0 : 200); }
         else { toast("Out of vetoes this month!"); return; }
         b.setAttribute("aria-pressed", String(!on));
         showMeter();
@@ -298,7 +428,7 @@
       const good = D.rules.filter((r) => r.kind === "good"), bad = D.rules.filter((r) => r.kind === "bad");
       const pick = (arr) => arr.splice(Math.floor(Math.random() * arr.length), 1)[0];
       const hand = [pick(bad), pick(good), Math.random() < 0.5 ? pick(bad) : pick(good)].filter(Boolean).sort(() => Math.random() - 0.5);
-      fill(deck, hand.map(lawCard));
+      fill(deck, hand.map((r, i) => { const b = lawCard(r); b.style.setProperty("--n", i); return b; }));
       showMeter();
     };
     deal();
@@ -330,7 +460,7 @@
     const hourFrac = ((Date.now() + AMMAN) % 86400e3) / 86400e3;
     const todayMark = el("span", { class: "month-today", "data-label": "Today", style: "left:0" });
     month.append(todayMark);
-    requestAnimationFrame(() => setTimeout(() => (todayMark.style.left = `${((p.d - 1 + hourFrac) / n) * 100}%`), 300));
+    whenSeen(month, () => setTimeout(() => (todayMark.style.left = `${((p.d - 1 + hourFrac) / n) * 100}%`), calm ? 0 : 500)); // today's marker travels once you can see it
     const name = new Date(Date.UTC(p.y, p.mo, 1)).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
     fill($(".month-days", month), [...new Set([1, ...(T.ruleDays || []), nom, vote, n])].map((d) => el("span", { style: `left:${((d - 0.5) / n) * 100}%`, text: `${d} ${d === 1 ? name : ""}`.trim() })));
   }
@@ -422,14 +552,14 @@
       const text = node.closest(".ipbox") ? "" : !s ? " Checking…" : s.online ? ` Online · ${fmt(s.players ?? 0)}${s.max ? `/${fmt(s.max)}` : ""}` : " Offline right now";
       fill(node, el("span", { class: "dot" }), text || null);
     });
-    $$("[data-players]").forEach((n) => (n.textContent = s?.online ? fmt(s.players ?? 0) : s ? "Offline" : "–"));
+    $$("[data-players]").forEach((n) => (s?.online ? count(n, s.players ?? 0) : plain(n, s ? "Offline" : "–")));
   }
 
   function showDiscord(d) {
-    $$("[data-discord-members]").forEach((n) => (n.textContent = d?.members ? fmt(d.members) : "Join"));
+    $$("[data-discord-members]").forEach((n) => (d?.members ? count(n, d.members) : plain(n, "Join")));
     $$("[data-discord-online]").forEach((n) => (n.textContent = d?.online ? `members · ${fmt(d.online)} online` : "on Discord"));
-    $$("[data-discord-members-n]").forEach((n) => (n.textContent = d?.members ? fmt(d.members) : "–"));
-    $$("[data-discord-online-n]").forEach((n) => (n.textContent = d?.online ? fmt(d.online) : "–"));
+    $$("[data-discord-members-n]").forEach((n) => (d?.members ? count(n, d.members) : plain(n, "–")));
+    $$("[data-discord-online-n]").forEach((n) => (d?.online ? count(n, d.online) : plain(n, "–")));
     $$("[data-discord-count]").forEach((n) => { n.hidden = !d?.members; if (d?.members) n.textContent = fmt(d.members); });
   }
 
@@ -454,9 +584,12 @@
       typeof r.votes === "number" && r.status === "voting" ? el("span", { class: "rule-votes", text: `${fmt(r.votes)} votes` }) : null,
       r.status === "vetoed" ? el("span", { class: "stamp", "aria-hidden": "true", text: "VETOED" }) : null);
   }
+  /** True when this data is already on the page, so the once-a-minute refresh doesn't replay animations. */
+  const shown = new WeakMap();
+  const same = (node, data) => { const k = JSON.stringify(data); if (shown.get(node) === k) return true; shown.set(node, k); return false; };
   function showRulesPreview(town) {
     const list = $("[data-rules-preview]");
-    if (!list || !town?.rules?.length) return;
+    if (!list || !town?.rules?.length || same(list, town.rules)) return;
     fill(list, town.rules.slice(0, 5).map(ruleItem));
     $("[data-rules-example]")?.setAttribute("hidden", "");
   }
@@ -467,6 +600,7 @@
     const needed = e?.signaturesNeeded ?? T.signaturesNeeded ?? 5;
     const cands = [...(e?.candidates ?? [])].sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0) || (b.signatures ?? 0) - (a.signatures ?? 0));
     const total = cands.reduce((n, c) => n + (c.votes ?? 0), 0);
+    if (same(target, [town?.election, phase])) return;
     const order = ["signatures", "voting"];
     fill(target,
       el(compact ? "h3" : "h2", {}, phase === "voting" ? "Live results" : "Election", e?.endsAt ? el("span", { class: "closes", "data-ends": String(e.endsAt) }) : null),
@@ -493,7 +627,7 @@
 
   function showFeed(feed) {
     $$("[data-feed-list]").forEach((list) => {
-      if (!feed?.length) return;
+      if (!feed?.length || same(list, feed)) return;
       fill(list, feed.slice(0, list.closest(".page") ? 20 : 8).map((f) => el("li", {},
         el("time", { text: new Date(f.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }),
         el("span", { class: `k-${f.kind}`, text: f.text }))));
@@ -600,7 +734,7 @@
     const rulesBox = $("[data-town-rules]");
     rulesBox.hidden = false;
     const rules = town.rules ?? [];
-    fill(rulesBox, el("h2", { text: "Laws this month" }), rules.length ? null : el("p", { class: "muted", text: "No laws drawn yet." }),
+    if (!same(rulesBox, rules)) fill(rulesBox, el("h2", { text: "Laws this month" }), rules.length ? null : el("p", { class: "muted", text: "No laws drawn yet." }),
       groups.map(([status, title]) => { const items = rules.filter((x) => x.status === status); return items.length ? el("div", { class: "rule-group" }, el("h3", { text: title }), el("ul", { class: "rules" }, items.map(ruleItem))) : null; }));
 
     const sugBox = $("[data-town-suggestions]");
@@ -786,7 +920,7 @@
   const MOON = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="1" width="8" height="14" fill="#EAF6FF"/><rect x="1" y="4" width="14" height="8" fill="#EAF6FF"/><rect x="2" y="2" width="12" height="12" fill="#EAF6FF"/><rect x="5" y="4" width="3" height="3" fill="#BFE9FF"/><rect x="10" y="8" width="2" height="2" fill="#BFE9FF"/><rect x="6" y="10" width="2" height="2" fill="#BFE9FF"/><rect x="11" y="4" width="1" height="1" fill="#BFE9FF"/></svg>';
   const SUN = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="#FFD54F"/><rect x="7" y="14" width="2" height="2" fill="#FFD54F"/><rect x="0" y="7" width="2" height="2" fill="#FFD54F"/><rect x="14" y="7" width="2" height="2" fill="#FFD54F"/><rect x="2" y="2" width="2" height="2" fill="#FFD54F"/><rect x="12" y="2" width="2" height="2" fill="#FFD54F"/><rect x="2" y="12" width="2" height="2" fill="#FFD54F"/><rect x="12" y="12" width="2" height="2" fill="#FFD54F"/><rect x="5" y="3" width="6" height="10" fill="#FFC107"/><rect x="3" y="5" width="10" height="6" fill="#FFC107"/><rect x="4" y="4" width="8" height="8" fill="#FFC107"/><rect x="5" y="5" width="4" height="3" fill="#FFE082"/></svg>';
   const SLEIGH = '<svg viewBox="0 0 120 30" shape-rendering="crispEdges" fill="#071a33"><path d="M2 14h10l4-4h4v4h6l2 4H8z"/><path d="M28 16h10l4-4h4v4h6l2 4H34z"/><rect x="18" y="5" width="2" height="6"/><rect x="44" y="7" width="2" height="6"/><path d="M60 22h40l6-6v-6h-6v4H70v-6h-6v8h-4z"/><rect x="58" y="24" width="50" height="2"/><rect x="76" y="2" width="10" height="10"/><rect x="78" y="0" width="6" height="3" fill="#D62839"/><path d="M2 18 L60 20" stroke="#071a33" stroke-width="1"/></svg>';
-  $$("[data-scene]").forEach((scene) => {
+  $$("[data-scene]:not([data-scene=end])").forEach((scene) => {
     const moon = el("button", { type: "button", class: "moon" });
     moon.innerHTML = MOON.replace("<svg", '<svg class="luna"') + SUN.replace("<svg", '<svg class="sun"');
     const label = () => moon.setAttribute("aria-label", day() ? "The sun" : "The moon");

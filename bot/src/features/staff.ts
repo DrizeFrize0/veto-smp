@@ -1,9 +1,9 @@
 /** Discord staff slash commands. The moderation actions themselves live in discordmod.ts (shared with ! commands). */
 import {
-  ActionRowBuilder, ChannelType, EmbedBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
+  ActionRowBuilder, ChannelType, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
   type ChatInputCommandInteraction, type GuildMember, type ModalSubmitInteraction,
 } from "discord.js";
-import { COLORS, brandEmbed, brandFooter } from "../brand.js";
+import { COLORS, brandEmbed, brandFooter, staffEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { isStaffMember } from "./automod.js";
@@ -17,7 +17,7 @@ export { parseDuration } from "./discordmod.js";
 
 async function modLog(ctx: Ctx, interaction: ChatInputCommandInteraction | ModalSubmitInteraction, title: string, fields: { name: string; value: string }[]) {
   await postTo(ctx, "modLog", {
-    embeds: [new EmbedBuilder().setColor(COLORS.gold).setTitle(title).addFields({ name: "By", value: `${interaction.user}`, inline: true }, ...fields).setTimestamp()],
+    embeds: [staffEmbed(COLORS.gold, title).addFields({ name: "By", value: `${interaction.user}`, inline: true }, ...fields)],
   });
 }
 
@@ -81,6 +81,7 @@ export async function handleStaffCommand(ctx: Ctx, interaction: ChatInputCommand
     case "say": {
       if (!channel?.isSendable()) return ephemeral(interaction, "Can't post here.");
       await channel.send({ content: opts.getString("text", true), allowedMentions: { parse: [] } });
+      await modLog(ctx, interaction, "🗣 Used /say", [{ name: "Channel", value: `${channel}` }, { name: "Text", value: opts.getString("text", true).slice(0, 1000) }]);
       return ephemeral(interaction, "Sent.");
     }
     case "giveaway": {
@@ -129,6 +130,7 @@ export async function handleStaffCommand(ctx: Ctx, interaction: ChatInputCommand
     }
     case "clearwarnings": {
       const user = opts.getUser("user", true);
+      if (user.id === interaction.user.id) return ephemeral(interaction, "Ask someone else to clear your own.");
       const removed = clearWarnings(ctx.store, user.id);
       await modLog(ctx, interaction, `🧽 Cleared ${removed} warnings for ${user.tag}`, []);
       return ephemeral(interaction, `Cleared ${removed} warning(s).`);

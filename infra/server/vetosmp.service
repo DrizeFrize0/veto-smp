@@ -19,5 +19,16 @@ TimeoutStopSec=90
 KillSignal=SIGINT
 SuccessExitStatus=0 1 130
 
+# If a plugin ever turns out to be malicious, it runs as this user. So: no sudo, no Docker (that's root too),
+# no writing to system files, and no reading the SSH keys, backup keys or the bot's tokens.
+NoNewPrivileges=true
+ProtectSystem=full
+InaccessiblePaths=-/run/docker.sock
+InaccessiblePaths=-/home/ubuntu/.ssh
+InaccessiblePaths=-/home/ubuntu/.restic-pass
+InaccessiblePaths=-/home/ubuntu/.veto-backup.env
+InaccessiblePaths=-/home/ubuntu/.claude
+InaccessiblePaths=-/home/ubuntu/vetosmp-repo/bot/.env
+
 [Install]
 WantedBy=multi-user.target

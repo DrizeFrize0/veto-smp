@@ -1,10 +1,12 @@
 /** /mc warn|kick|tempban|ban|unban from Discord, run in game through VetoCore, logged in mod-log. */
-import { EmbedBuilder, MessageFlags, PermissionFlagsBits, type ChatInputCommandInteraction } from "discord.js";
-import { COLORS } from "../brand.js";
+import { MessageFlags, PermissionFlagsBits, type ChatInputCommandInteraction } from "discord.js";
+import { COLORS, staffEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { escapeMarkdown } from "../format.js";
+import { mayPunishInGame } from "../permissions.js";
 import { VetoCoreError, type PunishAction } from "../vetocore.js";
+import { rankBlock } from "./discordmod.js";
 
 export const PUNISH_ACTIONS: PunishAction[] = ["warn", "kick", "tempban", "ban", "unban"];
 
@@ -30,6 +32,12 @@ export async function handlePunish(ctx: Ctx, interaction: ChatInputCommandIntera
     await interaction.reply({ content: "Staff only.", flags: MessageFlags.Ephemeral });
     return;
   }
+  if (!interaction.inCachedGuild()) return;
+  const trialMod = ctx.store.role("trialMod");
+  if (!mayPunishInGame(interaction.member, action, !!trialMod && interaction.member.roles.cache.has(trialMod))) {
+    await interaction.reply({ content: "Your rank can't do that. Ask a Mod.", flags: MessageFlags.Ephemeral });
+    return;
+  }
   const player = interaction.options.getString("player", true).trim();
   const duration = interaction.options.getString("duration") ?? undefined;
   const reason = interaction.options.getString("reason") ?? undefined;
@@ -37,6 +45,17 @@ export async function handlePunish(ctx: Ctx, interaction: ChatInputCommandIntera
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   try {
+    // The game runs this as the console, which ignores every "can't ban staff" rule there. So check ranks here.
+    if (action !== "unban") {
+      const known = await ctx.api.stats({ name: player });
+      const owner = known ? await ctx.api.findByUuid(known.uuid) : null;
+      const target = owner ? await interaction.guild.members.fetch(owner.discordId).catch(() => null) : null;
+      const blocked = rankBlock(ctx, { member: interaction.member, guild: interaction.guild }, target);
+      if (blocked) {
+        await interaction.editReply(`❌ ${blocked}`);
+        return;
+      }
+    }
     const result = await ctx.api.punish({ action, player, duration, reason, staff: interaction.user.username });
     if (!result.ok) {
       await interaction.editReply(`❌ ${PUNISH_ERRORS[result.error] ?? result.error}`);
@@ -53,15 +72,12 @@ export async function handlePunish(ctx: Ctx, interaction: ChatInputCommandIntera
         discordNote = "\nThey have no linked Discord, so only the game ban applies.";
       }
     }
-    const embed = new EmbedBuilder()
-      .setColor(action === "unban" ? COLORS.green : action === "warn" ? COLORS.gold : COLORS.red)
-      .setTitle(`${VERB[action]} ${escapeMarkdown(player)}`)
+    const embed = staffEmbed(action === "unban" ? COLORS.green : action === "warn" ? COLORS.gold : COLORS.red, `${VERB[action]} ${escapeMarkdown(player)}`)
       .addFields(
         { name: "By", value: `${interaction.user}`, inline: true },
         ...(duration && action === "tempban" ? [{ name: "For", value: duration, inline: true }] : []),
         ...(reason ? [{ name: "Reason", value: reason.slice(0, 1000) }] : []),
-      )
-      .setTimestamp();
+      );
     await postTo(ctx, "modLog", { embeds: [embed] });
     await interaction.editReply(`✅ ${VERB[action]} **${escapeMarkdown(player)}** in game.${discordNote}`);
   } catch (error) {

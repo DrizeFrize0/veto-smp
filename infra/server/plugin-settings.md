@@ -155,7 +155,9 @@ Nightly restic backup. VetoCore flushes the worlds and pauses autosave while it 
 
 ## CoreProtect
 
-Defaults. Keep 30 days of data (`/co purge t:30d` monthly) so the database doesn't eat the disk.
+`configure.py` adds the login commands to `plugins/CoreProtect/blacklist.txt`. Without that CoreProtect saves `/login <password>` as plain text, and anyone with `/co lookup` could read it. After adding it on a server that already had players: `/co reload`, and ask those players to `/changepassword`.
+
+The rest is default. Keep 30 days of data (`/co purge t:30d` monthly) so the database doesn't eat the disk.
 
 ## Simple Voice Chat
 
@@ -166,7 +168,7 @@ Open **UDP 24454** in both the Oracle security list and `iptables`/`ufw` on the 
 NuVotifier receives votes from server lists; VetoCore pays them out. Each vote: **$250 + 100 claim blocks** (jado's pick, 4 Dec). A player who votes while offline gets it the next time they join. The same site re-sending a vote within 20 hours is ignored. Votes for a name that has never joined are dropped.
 
 1. List the server on a site (see `docs/listings-and-announcements.md`).
-2. Open TCP 8192 (Oracle security list + VM firewall).
+2. Open TCP 8192: `bash infra/setup/harden.sh --votes`.
 3. On the site's Votifier settings: your server IP, port 8192, and the public key from `plugins/Votifier/rsa/public.key` (paste it as one line).
 4. Put the site's **vote page** link in VetoCore `votes.sites` so `/vote` shows it, then `/reload confirm` or restart.
 5. Test: most sites have a "test vote" button. You should see the vote in chat and in Discord #mc-chat.

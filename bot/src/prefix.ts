@@ -5,7 +5,10 @@
 import { EmbedBuilder, type Message } from "discord.js";
 import { brandEmbed } from "./brand.js";
 import type { Ctx } from "./context.js";
+import { postTo } from "./context.js";
+import { escapeMarkdown } from "./format.js";
 import { isStaffMember } from "./features/automod.js";
+import { mayUse } from "./permissions.js";
 import * as mod from "./features/discordmod.js";
 import { endGiveaway, startGiveaway } from "./features/giveaways.js";
 import { levelsEmbed, rankEmbed } from "./features/levels.js";
@@ -166,7 +169,11 @@ export const COMMANDS: Record<string, Command> = {
   },
   clearwarnings: {
     usage: "clearwarnings @user", help: "Wipe their warnings", staff: true,
-    run: async (ctx, _m, args) => { const id = userIdFrom(args[0]); return id ? `Cleared ${clearWarnings(ctx.store, id)} warning(s).` : "Who?"; },
+    run: async (ctx, m, args) => {
+      const id = userIdFrom(args[0]);
+      if (id === m.author.id) return "Ask someone else to clear your own.";
+      return id ? `Cleared ${clearWarnings(ctx.store, id)} warning(s).` : "Who?";
+    },
   },
   purge: {
     usage: "purge <1-100> [@user]", help: "Delete recent messages", staff: true, aliases: ["clear"],
@@ -236,6 +243,9 @@ const ALIASES: Record<string, string> = Object.fromEntries(
   Object.entries(COMMANDS).flatMap(([name, c]) => (c.aliases ?? []).map((a) => [a, name])),
 );
 
+/** Staff text commands that don't write their own mod-log entry (bans, kicks, warns and timeouts do). */
+const LOGGED = new Set(["purge", "slowmode", "lock", "unlock", "say", "clearwarnings", "giveaway", "gend", "greroll"]);
+
 export async function onPrefixMessage(ctx: Ctx, message: Message) {
   if (!message.inGuild() || message.author.bot || !message.member || message.guildId !== ctx.config.guildId) return;
   const parsed = parseCommand(message.content, ctx.store.get().prefix);
@@ -243,12 +253,16 @@ export async function onPrefixMessage(ctx: Ctx, message: Message) {
   const name = ALIASES[parsed.name] ?? parsed.name;
   const command = COMMANDS[name];
   if (!command) return;
-  if (command.staff && !isStaffMember(ctx, message.member)) {
-    await message.reply({ content: "Staff only.", allowedMentions: { repliedUser: false } }).catch(() => undefined);
+  const staff = isStaffMember(ctx, message.member);
+  if (command.staff && !(staff && mayUse(message.member, name))) {
+    await message.reply({ content: staff ? "Your rank can't use that one." : "Staff only.", allowedMentions: { repliedUser: false } }).catch(() => undefined);
     return;
   }
   try {
     const result = await command.run(ctx, message, parsed.args, parsed.rest);
+    if (LOGGED.has(name)) {
+      await postTo(ctx, "modLog", `🧾 ${message.author} used \`${name}\` in ${message.channel}: ${escapeMarkdown(parsed.rest).slice(0, 300) || "(no text)"}`);
+    }
     if (!result) return;
     const body = typeof result === "string" ? { content: result } : result instanceof EmbedBuilder ? { embeds: [result] } : result;
     await message.reply({ ...body, allowedMentions: { parse: [], repliedUser: false } } as never);

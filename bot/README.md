@@ -21,6 +21,7 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Levels | 15-25 XP per message (once a minute, so spam doesn't help). Level-ups are announced in 🤖・bot-commands. `/rank`, `/levels` (top 10). |
 | Giveaways | `/giveaway start prize:… duration:1d winners:1` posts an Enter button. Ends by itself, `/giveaway end` ends early, `/giveaway reroll` picks again. |
 | Fun and info | `/poll` (real Discord poll), `/afk` (tells people who ping you, cleared when you talk), `/userinfo`, `/serverinfo`, `/avatar`, `/ping`, `/help`. |
+| **/staff** (admin) | `set` gives a rank and the Staff role in one step and swaps out the old rank, `remove` takes someone off the team, `list` shows everyone by rank plus role mistakes. Admins manage up to Sr. Moderator; only the owner can touch Admin and Developer. Logged in 📋・staff-log, and the game rank follows for linked players. |
 | Ping roles | Buttons in 🎭・roles toggle Events Ping, Vote Ping and Dev-log Ping. |
 | Tickets | 🎫・support has **Get help**, **Report a player**, **Report a bug** and **Appeal** buttons. Each opens a short form, then a private numbered channel (`report-0012`) in the hidden TICKETS category. Staff press **Claim**, use `/ticket add|remove @user`, and close with the button or `/close reason`. The transcript (plus an AI summary) goes to 🗂・ticket-logs and the player gets a copy by DM. Tickets quiet for 2 days get a warning, then close after 1 more day. Max 3 open per player. |
 | Automod | Free rule checks on every message in the community channels: invite links to other servers, 5+ pings, spam (6 messages in 8s), the same message 3 times, CAPS, and blocked words (with leetspeak, `n00b` = `noob`). The message is deleted, the player gets a 10-second notice, staff get a log in 🔨・mod-log. Staff are never checked. |
@@ -47,7 +48,7 @@ Brand colours from `brand/BRAND-KIT.txt`. Change anything in `src/setup/layout.t
 | ▬ 🎟 TICKETS ▬ | private ticket channels, made by the bot | Hidden; each player sees only their own |
 | ▬ 🛡 STAFF ▬ | 🛡・staff-chat, 📋・staff-log, 🔨・mod-log, 🧾・server-log, 🗂・ticket-logs | Staff only, hidden |
 
-Roles, top to bottom: **Owner** `#FF5C7A`, **Staff** `#4FC3F7`, **Founder** `#FFD54F`, (Server Booster `#F47FFF`, made by Discord), **Clan Leader** `#FFA24C`, **Member** `#7EE2A8`, **Linked**, and the three ping roles.
+Roles and their colours are in `src/setup/layout.ts` (staff ladder, tags, playtime ranks, Member, Linked, pings). `test/theme.test.ts` fails if a colour is hard to read on Discord's dark theme or too close to another one. Server Booster is made by Discord; /setup only recolours it.
 
 The Discord is open to everyone. Linking is the perk: it unlocks talking in mc-chat, voting from Discord and your own /stats.
 
@@ -98,7 +99,7 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/index.ts` | Starts the bot, routes commands, buttons, forms and game events |
 | `src/config.ts` | Reads `.env` and lists every mistake at once |
 | `src/context.ts` | The shared `ctx` (config, API, saved IDs, Discord client) and posting helpers |
-| `src/brand.ts` | Brand colours and the server address |
+| `src/brand.ts` | Brand colours, embed styles, panel banners and the server address |
 | `src/setup/layout.ts` | **The Discord server as data.** Roles, categories, channels, who can post |
 | `src/setup/plan.ts` | Works out what to create, rename or move, and the permission rules. Pure, tested |
 | `src/setup/apply.ts` | Does the plan on the real server |
@@ -121,6 +122,7 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/features/automod.ts` | Rule checks, AI flags, review buttons |
 | `src/features/warnings.ts` | Discord warnings and auto timeouts |
 | `src/features/staff.ts` | `/purge /say /slowmode /lock /announce /history /giveaway /automod` (calls discordmod for bans etc.) |
+| `src/features/staffranks.ts` | `/staff set`, `remove`, `list` (rules are pure, tested) |
 | `src/features/logs.ts` | Server log (deletes, edits, joins, leaves) |
 | `src/features/changelog.ts` | Merged PRs → 📝・changelog |
 | `src/features/suggestions.ts` | Reactions + threads in 💡・suggestions |

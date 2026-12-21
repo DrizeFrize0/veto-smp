@@ -3,9 +3,9 @@
  * (stops simple join-bots), and get the Member role, which unlocks every other channel.
  */
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, type ButtonInteraction, type Guild, type GuildMember,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, type ButtonInteraction, type Guild, type GuildMember,
 } from "discord.js";
-import { COLORS, brandEmbed } from "../brand.js";
+import { COLORS, brandEmbed, staffEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { welcomeVerified } from "./welcome.js";
@@ -111,7 +111,7 @@ async function afterVerify(ctx: Ctx, member: GuildMember) {
   const ageDays = (Date.now() - member.user.createdTimestamp) / 864e5;
   const young = ageDays < NEW_ACCOUNT_DAYS;
   await postTo(ctx, "serverLog", {
-    embeds: [new EmbedBuilder().setColor(young ? COLORS.gold : COLORS.green).setDescription(
+    embeds: [staffEmbed(young ? COLORS.gold : COLORS.green).setDescription(
       `✅ ${member} (**${member.user.username}**) verified. Account is ${Math.floor(ageDays)} days old${young ? " ⚠️ **new account, possible alt**" : ""}.`,
     )],
     allowedMentions: { parse: [] },

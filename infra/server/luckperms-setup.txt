@@ -56,13 +56,14 @@ lp group admin parent add srmod
 lp group dev parent add srmod
 lp group owner parent add admin
 
-# Promotion paths: /lp user NAME promote staff  (helper -> trialmod -> mod -> srmod -> admin)
+# Promotion paths: /lp user NAME promote staff  (helper -> trialmod -> mod -> srmod)
 lp createtrack staff
 lp track staff append helper
 lp track staff append trialmod
 lp track staff append mod
 lp track staff append srmod
-lp track staff append admin
+# Admin is NOT on the track: /promote would let one admin make more admins. Owner only: lp user NAME parent add admin
+lp track staff remove admin
 
 # ---- Prefixes: rank badges ------------------------------------------------------------------
 # The characters below are pixel badges from the resource pack (resourcepack/badges.py):
@@ -234,5 +235,6 @@ lp group owner permission set * true
 # lp user YOUR_NAME parent set owner
 
 # ---- Discord ---------------------------------------------------------------------------------
-# /setup in Discord makes a role for every rank above with the same colour. For staff, give BOTH
-# their rank role (e.g. Moderator) AND the Staff role: Staff opens the staff channels and bot commands.
+# /setup in Discord makes a role for every rank above in a matching colour (a bit brighter, so names
+# are readable). For staff use /staff set in Discord: it gives the rank and the Staff role together, and rank sync
+# adds the group here if their account is linked.

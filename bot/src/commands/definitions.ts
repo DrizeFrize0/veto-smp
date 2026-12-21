@@ -1,11 +1,13 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { STAT_LABELS } from "../features/stats.js";
+import { STAFF_RANKS, roleName } from "../features/staffranks.js";
 
 const playerOption = (o: import("discord.js").SlashCommandStringOption) =>
   o.setName("player").setDescription("Minecraft name").setRequired(true).setMinLength(1).setMaxLength(16);
 const reasonOption = (o: import("discord.js").SlashCommandStringOption) =>
   o.setName("reason").setDescription("Why (the player sees this)").setMaxLength(180);
 const staffOnly = PermissionFlagsBits.ModerateMembers;
+const modsUp = PermissionFlagsBits.BanMembers; // Mod, Sr. Mod, Admin (see MOD_PERMS in setup/layout.ts)
 
 /** All slash commands. The bot registers them by itself on every start. */
 export const commands = [
@@ -76,11 +78,11 @@ export const commands = [
     .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true)),
   new SlashCommandBuilder().setName("clearwarnings").setDescription("Wipe someone's Discord warnings (staff)").setDefaultMemberPermissions(staffOnly)
     .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true)),
-  new SlashCommandBuilder().setName("slowmode").setDescription("Limit how fast people can post here (staff)").setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+  new SlashCommandBuilder().setName("slowmode").setDescription("Limit how fast people can post here (staff)").setDefaultMemberPermissions(modsUp)
     .addIntegerOption((o) => o.setName("seconds").setDescription("0 = off").setRequired(true).setMinValue(0).setMaxValue(21600)),
-  new SlashCommandBuilder().setName("lock").setDescription("Stop everyone posting in this channel (staff)").setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+  new SlashCommandBuilder().setName("lock").setDescription("Stop everyone posting in this channel (staff)").setDefaultMemberPermissions(modsUp)
     .addStringOption((o) => o.setName("reason").setDescription("Shown in the channel").setMaxLength(200)),
-  new SlashCommandBuilder().setName("unlock").setDescription("Let everyone post here again (staff)").setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+  new SlashCommandBuilder().setName("unlock").setDescription("Let everyone post here again (staff)").setDefaultMemberPermissions(modsUp),
   new SlashCommandBuilder().setName("announce").setDescription("Post an announcement (staff)").setDefaultMemberPermissions(staffOnly)
     .addStringOption((o) => o.setName("ping").setDescription("Who to ping").addChoices(
       { name: "Nobody", value: "none" }, { name: "Events Ping", value: "events" }, { name: "Town Ping", value: "vote" },
@@ -137,6 +139,15 @@ export const commands = [
     .setDescription("Build or repair the whole Discord layout: roles, channels, permissions, panels (admin)")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addBooleanOption((o) => o.setName("preview").setDescription("Only show what would change")),
+  new SlashCommandBuilder().setName("staff").setDescription("Give, change or remove staff ranks (admin)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand((c) => c.setName("set").setDescription("Give a rank: adds the Staff role too and swaps out the old rank")
+      .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
+      .addStringOption((o) => o.setName("rank").setDescription("Their new rank").setRequired(true).addChoices(...STAFF_RANKS.map((value) => ({ name: roleName(value), value }))))
+      .addStringOption((o) => o.setName("reason").setDescription("Why (saved in #staff-log)").setMaxLength(300)))
+    .addSubcommand((c) => c.setName("remove").setDescription("Take someone off the staff team")
+      .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
+      .addStringOption((o) => o.setName("reason").setDescription("Why (saved in #staff-log)").setMaxLength(300)))
+    .addSubcommand((c) => c.setName("list").setDescription("The whole team by rank, plus role mistakes to fix")),
   new SlashCommandBuilder()
     .setName("cleanup")
     .setDescription("Find old channels and roles that aren't in the new layout, then archive or delete them (admin)")
