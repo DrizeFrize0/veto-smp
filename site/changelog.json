@@ -1,6 +1,8 @@
 {
   "_how": "Newest first. Add one object per change: date (YYYY-MM-DD), tag (new | changed | fixed | removed), title, text. The page groups by date by itself.",
   "entries": [
+    { "date": "2026-12-22", "tag": "new", "title": "The website moves", "text": "Real pixel northern lights, snow that blows when you scroll, laws dealt like cards and a Discord chat that plays out in front of you. If your device is set to reduce motion, it all stays still." },
+
     { "date": "2026-12-11", "tag": "new", "title": "A brand new website", "text": "Night sky, northern lights and snow on every page. The Town Hall now shows the election like a results board, and vetoed laws get a big VETOED stamp." },
     { "date": "2026-12-11", "tag": "new", "title": "Live page", "text": "See who's online right now, 6 leaderboards and a feed of what's happening on the server." },
     { "date": "2026-12-11", "tag": "new", "title": "Press T to chat on the website", "text": "Opens a Minecraft-style chat. Try /help, /ip, /mayor or /laws. There are a few secrets hidden too." },

@@ -235,5 +235,6 @@ lp group owner permission set * true
 # lp user YOUR_NAME parent set owner
 
 # ---- Discord ---------------------------------------------------------------------------------
-# /setup in Discord makes a role for every rank above with the same colour. For staff, give BOTH
-# their rank role (e.g. Moderator) AND the Staff role: Staff opens the staff channels and bot commands.
+# /setup in Discord makes a role for every rank above in a matching colour (a bit brighter, so names
+# are readable). For staff use /staff set in Discord: it gives the rank and the Staff role together, and rank sync
+# adds the group here if their account is linked.

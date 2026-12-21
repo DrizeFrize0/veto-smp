@@ -1,5 +1,6 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { STAT_LABELS } from "../features/stats.js";
+import { STAFF_RANKS, roleName } from "../features/staffranks.js";
 
 const playerOption = (o: import("discord.js").SlashCommandStringOption) =>
   o.setName("player").setDescription("Minecraft name").setRequired(true).setMinLength(1).setMaxLength(16);
@@ -138,6 +139,15 @@ export const commands = [
     .setDescription("Build or repair the whole Discord layout: roles, channels, permissions, panels (admin)")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addBooleanOption((o) => o.setName("preview").setDescription("Only show what would change")),
+  new SlashCommandBuilder().setName("staff").setDescription("Give, change or remove staff ranks (admin)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand((c) => c.setName("set").setDescription("Give a rank: adds the Staff role too and swaps out the old rank")
+      .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
+      .addStringOption((o) => o.setName("rank").setDescription("Their new rank").setRequired(true).addChoices(...STAFF_RANKS.map((value) => ({ name: roleName(value), value }))))
+      .addStringOption((o) => o.setName("reason").setDescription("Why (saved in #staff-log)").setMaxLength(300)))
+    .addSubcommand((c) => c.setName("remove").setDescription("Take someone off the staff team")
+      .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true))
+      .addStringOption((o) => o.setName("reason").setDescription("Why (saved in #staff-log)").setMaxLength(300)))
+    .addSubcommand((c) => c.setName("list").setDescription("The whole team by rank, plus role mistakes to fix")),
   new SlashCommandBuilder()
     .setName("cleanup")
     .setDescription("Find old channels and roles that aren't in the new layout, then archive or delete them (admin)")

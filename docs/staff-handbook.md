@@ -12,6 +12,8 @@ Keep the server fun and fair. You're there to help players first and punish seco
 | Mod | Everything a helper can, plus bans, rollbacks, vanish, invsee |
 | Owner | Everything |
 
+Admins change ranks with `/staff set` in Discord (never by hand): it swaps the old rank, adds the Staff role and updates the game rank if the account is linked. `/staff list` shows the whole team.
+
 ## The 5 rules for staff
 
 1. **No evidence, no punishment.** Check CoreProtect, take a screenshot or record before you act.

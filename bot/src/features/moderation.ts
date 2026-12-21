@@ -1,6 +1,6 @@
 /** /mc warn|kick|tempban|ban|unban from Discord, run in game through VetoCore, logged in mod-log. */
-import { EmbedBuilder, MessageFlags, PermissionFlagsBits, type ChatInputCommandInteraction } from "discord.js";
-import { COLORS } from "../brand.js";
+import { MessageFlags, PermissionFlagsBits, type ChatInputCommandInteraction } from "discord.js";
+import { COLORS, staffEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { escapeMarkdown } from "../format.js";
@@ -72,15 +72,12 @@ export async function handlePunish(ctx: Ctx, interaction: ChatInputCommandIntera
         discordNote = "\nThey have no linked Discord, so only the game ban applies.";
       }
     }
-    const embed = new EmbedBuilder()
-      .setColor(action === "unban" ? COLORS.green : action === "warn" ? COLORS.gold : COLORS.red)
-      .setTitle(`${VERB[action]} ${escapeMarkdown(player)}`)
+    const embed = staffEmbed(action === "unban" ? COLORS.green : action === "warn" ? COLORS.gold : COLORS.red, `${VERB[action]} ${escapeMarkdown(player)}`)
       .addFields(
         { name: "By", value: `${interaction.user}`, inline: true },
         ...(duration && action === "tempban" ? [{ name: "For", value: duration, inline: true }] : []),
         ...(reason ? [{ name: "Reason", value: reason.slice(0, 1000) }] : []),
-      )
-      .setTimestamp();
+      );
     await postTo(ctx, "modLog", { embeds: [embed] });
     await interaction.editReply(`✅ ${VERB[action]} **${escapeMarkdown(player)}** in game.${discordNote}`);
   } catch (error) {
