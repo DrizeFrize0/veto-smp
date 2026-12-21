@@ -3,8 +3,8 @@
  * rewritten for players by Claude (or just the title if AI is off). Internal changes are skipped.
  * Add the label "no-changelog" to a PR to skip it.
  */
-import { EmbedBuilder, MessageFlags, type ChatInputCommandInteraction } from "discord.js";
-import { COLORS } from "../brand.js";
+import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
+import { COLORS, brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { isStaffMember } from "./automod.js";
@@ -40,7 +40,7 @@ async function fetchPulls(ctx: Ctx): Promise<GithubPull[]> {
 }
 
 async function post(ctx: Ctx, title: string, bullets: string[], url?: string) {
-  const embed = new EmbedBuilder().setColor(COLORS.sky).setTitle(`📝 ${title}`.slice(0, 256))
+  const embed = brandEmbed(COLORS.sky).setTitle(`📝 ${title}`.slice(0, 256))
     .setDescription(bullets.map((b) => `• ${b}`).join("\n").slice(0, 4000) || null).setTimestamp();
   if (url) embed.setURL(url);
   await postTo(ctx, "changelog", { embeds: [embed] });

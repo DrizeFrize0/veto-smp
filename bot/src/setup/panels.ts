@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, type MessageCreateOptions } from "discord.js";
-import { SERVER_ADDRESS, WEBSITE, brandEmbed } from "../brand.js";
+import { COLORS, SERVER_ADDRESS, WEBSITE, brandEmbed, withBanner, type Banner } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { channelOf } from "../context.js";
 import type { ChannelKey } from "./layout.js";
@@ -14,7 +14,13 @@ import { verifyPanel } from "../features/verify.js";
 import { guidePanel, loadGuide } from "../features/guide.js";
 import { applyPanel } from "../features/applications.js";
 
-type Panel = { key: string; channel: ChannelKey; build: (ctx: Ctx) => MessageCreateOptions };
+interface Panel {
+  key: string;
+  channel: ChannelKey;
+  /** Header picture and edge colour. Staff panels go without. */
+  theme?: [Banner, number];
+  build: (ctx: Ctx) => MessageCreateOptions;
+}
 
 const row = (...buttons: ButtonBuilder[]) => new ActionRowBuilder<ButtonBuilder>().addComponents(...buttons);
 
@@ -34,16 +40,17 @@ export function rulesToEmbed(markdown: string): EmbedBuilder {
 }
 
 export const PANELS: Panel[] = [
-  { key: "verify", channel: "verify", build: () => verifyPanel() },
+  { key: "verify", channel: "verify", theme: ["verify", COLORS.green], build: () => verifyPanel() },
   {
     key: "welcome",
     channel: "welcome",
+    theme: ["welcome", COLORS.sky],
     build: (ctx) => ({
       embeds: [brandEmbed().setTitle("❄ Welcome to Veto SMP").setDescription(
-        "A Java survival server where **the players vote on the rules**.\n\n" +
+        "A Java survival server run by **a mayor you elect**. A new law drops every week, and the mayor can veto it.\n\n" +
           `**1.** Read <#${ctx.store.channel("rules")}>\n` +
           `**2.** Join: <#${ctx.store.channel("howToJoin")}>, then learn the basics in <#${ctx.store.channel("guide")}>\n` +
-          `**3.** Link your account in <#${ctx.store.channel("linkAccount")}> to chat from Discord and vote\n` +
+          `**3.** Link your account in <#${ctx.store.channel("linkAccount")}> to chat from Discord and vote for mayor in <#${ctx.store.channel("vetoVote")}>\n` +
           `**4.** Pick your pings in <#${ctx.store.channel("roles")}>\n\n` +
           `Need help? <#${ctx.store.channel("support")}>`,
       )],
@@ -53,6 +60,7 @@ export const PANELS: Panel[] = [
   {
     key: "rules",
     channel: "rules",
+    theme: ["rules", COLORS.sky],
     build: (ctx) => {
       let markdown: string;
       try {
@@ -81,10 +89,11 @@ export const PANELS: Panel[] = [
       return { embeds: [rulesToEmbed(markdown)] };
     },
   })),
-  { key: "guide", channel: "guide", build: (ctx) => guidePanel(loadGuide(ctx)) },
+  { key: "guide", channel: "guide", theme: ["guide", COLORS.sky], build: (ctx) => guidePanel(loadGuide(ctx)) },
   {
     key: "howToJoin",
     channel: "howToJoin",
+    theme: ["how-to-join", COLORS.sky],
     build: () => ({
       embeds: [brandEmbed().setTitle("❓ How to join").addFields(
         { name: "Address", value: `\`${SERVER_ADDRESS}\`` },
@@ -99,6 +108,7 @@ export const PANELS: Panel[] = [
   {
     key: "linkAccount",
     channel: "linkAccount",
+    theme: ["link-account", COLORS.sky],
     build: () => ({
       embeds: [brandEmbed().setTitle("🔗 Link your Minecraft account").setDescription(
         "**Why?** $250 in game the first time you link, talk in the game chat from Discord, vote for mayor and sign petitions here, see your /stats, and get your Founder role.\n\n" +
@@ -113,6 +123,7 @@ export const PANELS: Panel[] = [
   {
     key: "roles",
     channel: "roles",
+    theme: ["roles", COLORS.violet],
     build: () => ({
       embeds: [brandEmbed().setTitle("🎭 Pick your pings").setDescription(
         "Press a button to turn a ping on. Press again to turn it off.",
@@ -127,6 +138,7 @@ export const PANELS: Panel[] = [
   {
     key: "support",
     channel: "support",
+    theme: ["support", COLORS.aurora],
     build: () => ({
       embeds: [brandEmbed().setTitle("🎫 Need help?").setDescription(
         "**Get help**: questions, lost items, anything else.\n" +
@@ -138,10 +150,11 @@ export const PANELS: Panel[] = [
       components: [panelButtons()],
     }),
   },
-  { key: "apply", channel: "apply", build: (ctx) => applyPanel(ctx.store.get().applications.open) },
+  { key: "apply", channel: "apply", theme: ["apply", COLORS.aurora], build: (ctx) => applyPanel(ctx.store.get().applications.open) },
   {
     key: "suggestions",
     channel: "suggestions",
+    theme: ["suggestions", COLORS.violet],
     build: () => ({
       embeds: [brandEmbed().setTitle("💡 Suggestions").setDescription(
         "Post **one idea per message**. Everyone votes with 👍 👎 and you can discuss it in the thread the bot opens.\nIdeas for a new **law** go in 🏛・town-hall (💡 Suggest a rule) or in game with `/laws suggest`: the most-voted one becomes a weekly law.",
@@ -167,8 +180,18 @@ export async function upsertMessage(ctx: Ctx, key: string, channelKey: ChannelKe
   return sent.id;
 }
 
+/** The finished message for a panel: its text plus the header picture. */
+export function buildPanel(ctx: Ctx, panel: Panel): MessageCreateOptions {
+  const payload = panel.build(ctx);
+  return panel.theme ? withBanner(...panel.theme, payload) : payload;
+}
+
+/** Posts or refreshes one panel, for example after applications open or close. */
+export async function publishPanel(ctx: Ctx, key: string): Promise<void> {
+  const panel = PANELS.find((p) => p.key === key);
+  if (panel) await upsertMessage(ctx, panel.key, panel.channel, buildPanel(ctx, panel));
+}
+
 export async function publishPanels(ctx: Ctx): Promise<void> {
-  for (const panel of PANELS) {
-    await upsertMessage(ctx, panel.key, panel.channel, panel.build(ctx));
-  }
+  for (const panel of PANELS) await publishPanel(ctx, panel.key);
 }

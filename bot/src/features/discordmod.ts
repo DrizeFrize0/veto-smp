@@ -3,8 +3,8 @@
  * Slash commands and ! prefix commands both call these, so they behave exactly the same.
  * Every action: checks the target can be touched, DMs them first (before they lose access), logs to mod-log.
  */
-import { EmbedBuilder, PermissionFlagsBits, type Guild, type GuildMember, type User } from "discord.js";
-import { COLORS } from "../brand.js";
+import { PermissionFlagsBits, type Guild, type GuildMember, type User } from "discord.js";
+import { COLORS, brandFooter, staffEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { isStaffMember } from "./automod.js";
@@ -43,10 +43,10 @@ export function blockReason(ctx: Ctx, actor: Actor, target: GuildMember | null, 
 
 async function log(ctx: Ctx, actor: Actor, title: string, target: User, fields: { name: string; value: string }[], color: number) {
   await postTo(ctx, "modLog", {
-    embeds: [new EmbedBuilder().setColor(color).setTitle(title)
+    embeds: [staffEmbed(color, title)
       .setThumbnail(target.displayAvatarURL())
       .addFields({ name: "User", value: `${target} (${target.tag})`, inline: true }, { name: "By", value: `${actor.member}`, inline: true }, ...fields)
-      .setFooter({ text: `ID ${target.id}` }).setTimestamp()],
+      .setFooter(brandFooter(`ID ${target.id}`))],
   });
 }
 

@@ -38,7 +38,7 @@ describe("makePlan", () => {
     const snap: Snapshot = {
       roles: [
         { id: "10", name: "Staff", color: 0, hoist: false, mentionable: true, managed: false },
-        { id: "13", name: "Moderator", color: 0x1e88e5, hoist: true, mentionable: true, managed: false },
+        { id: "13", name: "🔨 Moderator", color: 0x4da3ff, hoist: true, mentionable: true, managed: false },
         { id: "11", name: "Linked", color: 0x123456, hoist: false, mentionable: false, managed: false },
         { id: "12", name: "Veto", color: 0, hoist: false, mentionable: false, managed: true },
       ],
@@ -51,7 +51,8 @@ describe("makePlan", () => {
     expect(plan.roles.find((r) => r.key === "staff")).toEqual({ key: "staff", id: "10", changes: [] });
     // the old "Moderator" role is now the Mod rank, not Staff
     expect(plan.roles.find((r) => r.key === "mod")).toEqual({ key: "mod", id: "13", changes: [] });
-    expect(plan.roles.find((r) => r.key === "linked")!.changes).toEqual(["colour"]);
+    // roles from before the emoji names are renamed, not duplicated
+    expect(plan.roles.find((r) => r.key === "linked")).toEqual({ key: "linked", id: "11", changes: ['rename "Linked" → "🔗 Linked"', "colour"] });
     const mc = plan.channels.find((c) => c.key === "mcChat")!;
     expect(mc.id).toBe("20");
     expect(mc.changes).toContain('rename "mc-chat" → "🎮・mc-chat"');

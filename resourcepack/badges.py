@@ -16,7 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 FONT_DIR = ROOT / "src" / "assets" / "vetosmp" / "textures" / "font" / "badge"
 FONT_JSON = ROOT / "src" / "assets" / "minecraft" / "font" / "default.json"
 
-# (file name, text, fill colour, character). Colours match the Discord roles in bot/src/setup/layout.ts.
+# (file name, text, fill colour, character). Same colour families as the Discord roles in
+# bot/src/setup/layout.ts, which are a bit brighter because names there have no outline.
 BADGES = [
     ("owner", "OWNER", "#FF5C7A", ""),
     ("admin", "ADMIN", "#FF7043", ""),
