@@ -52,6 +52,11 @@ public final class HubBlender {
             sender.sendMessage(Component.text("hub.center isn't set. Run /vetosetup hub first.", NamedTextColor.RED));
             return;
         }
+        if (plugin.getConfig().getInt("hub.plaza-offset", TREE_DZ) != TREE_DZ) {
+            sender.sendMessage(Component.text("Blend only fits Mayor's Square. This hub (hub.plaza-offset) is underground: "
+                    + "it would tear up the land above it.", NamedTextColor.RED));
+            return;
+        }
         if (args.length < 2 || !args[1].equalsIgnoreCase("confirm")) {
             sender.sendMessage(Component.text("This reshapes the land up to " + BlendMath.MAX_WIDTH
                     + " blocks around the hub so it slopes into the hills. Take a backup first. Then: /vetosetup blend confirm",

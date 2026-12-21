@@ -1,0 +1,593 @@
+# VetoCore displays in the Frost Vault. Written by spawn/build_frost_vault.py, do not edit by hand.
+# at: [x, y, z] from hub.center (the spawn point). Format: core/.../showcase/ShowcaseSpec.java
+displays:
+  capitol_name:
+    type: text
+    at: [0.5, 22.1, -131.97]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>THE CAPITOL</b>"
+    line-width: 300
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 7.0
+    brightness: 15
+    view: 96
+  clock_hour:
+    type: block
+    at: [0.5, 46.5, -132.88]
+    yaw: 0
+    block: polished_blackstone
+    spin: 0
+    bob: 0
+    hand: hour
+    hand-size: [0.4, 1.7]
+    zone: Asia/Amman
+    scale: 1.0
+    brightness: 15
+    view: 96
+  clock_minute:
+    type: block
+    at: [0.5, 46.5, -132.8]
+    yaw: 0
+    block: light_blue_concrete
+    spin: 0
+    bob: 0
+    hand: minute
+    hand-size: [0.25, 2.7]
+    zone: Asia/Amman
+    scale: 1.0
+    brightness: 15
+    view: 96
+  room_hall:
+    type: text
+    at: [0.5, 7.6, -160.97]
+    yaw: 0
+    text:
+      - "<white><b>VETO"
+    line-width: 200
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 1.5
+    brightness: 15
+    view: 96
+  room_council:
+    type: text
+    at: [-20.5, 8, -161.4]
+    yaw: 0
+    text:
+      - "<#4FC3F7><b>COUNCIL CHAMBER</b>"
+      - "<gray>Vote for the mayor here: <white>/mayor"
+    line-width: 240
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    billboard: center
+    scale: 1
+    brightness: 15
+    view: 16
+  booth_click:
+    type: click
+    at: [-21.5, 3, -160.5]
+    size: [14, 3]
+    command: mayor
+  room_bank:
+    type: text
+    at: [21.5, 8, -153.5]
+    yaw: 0
+    text:
+      - "<#FFD54F><b>THE TREASURY</b>"
+      - "<gray>Your taxes at work"
+    line-width: 240
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    billboard: center
+    scale: 1
+    brightness: 15
+    view: 16
+  room_mayors:
+    type: text
+    at: [0.5, 19, -160.8]
+    yaw: 0
+    text:
+      - "<#FFD54F><b>HALL OF MAYORS</b>"
+      - "<gray>In office now: <white>%vetocore_mayor%"
+    line-width: 240
+    shadow: true
+    background: "#00000000"
+    refresh: 60
+    scale: 1
+    brightness: 15
+    view: 20
+  room_ballroom:
+    type: text
+    at: [21.5, 17.4, -161.4]
+    yaw: 0
+    text:
+      - "<#F48FB1><b>BALLROOM</b>"
+    line-width: 240
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    billboard: center
+    scale: 1
+    brightness: 15
+    view: 16
+  room_office:
+    type: text
+    at: [0.5, 28, -156.5]
+    yaw: 0
+    text:
+      - "<#FFD54F><b>THE MAYOR'S DESK</b>"
+      - "<white>%vetocore_mayor%"
+    line-width: 240
+    shadow: true
+    background: "#00000000"
+    refresh: 60
+    billboard: center
+    scale: 1
+    brightness: 15
+    view: 16
+  law_mayor:
+    type: text
+    at: [-2.9, 4.5, -48.98]
+    yaw: 0
+    text:
+      - "<#8A4B12><b>THE MAYOR</b>"
+      - "<#0B2A4A><b>%vetocore_mayor%</b>"
+      - ""
+      - "<#45627F>Vetoes left: %vetocore_vetoes_left%"
+      - "<#45627F>Click to vote"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 30
+    scale: 1.6
+    brightness: 15
+    view: 96
+  law_rule:
+    type: text
+    at: [3, 6.15, -48.98]
+    yaw: 0
+    text:
+      - "<#9B1C1C><b>THIS WEEK'S LAW</b>"
+      - "<#0B2A4A>%vetocore_rule_active%"
+      - "<#45627F>Up for veto: %vetocore_rule_next%"
+    line-width: 195
+    shadow: false
+    background: "#00000000"
+    refresh: 30
+    scale: 1.2
+    brightness: 15
+    view: 96
+  law_election:
+    type: text
+    at: [3, 3.2, -48.98]
+    yaw: 0
+    text:
+      - "<#1565C0><b>ELECTION</b>"
+      - "<#0B2A4A>%vetocore_election_when%"
+    line-width: 180
+    shadow: false
+    background: "#00000000"
+    refresh: 30
+    scale: 1.3
+    brightness: 15
+    view: 96
+  law_click:
+    type: click
+    at: [0.5, 3, -48.7]
+    size: [11, 6]
+    command: mayor
+  law_gavel:
+    type: item
+    at: [0.5, 12.6, -49.5]
+    yaw: 0
+    item: mace
+    spin: 10
+    bob: 0.15
+    scale: 2.2
+    brightness: 15
+    view: 96
+  heart:
+    type: block
+    at: [0.5, 5.4, -57.5]
+    yaw: 0
+    block: amethyst_block
+    spin: 14
+    bob: 0.35
+    glow: "#B39DDB"
+    scale: 1.6
+    brightness: 15
+    view: 96
+  sign_tavern:
+    type: text
+    at: [-44.75, 2.95, -36.5]
+    yaw: -90
+    text:
+      - "<#D7A27A><b>THE FROZEN MUG</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.4
+    brightness: 15
+    view: 96
+  icon_tavern:
+    type: item
+    at: [-43.9, 6.4, -36.5]
+    yaw: -90
+    item: honey_bottle
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 96
+  sign_bakery:
+    type: text
+    at: [-44.75, 2.95, -22.5]
+    yaw: -90
+    text:
+      - "<#FFCC80><b>BAKERY</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.4
+    brightness: 15
+    view: 96
+  icon_bakery:
+    type: item
+    at: [-43.9, 6.4, -22.5]
+    yaw: -90
+    item: bread
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 96
+  sign_library:
+    type: text
+    at: [-44.75, 2.95, -84.5]
+    yaw: -90
+    text:
+      - "<#B39DDB><b>LIBRARY</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.4
+    brightness: 15
+    view: 96
+  icon_library:
+    type: item
+    at: [-43.9, 6.4, -84.5]
+    yaw: -90
+    item: enchanted_book
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 96
+  sign_post:
+    type: text
+    at: [-44.75, 2.95, -98.5]
+    yaw: -90
+    text:
+      - "<#FF8A80><b>POST OFFICE</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.4
+    brightness: 15
+    view: 96
+  icon_post:
+    type: item
+    at: [-43.9, 6.4, -98.5]
+    yaw: -90
+    item: writable_book
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 96
+  sign_crates:
+    type: text
+    at: [45.75, 2.95, -36.5]
+    yaw: 90
+    text:
+      - "<#FFD54F><b>CRATE VAULT</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.4
+    brightness: 15
+    view: 96
+  icon_crates:
+    type: item
+    at: [44.9, 6.4, -36.5]
+    yaw: 90
+    item: tripwire_hook
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 96
+  sign_smithy:
+    type: text
+    at: [45.75, 2.95, -22.5]
+    yaw: 90
+    text:
+      - "<#FF8A65><b>BLACKSMITH</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.4
+    brightness: 15
+    view: 96
+  icon_smithy:
+    type: item
+    at: [44.9, 6.4, -22.5]
+    yaw: 90
+    item: iron_pickaxe
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 96
+  sign_fish:
+    type: text
+    at: [45.75, 2.95, -84.5]
+    yaw: 90
+    text:
+      - "<#4FC3F7><b>FISHMONGER</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.4
+    brightness: 15
+    view: 96
+  icon_fish:
+    type: item
+    at: [44.9, 6.4, -84.5]
+    yaw: 90
+    item: cod
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 96
+  sign_tailor:
+    type: text
+    at: [45.75, 2.95, -98.5]
+    yaw: 90
+    text:
+      - "<#F48FB1><b>TAILOR</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.4
+    brightness: 15
+    view: 96
+  icon_tailor:
+    type: item
+    at: [44.9, 6.4, -98.5]
+    yaw: 90
+    item: leather_chestplate
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 96
+  top_playtime_title:
+    type: text
+    at: [-45.98, 5.3, -69.5]
+    yaw: -90
+    text:
+      - "<#4FC3F7><b>TOP PLAYTIME</b>"
+      - "<#7F93A8>this season"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.6
+    brightness: 15
+    view: 96
+  top_playtime_rows:
+    type: text
+    at: [-45.98, 2.9, -69.5]
+    yaw: -90
+    text:
+      - "<#FFD54F><b>1</b> <white>%vetocore_top_playtime_1_name%  <#9FB7CC>%vetocore_top_playtime_1_value%"
+      - "<#E0E0E0><b>2</b> <white>%vetocore_top_playtime_2_name%  <#9FB7CC>%vetocore_top_playtime_2_value%"
+      - "<#E0A070><b>3</b> <white>%vetocore_top_playtime_3_name%  <#9FB7CC>%vetocore_top_playtime_3_value%"
+      - "<#BFD3E6><b>4</b> <white>%vetocore_top_playtime_4_name%  <#9FB7CC>%vetocore_top_playtime_4_value%"
+      - "<#BFD3E6><b>5</b> <white>%vetocore_top_playtime_5_name%  <#9FB7CC>%vetocore_top_playtime_5_value%"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 60
+    scale: 1.3
+    brightness: 15
+    view: 96
+  top_playtime_icon:
+    type: item
+    at: [-46.5, 12.2, -69.5]
+    yaw: -90
+    item: clock
+    spin: 8
+    bob: 0.12
+    scale: 1.3
+    brightness: 15
+    view: 96
+  top_kills_title:
+    type: text
+    at: [-45.98, 5.3, -57.5]
+    yaw: -90
+    text:
+      - "<#FF6E6E><b>TOP FIGHTERS</b>"
+      - "<#7F93A8>this season"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.6
+    brightness: 15
+    view: 96
+  top_kills_rows:
+    type: text
+    at: [-45.98, 2.9, -57.5]
+    yaw: -90
+    text:
+      - "<#FFD54F><b>1</b> <white>%vetocore_top_kills_1_name%  <#9FB7CC>%vetocore_top_kills_1_value%"
+      - "<#E0E0E0><b>2</b> <white>%vetocore_top_kills_2_name%  <#9FB7CC>%vetocore_top_kills_2_value%"
+      - "<#E0A070><b>3</b> <white>%vetocore_top_kills_3_name%  <#9FB7CC>%vetocore_top_kills_3_value%"
+      - "<#BFD3E6><b>4</b> <white>%vetocore_top_kills_4_name%  <#9FB7CC>%vetocore_top_kills_4_value%"
+      - "<#BFD3E6><b>5</b> <white>%vetocore_top_kills_5_name%  <#9FB7CC>%vetocore_top_kills_5_value%"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 60
+    scale: 1.3
+    brightness: 15
+    view: 96
+  top_kills_icon:
+    type: item
+    at: [-46.5, 12.2, -57.5]
+    yaw: -90
+    item: iron_sword
+    spin: 8
+    bob: 0.12
+    scale: 1.3
+    brightness: 15
+    view: 96
+  top_coins_title:
+    type: text
+    at: [-45.98, 5.3, -45.5]
+    yaw: -90
+    text:
+      - "<#FFD54F><b>RICHEST</b>"
+      - "<#7F93A8>this season"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.6
+    brightness: 15
+    view: 96
+  top_coins_rows:
+    type: text
+    at: [-45.98, 2.9, -45.5]
+    yaw: -90
+    text:
+      - "<#FFD54F><b>1</b> <white>%vetocore_top_coins_1_name%  <#9FB7CC>%vetocore_top_coins_1_value%"
+      - "<#E0E0E0><b>2</b> <white>%vetocore_top_coins_2_name%  <#9FB7CC>%vetocore_top_coins_2_value%"
+      - "<#E0A070><b>3</b> <white>%vetocore_top_coins_3_name%  <#9FB7CC>%vetocore_top_coins_3_value%"
+      - "<#BFD3E6><b>4</b> <white>%vetocore_top_coins_4_name%  <#9FB7CC>%vetocore_top_coins_4_value%"
+      - "<#BFD3E6><b>5</b> <white>%vetocore_top_coins_5_name%  <#9FB7CC>%vetocore_top_coins_5_value%"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 60
+    scale: 1.3
+    brightness: 15
+    view: 96
+  top_coins_icon:
+    type: item
+    at: [-46.5, 12.2, -45.5]
+    yaw: -90
+    item: gold_ingot
+    spin: 8
+    bob: 0.12
+    scale: 1.3
+    brightness: 15
+    view: 96
+  gate_nether_block:
+    type: block
+    at: [48.5, 1, -69.5]
+    yaw: 0
+    block: magma_block
+    spin: 12
+    bob: 0.12
+    glow: "#FF5252"
+    scale: 1.0
+    brightness: 15
+    view: 96
+  gate_nether_title:
+    type: text
+    at: [48.5, 2.6, -69.5]
+    yaw: 0
+    text:
+      - "<#FF5252><b>THE NETHER</b>"
+      - "<#BFD3E6>A random spot in the Nether"
+      - "<gray>Stand on the light"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    billboard: center
+    scale: 1.1
+    brightness: 15
+    view: 96
+  gate_wild_block:
+    type: block
+    at: [48.5, 1, -57.5]
+    yaw: 0
+    block: grass_block
+    spin: 12
+    bob: 0.12
+    glow: "#7CB342"
+    scale: 1.0
+    brightness: 15
+    view: 96
+  gate_wild_title:
+    type: text
+    at: [48.5, 2.6, -57.5]
+    yaw: 0
+    text:
+      - "<#7CB342><b>THE OVERWORLD</b>"
+      - "<#BFD3E6>A random spot in the overworld"
+      - "<gray>Stand on the light"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    billboard: center
+    scale: 1.1
+    brightness: 15
+    view: 96
+  gate_end_block:
+    type: block
+    at: [48.5, 1, -45.5]
+    yaw: 0
+    block: end_stone
+    spin: 12
+    bob: 0.12
+    glow: "#B39DDB"
+    scale: 1.0
+    brightness: 15
+    view: 96
+  gate_end_title:
+    type: text
+    at: [48.5, 2.6, -45.5]
+    yaw: 0
+    text:
+      - "<#B39DDB><b>THE END</b>"
+      - "<#FFD54F>Locked until the launch event"
+      - "<gray>Stand on the light"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    billboard: center
+    scale: 1.1
+    brightness: 15
+    view: 96

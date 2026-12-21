@@ -35,7 +35,10 @@ static const Pal *P;
 static const Scene *S;
 static uint8_t *L[3], *C8;
 static int CX, CY, CZ;
-#define LMAX 24
+/* brightest block light, and the colour of each kind (warm, ice blue, violet): the concept look unless lamps() changes it */
+static int LMAX = 24;
+static int GAME;         /* lamps() was called: glowing blocks look lit, not like the sun */
+static float TINT[9] = {1, .60f, .27f, .38f, .76f, 1, .62f, .28f, 1};
 #define AT(x, y, z) (((size_t)(x) * NY + (y)) * NZ + (z))
 #define INSIDE(x, y, z) ((x) >= 0 && (y) >= 0 && (z) >= 0 && (x) < NX && (y) < NY && (z) < NZ)
 
@@ -178,7 +181,7 @@ static V3 block_light(V3 p, V3 n) {
         ws += w;
         for (int k = 0; k < 3; k++) { float q = L[k][AT(a, b, e)] / (float)LMAX; c[k] += w * q * q * (0.35f + 0.65f * q); }
     }
-    V3 s = add(add(mul(v(1, .60f, .27f), c[0]), mul(v(.38f, .76f, 1), c[1])), mul(v(.62f, .28f, 1), c[2]));
+    V3 s = add(add(mul(v(TINT[0], TINT[1], TINT[2]), c[0]), mul(v(TINT[3], TINT[4], TINT[5]), c[1])), mul(v(TINT[6], TINT[7], TINT[8]), c[2]));
     return mul(s, S->block / ws);
 }
 
@@ -186,6 +189,7 @@ static V3 shade(const Hit *h, uint32_t *s, int bounce) {
     const Pal *q = &P[h->b];
     V3 alb = mul(v(q->rgb[0], q->rgb[1], q->rgb[2]), texture(h, (int)q->pattern));
     V3 em = v(q->emit[0], q->emit[1], q->emit[2]);
+    if (GAME) em = mul(mulv(alb, em), 1.3f);
     V3 o = add(h->p, mul(h->n, 0.002f)), light = block_light(h->p, h->n);
     V3 sd = v(S->sun_dir[0], S->sun_dir[1], S->sun_dir[2]);
     V3 j = norm(add(sd, mul(v(rnd(s) - .5f, rnd(s) - .5f, rnd(s) - .5f), 0.02f)));
@@ -242,6 +246,13 @@ static void flood(void) {
     free(q);
 }
 
+/* Call before setup. max 15 and one colour = the game's own light. */
+void lamps(int max, const float *tint) {
+    LMAX = max;
+    GAME = 1;
+    memcpy(TINT, tint, sizeof TINT);
+}
+
 void setup(const uint8_t *grid, int nx, int ny, int nz, const float *pal) {
     G = grid; NX = nx; NY = ny; NZ = nz; P = (const Pal *)pal;
     for (int c = 0; c < 3; c++) { free(L[c]); L[c] = NULL; }
@@ -291,5 +302,14 @@ void render(const float *scene, int w, int hgt, int spp, float *out) {
         sum = mul(sum, S->exposure / spp);
         float *q = out + 3 * (y * w + x);
         q[0] = sum.x; q[1] = sum.y; q[2] = sum.z;
+    }
+}
+
+/* How far each ray gets before it hits something you can't see through (out: one float per ray). */
+void probe(const float *cam, const float *dirs, int n, float *out) {
+    #pragma omp parallel for
+    for (int i = 0; i < n; i++) {
+        Hit h;
+        out[i] = trace(v(cam[0], cam[1], cam[2]), v(dirs[3 * i], dirs[3 * i + 1], dirs[3 * i + 2]), 1e4f, &h, NULL) ? h.t : 1e9f;
     }
 }

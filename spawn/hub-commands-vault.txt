@@ -1,0 +1,310 @@
+# Frost Vault hub setup. Written by spawn/build_frost_vault.py, do not edit by hand.
+# Run with /vetosetup hub <x y z of the spawn point>. Safe to run again: '✖ remove' lines the first time are normal.
+
+# --- WorldGuard spawn region (you make the selection, so these run as you) ---
+player: //pos1 %x-94%,%y-10%,%z-168%
+player: //pos2 %x+94%,%y+75%,%z+26%
+player: /rg define spawn
+player: /rg redefine spawn
+player: //sel
+rg flag -w %world% spawn pvp deny
+rg flag -w %world% spawn mob-spawning deny
+rg flag -w %world% spawn item-drop deny
+rg flag -w %world% spawn ice-melt deny
+rg flag -w %world% spawn snow-melt deny
+rg flag -w %world% spawn ice-form deny
+rg flag -w %world% spawn snow-fall deny
+rg flag -w %world% spawn leaf-decay deny
+rg flag -w %world% spawn water-flow deny
+rg flag -w %world% spawn lava-flow deny
+rg flag -w %world% spawn fire-spread deny
+rg flag -w %world% spawn creeper-explosion deny
+rg flag -w %world% spawn other-explosion deny
+rg flag -w %world% spawn vehicle-place deny
+rg flag -w %world% spawn fall-damage deny
+rg flag -w %world% spawn time-lock 18000
+rg flag -w %world% spawn weather-lock clear
+rg flag -w %world% spawn greeting-title ❄ The Frost Vault ❄
+
+# --- Warps and spawn ---
+player: /tp @s %x+0.5% %y+0% %z-121.5% 180 0
+player: /setwarp mansion
+player: /tp @s %x+0.5% %y+0% %z+0.5% 180 0
+player: /setwarp spawn
+player: /tp @s %x-41.5% %y+0% %z-36.5% 90 0
+player: /setwarp tavern
+player: /tp @s %x-41.5% %y+0% %z-84.5% 90 0
+player: /setwarp library
+player: /tp @s %x+42.5% %y+0% %z-36.5% -90 0
+player: /setwarp crates
+player: /tp @s %x-38.5% %y+0% %z-57.5% 90 0
+player: /setwarp halloffame
+player: /tp @s %x+43.5% %y+0% %z-69.5% -90 0
+player: /setwarp nether
+player: /tp @s %x+43.5% %y+0% %z-57.5% -90 0
+player: /setwarp wild
+player: /tp @s %x+43.5% %y+0% %z-45.5% -90 0
+player: /setwarp end
+player: /tp @s %x+0.5% %y+0% %z+0.5% 180 0
+player: /setspawn
+setworldspawn %x+0% %y+0% %z+0%
+
+# --- NPCs (FancyNpcs) ---
+npc remove guide_santa
+npc remove crate_elf
+npc remove cocoa
+npc remove snowball_elf
+npc remove toboggan_elf
+npc remove caroler_1
+npc remove caroler_2
+npc remove caroler_3
+npc remove capitol_guard_west
+npc create capitol_guard_west --location %x-2.5% %y+3% %z-141.5% --world %world%
+npc displayname capitol_guard_west <#4FC3F7>Capitol Guard
+npc turn_to_player capitol_guard_west true
+npc skin capitol_guard_west capitol_guard_v2.png
+npc action capitol_guard_west any_click add execute_random_action
+npc action capitol_guard_west any_click add message <#4FC3F7>Laws to the left, gold to the right, mayor straight ahead.
+npc action capitol_guard_west any_click add message <#4FC3F7>No weapons in the hall. <gray>Snowballs are a grey area.
+npc action capitol_guard_west any_click add message <#4FC3F7>The mayor's in a meeting. <gray>The mayor is always in a meeting.
+npc remove capitol_guard_east
+npc create capitol_guard_east --location %x+3.5% %y+3% %z-141.5% --world %world%
+npc displayname capitol_guard_east <#4FC3F7>Capitol Guard
+npc turn_to_player capitol_guard_east true
+npc skin capitol_guard_east capitol_guard_v2.png
+npc action capitol_guard_east any_click add execute_random_action
+npc action capitol_guard_east any_click add message <#4FC3F7>Laws to the left, gold to the right, mayor straight ahead.
+npc action capitol_guard_east any_click add message <#4FC3F7>No weapons in the hall. <gray>Snowballs are a grey area.
+npc action capitol_guard_east any_click add message <#4FC3F7>There is no secret archive. <gray>Please stop asking.
+npc remove mayor
+npc create mayor --location %x+0.5% %y+3% %z-160.5% --world %world%
+npc displayname mayor <#FFD54F><b>THE MAYOR</b>
+npc turn_to_player mayor true
+npc skin mayor mayor_v2.png
+npc action mayor any_click add player_command mayor
+npc remove guide_wild
+npc create guide_wild --location %x-9.5% %y+1% %z-2.5% --world %world%
+npc displayname guide_wild <#7CB342><b>WILD</b>
+npc turn_to_player guide_wild true
+npc skin guide_wild guide_wild_v2.png
+npc action guide_wild any_click add player_command tpr
+npc remove guide_shop
+npc create guide_shop --location %x-6.5% %y+1% %z-6.5% --world %world%
+npc displayname guide_shop <#FFD54F><b>SHOP</b>
+npc turn_to_player guide_shop true
+npc skin guide_shop guide_shop_v2.png
+npc action guide_shop any_click add player_command ah
+npc remove guide_clans
+npc create guide_clans --location %x-2.5% %y+1% %z-9.5% --world %world%
+npc displayname guide_clans <#FF5252><b>CLANS</b>
+npc turn_to_player guide_clans true
+npc skin guide_clans guide_clans_v2.png
+npc action guide_clans any_click add player_command clan
+npc remove guide_events
+npc create guide_events --location %x+3.5% %y+1% %z-9.5% --world %world%
+npc displayname guide_events <#B39DDB><b>EVENTS</b>
+npc turn_to_player guide_events true
+npc skin guide_events guide_events_v2.png
+npc action guide_events any_click add player_command event
+npc remove guide_rules
+npc create guide_rules --location %x+7.5% %y+1% %z-6.5% --world %world%
+npc displayname guide_rules <#4FC3F7><b>RULES</b>
+npc turn_to_player guide_rules true
+npc skin guide_rules guide_rules_v2.png
+npc action guide_rules any_click add player_command rules
+npc remove guide_quests
+npc create guide_quests --location %x+10.5% %y+1% %z-2.5% --world %world%
+npc displayname guide_quests <#FFA24C><b>QUESTS</b>
+npc turn_to_player guide_quests true
+npc skin guide_quests guide_quests_v2.png
+npc action guide_quests any_click add player_command quests
+npc remove lamplighter
+npc create lamplighter --location %x-7.5% %y+0% %z+8.5% --world %world%
+npc displayname lamplighter <#FFD54F>Old Lamplighter
+npc turn_to_player lamplighter true
+npc skin lamplighter lamplighter_v2.png
+npc action lamplighter any_click add execute_random_action
+npc action lamplighter any_click add message <#FFD54F>Lit every lamp in this place myself. <gray>All 1,204 of them.
+npc action lamplighter any_click add message <white>The mayor sleeps upstairs in the Capitol. <gray>Don't tell anyone I said that.
+npc action lamplighter any_click add message <white>Stairs at the north end of each shore go up to the wall houses.
+npc action lamplighter any_click add message <gray>There are 14 presents hidden down here. <white>/presents
+npc action lamplighter any_click add message <white>Don't like the mayor? <gray>Ten signatures and a vote. <white>/recall
+npc remove innkeeper
+npc create innkeeper --location %x-50.5% %y+0% %z-36.5% --world %world%
+npc displayname innkeeper <#D7A27A><b>INNKEEPER</b>
+npc turn_to_player innkeeper true
+npc skin innkeeper innkeeper_v2.png
+npc action innkeeper any_click add message <#D7A27A>Here you go! <gray>(It's very hot. And very pretend.)
+npc action innkeeper any_click add console_command effect give {player} minecraft:speed 30 0 true
+npc remove baker
+npc create baker --location %x-50.5% %y+0% %z-22.5% --world %world%
+npc displayname baker <#FFCC80><b>BAKER</b>
+npc turn_to_player baker true
+npc skin baker baker_v2.png
+npc action baker any_click add execute_random_action
+npc action baker any_click add message <#FFCC80>Fresh out of the oven! <gray>Everything here freezes in four minutes.
+npc action baker any_click add message <#FFCC80>The mayor has bought eleven cakes this week. <gray>Eleven.
+npc remove librarian
+npc create librarian --location %x-50.5% %y+0% %z-84.5% --world %world%
+npc displayname librarian <#B39DDB><b>LIBRARIAN</b>
+npc turn_to_player librarian true
+npc skin librarian librarian_v2.png
+npc action librarian any_click add player_command guide
+npc action librarian any_click add message <#B39DDB>Everything about the server is in this book.
+npc remove postie
+npc create postie --location %x-50.5% %y+0% %z-98.5% --world %world%
+npc displayname postie <#FF8A80><b>POSTIE</b>
+npc turn_to_player postie true
+npc skin postie postie_v2.png
+npc action postie any_click add message <white>Post your ideas in <#4FC3F7>#suggestions</#4FC3F7> on Discord: <u>vetosmp.net/discord</u>
+npc remove keykeeper
+npc create keykeeper --location %x+51.5% %y+0% %z-36.5% --world %world%
+npc displayname keykeeper <#FFD54F><b>KEYKEEPER</b>
+npc turn_to_player keykeeper true
+npc skin keykeeper keykeeper_v2.png
+npc action keykeeper any_click add player_command crates
+npc remove blacksmith
+npc create blacksmith --location %x+51.5% %y+0% %z-22.5% --world %world%
+npc displayname blacksmith <#FF8A65><b>BLACKSMITH</b>
+npc turn_to_player blacksmith true
+npc skin blacksmith blacksmith_v2.png
+npc action blacksmith any_click add execute_random_action
+npc action blacksmith any_click add message <#FF8A65>Bring your own iron. <gray>And your own pickaxe. Actually, bring everything.
+npc action blacksmith any_click add message <#FF8A65>A netherite sword? <gray>In this economy?
+npc remove fishmonger
+npc create fishmonger --location %x+51.5% %y+0% %z-84.5% --world %world%
+npc displayname fishmonger <#4FC3F7><b>FISHMONGER</b>
+npc turn_to_player fishmonger true
+npc skin fishmonger fishmonger_v2.png
+npc action fishmonger any_click add execute_random_action
+npc action fishmonger any_click add message <#4FC3F7>Caught this morning. <gray>Which morning is a private matter.
+npc action fishmonger any_click add message <#4FC3F7>Ask the fisher on the lake about the big one.
+npc remove tailor
+npc create tailor --location %x+51.5% %y+0% %z-98.5% --world %world%
+npc displayname tailor <#F48FB1><b>TAILOR</b>
+npc turn_to_player tailor true
+npc skin tailor tailor_v2.png
+npc action tailor any_click add player_command cosmetics
+npc remove banker
+npc create banker --location %x-41.5% %y+0% %z-51.5% --world %world%
+npc displayname banker <#FFD54F><b>BANKER</b>
+npc turn_to_player banker true
+npc skin banker banker_v2.png
+npc action banker any_click add player_command balance
+npc action banker any_click add message <gold>Richest players are on the board behind me.
+npc remove end_guard
+npc create end_guard --location %x+43.5% %y+0% %z-42.5% --world %world%
+npc displayname end_guard <#B39DDB><b>END GUARD</b>
+npc turn_to_player end_guard true
+npc skin end_guard end_guard_v2.png
+npc action end_guard any_click add execute_random_action
+npc action end_guard any_click add message <#B39DDB>Nobody goes in until the launch event. <gray>Not even the mayor.
+npc action end_guard any_click add message <#B39DDB>You look like someone who forgets their pickaxe. <gray>Come back with pearls.
+npc remove fisher
+npc create fisher --location %x-25.5% %y-1% %z-77.5% --world %world%
+npc displayname fisher <#4FC3F7><b>ICE FISHER</b>
+npc turn_to_player fisher true
+npc skin fisher fisher_v2.png
+npc action fisher any_click add execute_random_action
+npc action fisher any_click add message <#4FC3F7>Shh. <gray>You'll wake the big one.
+npc action fisher any_click add message <#4FC3F7>Eleven years I've been sitting here. <gray>Caught a boot.
+npc action fisher any_click add message <#4FC3F7>That light under the ice? <gray>I don't ask. It doesn't ask.
+npc remove snowball_kid
+npc create snowball_kid --location %x+27.5% %y-1% %z-35.5% --world %world%
+npc displayname snowball_kid <white><b>SNOWBALL KID</b>
+npc turn_to_player snowball_kid true
+npc skin snowball_kid snowball_kid_v2.png
+npc action snowball_kid any_click add console_command minecraft:give {player} snowball 16
+npc action snowball_kid any_click add message <white>16 snowballs. Aim for the mayor!
+npc remove miner
+npc create miner --location %x+35.5% %y+0% %z-5.5% --world %world%
+npc displayname miner <#FFA24C><b>LOST MINER</b>
+npc turn_to_player miner true
+npc skin miner miner_v2.png
+npc action miner any_click add player_command presents
+npc action miner any_click add message <#FFA24C>I came down here for diamonds and found presents. <gray>14 of them.
+
+# --- Holograms (DecentHolograms) ---
+dh h delete egg_elves
+dh h delete egg_clock
+dh h delete egg_mistletoe
+dh h delete egg_codex
+dh h delete egg_room4
+dh h delete egg_hatch
+dh h delete egg_hottub
+dh h delete egg_sleigh
+dh h delete egg_portal
+dh h delete rink
+dh h delete slide
+dh h delete arena
+dh h delete mailbox
+dh h delete gate
+dh h delete carolers
+dh h delete hint_guide_santa
+dh h delete egg_vault
+dh h create egg_vault -l:%world%:%x+27.5%:%y-5%:%z-156.5% <#FFD54F>The Mayor's secret archive
+dh lines add egg_vault 1 &7Every veto ever cast is filed here.
+dh lines add egg_vault 1 &7You were never here.
+dh h setdisplayrange egg_vault 6
+dh h delete vault_lake
+dh h create vault_lake -l:%world%:%x+22.5%:%y+3.4%:%z-27.5% <#4FC3F7>&lTHE GLOWING LAKE
+dh lines add vault_lake 1 &7Nobody knows what's under there.
+dh h setdisplayrange vault_lake 24
+dh h delete hint_guide_wild
+dh h create hint_guide_wild -l:%world%:%x-9.5%:%y+4.3%:%z-2.5% &7Teleports you somewhere random to start
+dh h setdisplayrange hint_guide_wild 16
+dh h delete hint_guide_shop
+dh h create hint_guide_shop -l:%world%:%x-6.5%:%y+4.3%:%z-6.5% &7The auction house: buy and sell
+dh h setdisplayrange hint_guide_shop 16
+dh h delete hint_guide_clans
+dh h create hint_guide_clans -l:%world%:%x-2.5%:%y+4.3%:%z-9.5% &7Make or join a clan
+dh h setdisplayrange hint_guide_clans 16
+dh h delete hint_guide_events
+dh h create hint_guide_events -l:%world%:%x+3.5%:%y+4.3%:%z-9.5% &7Weekly events, Saturday 7 PM
+dh h setdisplayrange hint_guide_events 16
+dh h delete hint_guide_rules
+dh h create hint_guide_rules -l:%world%:%x+7.5%:%y+4.3%:%z-6.5% &7Read the rules
+dh h setdisplayrange hint_guide_rules 16
+dh h delete hint_guide_quests
+dh h create hint_guide_quests -l:%world%:%x+10.5%:%y+4.3%:%z-2.5% &7Daily quests, real rewards
+dh h setdisplayrange hint_guide_quests 16
+dh h delete welcome
+dh h create welcome -l:%world%:%x+0.5%:%y+7%:%z-8.5% <#4FC3F7>❄ &f&lWELCOME TO VETO SMP <#4FC3F7>❄
+dh lines add welcome 1 &7Click a guide to get started
+dh lines add welcome 1 &7The mayor makes the laws. You pick the mayor.
+dh h setdisplayrange welcome 40
+dh h delete stairs_west
+dh h create stairs_west -l:%world%:%x-56.5%:%y+4%:%z-119.5% <#D7A27A>&lWALL HOUSES
+dh lines add stairs_west 1 &7Up the stairs
+dh h setdisplayrange stairs_west 32
+dh h delete stairs_east
+dh h create stairs_east -l:%world%:%x+57.5%:%y+4%:%z-119.5% <#D7A27A>&lWALL HOUSES
+dh lines add stairs_east 1 &7Up the stairs
+dh h setdisplayrange stairs_east 32
+dh h delete snowballs
+dh h create snowballs -l:%world%:%x+27.5%:%y+2.6%:%z-35.5% &f&lSNOWBALL FIGHT
+dh lines add snowballs 1 &7Snowballs knock people back
+dh h setdisplayrange snowballs 24
+
+# --- Portals (VetoCore /hubportal) ---
+hubportal clear
+hubportal add plinth_nether %world% %x+47% %y+0% %z-71% %x+49% %y+2% %z-69% wait:3 tpr world_nether
+hubportal add plinth_wild %world% %x+47% %y+0% %z-59% %x+49% %y+2% %z-57% wait:3 tpr world
+hubportal add plinth_end %world% %x+47% %y+0% %z-47% %x+49% %y+2% %z-45% say:The End opens at the launch event. Watch #announcements!
+
+# --- Hidden presents (/presents) ---
+presents clear
+presents add %world% %x+29% %y+3% %z-162%
+presents add %world% %x+26% %y-8% %z-154%
+presents add %world% %x-59% %y+18% %z-66%
+presents add %world% %x+65% %y+18% %z-28%
+presents add %world% %x-57% %y+33% %z-34%
+presents add %world% %x+57% %y+33% %z-90%
+presents add %world% %x+0% %y+2% %z-58%
+presents add %world% %x-53% %y+0% %z-21%
+presents add %world% %x+53% %y+0% %z-83%
+presents add %world% %x-32% %y-1% %z-92%
+presents add %world% %x-29% %y+14% %z-143%
+presents add %world% %x+30% %y+25% %z-161%
+presents add %world% %x+30% %y+25% %z-139%
+presents add %world% %x+12% %y+0% %z+0%

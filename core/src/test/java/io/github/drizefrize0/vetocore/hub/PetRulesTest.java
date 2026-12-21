@@ -38,18 +38,27 @@ class PetRulesTest {
 
     @Test
     void hubBoxIsCentredOnTheTree() {
-        assertTrue(PetRules.inHub(0, 0));
-        assertTrue(PetRules.inHub(90, -120));     // north-east corner near the mansion
-        assertFalse(PetRules.inHub(0, 80));       // past the south gate
-        assertFalse(PetRules.inHub(110, 0));
+        assertTrue(PetRules.inHub(0, 0, PetRules.TREE_DZ));
+        assertTrue(PetRules.inHub(90, -120, PetRules.TREE_DZ));     // north-east corner near the mansion
+        assertFalse(PetRules.inHub(0, 80, PetRules.TREE_DZ));       // past the south gate
+        assertFalse(PetRules.inHub(110, 0, PetRules.TREE_DZ));
     }
 
     @Test
     void homesRingTheTreeInsideTheLeash() {
         for (int i = 0; i < 12; i++) {
-            double[] h = PetRules.home(i, 12);
+            double[] h = PetRules.home(i, 12, PetRules.TREE_DZ);
             double d = Math.hypot(h[0], h[1] - PetRules.TREE_DZ);
             assertTrue(d >= 15 && d <= PetRules.WANDER, "pet " + i + " at " + d);
         }
+    }
+
+    @Test
+    void otherHubsMoveThePlaza() {
+        int vault = -58;
+        assertTrue(PetRules.inHub(0, -150, vault));          // the Capitol, too far north for Mayor's Square
+        assertFalse(PetRules.inHub(0, -150, PetRules.TREE_DZ));
+        double[] h = PetRules.home(0, 12, vault);
+        assertEquals(16, Math.hypot(h[0], h[1] - vault), 0.001);
     }
 }

@@ -1,4 +1,6 @@
 """Tests for configure.py. Run: python3 -m unittest infra/setup/test_configure.py"""
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
@@ -291,7 +293,7 @@ class ShowcaseFileTest(unittest.TestCase):
 
     def test_generated_showcase_is_valid(self):
         import re
-        for name in ("showcase.yml", "showcase-winter.yml"):
+        for name in ("showcase.yml", "showcase-winter.yml", "showcase-vault.yml"):
             text = (configure.SHOWCASE.parent / name).read_text(encoding="utf-8")
             entries = re.split(r"^  (?=[^ #])", text.split("displays:\n", 1)[1], flags=re.M)[1:]
             self.assertTrue(entries, name)
@@ -314,11 +316,48 @@ class PatchesTest(unittest.TestCase):
             r = configure.Result()
             configure.install_patches(server, False, r)
             names = sorted(p.name for p in (server / "plugins" / "VetoCore" / "patches").glob("*.schem"))
-            for n in ("square.schem", "mansion.schem", "plinths.schem", "portals.schem", "notice-board.schem", "hall-of-fame.schem"):
+            for n in ("square.schem", "mansion.schem", "plinths.schem", "portals.schem", "notice-board.schem", "hall-of-fame.schem", "frost-vault.schem"):
                 self.assertIn(n, names)
             r2 = configure.Result()
             configure.install_patches(server, False, r2)
             self.assertEqual(r2.changed, [])
+
+
+class ChooseHubTest(unittest.TestCase):
+    CONFIG = "setup:\n  hub-file: 'hub-commands.txt'\nhub:\n  music-radius: 110\n  plaza-offset: -30\n  tree-twinkle: true\n"
+
+    def run_configure(self, server, *flags):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return configure.main([str(server), *flags])
+
+    def test_vault_is_picked_and_remembered_and_can_go_back(self):
+        with tempfile.TemporaryDirectory() as d:
+            server = Path(d)
+            folder = server / "plugins" / "VetoCore"
+            folder.mkdir(parents=True)
+            (server / "server.properties").write_text("", encoding="utf-8")
+            (folder / "config.yml").write_text(self.CONFIG, encoding="utf-8")
+            spawn = configure.HUB_COMMANDS.parent
+
+            def showcase():
+                return next(n for n in ("showcase.yml", "showcase-vault.yml")
+                            if (folder / "showcase.yml").read_text(encoding="utf-8") == (spawn / n).read_text(encoding="utf-8"))
+
+            self.run_configure(server)
+            self.assertEqual(showcase(), "showcase.yml")
+            self.run_configure(server, "--hub=vault", "--check")
+            self.assertEqual((folder / "config.yml").read_text(encoding="utf-8"), self.CONFIG)
+            self.run_configure(server, "--hub=vault")
+            text = (folder / "config.yml").read_text(encoding="utf-8")
+            for part in ("hub-commands-vault.txt", "plaza-offset: -58", "tree-twinkle: false", "music-radius: 180"):
+                self.assertIn(part, text)
+            self.assertTrue((folder / "hub-commands-vault.txt").exists())
+            self.run_configure(server)                              # no flag: keeps the vault
+            self.assertEqual(showcase(), "showcase-vault.yml")
+            self.run_configure(server, "--hub=square")
+            self.assertEqual(showcase(), "showcase.yml")
+            self.assertEqual(self.run_configure(server, "--hub=moon"), 2)
+
 
 class NpcSkinsTest(unittest.TestCase):
     def test_every_npc_in_hub_commands_has_its_skin_copied(self):
@@ -329,12 +368,13 @@ class NpcSkinsTest(unittest.TestCase):
             r = configure.Result()
             configure.install_npc_skins(server, False, r)
             copied = {p.name for p in (server / "plugins" / "FancyNpcs" / "skins").glob("*.png")}
-            hub = (configure.PATCHES.parent / "hub-commands.txt").read_text(encoding="utf-8")
-            created = set(re.findall(r"^npc create (\S+)", hub, re.M))
-            skinned = dict(re.findall(r"^npc skin (\S+) (\S+)$", hub, re.M))
-            self.assertEqual(created, set(skinned), "every NPC gets a skin")
-            for npc, skin in skinned.items():
-                self.assertIn(skin, copied, npc)
+            for name in ("hub-commands.txt", "hub-commands-vault.txt"):
+                hub = (configure.PATCHES.parent / name).read_text(encoding="utf-8")
+                created = set(re.findall(r"^npc create (\S+)", hub, re.M))
+                skinned = dict(re.findall(r"^npc skin (\S+) (\S+)$", hub, re.M))
+                self.assertEqual(created, set(skinned), "every NPC gets a skin")
+                for npc, skin in skinned.items():
+                    self.assertIn(skin, copied, npc)
             r2 = configure.Result()
             configure.install_npc_skins(server, False, r2)
             self.assertEqual(r2.changed, [])

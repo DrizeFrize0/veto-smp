@@ -151,6 +151,9 @@ hub:
     - rabbit:white
     - polar_bear:baby
     - cat:white
+  # The middle of the plaza, counted from the spawn point (negative = north). Pets wander round it and hostile mobs
+  # are kept out around it. Mayor's Square: -30. Frost Vault: -58 (infra/setup/configure.py --hub=vault sets it).
+  plaza-offset: -30
   # Red, green, gold and white sparkles on the tree (the glowing bulbs are blocks; this adds the colours they lack).
   tree-twinkle: true
   # Hostile mobs never spawn in the hub square, and any that wander in are removed.
