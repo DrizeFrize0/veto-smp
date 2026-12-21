@@ -3,7 +3,7 @@
  * Pure builder functions so they're tested without Discord.
  */
 import { EmbedBuilder } from "discord.js";
-import { COLORS, SERVER_ADDRESS } from "../brand.js";
+import { COLORS, brandFooter } from "../brand.js";
 
 export interface AntiCheatData {
   name: string;
@@ -89,7 +89,7 @@ export function alertEmbed(d: AntiCheatData): EmbedBuilder {
     )
     .addFields(details(d))
     .setThumbnail(`https://mc-heads.net/body/${d.uuid ?? d.name}/100`)
-    .setFooter({ text: `Spectate in vanish before acting · ${SERVER_ADDRESS}` })
+    .setFooter(brandFooter("Spectate in vanish before acting"))
     .setTimestamp(new Date());
 }
 
@@ -106,6 +106,6 @@ export function punishEmbed(d: AntiCheatData): EmbedBuilder {
     )
     .addFields(details(d))
     .setThumbnail(`https://mc-heads.net/body/${d.uuid ?? d.name}/100`)
-    .setFooter({ text: "Wrong? Reverse with /mc unban and note it in the ticket." })
+    .setFooter(brandFooter("Wrong? Reverse with /mc unban and note it in the ticket"))
     .setTimestamp(new Date());
 }

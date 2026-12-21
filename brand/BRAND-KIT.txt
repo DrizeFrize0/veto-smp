@@ -21,12 +21,19 @@ FONTS (all free on Google Fonts)
   Space Mono        the server IP
 
 DISCORD ROLE COLOURS
-  Owner        #FF5C7A
-  Staff        #4FC3F7
-  Founder      #FFD54F
-  Booster      #F47FFF
-  Clan Leader  #FFA24C
-  Member       #7EE2A8
+  Polar Night set, Dec 2026. Source: bot/src/setup/layout.ts
+  Owner        #FF6B8B     Founder          #FFD54F
+  Admin        #FF8F5C     Creator          #C09BFF
+  Developer    #2EE6C5     Trivia Champion  #FFE9A8
+  Sr. Mod      #8C9EFF     Booster          #F47FFF
+  Moderator    #4DA3FF     Legend           #FFB22E
+  Trial Mod    #8CC4FF     Veteran          #5FB0E8
+  Helper       #4FD8FF     Explorer         #7FE3DC
+  Builder      #7BD66B     Settler          #B4C4D4
+  Clan Leader  #E0A070     Member           #CDEBFF
+
+DISCORD PANEL BANNERS
+  site/img/discord/*.jpg, drawn by 03-website-discord/banners.mjs
 
 DISCORD CATEGORIES AND CHANNELS
   ▬ ❄ START HERE ▬

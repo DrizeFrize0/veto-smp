@@ -1,6 +1,6 @@
 /** Info and fun: userinfo, serverinfo, avatar, ping, poll, say, AFK. */
 import { EmbedBuilder, type Guild, type GuildMember, type Message, type User } from "discord.js";
-import { EMBED, brandEmbed } from "../brand.js";
+import { EMBED, brandEmbed, brandFooter } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { levelOf } from "./levels.js";
 import { warningsOf } from "./warnings.js";
@@ -16,7 +16,7 @@ export function userInfo(ctx: Ctx, user: User, member: GuildMember | null, showW
       ...(member?.joinedTimestamp ? [{ name: "Joined", value: ts(member.joinedTimestamp), inline: true }] : []),
       { name: "Level", value: String(levelOf(ctx.store.get().xp[user.id]?.xp ?? 0).level), inline: true },
     )
-    .setFooter({ text: `ID ${user.id}` });
+    .setFooter(brandFooter(`ID ${user.id}`));
   if (member) {
     const roles = member.roles.cache.filter((r) => r.id !== member.guild.id).sort((a, b) => b.position - a.position).map((r) => `${r}`);
     embed.addFields({ name: `Roles (${roles.length})`, value: roles.slice(0, 15).join(" ") || "None" });

@@ -21,7 +21,7 @@ export async function handleEveryoneCommand(ctx: Ctx, interaction: ChatInputComm
       const lines = Object.values(COMMANDS).filter((c) => staff || !c.staff).map((c) => `\`${p}${c.usage}\` ${c.help}${c.staff ? " 🛡" : ""}`);
       return interaction.reply({
         embeds: [brandEmbed().setTitle("Veto bot commands").setDescription(
-          `Type them with **${p}** or use the / version.\n\n${lines.join("\n")}\n\nAlso: /link, /unlink, /close${staff ? ", /mc (game punishments), /setup, /automod, /announce, /changelog, /ticket, /welcome, /prefix" : ""}`,
+          `Type them with **${p}** or use the / version.\n\n${lines.join("\n")}\n\nAlso: /link, /unlink, /close${staff ? ", /mc (game punishments), /staff (ranks), /setup, /automod, /announce, /changelog, /ticket, /welcome, /prefix" : ""}`,
         )],
         flags: MessageFlags.Ephemeral,
       });

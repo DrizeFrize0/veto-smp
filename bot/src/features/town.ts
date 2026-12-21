@@ -7,7 +7,7 @@ import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ModalBuilder, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle,
   type ButtonInteraction, type MessageCreateOptions, type ModalSubmitInteraction, type StringSelectMenuInteraction,
 } from "discord.js";
-import { COLORS, brandEmbed, brandFooter } from "../brand.js";
+import { COLORS, brandEmbed, brandFooter, withBanner } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import { defuseMentions, escapeMarkdown } from "../format.js";
@@ -105,7 +105,7 @@ export function renderTown(t: TownState): MessageCreateOptions {
 
 export async function refreshTown(ctx: Ctx): Promise<TownState | null> {
   const town = await ctx.api.town().catch(() => null);
-  if (town) await upsertMessage(ctx, PANEL, CHANNEL, renderTown(town));
+  if (town) await upsertMessage(ctx, PANEL, CHANNEL, withBanner("town-hall", COLORS.gold, renderTown(town)));
   return town;
 }
 

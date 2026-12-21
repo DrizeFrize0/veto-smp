@@ -13,6 +13,7 @@ import { handleChangelogCommand, startChangelogLoop } from "./features/changelog
 import { onMemberLog, onMessageDelete, onMessageUpdate } from "./features/logs.js";
 import { handlePunish } from "./features/moderation.js";
 import { handleAnnounceModal, handleStaffCommand, STAFF_COMMANDS } from "./features/staff.js";
+import { handleStaffRankCommand } from "./features/staffranks.js";
 import { startTempbanSweeper } from "./features/discordmod.js";
 import { EVERYONE_COMMANDS, handleEveryoneCommand } from "./features/everyone.js";
 import { handleEnter, startGiveawaySweeper } from "./features/giveaways.js";
@@ -205,6 +206,7 @@ async function route(interaction: Interaction) {
       case "top": return handleTop(ctx, interaction);
       case "close": return closeTicket(ctx, interaction);
       case "setup": return handleSetup(ctx, interaction);
+      case "staff": return handleStaffRankCommand(ctx, interaction);
       case "cleanup": return handleCleanup(ctx, interaction);
       case "ticket": return handleTicketCommand(ctx, interaction);
       case "changelog": return handleChangelogCommand(ctx, interaction);

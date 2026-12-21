@@ -3,10 +3,10 @@
  * Staff and the bot are never checked.
  */
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits,
   type ButtonInteraction, type GuildMember, type Message,
 } from "discord.js";
-import { COLORS } from "../brand.js";
+import { COLORS, staffEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
 import type { ChannelKey } from "../setup/layout.js";
@@ -92,13 +92,10 @@ async function punish(ctx: Ctx, message: Message, reason: string, by: "automod" 
 }
 
 function logEmbed(message: Message, title: string, reason: string, color: number) {
-  return new EmbedBuilder()
-    .setColor(color)
-    .setTitle(title)
+  return staffEmbed(color, title)
     .setAuthor({ name: message.author.tag, iconURL: message.author.displayAvatarURL() })
     .setDescription(message.content.slice(0, 1500) || "*(no text)*")
-    .addFields({ name: "Why", value: reason.slice(0, 1000) }, { name: "Where", value: `${message.channel}`, inline: true }, { name: "User", value: `${message.author}`, inline: true })
-    .setTimestamp();
+    .addFields({ name: "Why", value: reason.slice(0, 1000) }, { name: "Where", value: `${message.channel}`, inline: true }, { name: "User", value: `${message.author}`, inline: true });
 }
 
 export async function onMessageForAutomod(ctx: Ctx, message: Message) {
