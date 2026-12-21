@@ -6,6 +6,7 @@ const playerOption = (o: import("discord.js").SlashCommandStringOption) =>
 const reasonOption = (o: import("discord.js").SlashCommandStringOption) =>
   o.setName("reason").setDescription("Why (the player sees this)").setMaxLength(180);
 const staffOnly = PermissionFlagsBits.ModerateMembers;
+const modsUp = PermissionFlagsBits.BanMembers; // Mod, Sr. Mod, Admin (see MOD_PERMS in setup/layout.ts)
 
 /** All slash commands. The bot registers them by itself on every start. */
 export const commands = [
@@ -76,11 +77,11 @@ export const commands = [
     .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true)),
   new SlashCommandBuilder().setName("clearwarnings").setDescription("Wipe someone's Discord warnings (staff)").setDefaultMemberPermissions(staffOnly)
     .addUserOption((o) => o.setName("user").setDescription("Who").setRequired(true)),
-  new SlashCommandBuilder().setName("slowmode").setDescription("Limit how fast people can post here (staff)").setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+  new SlashCommandBuilder().setName("slowmode").setDescription("Limit how fast people can post here (staff)").setDefaultMemberPermissions(modsUp)
     .addIntegerOption((o) => o.setName("seconds").setDescription("0 = off").setRequired(true).setMinValue(0).setMaxValue(21600)),
-  new SlashCommandBuilder().setName("lock").setDescription("Stop everyone posting in this channel (staff)").setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+  new SlashCommandBuilder().setName("lock").setDescription("Stop everyone posting in this channel (staff)").setDefaultMemberPermissions(modsUp)
     .addStringOption((o) => o.setName("reason").setDescription("Shown in the channel").setMaxLength(200)),
-  new SlashCommandBuilder().setName("unlock").setDescription("Let everyone post here again (staff)").setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+  new SlashCommandBuilder().setName("unlock").setDescription("Let everyone post here again (staff)").setDefaultMemberPermissions(modsUp),
   new SlashCommandBuilder().setName("announce").setDescription("Post an announcement (staff)").setDefaultMemberPermissions(staffOnly)
     .addStringOption((o) => o.setName("ping").setDescription("Who to ping").addChoices(
       { name: "Nobody", value: "none" }, { name: "Events Ping", value: "events" }, { name: "Town Ping", value: "vote" },

@@ -56,13 +56,14 @@ lp group admin parent add srmod
 lp group dev parent add srmod
 lp group owner parent add admin
 
-# Promotion paths: /lp user NAME promote staff  (helper -> trialmod -> mod -> srmod -> admin)
+# Promotion paths: /lp user NAME promote staff  (helper -> trialmod -> mod -> srmod)
 lp createtrack staff
 lp track staff append helper
 lp track staff append trialmod
 lp track staff append mod
 lp track staff append srmod
-lp track staff append admin
+# Admin is NOT on the track: /promote would let one admin make more admins. Owner only: lp user NAME parent add admin
+lp track staff remove admin
 
 # ---- Prefixes: rank badges ------------------------------------------------------------------
 # The characters below are pixel badges from the resource pack (resourcepack/badges.py):

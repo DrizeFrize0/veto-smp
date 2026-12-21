@@ -35,6 +35,10 @@ Tell Claude when Remote Control is on. From here Claude does the rest.
 5. `papi ecloud download Vault`, `Player`, `Server`, `GriefPrevention`, then `papi reload`
 6. Copy `plugins/VetoCore/config.yml` → `api.token` into the bot's `.env` (step 5)
 
+7. Lock it down: `bash ~/vetosmp-repo/infra/setup/harden.sh --dry-run`, read it, then run it without `--dry-run`.
+   Keep the first SSH window open and test a second login (**J** from the laptop) before closing it.
+8. **J** joins as Nulyx and registers **before anyone else gets the address**, then `/2fa add`. Same for each staff member.
+
 ## 4. World + pregen (C, overnight)
 
 1. `/vetosetup world` (border 20k wide around spawn, difficulty, gamerules)
@@ -94,5 +98,5 @@ python3 ~/vetosmp-repo/infra/setup/preflight.py ~/vetosmp
 
 - Server won't start: `journalctl -u vetosmp -n 100`
 - Out of disk: `du -sh ~/vetosmp/* | sort -h`. Logs and old backups first.
-- Can't connect: `sudo ss -tlnp | grep 25565` (listening?), then OVH's Network Firewall (should be off), then DNS.
+- Can't connect: `sudo ss -tlnp | grep 25565` (listening?), `sudo iptables -S INPUT` (25565 allowed?), then OVH's Network Firewall (should be off), then DNS.
 - Lag: `/spark profiler start`, play 5 minutes, `/spark profiler stop`, send Claude the link.

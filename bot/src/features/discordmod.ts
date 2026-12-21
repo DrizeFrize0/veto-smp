@@ -27,8 +27,8 @@ export function formatDuration(ms: number): string {
   return `${Math.round(ms / 1000)}s`;
 }
 
-/** Why the actor can't touch the target, or null if they can. */
-export function blockReason(ctx: Ctx, actor: Actor, target: GuildMember | null, needs: "ban" | "kick" | "timeout"): string | null {
+/** Why the actor's rank is too low for this target, or null if it's fine. Also used for in-game punishments. */
+export function rankBlock(ctx: Ctx, actor: Actor, target: GuildMember | null): string | null {
   if (!target) return null; // not in the server: ban/unban by ID still works
   if (target.id === actor.member.id) return "You can't do that to yourself.";
   if (target.id === actor.guild.ownerId) return "That's the server owner.";
@@ -37,6 +37,14 @@ export function blockReason(ctx: Ctx, actor: Actor, target: GuildMember | null, 
     return "Their highest role is the same as or above yours.";
   }
   if (isStaffMember(ctx, target) && !actor.member.permissions.has(PermissionFlagsBits.Administrator)) return "Only admins can do that to staff.";
+  return null;
+}
+
+/** Why the actor can't touch the target, or null if they can. */
+export function blockReason(ctx: Ctx, actor: Actor, target: GuildMember | null, needs: "ban" | "kick" | "timeout"): string | null {
+  if (!target) return null;
+  const rank = rankBlock(ctx, actor, target);
+  if (rank) return rank;
   const ok = needs === "ban" ? target.bannable : needs === "kick" ? target.kickable : target.moderatable;
   return ok ? null : "My role is below theirs. Drag the Veto bot role higher.";
 }
@@ -134,8 +142,10 @@ export async function untimeout(ctx: Ctx, actor: Actor, user: User): Promise<str
 }
 
 export async function warn(ctx: Ctx, actor: Actor, user: User, reason: string): Promise<string> {
-  const { recent, timeoutMinutes } = addWarning(ctx.store, user.id, { at: Date.now(), reason, by: actor.member.id });
   const target = await actor.guild.members.fetch(user.id).catch(() => null);
+  const above = rankBlock(ctx, actor, target);
+  if (above) return `❌ ${above}`;
+  const { recent, timeoutMinutes } = addWarning(ctx.store, user.id, { at: Date.now(), reason, by: actor.member.id });
   if (timeoutMinutes && target?.moderatable) await target.timeout(timeoutMinutes * 60_000, `${recent} warnings in 24h`).catch(() => undefined);
   await dm(user, `⚠️ You were warned on **Veto SMP's Discord**: ${reason}`);
   await log(ctx, actor, "⚠️ Warned", user, [{ name: "Reason", value: reason }, { name: "Warnings in 24h", value: String(recent) }], COLORS.gold);

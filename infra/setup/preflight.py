@@ -10,6 +10,7 @@ Safe to run while the server is running.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -183,6 +184,8 @@ def check_vetocore(server: Path, launch: bool, r: Report, today: datetime) -> No
     host = cfg.get("api.host", "")
     if cfg.get("api.enabled", "true") == "true" and host not in ("127.0.0.1", "localhost", "::1"):
         r.add(FAIL, f"VetoCore API listens on {host or 'every interface'}: set api.host: 127.0.0.1")
+    if cfg.get("guard.vpn.block") == "true" and not cfg.get("guard.vpn.proxycheck-key"):
+        r.add(WARN, "guard.vpn.proxycheck-key empty: only 100 VPN checks a day, after that VPNs get in. Free key (1000 a day): proxycheck.io")
     if not cfg.get("bot.url"):
         r.add(WARN, "bot.url empty: no chat bridge, join/leave or live site updates")
 
@@ -204,6 +207,22 @@ def check_vetocore(server: Path, launch: bool, r: Report, today: datetime) -> No
         r.add(WARN, "anticheat.punish is true in launch week: false flags will ban real players (plan: alert-only first week)")
     if cfg.get("end.open") == "true":
         r.add(WARN, "The End is open already (plan: opens at an event)")
+
+
+def check_logins(server: Path, r: Report) -> None:
+    ops = server / "ops.json"
+    try:
+        names = [str(o.get("name", "?")) for o in json.loads(ops.read_text(encoding="utf-8"))] if ops.exists() else []
+    except (ValueError, AttributeError):
+        names = []
+    if names:
+        r.add(WARN, f"ops: {', '.join(names)}. Op skips every rank limit: use the LuckPerms owner group, then 'deop'")
+    if any(re.match(r"^CoreProtect.*\.jar$", n, re.I) for n in plugin_names(server)):
+        blacklist = server / "plugins" / "CoreProtect" / "blacklist.txt"
+        lines = blacklist.read_text(encoding="utf-8").splitlines() if blacklist.exists() else []
+        hidden = "/login" in {line.split(";", 1)[0].strip().lower() for line in lines}
+        r.add(OK if hidden else FAIL, "CoreProtect skips login commands" if hidden else
+              "CoreProtect saves /login commands with the passwords in them: run configure.py")
 
 
 def check_restart(server: Path, r: Report) -> None:
@@ -276,6 +295,7 @@ def run(server: Path, launch: bool, home: Path, repo: Path, today: datetime | No
     check_properties(server, launch, r)
     check_plugins(server, r)
     check_vetocore(server, launch, r, today)
+    check_logins(server, r)
     check_restart(server, r)
     if system:
         check_backups(r, home)

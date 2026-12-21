@@ -238,6 +238,8 @@ HUB_COMMANDS = Path(__file__).resolve().parent.parent.parent / "spawn" / "hub-co
 # VetoCore display entities (leaderboards, notice board): /showcase reload after copying.
 SHOWCASE = Path(__file__).resolve().parent.parent.parent / "spawn" / "showcase.yml"
 PATCHES = Path(__file__).resolve().parent.parent.parent / "spawn" / "patches"
+# Commands CoreProtect must not save (logins: they contain passwords).
+COREPROTECT_BLACKLIST = Path(__file__).resolve().parent.parent / "server" / "coreprotect" / "blacklist.txt"
 # The resource-pack scoreboard and tab list: these top-level sections replace TAB's own.
 TAB_LAYOUT = Path(__file__).resolve().parent.parent / "server" / "tab" / "veto-hud.yml"
 TAB_SECTIONS = ("header-footer", "scoreboard")
@@ -430,6 +432,25 @@ def install_essentials_files(server: Path, check: bool, result: Result) -> None:
         target.write_text(wanted, encoding="utf-8")
 
 
+def install_coreprotect_blacklist(server: Path, check: bool, result: "Result", source: Path = COREPROTECT_BLACKLIST) -> None:
+    """Adds our lines to plugins/CoreProtect/blacklist.txt and keeps any others. Skipped until CoreProtect has run once."""
+    folder = server / "plugins" / "CoreProtect"
+    if not folder.is_dir():
+        return
+    target = folder / "blacklist.txt"
+    current = target.read_text(encoding="utf-8") if target.exists() else ""
+    entry = lambda line: line.split(";", 1)[0].strip().lower()  # noqa: E731
+    have = {entry(line) for line in current.splitlines()}
+    new = [line for line in source.read_text(encoding="utf-8").splitlines() if entry(line) and entry(line) not in have]
+    if not new:
+        return
+    result.changed.append(f"plugins/CoreProtect/blacklist.txt: {len(new)} login commands no longer saved")
+    if not check:
+        if current and not current.endswith("\n"):
+            current += "\n"
+        target.write_text(current + "\n".join(new) + "\n", encoding="utf-8")
+
+
 def install_skript_scripts(server: Path, check: bool, result: "Result") -> None:
     """Copies our .sk files in. Skipped until Skript has started once (its folder exists)."""
     scripts = server / "plugins" / "Skript" / "scripts"
@@ -583,6 +604,7 @@ def main(argv: list[str]) -> int:
             file.write_text(after, encoding="utf-8")
 
     install_essentials_files(server, check, result)
+    install_coreprotect_blacklist(server, check, result)
     install_skript_scripts(server, check, result)
     install_hub_commands(server, check, result)
     install_hub_commands(server, check, result, SHOWCASE, "showcase.yml")

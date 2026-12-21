@@ -52,6 +52,8 @@ class PreflightTest(unittest.TestCase):
             (tmp / "plugins" / jar).write_text("x")
         (tmp / "spigot.yml").write_text(spigot)
         (tmp / "restart.sh").write_text("exit 0\n")
+        (tmp / "plugins" / "CoreProtect").mkdir()
+        (tmp / "plugins" / "CoreProtect" / "blacklist.txt").write_text("/login ; passwords\n/register\n")
         return tmp
 
     def run_on(self, server, launch=False):
@@ -71,6 +73,19 @@ class PreflightTest(unittest.TestCase):
         jars = [j for j in JARS if not j.startswith("AuthMe")]
         fails = self.fails(self.run_on(self.server(jars=jars)))
         self.assertTrue(any("anyone can join as anyone" in f for f in fails), fails)
+
+    def test_coreprotect_saving_passwords_fails(self):
+        server = self.server()
+        (server / "plugins" / "CoreProtect" / "blacklist.txt").unlink()
+        fails = self.fails(self.run_on(server))
+        self.assertTrue(any("passwords" in f for f in fails), fails)
+
+    def test_warns_about_ops_and_missing_vpn_key(self):
+        server = self.server(vetocore=VETOCORE + "guard:\n  vpn:\n    block: true\n    proxycheck-key: ''\n")
+        (server / "ops.json").write_text('[{"uuid": "x", "name": "Nulyx", "level": 4}]')
+        warns = [t for lvl, t in self.run_on(server).lines if lvl == preflight.WARN]
+        self.assertTrue(any("ops: Nulyx" in w for w in warns), warns)
+        self.assertTrue(any("proxycheck-key" in w for w in warns), warns)
 
     def test_duplicate_jars_fail(self):
         fails = self.fails(self.run_on(self.server(jars=JARS + ["VetoCore-0.17.jar"])))

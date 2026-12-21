@@ -4,7 +4,7 @@
  */
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits,
-  type ButtonInteraction, type GuildMember, type Message,
+  type ButtonInteraction, type GuildMember, type Message, type PartialMessage,
 } from "discord.js";
 import { COLORS } from "../brand.js";
 import type { Ctx } from "../context.js";
@@ -55,7 +55,7 @@ export function normalize(text: string): string {
 }
 
 /** Channels where automod and AI watch. Staff channels, tickets and info channels are skipped. */
-const WATCHED: ChannelKey[] = ["general", "mcChat", "suggestions", "clans", "trading", "screenshots", "botCommands"];
+const WATCHED: ChannelKey[] = ["general", "mcChat", "suggestions", "clans", "trading", "creators", "screenshots", "botCommands", "games"];
 
 const history = new Map<string, RecentMessage[]>();
 setInterval(() => {
@@ -71,6 +71,14 @@ export function isStaffMember(ctx: Ctx, member: GuildMember | null): boolean {
   if (!member) return false;
   const staff = ctx.store.role("staff");
   return member.permissions.has(PermissionFlagsBits.ManageMessages) || (!!staff && member.roles.cache.has(staff));
+}
+
+/** Edits: post something harmless, then edit the bad link in. Same rules, minus the "too fast" ones. */
+export async function onEditForAutomod(ctx: Ctx, before: Message | PartialMessage, after: Message | PartialMessage) {
+  if (before.content === after.content) return; // Discord also sends "edits" when a link preview loads
+  if (before.partial && !after.editedTimestamp) return;
+  const message = after.partial ? await after.fetch().catch(() => null) : after;
+  if (message) await onMessageForAutomod(ctx, message, true);
 }
 
 /** Short notice in the channel that deletes itself, so the player knows why. */
@@ -101,19 +109,23 @@ function logEmbed(message: Message, title: string, reason: string, color: number
     .setTimestamp();
 }
 
-export async function onMessageForAutomod(ctx: Ctx, message: Message) {
+export async function onMessageForAutomod(ctx: Ctx, message: Message, edited = false) {
   if (!message.inGuild() || message.author.bot || message.webhookId) return;
   const settings = ctx.store.get().automod;
   if (!settings.enabled) return;
   const channels = ctx.store.get().channels;
-  if (!WATCHED.some((k) => channels[k] === message.channelId)) return;
+  // A thread (every suggestion gets one) counts as the channel it hangs under.
+  const where = message.channel.isThread() ? message.channel.parentId : message.channelId;
+  if (!WATCHED.some((k) => channels[k] === where)) return;
   if (isStaffMember(ctx, message.member)) return;
 
   const now = Date.now();
-  const recent = history.get(message.author.id) ?? [];
+  const recent = edited ? [] : history.get(message.author.id) ?? [];
   const hit = checkRules(message.content, message.mentions.users.size, recent, now, settings.words, ownInviteCodes(ctx));
-  recent.push({ at: now, content: message.content });
-  history.set(message.author.id, recent.slice(-20));
+  if (!edited) {
+    recent.push({ at: now, content: message.content });
+    history.set(message.author.id, recent.slice(-20));
+  }
 
   if (hit) {
     await message.delete().catch(() => undefined);

@@ -8,7 +8,7 @@ import type { Ctx } from "./context.js";
 import { alertEmbed, parseAntiCheat, punishEmbed } from "./features/anticheat.js";
 import { postTo } from "./context.js";
 import { startEventsServer } from "./events-server.js";
-import { handleReviewButton, onMessageForAutomod } from "./features/automod.js";
+import { handleReviewButton, onEditForAutomod, onMessageForAutomod } from "./features/automod.js";
 import { handleChangelogCommand, startChangelogLoop } from "./features/changelog.js";
 import { onMemberLog, onMessageDelete, onMessageUpdate } from "./features/logs.js";
 import { handlePunish } from "./features/moderation.js";
@@ -33,11 +33,12 @@ import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
 import { StateStore } from "./setup/state.js";
 import { claimTicket, closeTicket, createTicket, handleTicketCommand, showTicketModal, startTicketSweeper, type TicketKind } from "./tickets.js";
+import { mayUse } from "./permissions.js";
 import { VetoCoreClient, VetoCoreError } from "./vetocore.js";
 import { handleGuideSelect } from "./features/guide.js";
 import { handleAppButton, handleApplicationsCommand, showApplyModal, submitApplication } from "./features/applications.js";
 import { onCountingMessage } from "./features/counting.js";
-import { onGameRank, onMemberRolesChanged } from "./features/ranksync.js";
+import { onGameRank, onMemberRolesChanged, onStaffLeft } from "./features/ranksync.js";
 import { handleGameTop, handleGameXp, handleTriviaButton, handleTriviaCommand, startDailyTrivia } from "./features/trivia.js";
 
 const config = (() => {
@@ -87,7 +88,7 @@ async function onServerEvent(event: ServerEvent) {
   siteFeed.record(event.type, d); // public events only; feedEntry() ignores chat, staff and anticheat events
   switch (event.type) {
     case "unlink":
-      if (typeof d.discordId === "string") await onGameUnlink(ctx, d.discordId);
+      if (typeof d.discordId === "string") await onGameUnlink(ctx, d.discordId, typeof d.uuid === "string" ? d.uuid : undefined, typeof d.name === "string" ? d.name : undefined);
       return;
     case "guard": {
       const line = formatGuard(event);
@@ -182,18 +183,27 @@ client.on(Events.GuildMemberAdd, (member) => {
 client.on(Events.GuildMemberRemove, (member) => {
   void onMemberLog(ctx, member, false).catch(() => undefined);
   void onMemberLeave(ctx, member).catch(() => undefined);
+  void onStaffLeft(ctx, member).catch((e) => console.warn("Rank removal failed:", e));
 });
 client.on(Events.InviteDelete, (invite) => {
   if (invite.code === store.get().invite?.code) void currentInvite(ctx, true).catch(() => undefined);
 });
 client.on(Events.MessageDelete, (message) => void onMessageDelete(ctx, message).catch(() => undefined));
-client.on(Events.MessageUpdate, (before, after) => void onMessageUpdate(ctx, before, after).catch(() => undefined));
+client.on(Events.MessageUpdate, (before, after) => {
+  void onMessageUpdate(ctx, before, after).catch(() => undefined);
+  void onEditForAutomod(ctx, before, after).catch((e) => console.warn("Automod (edit) failed:", e));
+});
 
 // ---- Slash commands, buttons and forms -----------------------------------
 
 async function route(interaction: Interaction) {
+  if (interaction.guildId !== config.guildId) return; // only our own server, even if someone adds the bot elsewhere
   if (interaction.isChatInputCommand()) {
     const name = interaction.commandName;
+    // Discord hides staff commands already; this is the bot's own lock behind that.
+    if (interaction.inCachedGuild() && !mayUse(interaction.member, name)) {
+      return interaction.reply({ content: "Your rank can't use that one.", flags: MessageFlags.Ephemeral });
+    }
     if (name === "mc") return handlePunish(ctx, interaction);
     if (EVERYONE_COMMANDS.includes(name)) return handleEveryoneCommand(ctx, interaction);
     if (STAFF_COMMANDS.includes(name)) return handleStaffCommand(ctx, interaction);
@@ -277,6 +287,9 @@ client.once(Events.ClientReady, async (ready) => {
   await registerCommands(config.discordToken, config.clientId, config.guildId)
     .then(() => console.log("Slash commands registered"))
     .catch((e) => console.error("Could not register slash commands:", e));
+  // Know every member and their roles from the start. Without this, a demotion or a kick right after a restart
+  // looks like "unknown before" and their rank in game would stay.
+  await ready.guilds.cache.get(config.guildId)?.members.fetch().catch((e) => console.warn("Could not load the member list:", (e as Error).message));
   // If the events port is taken (e.g. an old bot still running), keep the Discord side working and say why.
   await startEventsServer(config.eventsPort, config.vetocoreToken, (event) => void onServerEvent(event).catch((e) => console.warn("Event failed:", e)))
     .then(() => console.log(`Listening for VetoCore events on 127.0.0.1:${config.eventsPort}/events`))

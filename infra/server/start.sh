@@ -16,7 +16,9 @@ fi
 JAR=purpur.jar
 
 # Aikar's flags, the standard GC tuning for Paper-based servers.
-exec java -Xms$MEMORY -Xmx$MEMORY \
+# IPv4 only: play.vetosmp.net has no IPv6 address, and one IPv6 user owns billions of addresses, which would
+# get around the accounts-per-IP limits, alt alerts and IP bans.
+exec java -Djava.net.preferIPv4Stack=true -Xms$MEMORY -Xmx$MEMORY \
   -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 \
   -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch \
   -XX:G1NewSizePercent=40 -XX:G1MaxNewSizePercent=50 -XX:G1HeapRegionSize=16M \
