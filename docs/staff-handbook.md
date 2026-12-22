@@ -82,7 +82,7 @@ Take it away the same way (`lp user NAME parent remove creator`) if they post so
 
 ## Invites and votes
 
-Players get money for voting (`/vote`) and for bringing friends (`/invitedby`). If someone asks why their invite didn't count: it only works in the new player's first hour, not from the same home Wi-Fi, and the reward comes after 2 hours of play. `/invites` shows their list.
+Players get money for voting (`/vote`) and for bringing friends (`/invitedby`). If someone asks why their invite didn't count: it only works in the new player's first hour, not from the same home Wi-Fi, and it counts after 2 hours of play. `/invites` shows their list. Inviters are paid at 1, 3 and 5 friends ($100, $200, $350), not for every friend.
 
 ## When something is on fire
 

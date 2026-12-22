@@ -43,6 +43,7 @@ export function feedEntry(type: string, d: Record<string, unknown>, now: number)
     case "join": return name ? e("join", `${name} joined the game`) : null;
     case "server_vote": return name ? e("vote", `${name} voted for Veto and got a Vote Crate key`) : null;
     case "invite_reward": return name && player(d.inviter) ? e("invite", `${player(d.inviter)} brought ${name} to Veto`) : null;
+    case "invite_race_won": return name ? e("invite", `${name} won the invite race with ${Number(d.invites) || 0} invites`) : null;
     case "end_open": return e("end", "The End is open! First clan to kill the dragon wins");
     case "town_rule_announced": return e("rule", `New law: ${plain(d.name)} (${d.kind === "bad" ? "bad" : "good"}). Live in 48h unless vetoed`);
     case "town_rule_live": return e("rule", `${plain(d.name)} is now law`);

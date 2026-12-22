@@ -30,6 +30,7 @@ BADGES = [
     ("founder", "FOUNDER", "#FFD54F", ""),
     ("creator", "CREATOR", "#B388FF", ""),
     ("booster", "BOOSTER", "#F47FFF", ""),
+    ("ambassador", "AMBASSADOR", "#69F0AE", ""),
     ("legend", "LEGEND", "#FFB300", ""),
     ("veteran", "VETERAN", "#4FA3D9", ""),
     ("explorer", "EXPLORER", "#80DEEA", ""),

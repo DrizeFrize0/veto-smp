@@ -42,6 +42,7 @@ import io.github.drizefrize0.vetocore.ranks.RankSync;
 import io.github.drizefrize0.vetocore.guard.GuardListener;
 import io.github.drizefrize0.vetocore.guard.GuardStore;
 import io.github.drizefrize0.vetocore.guard.VpnChecker;
+import io.github.drizefrize0.vetocore.invite.InviteRules;
 import io.github.drizefrize0.vetocore.invite.InviteStore;
 import io.github.drizefrize0.vetocore.invite.Invites;
 import io.github.drizefrize0.vetocore.pvp.PvpCommand;
@@ -311,6 +312,15 @@ public final class VetoCore extends JavaPlugin {
                 getLogger().info("Updated " + path + " to the new default: " + config.getString(path));
             }
         });
+        // 0.7-0.18 paid inviters per friend. 0.19 pays milestones, so the money is capped without max-per-inviter
+        // (a cap of 10 would also stop the invite race at 10).
+        if (config.isSet("invites.inviter-commands")) {
+            config.set("invites.inviter-commands", null);
+            if (config.getInt("invites.max-per-inviter") == 10) {
+                config.set("invites.max-per-inviter", 0);
+            }
+            getLogger().info("invites.inviter-commands is gone: inviters are now paid by invites.milestones.");
+        }
         config.options().copyDefaults(true);
         saveConfig();
     }
@@ -664,7 +674,7 @@ public final class VetoCore extends JavaPlugin {
         return new PlaytimeRanks(list);
     }
 
-    /** /invitedby and /invites: bring a friend, both get a reward after the friend plays 2 hours. */
+    /** /invitedby and /invites: bring a friend, get rewards at 1, 3 and 5, and race for the top inviter rank. */
     private void enableInvites(BotNotifier bot) {
         Invites invites = new Invites(this, inviteStore, guardStore, bot, () -> {
             FileConfiguration c = getConfig();
@@ -672,15 +682,50 @@ public final class VetoCore extends JavaPlugin {
                     c.getBoolean("invites.enabled", true),
                     Math.max(1, c.getInt("invites.claim-within-minutes", 60)),
                     Math.max(1, c.getInt("invites.required-minutes", 120)),
-                    Math.max(0, c.getInt("invites.max-per-inviter", 10)),
-                    c.getStringList("invites.inviter-commands"),
-                    c.getStringList("invites.invitee-commands"));
-        }, Clock.systemUTC());
+                    Math.max(0, c.getInt("invites.max-per-inviter", 0)),
+                    inviteMilestones(c),
+                    c.getStringList("invites.invitee-commands"),
+                    inviteRace(c));
+        }, Clock.systemUTC(), top -> leaderboards.update("invites", top.stream()
+                .map(s -> new io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.Row(s.name(), s.invites())).toList()));
         for (String name : List.of("invitedby", "invites")) {
             register(name, invites);
             Objects.requireNonNull(getCommand(name)).setTabCompleter(invites);
         }
         invites.start();
+    }
+
+    private List<InviteRules.Milestone> inviteMilestones(FileConfiguration c) {
+        List<InviteRules.Milestone> out = new ArrayList<>();
+        for (Map<?, ?> m : c.getMapList("invites.milestones")) {
+            try {
+                int invites = Integer.parseInt(String.valueOf(m.get("invites")));
+                if (invites < 1) {
+                    throw new IllegalArgumentException("invites must be 1 or more");
+                }
+                out.add(new InviteRules.Milestone(invites, String.valueOf(m.get("reward")), stringList(m.get("commands"))));
+            } catch (IllegalArgumentException e) {
+                getLogger().warning("invites.milestones: skipped a broken one " + m + " (" + e.getMessage() + ")");
+            }
+        }
+        out.sort(java.util.Comparator.comparingInt(InviteRules.Milestone::invites));
+        return out;
+    }
+
+    /** Null = no race (switched off, or the dates are broken). */
+    private InviteRules.Race inviteRace(FileConfiguration c) {
+        if (!c.getBoolean("invites.race.enabled", true)) {
+            return null;
+        }
+        try {
+            Instant start = OffsetDateTime.parse(c.getString("invites.race.start", "")).toInstant();
+            Instant end = OffsetDateTime.parse(c.getString("invites.race.end", "")).toInstant();
+            return new InviteRules.Race(start, end, c.getString("invites.race.prize", "a prize"),
+                    c.getStringList("invites.race.exclude"), c.getStringList("invites.race.commands"));
+        } catch (DateTimeParseException e) {
+            getLogger().warning("invites.race start and end must look like 2027-01-15T18:00:00+03:00. The race is off.");
+            return null;
+        }
     }
 
     private ServerVotes.Settings serverVoteSettings() {

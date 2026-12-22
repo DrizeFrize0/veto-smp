@@ -140,4 +140,9 @@ describe("invite rewards", () => {
       .toBe("🤝 **Alex\\_1** brought **Bee** to Veto! Invite a friend: they type `/invitedby <your name>` in game.");
     expect(formatEvent({ type: "invite_reward", data: { name: "Bee" } })).toBeNull();
   });
+
+  it("announces the invite race winner", () => {
+    expect(formatEvent({ type: "invite_race_won", data: { name: "Alex_1", invites: 7, prize: "the Ambassador rank for 30 days" } }))
+      .toBe("🏆 **Alex\\_1** won the invite race with 7 friends and gets the Ambassador rank for 30 days!");
+  });
 });

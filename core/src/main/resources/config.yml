@@ -362,17 +362,32 @@ votes:
 
 invites:
   # Bring a friend: the new player types /invitedby <friend> in their first hour. When they've played
-  # 2 hours, both get the rewards below. Invites from the same home network (shared IP) don't count.
+  # 2 hours, the invite counts. Invites from the same home network (shared IP) don't count.
   enabled: true
   claim-within-minutes: 60
   required-minutes: 120
-  # Paid-out invites per inviter. Stops one player farming it with throwaway accounts. 0 = no limit.
-  max-per-inviter: 10
-  # Console commands. %player% = name. The inviter is paid next time they're online.
-  inviter-commands:
-    - 'essentials:eco give %player% 500'
+  # Counted invites per inviter, 0 = no limit. Money is already capped by the milestones below.
+  max-per-inviter: 0
+  # What the inviter gets at 1, 3 and 5 counted invites. Each pays once and they add up ($650 in total).
+  # Paid next time they're online. reward = the text players see, commands = what really happens.
+  milestones:
+    - {invites: 1, reward: '$100', commands: ['essentials:eco give %player% 100']}
+    - {invites: 3, reward: '$200', commands: ['essentials:eco give %player% 200']}
+    - {invites: 5, reward: '$350', commands: ['essentials:eco give %player% 350']}
+  # What the new player gets once they've played required-minutes.
   invitee-commands:
     - 'essentials:eco give %player% 250'
+  # Top-inviter race (/invites top). Whoever has the most invites that counted between start and end wins.
+  # Tie: whoever got there first. Banned players and the names in exclude can't win. LuckPerms takes the
+  # rank away again by itself after 30 days. New season: set new dates, and it's a new race.
+  race:
+    enabled: true
+    start: '2027-01-01T18:00:00+03:00'
+    end: '2027-01-15T18:00:00+03:00'
+    prize: 'the Ambassador rank for 30 days'
+    exclude: ['Nulyx']
+    commands:
+      - 'lp user %player% parent addtemp ambassador 30d'
 
 guide:
   # /guide opens this file as a book. Path is from the plugins folder. Same file as EssentialsX /info

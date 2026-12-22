@@ -9,7 +9,7 @@ import java.util.Locale;
  * Text for the spawn leaderboards and the holiday line. No Minecraft code, so it's unit tested.
  *
  * Placeholders: %vetocore_top_&lt;board&gt;_&lt;n&gt;% = "Nulyx · 12h 30m", with _name or _value on the end for
- * just one part. Boards: playtime, kills (player kills), mobs, deaths, mined, coins. n is 1 to 10.
+ * just one part. Boards: playtime, kills (player kills), mobs, deaths, mined, coins, invites. n is 1 to 10.
  */
 public final class LeaderboardText {
 
@@ -20,7 +20,7 @@ public final class LeaderboardText {
     public record Query(String board, int rank, String part) {
     }
 
-    public static final List<String> BOARDS = List.of("playtime", "kills", "mobs", "deaths", "mined", "coins");
+    public static final List<String> BOARDS = List.of("playtime", "kills", "mobs", "deaths", "mined", "coins", "invites");
 
     private LeaderboardText() {
     }

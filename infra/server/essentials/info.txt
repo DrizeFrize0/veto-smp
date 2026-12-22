@@ -36,7 +36,8 @@
 &7Earn: &b/sell hand &7or &b/sell all &7for crops, mob drops, fish, logs, iron.
 &7      &b/worth hand &7shows a price. Diamonds don't sell: trade them.
 &7      &b/vote &7daily for $250 + 100 claim blocks.
-&7      Invite a friend: they type &b/invitedby <you>&7.
+&7      Invite friends: they type &b/invitedby <you>&7. &a$100 &7at 1, &a$200 &7at 3, &a$350 &7at 5.
+&7      Most invites by 15 Jan wins the &#69F0AEAmbassador &7rank: &b/invites top
 &7Shops: put items in a chest, hit it with the item, type a price. $50 per shop.
 &7Spend: &b/cosmetics&7, &b/buyhome &7(one more home), &b/buyclaimblocks&7.
 #pvp
@@ -112,7 +113,8 @@
 &#4FA3D9Veteran &7(72h) &f$1000&7, +1000 claim blocks, 6 homes, /enderchest
 &#FFB300Legend &7(200h) &f$2500&7, +2500 claim blocks, 8 homes, /anvil, /ptime
 &7Ranks stay when the season resets.
-&7Tags: &#FFD54FFounder &7(joined in the first 2 weeks), &#B388FFCreator &7(make Veto videos).
+&7Tags: &#FFD54FFounder &7(joined in the first 2 weeks), &#B388FFCreator &7(make Veto videos),
+&#69F0AEAmbassador &7(top inviter, for 30 days).
 #staff
 &b&lStaff
 &#FF5C7AOwner &7runs Veto. &#FF7043Admin &7runs the server day to day.

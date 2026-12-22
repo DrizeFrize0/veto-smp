@@ -22,7 +22,7 @@ In YAML configs write them as `"\ue000"` (double quotes). In LuckPerms/TAB text 
 
 ## Rank badges
 
-14 pixel badges (`src/assets/vetosmp/textures/font/badge/`), drawn by `badges.py`:
+16 pixel badges (`src/assets/vetosmp/textures/font/badge/`), drawn by `badges.py`:
 
 | Badge | Character | Badge | Character |
 | --- | --- | --- | --- |
@@ -32,8 +32,8 @@ In YAML configs write them as `"\ue000"` (double quotes). In LuckPerms/TAB text 
 | SR.MOD | `\ue103` | VETERAN | `\ue10b` |
 | MOD | `\ue104` | EXPLORER | `\ue10c` |
 | T.MOD | `\ue105` | SETTLER | `\ue10d` |
-| HELPER | `\ue106` | | |
-| BUILDER | `\ue107` | | |
+| HELPER | `\ue106` | BOOSTER | `\ue10e` |
+| BUILDER | `\ue107` | AMBASSADOR | `\ue10f` |
 
 LuckPerms prefixes use them (`infra/server/luckperms-setup.txt`), so they show in chat and the tab list.
 To change a colour or add a rank: edit `BADGES` in `badges.py`, run `python3 resourcepack/badges.py`, then build.
