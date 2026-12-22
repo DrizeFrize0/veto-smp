@@ -22,7 +22,7 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Giveaways | `/giveaway start prize:… duration:1d winners:1` posts an Enter button. Ends by itself, `/giveaway end` ends early, `/giveaway reroll` picks again. |
 | Fun and info | `/poll` (real Discord poll), `/afk` (tells people who ping you, cleared when you talk), `/userinfo`, `/serverinfo`, `/avatar`, `/ping`, `/help`. |
 | **/socials** (admin) | `set` puts a TikTok, YouTube, Instagram, X or Twitch link in ℹ・about-us, `remove` takes it down. Updates at once, no redeploy. |
-| **/staff** (admin) | `set` gives a rank and the Staff role in one step and swaps out the old rank, `remove` takes someone off the team, `list` shows everyone by rank plus role mistakes. Admins manage up to Sr. Moderator; only the owner can touch Admin and Developer. Logged in 📋・staff-log, and the game rank follows for linked players. |
+| **/staff** (admin) | `set` gives a rank and the Staff role in one step and swaps out the old rank, `remove` takes someone off the team, `list` shows everyone by rank plus role mistakes. Admins manage up to Sr. Moderator and the media team; only the owner can touch Head Manager, Admin and Developer. Logged in 📋・staff-log, and the game rank follows for linked players. |
 | Ping roles | Buttons in 🎭・roles toggle Events Ping, Vote Ping and Dev-log Ping. |
 | Tickets | 🎫・support has **Get help**, **Report a player**, **Report a bug** and **Appeal** buttons. Each opens a short form, then a private numbered channel (`report-0012`) in the hidden TICKETS category. Staff press **Claim**, use `/ticket add|remove @user`, and close with the button or `/close reason`. The transcript (plus an AI summary) goes to 🗂・ticket-logs and the player gets a copy by DM. Tickets quiet for 2 days get a warning, then close after 1 more day. Max 3 open per player. |
 | Automod | Free rule checks on every message in the community channels: invite links to other servers, 5+ pings, spam (6 messages in 8s), the same message 3 times, CAPS, and blocked words (with leetspeak, `n00b` = `noob`). The message is deleted, the player gets a 10-second notice, staff get a log in 🔨・mod-log. Staff are never checked. |
@@ -42,7 +42,7 @@ Brand colours from `brand/BRAND-KIT.txt`. Change anything in `src/setup/layout.t
 | Category | Channels | Who can post |
 | --- | --- | --- |
 | ▬ ❄ START HERE ▬ | 👋・welcome, ℹ・about-us, 📜・rules, ❓・how-to-join, 🔗・link-account, 🎭・roles | Staff (bot panels) |
-| ▬ 📣 NEWS ▬ | 📣・announcements, 🛠・dev-log, 🎉・events, 📝・changelog, 🏛・town-hall, 📊・server-status | Staff |
+| ▬ 📣 NEWS ▬ | 📣・announcements, 🛠・dev-log, 🎉・events, 📝・changelog, 🏛・town-hall, 📊・server-status | Staff. Media team too in events, dev-log and (not the Jr.) announcements |
 | ▬ 💬 COMMUNITY ▬ | 💬・general, 🎮・mc-chat (linked only), 💡・suggestions, 🛡・clans, 💰・trading, 📸・screenshots, 🤖・bot-commands | Everyone |
 | ▬ 🔊 VOICE ▬ | 🔊 Hangout, 🎮 Gaming | Everyone |
 | ▬ 🎫 SUPPORT ▬ | 🎫・support (ticket buttons) | Staff |

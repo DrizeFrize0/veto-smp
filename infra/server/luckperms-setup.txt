@@ -3,18 +3,23 @@
 # before running them, and test each rank on an alt before launch (/lp user NAME permission check ...).
 
 # ---- Groups -------------------------------------------------------------------------------
-# Staff ladder (top to bottom): owner, admin, dev, srmod, mod, trialmod, helper, builder
+# Staff ladder (top to bottom): owner, headmanager, admin, dev, srmod, mod, trialmod, helper, builder
+# Media team (tag only, no powers in game): srmedia, media, jrmedia
 # Playtime ranks (VetoCore gives them, see ranks: in plugins/VetoCore/config.yml): settler, explorer, veteran, legend
 # Tags: founder (auto, first 2 weeks), creator (by hand), booster (auto, Discord boosters),
 #       ambassador (auto, top inviter, 30 days: invites.race in plugins/VetoCore/config.yml)
 # Paid ranks: none yet. When a store exists, add cosmetic-only groups with weight 20-29 (below staff).
 lp creategroup owner
+lp creategroup headmanager
 lp creategroup admin
 lp creategroup dev
 lp creategroup srmod
 lp creategroup mod
 lp creategroup trialmod
 lp creategroup helper
+lp creategroup srmedia
+lp creategroup media
+lp creategroup jrmedia
 lp creategroup builder
 lp creategroup settler
 lp creategroup explorer
@@ -32,12 +37,16 @@ lp group mayor meta set rank-text "[Mayor]"
 
 # Weights decide which prefix shows when someone has several groups (highest wins).
 lp group owner setweight 100
+lp group headmanager setweight 95
 lp group admin setweight 90
 lp group dev setweight 80
 lp group srmod setweight 70
 lp group mod setweight 60
 lp group trialmod setweight 50
 lp group helper setweight 40
+lp group srmedia setweight 37
+lp group media setweight 36
+lp group jrmedia setweight 35
 lp group builder setweight 30
 lp group legend setweight 14
 lp group veteran setweight 13
@@ -50,13 +59,17 @@ lp group explorer parent add settler
 lp group veteran parent add explorer
 lp group legend parent add veteran
 lp group builder parent add default
+lp group jrmedia parent add default
+lp group media parent add jrmedia
+lp group srmedia parent add media
 lp group helper parent add default
 lp group trialmod parent add helper
 lp group mod parent add trialmod
 lp group srmod parent add mod
 lp group admin parent add srmod
 lp group dev parent add srmod
-lp group owner parent add admin
+lp group headmanager parent add admin
+lp group owner parent add headmanager
 
 # Promotion paths: /lp user NAME promote staff  (helper -> trialmod -> mod -> srmod)
 lp createtrack staff
@@ -64,7 +77,7 @@ lp track staff append helper
 lp track staff append trialmod
 lp track staff append mod
 lp track staff append srmod
-# Admin is NOT on the track: /promote would let one admin make more admins. Owner only: lp user NAME parent add admin
+# Admin and Head Manager are NOT on the track: /promote would let one admin make more admins. Owner only: lp user NAME parent add admin
 lp track staff remove admin
 
 # ---- Prefixes: rank badges ------------------------------------------------------------------
@@ -86,6 +99,11 @@ lp group booster meta setprefix 16 " &#F47FFF"
 lp group ambassador setweight 17
 lp group ambassador meta setprefix 17 " &#69F0AE"
 lp group builder meta setprefix 30 " &#66BB6A"
+# Media team and Head Manager: plain text like [Mayor] for now, no badge in the resource pack yet.
+lp group jrmedia meta setprefix 35 " &#FFC9EC[Jr. Media]"
+lp group media meta setprefix 36 " &#F7A1D8[Media]"
+lp group srmedia meta setprefix 37 " &#FF5CC8[Sr. Media]"
+lp group headmanager meta setprefix 95 " &#D9F25A[Head Manager]"
 lp group helper meta setprefix 40 " &#4FC3F7"
 lp group trialmod meta setprefix 50 " &#64B5F6"
 lp group mod meta setprefix 60 " &#1E88E5"
@@ -106,12 +124,16 @@ lp group creator meta set rank-text "[Creator]"
 lp group booster meta set rank-text "[Booster]"
 lp group ambassador meta set rank-text "[Ambassador]"
 lp group builder meta set rank-text "[Builder]"
+lp group jrmedia meta set rank-text "[Jr. Media]"
+lp group media meta set rank-text "[Media]"
+lp group srmedia meta set rank-text "[Sr. Media]"
 lp group helper meta set rank-text "[Helper]"
 lp group trialmod meta set rank-text "[Trial Mod]"
 lp group mod meta set rank-text "[Mod]"
 lp group srmod meta set rank-text "[Sr. Mod]"
 lp group dev meta set rank-text "[Dev]"
 lp group admin meta set rank-text "[Admin]"
+lp group headmanager meta set rank-text "[Head Manager]"
 lp group owner meta set rank-text "[Owner]"
 
 # Everyone: 3 homes, tpa, kit, shops, claims, clans, pvp toggle
@@ -226,6 +248,8 @@ lp group admin permission set vetocore.* true
 lp group admin permission set luckperms.user.promote true
 lp group admin permission set luckperms.user.demote true
 lp group admin permission set luckperms.user.info true
+
+# Head Manager: runs the whole team. Gets everything Admin has (inheritance above), nothing extra in game.
 
 # Dev: plugin and performance tools (needs no economy or ban powers beyond Sr. Mod)
 lp group dev permission set spark true

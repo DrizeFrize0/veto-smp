@@ -13,8 +13,8 @@ import { VetoCoreError } from "../vetocore.js";
 
 /** Discord role -> LuckPerms group. Owner is never synced. */
 export const STAFF_GROUPS: Partial<Record<RoleKey, string>> = {
-  admin: "admin", dev: "dev", srMod: "srmod", mod: "mod", trialMod: "trialmod",
-  helper: "helper", builder: "builder", creator: "creator",
+  headManager: "headmanager", admin: "admin", dev: "dev", srMod: "srmod", mod: "mod", trialMod: "trialmod",
+  helper: "helper", srMedia: "srmedia", media: "media", jrMedia: "jrmedia", builder: "builder", creator: "creator",
 };
 
 /** LuckPerms group for Discord server boosters (Discord makes that role itself, so it's not in the layout). */
@@ -67,8 +67,8 @@ export async function onMemberRolesChanged(ctx: Ctx, oldMember: GuildMember | Pa
   }
 }
 
-/** Ranks with real power in game. Creator and booster are only tags, so they stay. */
-const POWER: RoleKey[] = ["admin", "dev", "srMod", "mod", "trialMod", "helper", "builder"];
+/** Team ranks: gone in game when someone leaves or unlinks. Creator and booster are only thank-you tags, so they stay. */
+const POWER: RoleKey[] = ["headManager", "admin", "dev", "srMod", "mod", "trialMod", "helper", "srMedia", "media", "jrMedia", "builder"];
 
 /** The powerful game groups that go with the Discord roles someone has. */
 export function powerGroups(ctx: Ctx, roleIds: Iterable<string>): string[] {

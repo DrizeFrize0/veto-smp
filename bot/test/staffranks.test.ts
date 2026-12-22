@@ -24,6 +24,15 @@ describe("rankChange", () => {
     expect(rankChange(has(), "builder")).toEqual({ add: ["builder"], remove: [] });
     expect(rankChange(has("staff"), "builder")).toEqual({ add: ["builder"], remove: ["staff"] });
   });
+  it("media ranks swap with each other, sit next to a staff rank, and don't get Staff", () => {
+    expect(rankChange(has("member"), "jrMedia")).toEqual({ add: ["jrMedia"], remove: [] });
+    expect(rankChange(has("jrMedia"), "media")).toEqual({ add: ["media"], remove: ["jrMedia"] });
+    expect(rankChange(has("helper", "staff"), "srMedia")).toEqual({ add: ["srMedia"], remove: [] });
+    expect(rankChange(has("media", "helper", "staff"), "mod")).toEqual({ add: ["mod"], remove: ["helper"] });
+  });
+  it("Head Manager is the top of the staff ladder", () => {
+    expect(rankChange(has("admin", "staff"), "headManager")).toEqual({ add: ["headManager"], remove: ["admin"] });
+  });
   it("remove clears every staff role but nothing else", () => {
     expect(rankChange(has("mod", "builder", "staff", "founder", "member"), null)).toEqual({ add: [], remove: ["mod", "builder", "staff"] });
   });
@@ -38,6 +47,12 @@ describe("rankBlock", () => {
     expect(rankBlock(admin, false, has(), "admin")).toMatch(/Only the owner/);
     expect(rankBlock(admin, false, has(), "dev")).toMatch(/Only the owner/);
     expect(rankBlock(admin, false, has("admin"), null)).toMatch(/Only the owner/);
+  });
+  it("admins manage the media team, only the owner picks the Head Manager", () => {
+    expect(rankBlock(admin, false, has("jrMedia"), "srMedia")).toBeNull();
+    expect(rankBlock(admin, false, has(), "headManager")).toMatch(/Only the owner/);
+    expect(rankBlock(admin, false, has("headManager"), null)).toMatch(/Only the owner/);
+    expect(rankBlock(owner, false, has("admin"), "headManager")).toBeNull();
   });
   it("nobody but the owner changes their own rank", () => {
     expect(rankBlock({ ...admin, isSelf: true }, false, has("mod"), "srMod")).toMatch(/your own/);
@@ -57,7 +72,9 @@ describe("rankProblems", () => {
     expect(rankProblems(has("builder"))).toEqual([]);
     expect(rankProblems(has("owner", "staff"))).toEqual([]);
     expect(rankProblems(has("mod"))).toEqual(["has a rank but not the Staff role"]);
-    expect(rankProblems(has("staff"))).toEqual(["has the Staff role but no rank"]);
+    expect(rankProblems(has("staff"))).toEqual(["has the Staff role but no rank that needs it"]);
     expect(rankProblems(has("mod", "helper", "staff"))[0]).toMatch(/2 ladder ranks/);
+    expect(rankProblems(has("media"))).toEqual([]);
+    expect(rankProblems(has("media", "jrMedia"))[0]).toMatch(/2 media ranks/);
   });
 });
