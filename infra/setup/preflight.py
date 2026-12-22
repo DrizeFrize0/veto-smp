@@ -14,8 +14,10 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -25,6 +27,7 @@ from configure import key_paths, split_comment  # noqa: E402
 
 # Keep in step with site/config.js (launchAt) and docs/launch-checklist.md.
 LAUNCH = datetime.fromisoformat("2027-01-01T18:00:00+03:00")
+SERVER_ADDRESS = "play.vetosmp.net"
 
 # Plugin jars that must be there: (what it is, regex for the jar file name, case-insensitive).
 REQUIRED_PLUGINS = [
@@ -108,7 +111,7 @@ def parse_when(text: str) -> datetime | None:
 
 
 # ----------------------------------------------------------------------------- checks
-def check_properties(server: Path, launch: bool, r: Report) -> None:
+def check_properties(server: Path, launch: bool, r: Report, repo: Path) -> None:
     props = read_properties(server / "server.properties")
     if not props:
         r.add(FAIL, "server.properties missing")
@@ -142,6 +145,12 @@ def check_properties(server: Path, launch: bool, r: Report) -> None:
             r.add(FAIL, "resource-pack-sha1 is missing or not a SHA-1: players re-download every join, or get the wrong pack")
         else:
             r.add(OK, f"resource pack {url} (sha {sha[:8]})")
+            # vetosmp.net serves the zip from the repo, so the SHA here has to be the repo's one.
+            built = repo / "site" / "pack" / "VetoSMP.sha1"
+            newest = built.read_text(encoding="utf-8").strip() if built.exists() else ""
+            if "vetosmp.net" in url and newest and newest != sha:
+                r.add(FAIL, f"resource-pack-sha1 {sha[:8]} is not the pack in this repo ({newest[:8]}): the download fails and "
+                            "a required pack kicks everyone. git pull, then copy the line from infra/server/server.properties")
         if props.get("require-resource-pack") != "true":
             r.add(WARN, "require-resource-pack is not true (jado wants it required)")
     if props.get("enable-command-block") == "true":
@@ -200,6 +209,10 @@ def check_vetocore(server: Path, launch: bool, r: Report, today: datetime) -> No
 
     date_check("founder.until", LAUNCH, "nobody would get the Founder tag")
     date_check("season.end-date", LAUNCH, "/season would say the season is over")
+    if cfg.get("invites.race.enabled") == "true":
+        date_check("invites.race.end", LAUNCH, "the invite race would be over before anyone can join")
+    if launch and cfg.get("votes.enabled") == "true" and cfg.get("votes.sites") == "[]":
+        r.add(WARN, "votes.sites is empty: /vote has no links (docs/listings-and-announcements.md)")
     first = parse_when(cfg.get("events.first", ""))
     if first is not None and first.date() < LAUNCH.date():
         r.add(WARN, f"events.first = {cfg.get('events.first')} is before launch ({LAUNCH:%d %b})")
@@ -262,6 +275,30 @@ def check_backups(r: Report, home: Path) -> None:
             r.add(FAIL, "the last backup FAILED: see ~/backup.log")
         else:
             r.add(OK, "last backup run didn't report a failure")
+        hours = (time.time() - log.stat().st_mtime) / 3600
+        if hours > 26:
+            r.add(FAIL, f"no backup for {hours:.0f} hours: the nightly job isn't running")
+    if not read_properties(home / ".veto-backup.env").get("OFFSITE_REPOSITORY"):
+        r.add(WARN, "no off-site backup copy (OFFSITE_REPOSITORY in ~/.veto-backup.env, see infra/backup/backup.sh)")
+
+
+def check_address(launch: bool, r: Report) -> None:
+    """Does play.vetosmp.net point at this machine? (OVH puts the public IP on the VPS itself, so we can compare.)"""
+    bad = FAIL if launch else WARN
+    try:
+        target = socket.gethostbyname(SERVER_ADDRESS)
+    except OSError:
+        r.add(bad, f"{SERVER_ADDRESS} doesn't resolve: add the A record in Cloudflare (grey cloud)")
+        return
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("1.1.1.1", 53))  # UDP: sends nothing, only picks the address we go out with
+            mine = s.getsockname()[0]
+    except OSError:
+        mine = "unknown"
+    r.add(OK if target == mine else bad, f"{SERVER_ADDRESS} -> {target}"
+          + ("" if target == mine else f", but this machine is {mine}: change the A record in Cloudflare (grey cloud). "
+             "Normal on the Pi, wrong on the VPS"))
 
 
 def check_bot(repo: Path, r: Report) -> None:
@@ -292,13 +329,14 @@ def run(server: Path, launch: bool, home: Path, repo: Path, today: datetime | No
         system: bool = True) -> Report:
     r = Report()
     today = today or datetime.now(LAUNCH.tzinfo)
-    check_properties(server, launch, r)
+    check_properties(server, launch, r, repo)
     check_plugins(server, r)
     check_vetocore(server, launch, r, today)
     check_logins(server, r)
     check_restart(server, r)
     if system:
         check_backups(r, home)
+        check_address(launch, r)
         check_machine(server, r)
     check_bot(repo, r)
     return r

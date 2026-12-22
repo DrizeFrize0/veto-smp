@@ -3,23 +3,24 @@
 Do a test restore **before launch** (week 2 of the plan). A backup you've never restored is a guess.
 
 ```bash
-export RESTIC_REPOSITORY=sftp:pi@vetopi:/srv/backups/vetosmp
+set -a; source ~/.veto-backup.env; set +a      # sets RESTIC_REPOSITORY, the same one backup.sh uses
 export RESTIC_PASSWORD_FILE=~/.restic-pass
 
 restic snapshots                         # list backups
 restic restore latest --target /tmp/restore-test
-ls /tmp/restore-test/home/ubuntu/vetosmp/world   # should contain region/, level.dat, etc.
+ls /tmp/restore-test$HOME/vetosmp/world   # should contain region/, level.dat, etc.
+rm -rf /tmp/restore-test                 # it's a full copy of the server: don't leave it there
 ```
 
 Real restore after a disaster:
 
 1. `sudo systemctl stop vetosmp`
 2. Move the broken folder away: `mv ~/vetosmp ~/vetosmp-broken`
-3. `restic restore <snapshot-id> --target /` (puts files back at `/home/ubuntu/vetosmp`)
+3. `restic restore <snapshot-id> --target /` (puts files back where they were, `~/vetosmp`)
 4. `sudo systemctl start vetosmp`, log in and check spawn, a claim and a shop.
 5. Tell players in Discord how far back the restore went.
 
-Moving to a new VM (for example Hetzner if Oracle kills the account) is the same steps on the new machine.
+Moving to a new VPS is the same steps on the new machine.
 
 ## Restoring from the off-site copy (the disk or SD card itself died)
 

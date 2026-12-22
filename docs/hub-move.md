@@ -1,4 +1,24 @@
-# Moving the hub from the Pi to the VPS
+# The hub on the VPS
+
+Launch hub: the **Frost Vault** (jado's pick, 21 Dec). It's generated from the repo, so nothing has to be copied from
+the Pi. Mayor's Square is the backup plan: the copy steps for it are further down.
+
+## Frost Vault (about 10 minutes, after the pregen)
+
+**J** = jado in game (the WorldGuard region needs a player). **C** = Claude over Remote Control.
+
+1. **C**: back up, stop the server, `python3 ~/vetosmp-repo/infra/setup/configure.py ~/vetosmp --hub=vault`, start it.
+2. **C**: pick the spot, `<x> -20 <z>`, near the middle of the map. The vault is underground: the land above has to be at
+   least Y 55 everywhere in a box from `x-94, z-168` to `x+94, z+26`. Not under an ocean or a river.
+3. **J**: `/vetosetup hub <x> -20 <z>` (the people land inside rock for now, that's fine).
+4. **C or J**: `/vetosetup patch frost-vault confirm` and wait until it says it's done (3 million blocks).
+5. **J**: `/vetosetup hub <x> -20 <z>` again, then `/showcase reload`. **Never** `/vetosetup blend` here.
+6. **J**: `/mayor admin setmansion` in the Capitol. Then rejoin with a second account: do you arrive facing the plaza?
+
+After the beta wipe on 30 Dec it's the same steps in the new world (the wipe also clears warps and the spawn point).
+Pick the spot again, because the new world has different land.
+
+# Backup plan: moving Mayor's Square from the Pi
 
 The hub on the Pi (Mayor's Square) has hand polish on top of the generated schematic: blended edges, your
 fixes, decorations. So we don't re-paste `spawn/mayors-square.schem`. We copy the **Pi's actual blocks** into one

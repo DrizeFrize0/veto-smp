@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Nightly Veto SMP backup to the Raspberry Pi with restic (over SFTP).
 #
-# One-time setup on the Oracle VM:
+# One-time setup on the VPS:
 #   sudo apt install restic
 #   ssh-keygen -t ed25519 -f ~/.ssh/veto_backup -N ""      # then add the .pub key to the Pi's ~/.ssh/authorized_keys
 #   echo 'a-long-random-password' > ~/.restic-pass && chmod 600 ~/.restic-pass   # also store it somewhere safe off the VM
