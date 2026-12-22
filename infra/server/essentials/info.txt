@@ -64,6 +64,7 @@
 &7and get &f5 signatures &7(&b/mayor sign <name>&7). Days &f26-end&7: &b/mayor vote <name>&7.
 &7A &fnew rule &7drops every week (good or bad) and starts &f48h &7later.
 &7The mayor has &f2 vetoes &7a month to stop one: &b/veto&7. Rules end with the month.
+&7Launch election: run &f1-4 January&7, vote &f5-7 January&7, first mayor on the &f8th&7.
 &7Hate the mayor? &b/recall sign&7: 10 signatures start a vote, 60% yes kicks them out.
 &7Got a rule idea? &b/laws suggest <name> | <what it does>
 #commands

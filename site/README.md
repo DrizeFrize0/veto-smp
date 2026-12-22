@@ -44,7 +44,7 @@ Open `site/changelog.json` and add one line at the top of `entries`:
 3. **Workers & Pages → Create → Pages → Connect to Git**, then pick `DrizeFrize0/veto-smp`.
 4. Build settings: Framework **None**, build command **empty**, output directory **`site`**. Save and deploy.
 5. In the Pages project, **Custom domains → Set up a domain**, enter `vetosmp.net`, and do it again for `www.vetosmp.net`.
-6. For the Minecraft address, add a DNS record in Cloudflare: Type **A**, Name **play**, IPv4 **your Oracle VM's public IP**, Proxy status **DNS only (grey cloud)**. Players can then join with `play.vetosmp.net`.
+6. For the Minecraft address, add a DNS record in Cloudflare: Type **A**, Name **play**, IPv4 **the VPS's public IP**, Proxy status **DNS only (grey cloud)**. Players can then join with `play.vetosmp.net`.
 
 After that, every push to `main` updates the site within a minute.
 

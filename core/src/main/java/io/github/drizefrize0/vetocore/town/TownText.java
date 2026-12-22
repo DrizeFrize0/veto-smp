@@ -42,8 +42,9 @@ final class TownText {
             case VOTING_OPEN -> {
                 List<?> c = (List<?>) d.get("candidates");
                 yield Component.text()
-                        .append(plain(c.isEmpty() ? "🗳 Voting is open, but nobody made the ballot. No mayor next month unless staff step in."
-                                : "🗳 Voting for mayor is open until the end of the month! " + c.size() + " candidate"
+                        .append(plain(c.isEmpty() ? "🗳 Voting is open, but nobody made the ballot. No mayor unless staff step in."
+                                : "🗳 Voting for mayor is open for " + TownCalendar.left(Instant.ofEpochMilli(((Number) d.get("endsAt")).longValue()), Instant.now())
+                                        + "! " + c.size() + " candidate"
                                         + (c.size() == 1 ? "" : "s") + " on the ballot. ", GOLD))
                         .append(c.isEmpty() ? Component.empty() : TownService.button("[Vote]", "/mayor candidates")).build();
             }

@@ -161,7 +161,7 @@ The rest is default. Keep 30 days of data (`/co purge t:30d` monthly) so the dat
 
 ## Simple Voice Chat
 
-Open **UDP 24454** in both the Oracle security list and `iptables`/`ufw` on the VM. Without it, voice silently fails.
+Open **UDP 24454** in the VPS firewall (`install.sh` and `harden.sh` do it). Without it, voice silently fails.
 
 ## NuVotifier and vote rewards (VetoCore `votes`)
 

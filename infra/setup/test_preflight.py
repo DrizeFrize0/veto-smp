@@ -1,9 +1,12 @@
 """Tests for preflight.py. Run: python3 -m unittest infra/setup/test_preflight.py"""
+import os
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import preflight  # noqa: E402
@@ -107,6 +110,58 @@ class PreflightTest(unittest.TestCase):
     def test_bad_pack_sha_fails(self):
         fails = self.fails(self.run_on(self.server(props=PROPS.replace("5f11458a", "nope"))))
         self.assertTrue(any("resource-pack-sha1" in f for f in fails), fails)
+
+    def test_pack_sha_must_match_the_repo(self):
+        server = self.server()
+        sha = server / "site" / "pack" / "VetoSMP.sha1"  # run_on uses the server folder as the repo too
+        sha.parent.mkdir(parents=True)
+        sha.write_text("5f11458aa66e1c6ab73e6556ccee2e61d5602c84\n")
+        self.assertEqual(self.fails(self.run_on(server)), [])
+        sha.write_text("0" * 40 + "\n")
+        fails = self.fails(self.run_on(server))
+        self.assertTrue(any("not the pack in this repo" in f for f in fails), fails)
+
+    def test_invite_race_over_before_launch_fails(self):
+        race = "invites:\n  race:\n    enabled: true\n    end: '%s'\n"
+        good = self.server(vetocore=VETOCORE + race % "2027-01-15T18:00:00+03:00")
+        self.assertEqual(self.fails(self.run_on(good)), [])
+        bad = self.server(vetocore=VETOCORE + race % "2026-12-30T18:00:00+03:00")
+        self.assertTrue(any("invites.race.end" in f for f in self.fails(self.run_on(bad))))
+
+    def test_empty_vote_links_warn_only_at_launch(self):
+        def warns(sites, launch):
+            server = self.server(vetocore=VETOCORE + "votes:\n  enabled: true\n  sites:" + sites)
+            return [t for lvl, t in self.run_on(server, launch).lines if lvl == preflight.WARN and "votes.sites" in t]
+        self.assertEqual(warns(" []\n", False), [])
+        self.assertEqual(len(warns(" []\n", True)), 1)
+        self.assertEqual(warns("\n    - name: 'x'\n      url: 'https://x.example/vote'\n", True), [])
+
+    def test_stale_backup_fails_and_missing_offsite_warns(self):
+        home = Path(tempfile.mkdtemp())
+        log = home / "backup.log"
+        log.write_text("[x] Backing up\n[x] Done\n")
+        r = preflight.Report()
+        preflight.check_backups(r, home)
+        self.assertFalse(any("no backup for" in t for _, t in r.lines))
+        self.assertTrue(any("off-site" in t for lvl, t in r.lines if lvl == preflight.WARN))
+        os.utime(log, (time.time() - 3 * 86400,) * 2)
+        (home / ".veto-backup.env").write_text("OFFSITE_REPOSITORY=s3:https://example/bucket\n")
+        r = preflight.Report()
+        preflight.check_backups(r, home)
+        self.assertTrue(any("no backup for 72 hours" in f for f in self.fails(r)))
+        self.assertFalse(any("off-site" in t for _, t in r.lines))
+
+    def test_address_must_point_here_at_launch(self):
+        def levels(target, launch):
+            r = preflight.Report()
+            with mock.patch("preflight.socket.gethostbyname", return_value=target), \
+                    mock.patch("preflight.socket.socket") as sock:
+                sock.return_value.__enter__.return_value.getsockname.return_value = ("203.0.113.7", 1)
+                preflight.check_address(launch, r)
+            return [lvl for lvl, _ in r.lines]
+        self.assertEqual(levels("203.0.113.7", True), [preflight.OK])
+        self.assertEqual(levels("198.51.100.1", True), [preflight.FAIL])
+        self.assertEqual(levels("198.51.100.1", False), [preflight.WARN])
 
     def test_main_exit_codes(self):
         self.assertEqual(preflight.main([]), 2)

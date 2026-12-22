@@ -44,7 +44,7 @@ Tell Claude when Remote Control is on. From here Claude does the rest.
 1. `/vetosetup world` (border 20k wide around spawn, difficulty, gamerules)
 2. `/chunky radius 10000` then `/chunky start`. On 6 cores this takes roughly 6-10 hours. Start it before bed.
    Players can't join during pregen (whitelist is on anyway).
-3. Hub: `docs/hub-move.md` (after pregen, so the paste isn't fighting chunk generation)
+3. Hub: the Frost Vault, `docs/hub-move.md` (after pregen, so the paste isn't fighting chunk generation)
 
 ## 5. Bot moves from the Pi (C, 15 min, Discord stays the same)
 
@@ -72,7 +72,6 @@ and run `/setup` once in Discord.
 
 Cloudflare → vetosmp.net → DNS:
 - `play` → **A** → `<VPS IP>`, proxy **off (grey cloud)**. Minecraft can't go through the orange cloud.
-- Delete `panel` (it points at a dead IP).
 
 Check from your laptop: `nslookup play.vetosmp.net` shows the VPS IP. Takes a few minutes.
 
@@ -82,6 +81,8 @@ Check from your laptop: `nslookup play.vetosmp.net` shows the VPS IP. Takes a fe
    `~/.ssh/authorized_keys` (Claude on the Pi can do it too).
 2. `~/.veto-backup.env` on the VPS:
    `RESTIC_REPOSITORY=sftp:jado@<Pi tailscale name>:/home/jado/veto-backups-vps` (+ `BACKUP_WEBHOOK=` a Discord webhook for failures)
+   For the off-site copy, add `OFFSITE_REPOSITORY`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (Backblaze B2,
+   see the header of `backup.sh`) and run `infra/backup/offsite-setup.sh` once after step 3.
 3. A password into `~/.restic-pass`, `restic init`, one manual `backup.sh` run, then the cron line from install.sh
 4. **Test restore**: `infra/backup/RESTORE.md`. A backup nobody has restored is a guess.
 5. **J** copies `~/.restic-pass` into your password manager. Without it the backups can't be opened.

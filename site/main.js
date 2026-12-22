@@ -605,7 +605,7 @@
     fill(target,
       el(compact ? "h3" : "h2", {}, phase === "voting" ? "Live results" : "Election", e?.endsAt ? el("span", { class: "closes", "data-ends": String(e.endsAt) }) : null),
       el("ol", { class: "phases" }, order.map((p, i) => el("li", { class: p === phase ? "now" : order.indexOf(phase) > i ? "done" : "", text: { signatures: "1. Signatures + campaign", voting: "2. Vote" }[p] }))),
-      phase === "none" ? el("p", { class: "muted", text: `No election running. Nominations open on the ${ord(T.nominationsDay || 22)}.` }) : null,
+      phase === "none" ? el("p", { class: "muted", text: `No election running. Nominations open on ${e?.endsAt ? new Date(e.endsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Amman" }) : `the ${ord(T.nominationsDay || 22)}`}.` }) : null,
       cands.length
         ? el("ul", { class: "candidates" }, cands.map((c) => el("li", {},
             el("img", { src: head(c.name, 48), alt: "", width: 44, height: 44, loading: "lazy" }),

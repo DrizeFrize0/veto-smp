@@ -74,6 +74,72 @@ class TownTest {
         assertEquals(0, t.rules().size(), "rules end with the month");
     }
 
+    static Town launchTown() {
+        Town.Settings m = settings();
+        TownCalendar.Settings c = new TownCalendar.Settings(AMMAN, List.of(1, 8, 15, 22), LocalTime.NOON, Duration.ofHours(48), 22, 26,
+                new TownCalendar.LaunchElection(at(1, 1, 18), at(1, 5, 0), at(1, 8, 0)));
+        Town.Settings s = new Town.Settings(c, m.vetoesPerMonth(), m.signaturesNeeded(), m.signaturesPerPlayer(), m.minPlayMinutes(),
+                m.maxTermsInRow(), m.rallyCooldown(), m.recallSignatures(), m.recallPetition(), m.recallVote(), m.recallYesPercent(),
+                m.recallCooldown(), m.payTime(), m.payAmount(), m.maxTaxPercent(), m.suggestionSlot(), m.suggestionVotesPerPlayer(), m.pool());
+        Town t = new Town(new TownState(), () -> s, new Random(1));
+        t.tick(at(1, 1, 17));
+        return t;
+    }
+
+    static List<Happening.Type> types(List<Happening> h) {
+        return h.stream().map(Happening::type).toList();
+    }
+
+    @Test
+    void launchElectionGivesTheFirstMonthAMayorAndTheMonthlyOneStillRuns() {
+        Town t = launchTown();
+        assertFalse(t.run(p(1), "Too early", at(1, 1, 17)).ok());
+        assertTrue(types(t.tick(at(1, 1, 18))).contains(Happening.Type.NOMINATIONS_OPEN));
+        assertTrue(t.run(p(1), "First", at(1, 2, 0)).ok());
+        for (int i = 2; i <= 6; i++) {
+            assertTrue(t.sign(p(i), "P1", at(1, 2, 0)).ok());
+        }
+        assertFalse(t.vote(p(2), "P1", at(1, 4, 0)).ok(), "still nominations");
+        assertTrue(types(t.tick(at(1, 5, 0))).contains(Happening.Type.VOTING_OPEN));
+        assertTrue(t.vote(p(2), "P1", at(1, 6, 0)).ok());
+        assertNull(t.state().mayor);
+        assertTrue(types(t.tick(at(1, 8, 0))).contains(Happening.Type.MAYOR_ELECTED));
+        assertEquals("P1", t.state().mayor.name);
+        assertEquals(0, t.state().candidates.size());
+        assertFalse(types(t.tick(at(1, 8, 1))).contains(Happening.Type.MAYOR_ELECTED), "counted once");
+        assertFalse(t.run(p(2), "Late", at(1, 9, 0)).ok());
+        // The monthly election announces itself and replaces the launch mayor as usual.
+        assertTrue(types(t.tick(at(1, 22, 0))).contains(Happening.Type.NOMINATIONS_OPEN));
+        t.tick(at(1, 26, 0));
+        List<Happening> feb = t.tick(at(2, 1, 0));
+        assertTrue(types(feb).contains(Happening.Type.MAYOR_LEFT));
+        assertNull(t.state().mayor);
+    }
+
+    @Test
+    void launchElectionIsCountedLateIfTheServerWasOff() {
+        Town t = launchTown();
+        t.tick(at(1, 1, 18));
+        t.run(p(1), "First", at(1, 2, 0));
+        for (int i = 2; i <= 6; i++) {
+            t.sign(p(i), "P1", at(1, 2, 0));
+        }
+        t.vote(p(2), "P1", at(1, 6, 0));
+        t.tick(at(1, 9, 5)); // off at midnight on the 8th
+        assertEquals("P1", t.state().mayor.name);
+    }
+
+    @Test
+    void launchElectionDatesCountDown() {
+        TownCalendar.Settings c = new TownCalendar.Settings(AMMAN, List.of(1), LocalTime.NOON, Duration.ofHours(48), 22, 26,
+                new TownCalendar.LaunchElection(at(1, 1, 18), at(1, 5, 0), at(1, 8, 0)));
+        assertEquals(at(1, 1, 18), TownCalendar.phaseEnds(at(1, 1, 3), c));
+        assertEquals(at(1, 5, 0), TownCalendar.phaseEnds(at(1, 2, 3), c));
+        assertEquals(at(1, 8, 0), TownCalendar.phaseEnds(at(1, 6, 3), c));
+        assertEquals(at(1, 22, 0), TownCalendar.phaseEnds(at(1, 10, 3), c));
+        assertEquals(at(2, 1, 0), TownCalendar.phaseEnds(at(1, 27, 3), c));
+    }
+
     @Test
     void oldMissedDrawsAreSkipped() {
         Town t = new Town(new TownState(), TownTest::settings, new Random(1));

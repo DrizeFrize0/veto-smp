@@ -4,13 +4,13 @@ Copy and paste these. Update the season dates each season.
 
 ## Server list: short (1 line, up to 70 characters)
 
-> Fresh SMP: claims, clans, shops, opt-in PvP and a weekly rule vote
+> Survival where players elect a mayor who can veto the weekly laws
 
 ## Server list: long description
 
 > **Veto SMP: Season 1 is live**
 >
-> A fresh Java survival server where the players vote on how it runs. Every Sunday you pick next week's rule: double ore, no phantoms, a PvP arena weekend and more.
+> A fresh Java survival server where the players run the town. Every week a new law changes the game: it could be double ore, or nobody can sleep. Every month you elect a mayor, who gets 2 vetoes. Bad mayor? 10 signatures start a recall vote.
 >
 > **Features**
 > - Land claims with a golden shovel. Griefing gets rolled back.
@@ -38,7 +38,8 @@ Survival, SMP, Economy, Land Claim, Clans/Factions, PvE, Voice Chat, Cracked/Non
 | minecraftservers.org | Big, needs NuVotifier for vote rewards |
 | minecraft-mp.com | Free, voting supported |
 
-Set up NuVotifier first so votes give rewards, which keeps you higher in the lists.
+Set up NuVotifier first so votes give rewards, which keeps you higher in the lists. Votes arrive on port 8192, so run
+`infra/setup/harden.sh --votes` on the VPS (it's closed by default), then put each vote link in VetoCore's `votes.sites`.
 
 ## Discord: announcements
 
@@ -53,10 +54,10 @@ Set up NuVotifier first so votes give rewards, which keeps you higher in the lis
 > Want to help test (and break) the new server before launch? React with ✅ and we'll whitelist you.
 > The beta world gets wiped before launch, but beta testers get the Founder tag early.
 
-**Launch day (2 Jan, 6 PM Amman):**
+**Launch day (Fri 1 Jan, 6 PM Amman):**
 > 🚀 **Veto SMP Season 1 is LIVE**
 > IP: **play.vetosmp.net**
-> Spawn tour in 10 minutes, then the first event: a treasure hunt.
+> Spawn tour in 10 minutes. First event: a treasure hunt, tomorrow (Saturday) at 7 PM.
 > Season 1 ends mid-April. Type /season in game for the date.
 > Read the rules: vetosmp.net/rules.html
 > @everyone
