@@ -91,6 +91,29 @@ export function describePlan(plan: Plan): string[] {
   return lines;
 }
 
+// ---- Order -----------------------------------------------------------------
+
+export interface Placed { id: string; parentId: string | null; position: number; group: "category" | "text" | "voice" }
+
+/**
+ * New positions so layout channels come first in their category, in layout order, and anything else stays after
+ * them. Returns only what has to be sent: nothing when the order is already right.
+ */
+export function orderChanges(channels: Placed[], layoutIds: string[]): { id: string; position: number }[] {
+  const rank = new Map(layoutIds.map((id, i) => [id, i]));
+  const groups = new Map<string, Placed[]>();
+  for (const c of channels) {
+    const key = `${c.group}:${c.parentId}`;
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  return [...groups.values()].filter((list) => list.some((c) => rank.has(c.id))).flatMap((list) => {
+    // Discord sorts by position, and by age when two are equal.
+    const now = [...list].sort((a, b) => a.position - b.position || (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+    const want = [...now].sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity) || now.indexOf(a) - now.indexOf(b));
+    return want.every((c, i) => c === now[i]) ? [] : want.map((c, position) => ({ id: c.id, position }));
+  });
+}
+
 // ---- Permissions -----------------------------------------------------------
 
 export interface Overwrite { id: string; allow: bigint[]; deny: bigint[] }
@@ -101,6 +124,15 @@ const TALK = [F.SendMessages, F.SendMessagesInThreads, F.CreatePublicThreads, F.
 const SEE = [F.ViewChannel, F.ReadMessageHistory, F.Connect];
 const STAFF_POWERS = [...SEE, ...TALK, F.ManageMessages, F.Speak];
 const BOT = [...SEE, F.SendMessages, F.EmbedLinks, F.AttachFiles, F.ManageMessages, F.ManageChannels];
+
+/** True if Discord already has exactly these permissions, so nothing needs sending. */
+export function sameOverwrites(current: { id: string; allow: bigint; deny: bigint }[], want: Overwrite[]): boolean {
+  const bits = (list: bigint[]) => list.reduce((a, b) => a | b, 0n);
+  return current.length === want.length && want.every((w) => {
+    const now = current.find((c) => c.id === w.id);
+    return now?.allow === bits(w.allow) && now.deny === bits(w.deny);
+  });
+}
 
 /** Adds a channel's `extra` role permissions (layout.ts) to its overwrites. */
 export function withExtra(overwrites: Overwrite[], extra: Partial<Record<RoleKey, bigint[]>> | undefined, roleIds: Partial<Record<string, string>>): Overwrite[] {
