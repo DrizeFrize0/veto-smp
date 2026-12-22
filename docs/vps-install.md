@@ -72,7 +72,6 @@ and run `/setup` once in Discord.
 
 Cloudflare → vetosmp.net → DNS:
 - `play` → **A** → `<VPS IP>`, proxy **off (grey cloud)**. Minecraft can't go through the orange cloud.
-- Delete `panel` (it points at a dead IP).
 
 Check from your laptop: `nslookup play.vetosmp.net` shows the VPS IP. Takes a few minutes.
 

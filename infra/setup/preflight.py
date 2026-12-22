@@ -256,7 +256,7 @@ def check_restart(server: Path, r: Report) -> None:
             r.add(OK, "systemd restarts the server whenever it stops (Restart=always)")
         else:
             r.add(WARN, "vetosmp.service has no Restart=always: after /restart or a clean stop the server stays OFF. "
-                        "Copy infra/server/vetosmp.service again")
+                        "In /etc/systemd/system/vetosmp.service change Restart= to always, then sudo systemctl daemon-reload")
 
 
 def check_backups(r: Report, home: Path) -> None:

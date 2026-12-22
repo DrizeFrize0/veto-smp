@@ -100,3 +100,17 @@ test("clean keeps online names, more leaderboards and a safe feed", () => {
   assert.equal(out.feed.length, 2);
   assert.equal(out.feed[1].text.length, 140);
 });
+
+test("times survive cleaning (they are bigger than the cap for other numbers)", () => {
+  const at = Date.parse("2027-01-08T00:00:00+03:00");
+  const out = clean({
+    town: { mayor: { name: "Nulyx", since: at }, election: { phase: "voting", endsAt: at }, recall: { active: true, phase: "voting", endsAt: at } },
+    vote: { open: true, options: ["a"], closesAt: at },
+    feed: [{ kind: "join", text: "Nulyx joined", t: at }],
+  }, at);
+  assert.equal(out.town.mayor.since, at);
+  assert.equal(out.town.election.endsAt, at);
+  assert.equal(out.town.recall.endsAt, at);
+  assert.equal(out.vote.closesAt, at);
+  assert.equal(out.feed[0].t, at);
+});

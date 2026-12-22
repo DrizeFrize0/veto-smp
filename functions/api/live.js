@@ -119,6 +119,7 @@ function json(body, status, headers = {}) {
 // anything weird on the website. The page also escapes everything it shows.
 
 const num = (v, max = 1e12) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(v, max)) : undefined);
+const time = (v) => num(v, 1e14); // epoch milliseconds: already above 1e12 since 2001
 const str = (v, max = 120) => (typeof v === "string" ? v.slice(0, max) : undefined);
 const oneOf = (v, allowed) => (allowed.includes(v) ? v : undefined);
 const list = (v, max, fn) => (Array.isArray(v) ? v.slice(0, max).map(fn).filter((x) => x !== null && x !== undefined) : undefined);
@@ -148,12 +149,12 @@ export function clean(raw, now) {
     out.town = {
       month: str(t.month, 10),
       mayor: mayor && name(mayor.name)
-        ? { name: mayor.name, since: num(mayor.since), vetoesLeft: num(mayor.vetoesLeft, 10), vetoesMax: num(mayor.vetoesMax, 10) }
+        ? { name: mayor.name, since: time(mayor.since), vetoesLeft: num(mayor.vetoesLeft, 10), vetoesMax: num(mayor.vetoesMax, 10) }
         : null,
       election: election
         ? {
             phase: oneOf(election.phase, ["none", "signatures", "campaign", "voting"]) ?? "none",
-            endsAt: num(election.endsAt),
+            endsAt: time(election.endsAt),
             signaturesNeeded: num(election.signaturesNeeded, 1000),
             candidates: list(election.candidates, 12, (c) => {
               const o = obj(c);
@@ -171,7 +172,7 @@ export function clean(raw, now) {
             needed: num(recall.needed, 1e6),
             yes: num(recall.yes, 1e6),
             no: num(recall.no, 1e6),
-            endsAt: num(recall.endsAt),
+            endsAt: time(recall.endsAt),
           }
         : undefined,
       rules: list(t.rules, 30, (x) => {
@@ -194,7 +195,7 @@ export function clean(raw, now) {
       open: true,
       options: list(v.options, 6, (o) => str(o, 60)) ?? [],
       tally: list(v.tally, 6, (n) => num(n, 1e6) ?? 0) ?? [],
-      closesAt: num(v.closesAt),
+      closesAt: time(v.closesAt),
     };
   } else if (v) out.vote = { open: false };
 
@@ -213,7 +214,7 @@ export function clean(raw, now) {
   const feed = list(r.feed, 25, (x) => {
     const o = obj(x);
     const kind = o && oneOf(o.kind, ["join", "vote", "invite", "rule", "veto", "election", "mayor", "recall", "end"]);
-    return kind && num(o.t) && str(o.text) ? { t: num(o.t), kind, text: str(o.text, 140) } : null;
+    return kind && time(o.t) && str(o.text) ? { t: time(o.t), kind, text: str(o.text, 140) } : null;
   });
   if (feed?.length) out.feed = feed;
   return out;

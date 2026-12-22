@@ -26,7 +26,7 @@ Step by step: **`docs/vps-install.md`**. Hub: **`docs/hub-move.md`**.
 
 - [ ] **J** Buy the **OVH VPS-3** (Ubuntu 24.04, Frankfurt) with your dad. Send Claude the IP. **As soon as you can, 28 Dec at the very latest.**
 - [ ] **J** Log in once, run `infra/setup/vps-bootstrap.sh`, start Remote Control (`docs/vps-install.md` step 2)
-- [ ] **J** Cloudflare: point `play.vetosmp.net` at the VPS IP (A record, **DNS only / grey cloud**). Delete the old `panel.vetosmp.net` record (it points at a dead IP)
+- [ ] **J** Cloudflare: point `play.vetosmp.net` at the VPS IP (A record, **DNS only / grey cloud**). `play` has no record at all today (checked 22 Dec)
 - [ ] **C** `infra/setup/install.sh`, first start, `configure.py`, `luckperms-setup.txt`
 - [ ] **J** Drop the Vulcan jar into `plugins/` (`docs/manual-plugins.md`)
 - [ ] **C** `/vetosetup world`, then `/chunky start` (10k radius, overnight)
