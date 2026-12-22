@@ -52,7 +52,11 @@ The scoreboard title is one big picture that hangs down behind the lines (Minecr
 before the lines), so no shaders are needed and it survives updates. VetoCore picks Christmas or winter
 by date (`%vetocore_hud_board%`). The TAB side is `infra/server/tab/veto-hud.yml`; `configure.py`
 applies it. Change `LINES` or `CONTENT` in `hud.py` only together with that file (it explains why).
-Minecraft's own see-through box stays underneath; the navy panel covers it (`PANEL_ALPHA`).
+
+The pack uses the "clean" look from `hud_themes.py`: only the logo, over Minecraft's own see-through box, in
+Christmas and winter. The logo pictures (`art/logo-*.png`) come from `brand/01-branding/logo.mjs`. After running
+`hud.py`, always run `python3 resourcepack/hud_themes.py --use clean`: the framed panels `hud.py` draws are solid,
+and newer Minecraft versions draw the title on top of the lines, so they would hide the text.
 
 ## Custom items
 

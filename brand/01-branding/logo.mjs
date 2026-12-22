@@ -3,6 +3,7 @@
  * Run: node brand/01-branding/logo.mjs   (needs Playwright, and internet for the Lilita One font)
  * The mark is pixel art on a 32x32 grid, so sizes that are a multiple of 32 are perfectly sharp.
  * After changing it, also run: node brand/03-website-discord/banners.mjs
+ * and, for the resource pack: python3 resourcepack/hud_themes.py --use clean, then python3 resourcepack/build.py
  */
 import { copyFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -17,6 +18,15 @@ const C = {
   gold: "#FFD54F", goldDark: "#C9A227", goldLight: "#FFF0B3", night: "#030B18",
 };
 const GRID = 32;
+
+/** One pixel of navy around everything, so it reads on any background. */
+function outlined(px) {
+  for (const key of Object.keys(px)) {
+    const [x, y] = key.split(",").map(Number);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) px[`${x + dx},${y + dy}`] ??= C.navy;
+  }
+  return px;
+}
 
 /** The mark as { "x,y": colour } on the 32x32 grid. */
 function markPixels() {
@@ -48,12 +58,27 @@ function markPixels() {
     const colour = { "#": x < 2 ? C.goldLight : C.gold, _: C.goldDark, o: C.royal, "*": C.white }[c];
     if (colour) set(9 + x, 3 + y, colour);
   }));
-  // One pixel of navy around everything, so it reads on any background.
-  for (const key of Object.keys(px)) {
-    const [x, y] = key.split(",").map(Number);
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) px[`${x + dx},${y + dy}`] ??= C.navy;
+  return outlined(px);
+}
+
+/** A smaller drawing of the same mark (22 wide, 24 tall) for the in-game scoreboard, where 32 rows don't fit. */
+function smallMarkPixels() {
+  const px = {};
+  for (let y = 0; y < 14; y++) {
+    const slide = Math.floor(y * 0.56);
+    for (let i = 0; i < 6; i++) {
+      const left = 1 + slide + i, right = 21 - left;
+      if (left < 11) {
+        px[`${left},${9 + y}`] = i < 1 ? C.white : y > 8 ? C.sky : C.ice;
+        px[`${right},${9 + y}`] = i < 1 ? C.tile : y > 8 ? C.royal : C.sky;
+      }
+    }
   }
-  return px;
+  ["#...##...#", "##.####.##", "####oo####", "##########", "__________"].forEach((row, y) => [...row].forEach((c, x) => {
+    const colour = { "#": x < 1 ? C.goldLight : C.gold, _: C.goldDark, o: C.royal }[c];
+    if (colour) px[`${6 + x},${2 + y}`] = colour;
+  }));
+  return outlined(px);
 }
 
 /** { "x,y": colour } to one SVG path per colour. */
@@ -179,4 +204,22 @@ await shot(`${B}wordmark-transparent.png`, 2116, 384, oneLine(384));
 await shot(`${B}website-hero-1920x600.png`, 1920, 600, scene(1920, 600, 11) + column(lockup(320), pill("PLAY.VETOSMP.NET", 30)));
 await shot(`${B}discord-banner-960x540.png`, 960, 540, scene(960, 540, 23) + column(lockup(256), pill("PLAY.VETOSMP.NET", 26)));
 await shot("site/img/og.jpg", 960, 540, scene(960, 540, 23) + column(lockup(256), pill("SEASON 1 · 1 JAN 2027", 26)), { type: "jpeg" });
+
+// Resource pack: drawn at exact pixel sizes (2 picture pixels = 1 Minecraft GUI pixel), never scaled.
+/** Mark on the left, VETO over SMP on the right. `unit` = pixels per block of the VETO letters (even number). */
+function packLockup(file, mark, markW, markH, unit, smpUnit, gap) {
+  const o = unit / 2, x = markW + gap + o;
+  const vetoH = 7 * unit + unit / 2, smpH = 5 * smpUnit + smpUnit / 2;
+  const h = Math.max(markH, o + vetoH + o + smpUnit + smpH + smpUnit), top = Math.floor((h - (o + vetoH + o + smpUnit + smpH + smpUnit)) / 2) + o;
+  const veto = lettering("VETO", x, top, unit, unit / 2, iceFace);
+  const smp = lettering("SMP", x, top + vetoH + o + smpUnit, smpUnit, smpUnit / 2, goldFace);
+  const w = veto.right + o;
+  return shot(file, w, h, `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges"><g transform="translate(0 ${Math.floor((h - markH) / 2)})">${mark}</g>${veto.art}${smp.art}</svg>`);
+}
+const small = `<g transform="scale(2)">${paths(smallMarkPixels())}</g>`;
+const big = `<g transform="translate(-6 -4) scale(2)">${MARK}</g>`;
+await packLockup("resourcepack/art/logo-scoreboard.png", small, 44, 48, 4, 2, 6);
+await packLockup("resourcepack/art/logo-tab.png", big, 52, 58, 6, 4, 8);
+await shot("resourcepack/src/assets/vetosmp/textures/font/logo.png", 32, 32, svg(32));
+copyFileSync(at(`${B}server-icon.png`), at("resourcepack/src/pack.png"));
 await browser.close();
