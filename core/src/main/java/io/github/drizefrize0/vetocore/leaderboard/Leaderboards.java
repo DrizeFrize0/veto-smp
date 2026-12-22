@@ -46,6 +46,11 @@ public final class Leaderboards {
         return q == null ? null : LeaderboardText.answer(q, boards.getOrDefault(q.board(), List.of()));
     }
 
+    /** Boards another feature keeps up to date itself (invites). */
+    public void update(String board, List<LeaderboardText.Row> rows) {
+        boards.put(board, List.copyOf(rows));
+    }
+
     private void refreshStats() {
         put("playtime", PlayerStats.Stat.PLAYTIME);
         put("kills", PlayerStats.Stat.PVP);

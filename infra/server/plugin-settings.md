@@ -177,7 +177,15 @@ NuVotifier receives votes from server lists; VetoCore pays them out. Each vote: 
 
 ## Invite rewards (VetoCore `invites`)
 
-A new player types `/invitedby <friend>` in their first hour. After they've played 2 hours (Minecraft's own play-time stat), the new player gets $250 and the friend gets $500 (paid next time they're online). `/invites` lists who you brought. Same home network (shared IP, from the alt detector) doesn't count, and one player can earn at most 10 invite rewards. Both numbers are in config.
+A new player types `/invitedby <friend>` in their first hour. After they've played 2 hours (Minecraft's own play-time stat) the invite counts and the new player gets $250.
+
+The friend is paid at milestones, each once: **1 invite = $100, 3 = $200 more, 5 = $350 more** ($650 in total, jado's pick, 22 Dec). Paid next time they're online. Same home network (shared IP, from the alt detector) doesn't count. That's checked at `/invitedby` and again when the invite would count.
+
+`/invites` shows your friends and rewards, `/invites top` the leaderboard. For a hologram: `%vetocore_top_invites_1%` to `_10%`.
+
+**The race (`invites.race`)**: most counted invites from launch (1 Jan 2027, 6 PM Amman) to 15 Jan, 6 PM wins the **Ambassador** rank for 30 days. VetoCore picks the winner by itself, posts it in game and in Discord, and runs `lp user NAME parent addtemp ambassador 30d`. LuckPerms takes the rank away after that. Ties go to whoever got there first; banned players and names in `exclude` can't win. The `ambassador` group must exist first (`luckperms-setup.txt`). Next season: set new dates.
+
+Season wipes clear all invites, so beta invites don't count for the race.
 
 ## In-game guide (EssentialsX text files)
 

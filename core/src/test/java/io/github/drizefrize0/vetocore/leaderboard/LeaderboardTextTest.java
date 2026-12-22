@@ -16,6 +16,7 @@ class LeaderboardTextTest {
     void parsesPlaceholders() {
         assertEquals(new LeaderboardText.Query("playtime", 1, "line"), LeaderboardText.parse("top_playtime_1"));
         assertEquals(new LeaderboardText.Query("coins", 10, "value"), LeaderboardText.parse("top_coins_10_value"));
+        assertEquals(new LeaderboardText.Query("invites", 1, "line"), LeaderboardText.parse("top_invites_1"));
         assertNull(LeaderboardText.parse("top_playtime_11"));
         assertNull(LeaderboardText.parse("top_hugs_1"));
         assertNull(LeaderboardText.parse("top_kills_x"));

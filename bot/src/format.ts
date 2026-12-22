@@ -52,6 +52,11 @@ export function formatEvent(event: ServerEvent): string | null {
       const inviter = escapeMarkdown(str(event.data.inviter));
       return inviter ? `🤝 **${inviter}** brought **${name}** to Veto! Invite a friend: they type \`/invitedby <your name>\` in game.` : null;
     }
+    case "invite_race_won": {
+      const count = Number(event.data.invites) || 0;
+      const prize = defuseMentions(escapeMarkdown(str(event.data.prize)));
+      return clip(`🏆 **${name}** won the invite race with ${count} ${count === 1 ? "friend" : "friends"}${prize ? ` and gets ${prize}` : ""}!`);
+    }
     case "death": {
       const message = str(event.data.message);
       return message ? clip(`💀 ${defuseMentions(escapeMarkdown(message))}`) : null;

@@ -1,6 +1,7 @@
 {
   "_how": "Newest first. Add one object per change: date (YYYY-MM-DD), tag (new | changed | fixed | removed), title, text. The page groups by date by itself.",
   "entries": [
+    { "date": "2026-12-22", "tag": "changed", "title": "New invite rewards and a race", "text": "Bring friends and get $100 for the first, $200 more at 3 and $350 more at 5. From launch night to 15 January, the top inviter wins the Ambassador rank for 30 days. See /invites top." },
     { "date": "2026-12-22", "tag": "new", "title": "A new logo", "text": "Meet the Crowned V: an ice V wearing the mayor's crown. You'll see it on the website, in Discord, in your server list and on the in-game scoreboard and tab list." },
     { "date": "2026-12-22", "tag": "new", "title": "The website moves", "text": "Real pixel northern lights, snow that blows when you scroll, laws dealt like cards and a Discord chat that plays out in front of you. If your device is set to reduce motion, it all stays still." },
 

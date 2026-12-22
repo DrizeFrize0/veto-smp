@@ -102,12 +102,12 @@ commands:
     usage: /topvoters
     permission: vetocore.vote
   invitedby:
-    description: Say which friend invited you (first hour only). You both get a reward after 2 hours of play
+    description: Say which friend invited you (first hour only). It counts after 2 hours of play
     usage: /invitedby <name>
     permission: vetocore.invite
   invites:
-    description: See the friends you invited
-    usage: /invites
+    description: Your invites and rewards, or the top inviters
+    usage: /invites [top]
     permission: vetocore.invite
   quests:
     description: Your daily and weekly quests and login streak
