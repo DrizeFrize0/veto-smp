@@ -19,6 +19,8 @@ public final class TownState {
     /** rule id -> uuid of the mayor who vetoed it. It stays out of the draw while that mayor is in office. */
     public Map<String, String> vetoedBy = new LinkedHashMap<>();
     public String phaseAnnounced;
+    /** The launch election has started and its votes are not counted yet. */
+    public boolean launchElectionOpen;
     public Map<String, Candidate> candidates = new LinkedHashMap<>();
     /** voter uuid -> candidate uuid */
     public Map<String, String> votes = new LinkedHashMap<>();

@@ -217,6 +217,13 @@ town:
   # end. The winner takes office at midnight on the 1st.
   nominations-day: 22
   voting-day: 26
+  # One extra election so the launch month has a mayor: nominations from 'opens', voting from 'voting', and the winner
+  # takes office at 'ends' and serves until that month is over. Keep all three in one month, before nominations-day.
+  # New season: set new dates. opens: '' = none.
+  launch-election:
+    opens: '2027-01-01T18:00:00+03:00'
+    voting: '2027-01-05T00:00:00+03:00'
+    ends: '2027-01-08T00:00:00+03:00'
   signatures-needed: 5
   # How many candidates one player may sign for.
   signatures-per-player: 2

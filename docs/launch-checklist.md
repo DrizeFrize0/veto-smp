@@ -65,7 +65,7 @@ Step by step: **`docs/vps-install.md`**. Hub: **`docs/hub-move.md`**.
 - [ ] **C** Review Vulcan alerts. If no false flags, set `anticheat.punish: true`
 - [ ] **J** Post player highlight clips. Track which hook gets the most views
 - [ ] **J** Laws: the first is announced 1 Jan at noon and goes live 3 Jan at noon, the next is announced Fri 8 Jan.
-      The mayor election runs 22 Jan → end of month
+      Launch election: sign-ups 1-4 Jan, voting 5-7 Jan, first mayor Fri 8 Jan. The normal one runs 22 Jan → end of month
 - [ ] **C** Founder window closes 16 Jan: check the Founder count
 
 ## Targets

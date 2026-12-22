@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
  *
  * <ul>
  *   <li>Each month a mayor is elected. Running needs 5 signatures (days 22-25), then everyone votes (26-end).</li>
+ *   <li>The launch month can have one extra election ({@link TownCalendar.LaunchElection}), so it has a mayor too.</li>
  *   <li>A new rule is announced every week (good or bad). It goes live after 48h unless the mayor vetoes it.
  *       The mayor has 2 vetoes a month. All rules end with the month.</li>
  *   <li>Players can suggest rules. Staff approve them, players vote, and the top one is one of the month's rules.</li>
@@ -93,6 +94,11 @@ public final class Town {
         } else if (!state.month.equals(month.toString())) {
             newMonth(now, month, s, out);
         }
+        if (TownCalendar.launchElection(now, s.calendar())) {
+            state.launchElectionOpen = true;
+        } else if (state.launchElectionOpen) {
+            countElection(now, month, s, out);
+        }
         announcePhase(now, s, out);
         drawRules(now, month, s, out);
         for (RuleEntry rule : state.rules) {
@@ -123,7 +129,13 @@ public final class Town {
         state.lastMonthRules = state.rules.stream().map(r -> r.id).collect(Collectors.toCollection(ArrayList::new));
         state.rules = new ArrayList<>();
         state.drawnSlots = new ArrayList<>();
+        countElection(now, month, s, out);
+        state.month = month.toString();
+    }
 
+    /** The winner becomes mayor and the next election starts empty. At the month's end, and after the launch election. */
+    private void countElection(Instant now, YearMonth month, Settings s, List<Happening> out) {
+        state.launchElectionOpen = false;
         // Count the election. Only candidates with enough signatures were on the ballot.
         List<Candidate> ballot = qualified(s);
         ballot.forEach(c -> c.votes = (int) state.votes.values().stream().filter(c.uuid::equals).count());
@@ -166,7 +178,6 @@ public final class Town {
         state.votes = new LinkedHashMap<>();
         state.vetoesUsed = 0;
         state.recall = null;
-        state.month = month.toString();
     }
 
     private void announcePhase(Instant now, Settings s, List<Happening> out) {
@@ -308,8 +319,7 @@ public final class Town {
     public synchronized Outcome run(Citizen who, String slogan, Instant now) {
         Settings s = settings.get();
         if (TownCalendar.phase(now, s.calendar()) != Phase.SIGNATURES) {
-            return Outcome.fail("Nominations are only open from day " + s.calendar().nominationsDay() + " to "
-                    + (s.calendar().votingDay() - 1) + " of the month. " + whenNominations(now, s));
+            return Outcome.fail("Nominations are closed. " + whenNominations(now, s));
         }
         if (state.candidates.containsKey(who.uuid())) {
             return Outcome.fail("You're already running. Get signatures with /mayor sign " + who.name() + ".");
@@ -402,7 +412,9 @@ public final class Town {
     public synchronized Outcome vote(Citizen who, String candidateName, Instant now) {
         Settings s = settings.get();
         if (TownCalendar.phase(now, s.calendar()) != Phase.VOTING) {
-            return Outcome.fail("Voting opens on day " + s.calendar().votingDay() + " of the month.");
+            return Outcome.fail(TownCalendar.phase(now, s.calendar()) == Phase.SIGNATURES
+                    ? "Voting opens in " + TownCalendar.left(TownCalendar.phaseEnds(now, s.calendar()), now) + "."
+                    : "There's no vote right now. " + whenNominations(now, s));
         }
         Candidate c = candidate(candidateName);
         if (c == null || c.signers.size() < s.signaturesNeeded()) {
@@ -415,7 +427,7 @@ public final class Town {
         if (c.uuid.equals(previous)) {
             return Outcome.ok("You already voted for " + c.name + ".");
         }
-        return Outcome.ok(previous == null ? "You voted for " + c.name + ". You can change it until the month ends."
+        return Outcome.ok(previous == null ? "You voted for " + c.name + ". You can change it until voting closes."
                 : "Vote changed to " + c.name + ".");
     }
 
@@ -812,7 +824,7 @@ public final class Town {
 
     private static String whenNominations(Instant now, Settings s) {
         Phase phase = TownCalendar.phase(now, s.calendar());
-        return phase == Phase.NONE ? "They open in " + TownCalendar.left(TownCalendar.phaseEnds(now, s.calendar()), now) + "." : "";
+        return phase == Phase.NONE ? "Nominations open in " + TownCalendar.left(TownCalendar.phaseEnds(now, s.calendar()), now) + "." : "";
     }
 
     /** One line of plain text: no colour codes, no control characters. */

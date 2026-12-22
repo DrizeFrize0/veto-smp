@@ -41,7 +41,7 @@ export function renderTown(t: TownState): MessageCreateOptions {
 
   const phase = e.phase ?? "none";
   const head = phase === "signatures" ? `**Nominations** close ${when(e.endsAt)}. Need ${needed} signatures to make the ballot.`
-    : phase === "voting" ? `**Voting** closes ${when(e.endsAt)}. The winner takes office on the 1st.`
+    : phase === "voting" ? `**Voting** closes ${when(e.endsAt)}. The winner takes office right after.`
     : `Nominations open ${when(e.endsAt)}.`;
   const shown = phase === "voting" ? candidates.filter((c) => c.qualified) : candidates;
   const lines = shown.slice(0, 10).map((c) => `• **${clean(c.name, 16)}** "${clean(c.slogan, 60)}" · ` +
@@ -137,7 +137,7 @@ export function formatTownEvent(type: string, d: Record<string, unknown>): { tex
       const list = Array.isArray(d.candidates) ? d.candidates as { name?: string; slogan?: string }[] : [];
       return { ping: true, text: list.length
         ? `🗳 **Voting for mayor is open** until ${when(Number(d.endsAt))}!\n` + list.map((c) => `• **${clean(c.name, 16)}** "${clean(c.slogan, 60)}"`).join("\n")
-        : "🗳 Voting is open, but nobody made the ballot. No mayor next month unless staff step in." };
+        : "🗳 Voting is open, but nobody made the ballot. No mayor unless staff step in." };
     }
     case "town_candidate_running":
       return { ping: false, text: `🏃 **${name}** is running for mayor: "${clean(d.slogan, 60)}". Sign their nomination below!` };

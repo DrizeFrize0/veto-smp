@@ -481,7 +481,8 @@ public final class VetoCore extends JavaPlugin {
                     days.isEmpty() ? List.of(1, 8, 15, 22) : days,
                     java.time.LocalTime.parse(c.getString("town.rule-time", "12:00")),
                     Duration.ofHours(Math.max(0, c.getInt("town.veto-hours", 48))),
-                    Math.max(1, c.getInt("town.nominations-day", 22)), Math.max(2, c.getInt("town.voting-day", 26)));
+                    Math.max(1, c.getInt("town.nominations-day", 22)), Math.max(2, c.getInt("town.voting-day", 26)),
+                    launchElection(c));
             lastTownSettings = new Town.Settings(calendar,
                     Math.max(0, c.getInt("town.vetoes-per-month", 2)),
                     Math.max(0, c.getInt("town.signatures-needed", 5)),
@@ -510,6 +511,22 @@ public final class VetoCore extends JavaPlugin {
             }
         }
         return lastTownSettings;
+    }
+
+    /** town.launch-election, or null when it's empty or wrong (then there are only the monthly elections). */
+    private TownCalendar.LaunchElection launchElection(FileConfiguration c) {
+        String opens = c.getString("town.launch-election.opens", "");
+        if (opens.isBlank()) {
+            return null;
+        }
+        try {
+            return new TownCalendar.LaunchElection(java.time.OffsetDateTime.parse(opens).toInstant(),
+                    java.time.OffsetDateTime.parse(c.getString("town.launch-election.voting", "")).toInstant(),
+                    java.time.OffsetDateTime.parse(c.getString("town.launch-election.ends", "")).toInstant());
+        } catch (RuntimeException e) {
+            getLogger().warning("town.launch-election is broken (" + e.getMessage() + "). Only monthly elections run.");
+            return null;
+        }
     }
 
     private static List<String> stringList(Object value) {

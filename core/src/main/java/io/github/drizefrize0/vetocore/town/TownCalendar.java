@@ -17,6 +17,8 @@ import java.util.List;
  *   day 26 - end of month       voting
  *   the 1st at 00:00            the winner becomes mayor, last month's rules end
  * </pre>
+ * A server that opens early in a month would have no mayor until the next 1st, so there can be one extra
+ * {@link LaunchElection} with its own dates. Its winner serves until that month ends.
  * Pure date maths, unit tested.
  */
 public final class TownCalendar {
@@ -32,7 +34,26 @@ public final class TownCalendar {
     }
 
     public record Settings(ZoneId zone, List<Integer> ruleDays, LocalTime ruleTime, Duration vetoWindow,
-                           int nominationsDay, int votingDay) {
+                           int nominationsDay, int votingDay, LaunchElection launch) {
+
+        public Settings(ZoneId zone, List<Integer> ruleDays, LocalTime ruleTime, Duration vetoWindow,
+                        int nominationsDay, int votingDay) {
+            this(zone, ruleDays, ruleTime, vetoWindow, nominationsDay, votingDay, null);
+        }
+    }
+
+    /** One extra election: nominations from opens, voting from voting, the winner takes office at ends. */
+    public record LaunchElection(Instant opens, Instant voting, Instant ends) {
+
+        public LaunchElection {
+            if (!opens.isBefore(voting) || !voting.isBefore(ends)) {
+                throw new IllegalArgumentException("launch election: opens, voting and ends must be in that order");
+            }
+        }
+
+        boolean running(Instant now) {
+            return !now.isBefore(opens) && now.isBefore(ends);
+        }
     }
 
     private TownCalendar() {
@@ -46,7 +67,15 @@ public final class TownCalendar {
         return month.atDay(1).atStartOfDay(zone).toInstant();
     }
 
+    /** True while the extra launch election is collecting signatures or votes. */
+    public static boolean launchElection(Instant now, Settings s) {
+        return s.launch() != null && s.launch().running(now);
+    }
+
     public static Phase phase(Instant now, Settings s) {
+        if (launchElection(now, s)) {
+            return now.isBefore(s.launch().voting()) ? Phase.SIGNATURES : Phase.VOTING;
+        }
         ZonedDateTime local = now.atZone(s.zone());
         int day = local.getDayOfMonth();
         if (day >= clampDay(local, s.votingDay())) {
@@ -60,6 +89,17 @@ public final class TownCalendar {
 
     /** When the current phase ends: nominations open, voting opens, or the month (and election) ends. */
     public static Instant phaseEnds(Instant now, Settings s) {
+        LaunchElection launch = s.launch();
+        if (launchElection(now, s)) {
+            return now.isBefore(launch.voting()) ? launch.voting() : launch.ends();
+        }
+        Instant monthly = monthlyPhaseEnds(now, s);
+        // Counting down to nominations: the launch election may open first.
+        boolean launchFirst = launch != null && now.isBefore(launch.opens()) && launch.opens().isBefore(monthly);
+        return launchFirst && phase(now, s) == Phase.NONE ? launch.opens() : monthly;
+    }
+
+    private static Instant monthlyPhaseEnds(Instant now, Settings s) {
         ZonedDateTime local = now.atZone(s.zone());
         YearMonth month = YearMonth.from(local);
         return switch (phase(now, s)) {
