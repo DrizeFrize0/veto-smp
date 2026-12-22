@@ -31,7 +31,7 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Discord moderation | `/ban` (optional `duration:7d` for a temp ban, auto-unbanned, and `delete_days`), `/unban`, `/kick`, `/softban` (ban + unban = kick that deletes their last day of messages), `/timeout`, `/untimeout`, `/warn`. The bot DMs them first, refuses to touch staff or anyone above you, and logs everything in 🔨・mod-log. |
 | Discord staff tools | `/purge`, `/say`, `/slowmode`, `/lock`, `/unlock`, `/announce` (form + optional ping), `/automod status|toggle|ai|addword|removeword`. |
 | Server log | 🧾・server-log shows deleted and edited messages, joins (with account age, new accounts flagged) and leaves. |
-| Changelog | Every 15 min the bot checks for newly merged pull requests and posts them in 📝・changelog, rewritten for players by Claude (internal stuff like tests is skipped). Label a PR `no-changelog` to skip it. `/changelog` posts one by hand. |
+| Changelog | Every 15 min the bot checks for newly merged pull requests and posts them in 🧰・dev-changelog (staff and developers only). **Tell players** on a post opens a form, pre-filled from the PR's `## For players` section (or drafted by Claude if AI is on), and sends plain text to 📝・changelog. Players only ever see what staff send there. `/changelog` posts one by hand. Label a PR `no-changelog` to skip it. |
 | Suggestions | Every message in 💡・suggestions gets 👍 👎 and its own discussion thread. |
 | Game moderation (staff) | `/mc warn|kick|tempban|ban|unban` run the punishment in game through VetoCore and log it in 🔨・mod-log. `/mc ban discord:true` also bans their linked Discord. |
 
@@ -47,7 +47,7 @@ Brand colours from `brand/BRAND-KIT.txt`. Change anything in `src/setup/layout.t
 | ▬ 🔊 VOICE ▬ | 🔊 Hangout, 🎮 Gaming | Everyone |
 | ▬ 🎫 SUPPORT ▬ | 🎫・support (ticket buttons) | Staff |
 | ▬ 🎟 TICKETS ▬ | private ticket channels, made by the bot | Hidden; each player sees only their own |
-| ▬ 🛡 STAFF ▬ | 🛡・staff-chat, 📋・staff-log, 🔨・mod-log, 🧾・server-log, 🗂・ticket-logs | Staff only, hidden |
+| ▬ 🛡 STAFF ▬ | 🛡・staff-chat, 🧰・dev-changelog, 📋・staff-log, 🔨・mod-log, 🧾・server-log, 🗂・ticket-logs | Staff only, hidden |
 
 Roles and their colours are in `src/setup/layout.ts` (staff ladder, tags, playtime ranks, Member, Linked, pings). `test/theme.test.ts` fails if a colour is hard to read on Discord's dark theme or too close to another one. Server Booster is made by Discord; /setup only recolours it.
 
@@ -126,7 +126,7 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/features/about.ts` | The about-us panel and `/socials` |
 | `src/features/staffranks.ts` | `/staff set`, `remove`, `list` (rules are pure, tested) |
 | `src/features/logs.ts` | Server log (deletes, edits, joins, leaves) |
-| `src/features/changelog.ts` | Merged PRs → 📝・changelog |
+| `src/features/changelog.ts` | Merged PRs → 🧰・dev-changelog, Tell players → 📝・changelog |
 | `src/features/suggestions.ts` | Reactions + threads in 💡・suggestions |
 | `src/commands/` | Slash command list, `/link`, `/unlink`, `/online` |
 | `src/tickets.ts` | Tickets: 4 types, claim, add/remove, transcripts, auto-close |

@@ -91,7 +91,7 @@ export const commands = [
       { name: "Nobody", value: "none" }, { name: "Events Ping", value: "events" }, { name: "Town Ping", value: "vote" },
       { name: "Dev-log Ping", value: "devlog" }, { name: "@everyone", value: "everyone" },
     )),
-  new SlashCommandBuilder().setName("changelog").setDescription("Post a changelog entry by hand (staff)").setDefaultMemberPermissions(staffOnly)
+  new SlashCommandBuilder().setName("changelog").setDescription("Tell players what's new, in 📝・changelog (staff)").setDefaultMemberPermissions(staffOnly)
     .addStringOption((o) => o.setName("title").setDescription("Short title").setRequired(true).setMaxLength(100))
     .addStringOption((o) => o.setName("changes").setDescription("Changes, separated by |").setRequired(true).setMaxLength(1500)),
   new SlashCommandBuilder().setName("ticket").setDescription("Manage this ticket (staff)").setDefaultMemberPermissions(staffOnly)

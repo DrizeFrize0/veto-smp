@@ -9,7 +9,7 @@ import { alertEmbed, parseAntiCheat, punishEmbed } from "./features/anticheat.js
 import { postTo } from "./context.js";
 import { startEventsServer } from "./events-server.js";
 import { handleReviewButton, onEditForAutomod, onMessageForAutomod } from "./features/automod.js";
-import { handleChangelogCommand, startChangelogLoop } from "./features/changelog.js";
+import { handleChangelogCommand, handleShareButton, handleShareModal, startChangelogLoop } from "./features/changelog.js";
 import { onMemberLog, onMessageDelete, onMessageUpdate } from "./features/logs.js";
 import { handlePunish } from "./features/moderation.js";
 import { handleAnnounceModal, handleStaffCommand, STAFF_COMMANDS } from "./features/staff.js";
@@ -240,6 +240,7 @@ async function route(interaction: Interaction) {
     if (cleanup) return handleCleanupButton(ctx, interaction, cleanup[1]!);
     const review = /^mod:(delete|timeout|ok):(\d+):(\d+):(\d+)$/.exec(id);
     if (review) return handleReviewButton(ctx, interaction, review[1]!, review[2]!, review[3]!, review[4]!);
+    if (id === "changelog:share") return handleShareButton(ctx, interaction);
     if (id === "link:open") return showLinkModal(interaction);
     const apply = /^apply:(helper|builder|dev)$/.exec(id);
     if (apply) return showApplyModal(ctx, interaction, apply[1]!);
@@ -261,6 +262,7 @@ async function route(interaction: Interaction) {
     const townSel = /^townsel:(sign|vote|veto|idea)$/.exec(interaction.customId);
     if (townSel) return handleTownSelect(ctx, interaction, townSel[1]!);
   } else if (interaction.isModalSubmit()) {
+    if (interaction.customId === "changelog:submit") return handleShareModal(ctx, interaction);
     if (interaction.customId === "link:submit") return handleLinkModal(ctx, interaction);
     const townModal = /^townmodal:(run|suggest)$/.exec(interaction.customId);
     if (townModal) return handleTownModal(ctx, interaction, townModal[1]!);

@@ -13,7 +13,17 @@ export interface Snapshot { roles: RoleSnapshot[]; channels: ChannelSnapshot[] }
 export interface RolePlan { key: RoleKey; id: string | null; changes: string[] }
 export interface CategoryPlan { key: CategoryKey; id: string | null; changes: string[] }
 export interface ChannelPlan { key: ChannelKey; category: CategoryKey; id: string | null; changes: string[] }
-export interface Plan { roles: RolePlan[]; categories: CategoryPlan[]; channels: ChannelPlan[] }
+export interface Plan { roles: RolePlan[]; categories: CategoryPlan[]; channels: ChannelPlan[]; notes: string[] }
+
+/**
+ * One time only: 📝・changelog used to hold the technical posts. That channel, with its old posts, becomes the
+ * staff-only dev-changelog, and /setup makes a fresh empty 📝・changelog for players. Nothing gets deleted.
+ */
+export function splitChangelog(saved: State["channels"]): { channels: State["channels"]; split: boolean } {
+  if (saved.devChangelog || !saved.changelog) return { channels: saved, split: false };
+  const { changelog, ...rest } = saved;
+  return { channels: { ...rest, devChangelog: changelog }, split: true };
+}
 
 function pick<T extends { id: string; name: string }>(
   items: T[], used: Set<string>, savedId: string | undefined, spec: { name: string; aliases?: string[] }, ok: (item: T) => boolean,
@@ -44,12 +54,15 @@ export function makePlan(snapshot: Snapshot, state: State): Plan {
     return { key: spec.key, id: found.id, changes: found.name === spec.name ? [] : [`rename "${found.name}" → "${spec.name}"`] };
   });
 
+  const { channels: saved, split } = splitChangelog(state.channels);
+  // A channel saved for one key can't be adopted by another just because the name fits.
+  const owner = new Map(LAYOUT.flatMap((c) => c.channels).map((s) => [saved[s.key], s.key]));
   const channels: ChannelPlan[] = [];
   for (const [i, category] of LAYOUT.entries()) {
     const categoryId = categories[i]!.id;
     for (const spec of category.channels) {
       const kind = spec.voice ? "voice" : "text";
-      const found = pick(snapshot.channels, used, state.channels[spec.key], spec, (c) => c.kind === kind);
+      const found = pick(snapshot.channels, used, saved[spec.key], spec, (c) => c.kind === kind && (owner.get(c.id) ?? spec.key) === spec.key);
       if (!found) {
         channels.push({ key: spec.key, category: category.key, id: null, changes: ["create"] });
         continue;
@@ -61,12 +74,14 @@ export function makePlan(snapshot: Snapshot, state: State): Plan {
       channels.push({ key: spec.key, category: category.key, id: found.id, changes });
     }
   }
-  return { roles, categories, channels };
+  const old = split && snapshot.channels.find((c) => c.id === saved.devChangelog);
+  const notes = old ? [`"${old.name}" and its old posts become staff-only, and players get a new empty changelog. Nothing is deleted`] : [];
+  return { roles, categories, channels, notes };
 }
 
 /** Human-readable summary for /setup preview and the final report. */
 export function describePlan(plan: Plan): string[] {
-  const lines: string[] = [];
+  const lines: string[] = [...plan.notes];
   const add = (kind: string, key: string, changes: string[]) => {
     if (changes.length) lines.push(`${kind} ${key}: ${changes.join(", ")}`);
   };
