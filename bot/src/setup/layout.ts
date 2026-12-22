@@ -84,7 +84,7 @@ export type ChannelKey =
   | "verify"
   | "welcome" | "about" | "rules" | "guide" | "howToJoin" | "linkAccount" | "roles"
   | "announcements" | "devlog" | "events" | "vetoVote" | "serverStatus"
-  | "changelog"
+  | "changelog" | "devChangelog"
   | "general" | "mcChat" | "suggestions" | "clans" | "trading" | "creators" | "screenshots" | "botCommands"
   | "counting" | "games" | "apply" | "applications"
   | "voiceHangout" | "voiceGaming"
@@ -136,7 +136,7 @@ export const LAYOUT: CategorySpec[] = [
       { key: "events", name: "🎉・events", access: "readonly", topic: "A new event every Saturday, 7 PM Amman. Get the Events Ping in 🎭・roles" },
       { key: "serverStatus", name: "📊・server-status", access: "readonly", topic: "Live server status" },
       { key: "devlog", name: "🛠・dev-log", access: "readonly", topic: "Behind the scenes: what we're building next" },
-      { key: "changelog", name: "📝・changelog", access: "readonly", topic: "Every update to the server, in plain words" },
+      { key: "changelog", name: "📝・changelog", access: "readonly", topic: "What's new on the server, in plain words" },
     ],
   },
   {
@@ -176,6 +176,7 @@ export const LAYOUT: CategorySpec[] = [
   {
     key: "staff", name: "▬ 🛡 STAFF ▬", access: "staff", channels: [
       { key: "staffChat", name: "🛡・staff-chat", access: "staff", topic: "Staff only. What's said here stays here" },
+      { key: "devChangelog", name: "🧰・dev-changelog", access: "staff", topic: "Every merged change, technical. Press Tell players once it's live to post it in 📝・changelog" },
       // Rank rules: each rank sees its own channel plus every one below it. Text: docs/staff-rules/*.md
       { key: "rulesHelper", name: "📗・helper-rules", access: "staff", topic: "Rules and strikes for Helpers and up", ranks: ["helper", "trialMod", "mod", "srMod", "admin", "owner"] },
       { key: "rulesMod", name: "📘・mod-rules", access: "staff", topic: "Rules and strikes for Mods", ranks: ["trialMod", "mod", "srMod", "admin", "owner"] },

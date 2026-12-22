@@ -65,6 +65,20 @@ describe("makePlan", () => {
     expect(makePlan(snap, state).channels.find((c) => c.key === "general")!.id).toBe("30");
   });
 
+  it("splits the old changelog once: old channel goes to staff, players get a new one", () => {
+    const old = { id: "50", name: "📝・changelog", kind: "text" as const, parentId: null, topic: null };
+    const state = { ...emptyState(), channels: { changelog: "50" } };
+    const plan = makePlan({ roles: [], channels: [old] }, state);
+    const at = (p: typeof plan, key: string) => p.channels.find((c) => c.key === key)!;
+    expect(at(plan, "devChangelog").id).toBe("50");
+    expect(at(plan, "changelog")).toMatchObject({ id: null, changes: ["create"] });
+    expect(describePlan(plan)[0]).toContain("Nothing is deleted");
+
+    const after = { ...emptyState(), channels: { changelog: "51", devChangelog: "50" } };
+    const again = makePlan({ roles: [], channels: [{ ...old, name: "🧰・dev-changelog" }, { ...old, id: "51" }] }, after);
+    expect([at(again, "devChangelog").id, at(again, "changelog").id, again.notes]).toEqual(["50", "51", []]);
+  });
+
   it("never matches a voice channel for a text channel", () => {
     const snap: Snapshot = { roles: [], channels: [{ id: "40", name: "general", kind: "voice", parentId: null, topic: null }] };
     expect(makePlan(snap, emptyState()).channels.find((c) => c.key === "general")!.id).toBeNull();
