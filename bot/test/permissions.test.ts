@@ -41,6 +41,11 @@ describe("who may use which command", () => {
     expect(["ban", "warn", "purge", "mc", "gend"].some((c) => mayUse(rank("dev"), c))).toBe(false);
     expect([mayUse(rank("mod"), "setup"), mayUse(rank("admin"), "setup")]).toEqual([false, true]);
   });
+  it("the media team can't moderate or run staff commands", () => {
+    for (const key of ["srMedia", "media", "jrMedia"] as const) {
+      expect(["ban", "warn", "purge", "mc", "announce", "setup"].some((c) => mayUse(rank(key), c))).toBe(false);
+    }
+  });
   it("every staff text command has a permission behind it", () => {
     const open = Object.entries(COMMANDS).filter(([name, c]) => c.staff && mayUse(rank("dev"), name)).map(([name]) => name);
     expect(open).toEqual([]);

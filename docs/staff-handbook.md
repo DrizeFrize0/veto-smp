@@ -10,9 +10,13 @@ Keep the server fun and fair. You're there to help players first and punish seco
 | --- | --- |
 | Helper | Mute, warn, look up history, inspect blocks with CoreProtect |
 | Mod | Everything a helper can, plus bans, rollbacks, vanish, invsee |
+| Jr. Media Manager | Post in #dev-log and #events, talk in #staff-chat. No moderation, tickets or logs |
+| Media Manager | Same, plus #announcements |
+| Sr. Media Manager | Same, plus pings and deleting posts in those channels and #creators |
+| Head Manager | Runs the whole team, Admins included. Same powers as Admin; only the owner gives this rank |
 | Owner | Everything |
 
-Admins change ranks with `/staff set` in Discord (never by hand): it swaps the old rank, adds the Staff role and updates the game rank if the account is linked. `/staff list` shows the whole team.
+Admins change ranks with `/staff set` in Discord (never by hand): it swaps the old rank, adds the Staff role (not for Builders and the media team) and updates the game rank if the account is linked. `/staff list` shows the whole team.
 
 ## The 5 rules for staff
 

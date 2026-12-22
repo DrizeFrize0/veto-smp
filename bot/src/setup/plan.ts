@@ -102,6 +102,12 @@ const SEE = [F.ViewChannel, F.ReadMessageHistory, F.Connect];
 const STAFF_POWERS = [...SEE, ...TALK, F.ManageMessages, F.Speak];
 const BOT = [...SEE, F.SendMessages, F.EmbedLinks, F.AttachFiles, F.ManageMessages, F.ManageChannels];
 
+/** Adds a channel's `extra` role permissions (layout.ts) to its overwrites. */
+export function withExtra(overwrites: Overwrite[], extra: Partial<Record<RoleKey, bigint[]>> | undefined, roleIds: Partial<Record<string, string>>): Overwrite[] {
+  const added = Object.entries(extra ?? {}).flatMap(([key, allow]) => (roleIds[key] ? [{ id: roleIds[key], allow, deny: [] }] : []));
+  return [...overwrites, ...added];
+}
+
 /**
  * The permission overwrites for each kind of access. Staff and the bot can always see and post.
  * @everyone can't see anything except #verify; the Member role (given by verifying) unlocks the rest.

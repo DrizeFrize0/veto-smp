@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LAYOUT, ROLES, matchesName } from "../src/setup/layout.js";
-import { describePlan, makePlan, overwritesFor, type Snapshot } from "../src/setup/plan.js";
+import { describePlan, makePlan, overwritesFor, withExtra, type Snapshot } from "../src/setup/plan.js";
 import { StateStore, emptyState } from "../src/setup/state.js";
 import { rulesToEmbed } from "../src/setup/panels.js";
 
@@ -128,6 +128,25 @@ describe("rank-only staff channels", () => {
     expect(o.find((x) => x.id === "r1")!.allow).toContain(F.ViewChannel);
     expect(o.find((x) => x.id === "r2")!.deny).toContain(F.SendMessages);
     expect(o.find((x) => x.id === "2")).toBeUndefined();
+  });
+});
+
+describe("media team channels", () => {
+  const roleIds = { jrMedia: "j", media: "m", srMedia: "s" };
+  const canPost = (key: string, role: string) => {
+    const spec = LAYOUT.flatMap((c) => c.channels).find((c) => c.key === key)!;
+    return withExtra(overwritesFor(spec.access, ids), spec.extra, roleIds).find((o) => o.id === role)?.allow.includes(F.SendMessages) ?? false;
+  };
+  it("they post in news and staff-chat, the Jr. not in announcements", () => {
+    for (const key of ["devlog", "events", "staffChat"]) expect(["j", "m", "s"].map((r) => canPost(key, r)), key).toEqual([true, true, true]);
+    expect(["j", "m", "s"].map((r) => canPost("announcements", r))).toEqual([false, true, true]);
+  });
+  it("they get nothing in the other staff channels", () => {
+    const open = LAYOUT.find((c) => c.key === "staff")!.channels.filter((c) => c.extra).map((c) => c.key);
+    expect(open).toEqual(["staffChat"]);
+  });
+  it("a role that doesn't exist yet is skipped", () => {
+    expect(withExtra([], { media: [F.SendMessages] }, {})).toEqual([]);
   });
 });
 

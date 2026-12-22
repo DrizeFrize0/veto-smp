@@ -6,7 +6,7 @@ import { PermissionFlagsBits } from "discord.js";
  */
 
 export type RoleKey =
-  | "owner" | "admin" | "dev" | "srMod" | "mod" | "trialMod" | "helper" | "builder" | "staff"
+  | "owner" | "headManager" | "admin" | "dev" | "srMod" | "mod" | "trialMod" | "helper" | "srMedia" | "media" | "jrMedia" | "builder" | "staff"
   | "founder" | "creator" | "triviaChampion" | "bots"
   | "legend" | "veteran" | "explorer" | "settler"
   | "clanLeader" | "member" | "linked"
@@ -27,6 +27,11 @@ const P = PermissionFlagsBits;
 // Helper / Trial Mod: timeouts + clean chat. Mods add kick, ban and voice control. Admin gets everything.
 const HELPER_PERMS = [P.ModerateMembers, P.ManageMessages, P.MuteMembers];
 const MOD_PERMS = [...HELPER_PERMS, P.KickMembers, P.BanMembers, P.ManageThreads, P.ManageNicknames, P.MoveMembers, P.DeafenMembers, P.ViewAuditLog];
+// Media team: no server-wide powers and no Staff role, so no tickets, logs or moderation. They only get the
+// channels that list them under `extra` below. The Sr. can also ping and tidy up there.
+const MEDIA_POST = [P.ViewChannel, P.ReadMessageHistory, P.SendMessages, P.SendMessagesInThreads, P.CreatePublicThreads, P.AddReactions, P.EmbedLinks, P.AttachFiles];
+const MEDIA_LEAD = [...MEDIA_POST, P.ManageMessages, P.MentionEveryone];
+const MEDIA_TEAM = { jrMedia: MEDIA_POST, media: MEDIA_POST, srMedia: MEDIA_LEAD };
 
 /** Top to bottom. Server Booster is made by Discord itself; /setup only recolours it. */
 export const ROLES: RoleSpec[] = [
@@ -36,15 +41,20 @@ export const ROLES: RoleSpec[] = [
   // the badges have their own dark outline, a name in Discord doesn't.
   //
   // Staff ladder. Each rank is shown on its own in the member list. The Staff role below opens the staff
-  // channels and bot staff commands, so every staff member except Builder gets their rank role AND Staff.
+  // channels and bot staff commands, so everyone except Builders and the media team gets their rank role AND Staff.
   // /staff set does both at once (features/staffranks.ts).
   { key: "owner", name: "👑 Owner", color: 0xff6b8b, hoist: true, mentionable: false },
+  // Runs the whole team, Admins included. Same powers as Admin, but above it so Admins can't touch it.
+  { key: "headManager", name: "🎩 Head Manager", color: 0xd9f25a, hoist: true, mentionable: false, perms: [P.Administrator] },
   { key: "admin", name: "⚡ Admin", color: 0xff8f5c, hoist: true, mentionable: true, aliases: ["Administrator"], perms: [P.Administrator] },
   { key: "dev", name: "💻 Developer", color: 0x2ee6c5, hoist: true, mentionable: false, aliases: ["Dev"], perms: [] },
   { key: "srMod", name: "🛡 Sr. Moderator", color: 0x8c9eff, hoist: true, mentionable: false, aliases: ["Senior Moderator", "Sr Mod"], perms: MOD_PERMS },
   { key: "mod", name: "🔨 Moderator", color: 0x4da3ff, hoist: true, mentionable: true, aliases: ["Mod"], perms: MOD_PERMS },
   { key: "trialMod", name: "🧊 Trial Moderator", color: 0x8cc4ff, hoist: true, mentionable: false, aliases: ["Trial Mod"], perms: HELPER_PERMS },
   { key: "helper", name: "🛟 Helper", color: 0x4fd8ff, hoist: true, mentionable: true, perms: HELPER_PERMS },
+  { key: "srMedia", name: "🎥 Sr. Media Manager", color: 0xff5cc8, hoist: true, mentionable: false, aliases: ["Senior Media Manager"], perms: [] },
+  { key: "media", name: "📸 Media Manager", color: 0xf7a1d8, hoist: true, mentionable: false, perms: [] },
+  { key: "jrMedia", name: "📱 Jr. Media Manager", color: 0xffc9ec, hoist: true, mentionable: false, aliases: ["Junior Media Manager"], perms: [] },
   { key: "builder", name: "🧱 Builder", color: 0x7bd66b, hoist: true, mentionable: false },
   { key: "staff", name: "Staff", color: 0, hoist: false, mentionable: true, aliases: ["Staff Team"] },
   { key: "founder", name: "🌟 Founder", color: 0xffd54f, hoist: true, mentionable: false },
@@ -102,6 +112,8 @@ export interface ChannelSpec {
   aliases?: string[];
   /** Staff channels only: just these ranks see it (read-only), instead of all Staff. */
   ranks?: RoleKey[];
+  /** Extra permissions here for roles that aren't Staff, on top of `access`. */
+  extra?: Partial<Record<RoleKey, bigint[]>>;
 }
 
 export interface CategorySpec {
@@ -131,11 +143,11 @@ export const LAYOUT: CategorySpec[] = [
   },
   {
     key: "news", name: "▬ 📣 NEWS ▬", access: "readonly", channels: [
-      { key: "announcements", name: "📣・announcements", access: "readonly", topic: "Big news only: launch, seasons, new features" },
+      { key: "announcements", name: "📣・announcements", access: "readonly", topic: "Big news only: launch, seasons, new features", extra: { media: MEDIA_POST, srMedia: MEDIA_LEAD } },
       { key: "vetoVote", name: "🏛・town-hall", access: "readonly", topic: "The mayor, the election and this month's rules. Link your account to take part.", aliases: ["veto-vote", "🗳・veto-vote"] },
-      { key: "events", name: "🎉・events", access: "readonly", topic: "A new event every Saturday, 7 PM Amman. Get the Events Ping in 🎭・roles" },
+      { key: "events", name: "🎉・events", access: "readonly", topic: "A new event every Saturday, 7 PM Amman. Get the Events Ping in 🎭・roles", extra: MEDIA_TEAM },
       { key: "serverStatus", name: "📊・server-status", access: "readonly", topic: "Live server status" },
-      { key: "devlog", name: "🛠・dev-log", access: "readonly", topic: "Behind the scenes: what we're building next" },
+      { key: "devlog", name: "🛠・dev-log", access: "readonly", topic: "Behind the scenes: what we're building next", extra: MEDIA_TEAM },
       { key: "changelog", name: "📝・changelog", access: "readonly", topic: "What's new on the server, in plain words" },
     ],
   },
@@ -146,7 +158,7 @@ export const LAYOUT: CategorySpec[] = [
       { key: "suggestions", name: "💡・suggestions", access: "public", topic: "One idea per message. Vote with 👍 👎, discuss in the thread." },
       { key: "clans", name: "🛡・clans", access: "public", topic: "Find a clan or recruit for yours. Say what you do and who you want" },
       { key: "trading", name: "💰・trading", access: "public", topic: "Buy, sell, trade. In-game items and money only, never real money" },
-      { key: "creators", name: "🎬・creators", access: "public", topic: "Post your Veto clips. Good ones get the Creator tag and a feature." },
+      { key: "creators", name: "🎬・creators", access: "public", topic: "Post your Veto clips. Good ones get the Creator tag and a feature.", extra: { srMedia: MEDIA_LEAD } },
       { key: "screenshots", name: "📸・screenshots", access: "public", topic: "Show off your builds" },
     ],
   },
@@ -175,13 +187,13 @@ export const LAYOUT: CategorySpec[] = [
   },
   {
     key: "staff", name: "▬ 🛡 STAFF ▬", access: "staff", channels: [
-      { key: "staffChat", name: "🛡・staff-chat", access: "staff", topic: "Staff only. What's said here stays here" },
+      { key: "staffChat", name: "🛡・staff-chat", access: "staff", topic: "Staff only. What's said here stays here", extra: MEDIA_TEAM },
       { key: "devChangelog", name: "🧰・dev-changelog", access: "staff", topic: "Every merged change, technical. Press Tell players once it's live to post it in 📝・changelog" },
       // Rank rules: each rank sees its own channel plus every one below it. Text: docs/staff-rules/*.md
-      { key: "rulesHelper", name: "📗・helper-rules", access: "staff", topic: "Rules and strikes for Helpers and up", ranks: ["helper", "trialMod", "mod", "srMod", "admin", "owner"] },
-      { key: "rulesMod", name: "📘・mod-rules", access: "staff", topic: "Rules and strikes for Mods", ranks: ["trialMod", "mod", "srMod", "admin", "owner"] },
-      { key: "rulesAdmin", name: "📕・admin-rules", access: "staff", topic: "Rules for Admins", ranks: ["admin", "owner"] },
-      { key: "rulesDev", name: "📙・dev-rules", access: "staff", topic: "Rules for Developers", ranks: ["dev", "admin", "owner"] },
+      { key: "rulesHelper", name: "📗・helper-rules", access: "staff", topic: "Rules and strikes for Helpers and up", ranks: ["helper", "trialMod", "mod", "srMod", "admin", "headManager", "owner"] },
+      { key: "rulesMod", name: "📘・mod-rules", access: "staff", topic: "Rules and strikes for Mods", ranks: ["trialMod", "mod", "srMod", "admin", "headManager", "owner"] },
+      { key: "rulesAdmin", name: "📕・admin-rules", access: "staff", topic: "Rules for Admins", ranks: ["admin", "headManager", "owner"] },
+      { key: "rulesDev", name: "📙・dev-rules", access: "staff", topic: "Rules for Developers", ranks: ["dev", "admin", "headManager", "owner"] },
       { key: "applications", name: "📥・applications", access: "staff", topic: "Staff applications: Interview, Accept or Deny" },
       { key: "staffLog", name: "📋・staff-log", access: "staff", topic: "Ticket transcripts and server alerts", aliases: ["staff-log"] },
       { key: "modLog", name: "🔨・mod-log", access: "staff", topic: "Automod, AI flags, warns, timeouts and bans" },

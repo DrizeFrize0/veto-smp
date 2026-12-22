@@ -1,7 +1,7 @@
 /** Makes the real Discord server match layout.ts. Safe to run again and again. */
 import { ChannelType, PermissionFlagsBits, type Guild, type GuildBasedChannel, type Role } from "discord.js";
 import { BOOSTER_COLOR, LAYOUT, ROLES, type ChannelKey } from "./layout.js";
-import { makePlan, overwritesFor, type ChannelSnapshot, type Plan, type Snapshot } from "./plan.js";
+import { makePlan, overwritesFor, withExtra, type ChannelSnapshot, type Plan, type Snapshot } from "./plan.js";
 import type { StateStore } from "./state.js";
 
 export function snapshot(guild: Guild): Snapshot {
@@ -109,7 +109,7 @@ export async function applyLayout(guild: Guild, store: StateStore, reason: strin
     for (const [position, spec] of category.channels.entries()) {
       const chStep = plan.channels[channelIndex++]!;
       const rankIds = spec.ranks?.map((k) => roleIds[k]).filter((x): x is string => !!x);
-      const permissionOverwrites = overwritesFor(spec.access, ids, rankIds);
+      const permissionOverwrites = withExtra(overwritesFor(spec.access, ids, rankIds), spec.extra, roleIds);
       const type = spec.voice ? ChannelType.GuildVoice : ChannelType.GuildText;
       const existing = chStep.id ? guild.channels.cache.get(chStep.id) : undefined;
       const fields = { name: spec.name, parent: cat.id, permissionOverwrites, position, reason, ...(spec.voice ? {} : { topic: spec.topic ?? null }) };

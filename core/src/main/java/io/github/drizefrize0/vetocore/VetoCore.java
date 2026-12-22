@@ -321,6 +321,13 @@ public final class VetoCore extends JavaPlugin {
             }
             getLogger().info("invites.inviter-commands is gone: inviters are now paid by invites.milestones.");
         }
+        // 0.21 added the Head Manager and media ranks. copyDefaults never touches a list that's already there.
+        String syncGroups = "ranks.discord-sync-groups";
+        if (config.getDefaults() != null && List.of("admin", "dev", "srmod", "mod", "trialmod", "helper", "builder",
+                "creator", "booster").equals(config.getStringList(syncGroups))) {
+            config.set(syncGroups, config.getDefaults().getStringList(syncGroups));
+            getLogger().info("Updated " + syncGroups + " with the new staff ranks.");
+        }
         config.options().copyDefaults(true);
         saveConfig();
     }

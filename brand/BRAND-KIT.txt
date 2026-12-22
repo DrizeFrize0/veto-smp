@@ -38,6 +38,8 @@ DISCORD ROLE COLOURS
   Helper       #4FD8FF     Explorer         #7FE3DC
   Builder      #7BD66B     Settler          #B4C4D4
   Clan Leader  #E0A070     Member           #CDEBFF
+  Head Manager #D9F25A     Sr. Media Mgr    #FF5CC8
+  Media Mgr    #F7A1D8     Jr. Media Mgr    #FFC9EC
 
 DISCORD PANEL BANNERS
   site/img/discord/*.jpg, drawn by 03-website-discord/banners.mjs
