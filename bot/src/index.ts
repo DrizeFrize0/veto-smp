@@ -31,6 +31,7 @@ import { handleIdeaModeration, handleTownButton, handleTownModal, handleTownSele
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
 import { COLORS, brandEmbed } from "./brand.js";
 import { discordToGame, formatEvent, formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
+import { rejectLongWaits, setupRunning } from "./setup/apply.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
 import { publishPanel } from "./setup/panels.js";
@@ -68,6 +69,7 @@ store.update((s) => {
 });
 
 const client = new Client({
+  rest: { rejectOnRateLimit: rejectLongWaits }, // only does anything while /setup runs
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers, // welcome messages and auto roles; turn on Server Members Intent in the Developer Portal
@@ -301,6 +303,9 @@ client.once(Events.ClientReady, async (ready) => {
   await startEventsServer(config.eventsPort, config.vetocoreToken, (event) => void onServerEvent(event).catch((e) => console.warn("Event failed:", e)))
     .then(() => console.log(`Listening for VetoCore events on 127.0.0.1:${config.eventsPort}/events`))
     .catch((e) => console.error(`Could not listen on 127.0.0.1:${config.eventsPort} (${(e as Error).message}). Game chat/joins won't reach Discord until the bot restarts with the port free.`));
+  ready.rest.on("rateLimited", (limit) => {
+    if (setupRunning() && limit.retryAfter > 5_000) console.log(`/setup: Discord rate limit, ${Math.ceil(limit.retryAfter / 1000)}s on ${limit.method} ${limit.route}`);
+  });
   if (!store.channel("welcome")) console.log("Layout not built yet. Run /setup in Discord.");
   // One loop failing to start must not stop the others.
   // The about-us text can change with a bot update: refresh it here so that doesn't need another /setup.

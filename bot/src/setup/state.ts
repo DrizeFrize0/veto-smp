@@ -13,6 +13,8 @@ export interface State {
   verifyMigrated?: boolean;
   /** Panel name -> message ID, so a re-run edits the panel instead of posting a new one. */
   messages: Record<string, string>;
+  /** Panel name -> fingerprint of what was last posted, so /setup skips panels that didn't change. */
+  panelHashes: Record<string, string>;
   /** Automod settings staff change with /automod. */
   automod: AutomodSettings;
   /** Discord-side warnings (automod, AI, /dwarn), newest last. */
@@ -119,7 +121,7 @@ export interface WarningEntry {
 
 export function emptyState(): State {
   return {
-    roles: {}, categories: {}, channels: {}, messages: {},
+    roles: {}, categories: {}, channels: {}, messages: {}, panelHashes: {},
     automod: { enabled: true, ai: true, words: [] },
     warnings: {},
     tickets: { counter: 0, warned: {} },

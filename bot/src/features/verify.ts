@@ -8,6 +8,7 @@ import {
 import { COLORS, brandEmbed, staffEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
+import { allMembers } from "../setup/apply.js";
 import { welcomeVerified } from "./welcome.js";
 
 export interface Challenge { question: string; answer: number; options: number[] }
@@ -127,9 +128,9 @@ export async function grandfatherMembers(ctx: Ctx, guild: Guild): Promise<number
   if (ctx.store.get().verifyMigrated) return 0;
   const memberRole = ctx.store.role("member");
   if (!memberRole) return 0;
-  const members = await guild.members.fetch();
+  const members = await allMembers(guild);
   let count = 0;
-  for (const m of members.values()) {
+  for (const m of members) {
     if (m.user.bot || m.roles.cache.has(memberRole)) continue;
     await m.roles.add(memberRole, "Existing member, skip verification").then(() => count++, () => undefined);
   }

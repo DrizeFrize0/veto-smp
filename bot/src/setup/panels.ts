@@ -2,12 +2,14 @@
  * The bot's fixed messages: verify, welcome, rules, how to join, link, roles, support.
  * /setup posts them once and edits them on every re-run, so they're never duplicated.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, type MessageCreateOptions } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, DiscordAPIError, EmbedBuilder, RESTJSONErrorCodes, type MessageCreateOptions } from "discord.js";
 import { COLORS, SERVER_ADDRESS, WEBSITE, brandEmbed, withBanner, type Banner } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { channelOf } from "../context.js";
+import { explain, inParallel } from "./apply.js";
 import type { ChannelKey } from "./layout.js";
 import { panelButtons } from "../tickets.js";
 import { verifyPanel } from "../features/verify.js";
@@ -165,14 +167,26 @@ export const PANELS: Panel[] = [
   },
 ];
 
-/** Posts a message once and edits it afterwards. Remembers the message ID under `key`. */
-export async function upsertMessage(ctx: Ctx, key: string, channelKey: ChannelKey, payload: MessageCreateOptions): Promise<string | null> {
+/** Only "this message is gone" means post a new one. On any other error a new one would be a duplicate. */
+export function goneOrThrow(error: unknown): null {
+  if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage) return null;
+  throw error;
+}
+
+/**
+ * Posts a message once and edits it afterwards. Remembers the message ID under `key`.
+ * With `unchanged`, an existing message is left as it is.
+ */
+export async function upsertMessage(
+  ctx: Ctx, key: string, channelKey: ChannelKey, payload: MessageCreateOptions, unchanged = false,
+): Promise<string | null> {
   const channel = await channelOf(ctx, channelKey);
   if (!channel || !("messages" in channel)) return null;
   const savedId = ctx.store.get().messages[key];
   if (savedId) {
-    const existing = await channel.messages.fetch(savedId).catch(() => null);
+    const existing = await channel.messages.fetch(savedId).catch(goneOrThrow);
     if (existing) {
+      if (unchanged && existing.embeds.length) return existing.id;
       await existing.edit({ content: payload.content ?? null, embeds: payload.embeds ?? [], components: payload.components ?? [] });
       return existing.id;
     }
@@ -191,9 +205,25 @@ export function buildPanel(ctx: Ctx, panel: Panel): MessageCreateOptions {
 /** Posts or refreshes one panel, for example after applications open or close. */
 export async function publishPanel(ctx: Ctx, key: string): Promise<void> {
   const panel = PANELS.find((p) => p.key === key);
-  if (panel) await upsertMessage(ctx, panel.key, panel.channel, buildPanel(ctx, panel));
+  if (!panel) return;
+  const payload = buildPanel(ctx, panel);
+  const hash = createHash("sha256").update(JSON.stringify([ctx.store.channel(panel.channel), payload])).digest("hex");
+  const id = await upsertMessage(ctx, panel.key, panel.channel, payload, ctx.store.get().panelHashes[key] === hash);
+  if (id && ctx.store.get().panelHashes[key] !== hash) ctx.store.update((s) => { s.panelHashes[key] = hash; });
 }
 
-export async function publishPanels(ctx: Ctx): Promise<void> {
-  for (const panel of PANELS) await publishPanel(ctx, panel.key);
+/** Refreshes every panel, a few at a time. Returns the ones that didn't work; the rest are done. */
+export async function publishPanels(ctx: Ctx, progress: (text: string) => void = () => undefined): Promise<string[]> {
+  const failed: string[] = [];
+  let done = 0;
+  await inParallel(PANELS, async (panel) => {
+    try {
+      await publishPanel(ctx, panel.key);
+    } catch (error) {
+      console.warn(`/setup: message ${panel.key} failed:`, error);
+      failed.push(`Message in ${panel.key}: ${explain(error)}`);
+    }
+    progress(`Messages ${++done}/${PANELS.length}`);
+  });
+  return failed;
 }
