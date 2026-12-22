@@ -66,7 +66,7 @@ describe("panel banners", () => {
     const embed = brandEmbed().setTitle("Hi");
     const out = withBanner("welcome", COLORS.sky, { embeds: [embed], components: [] });
     const [banner, body] = out.embeds!.map((e) => (e as typeof embed).toJSON());
-    expect(banner).toEqual({ color: COLORS.sky, image: { url: "https://vetosmp.net/img/discord/welcome.jpg" } });
+    expect(banner).toEqual({ color: COLORS.sky, image: { url: "https://vetosmp.net/img/discord/welcome.jpg?v=2" } });
     expect(body).toMatchObject({ title: "Hi", color: COLORS.sky });
     expect(out.components).toEqual([]);
   });
