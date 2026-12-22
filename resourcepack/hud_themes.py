@@ -2,7 +2,7 @@
 """Three Christmas looks for the scoreboard and tab list, all with the real Veto SMP logo (brand/01-branding).
 
     python3 resourcepack/hud_themes.py [--out DIR]     # draws the art + in-game previews for each theme
-    python3 resourcepack/hud_themes.py --use candy     # makes that theme the Christmas HUD in the pack
+    python3 resourcepack/hud_themes.py --use candy     # makes that theme the HUD in the pack (clean = all year)
 
 Same geometry rules as hud.py (the panel hangs from the scoreboard title, lines are 9 GUI px). The logo needs
 more room than the old "VETO SMP" plaque, so the panel sticks up LOGO_TOP px above the vanilla box.
@@ -21,8 +21,10 @@ import hud
 from hud import S, CONTENT, LINES, BOTTOM, TAB_W, rgba, snow_cap, lights, holly, snowflake, present
 
 ROOT = pathlib.Path(__file__).resolve().parent
-# The logo from before 22 Dec 2026. The new one (brand/01-branding/logo.mjs) means a new pack for every player.
-LOCKUP = ROOT / "art" / "logo-lockup-2026-old.png"
+LOCKUP = ROOT.parent / "brand" / "01-branding" / "logo-lockup-transparent.png"
+# Pixel-exact versions for the "clean" look, drawn by brand/01-branding/logo.mjs. Never resize these.
+LOGO_BOARD = ROOT / "art" / "logo-scoreboard.png"
+LOGO_TAB = ROOT / "art" / "logo-tab.png"
 LOGO_TOP = 30            # GUI px the panel reaches above the vanilla scoreboard box (logo lives here)
 PANEL_FILL = 0           # jado 9 Dec: no coloured fill, just border + logo over the game (0-255)
 TAB_H = 52               # tab header picture height (GUI px); the TAB config adds blank lines under it
@@ -37,7 +39,8 @@ THEMES = {
 
 def logo(width_px: int) -> Image.Image:
     """The lockup (mark + VETO SMP, no tagline), width_px texture pixels wide."""
-    im = Image.open(LOCKUP).convert("RGBA").crop((101, 68, 957, 318))
+    im = Image.open(LOCKUP).convert("RGBA")
+    im = im.crop(im.getbbox())
     h = round(im.height * width_px / im.width)
     return im.resize((width_px, h), Image.LANCZOS)
 
@@ -199,7 +202,6 @@ def tab_header(theme: str) -> Image.Image:
 
 # ---- "clean" (jado, 10 Dec): no frame, no candy cane, just the logo INSIDE vanilla's own boxes -------------
 CLEAN_BOARD_H = 10 + 9 * 2      # title row + 2 blank score lines: the logo lives there, above the first text line
-CLEAN_TAB_LOGO_H = 40           # GUI px; the tab banner stays TAB_H tall (blank TAB lines sit under it)
 
 
 def clean_scoreboard() -> Image.Image:
@@ -207,7 +209,7 @@ def clean_scoreboard() -> Image.Image:
     text column (which starts 5 px in, HudText.board shifts the picture 5 left)."""
     W, H = (CONTENT + 4) * S, CLEAN_BOARD_H * S
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    lg = logo(round((CLEAN_BOARD_H - 3) * S * 856 / 250))
+    lg = Image.open(LOGO_BOARD).convert("RGBA")
     x = (5 + CONTENT // 2) * S - lg.width // 2
     img.alpha_composite(lg, (max(0, x), (H - lg.height) // 2))
     return img
@@ -216,7 +218,7 @@ def clean_scoreboard() -> Image.Image:
 def clean_tab_header() -> Image.Image:
     W, H = TAB_W * S, TAB_H * S
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    lg = logo(round(CLEAN_TAB_LOGO_H * S * 856 / 250))
+    lg = Image.open(LOGO_TAB).convert("RGBA")
     img.alpha_composite(lg, ((W - lg.width) // 2, 2 * S))
     return img
 
@@ -361,18 +363,24 @@ def main() -> None:
         out = hud.OUT
         clean = a.use == "clean"
         board = clean_scoreboard() if clean else scoreboard(a.use)
-        board.save(out / "scoreboard_christmas.png", optimize=True)
-        (clean_tab_header() if clean else tab_header(a.use)).save(out / "tab_christmas.png", optimize=True)
-        (clean_tab_footer() if clean else tab_footer(a.use)).save(out / "tab_footer_christmas.png", optimize=True)
+        header = clean_tab_header() if clean else tab_header(a.use)
+        footer = clean_tab_footer() if clean else tab_footer(a.use)
+        # "clean" has nothing Christmassy in it, so it is the winter look too. hud.py's framed winter panel can't be
+        # used: it is solid, and Minecraft draws it on top of the score lines (see scoreboard() above).
+        seasons = ("christmas", "winter") if clean else ("christmas",)
+        for season in seasons:
+            board.save(out / f"scoreboard_{season}.png", optimize=True)
+            header.save(out / f"tab_{season}.png", optimize=True)
+            footer.save(out / f"tab_footer_{season}.png", optimize=True)
         font = json.loads(hud.FONT_JSON.read_text(encoding="utf-8"))
         for p in font["providers"]:
             f = str(p.get("file", ""))
-            if f.endswith("hud/scoreboard_christmas.png"):
+            if any(f.endswith(f"hud/scoreboard_{season}.png") for season in seasons):
                 p["ascent"], p["height"] = (8, board.height // S) if clean else (8 + LOGO_TOP, board.height // S)
-            elif f.endswith("hud/tab_christmas.png"):
+            elif any(f.endswith(f"hud/tab_{season}.png") for season in seasons):
                 p["height"] = TAB_H
         hud.FONT_JSON.write_text(json.dumps(font, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
-        print(f"Christmas HUD is now '{a.use}'. Rebuild the pack: python3 resourcepack/build.py")
+        print(f"The HUD is now '{a.use}' ({' and '.join(seasons)}). Rebuild the pack: python3 resourcepack/build.py")
 
 
 if __name__ == "__main__":

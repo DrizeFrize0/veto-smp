@@ -6,8 +6,8 @@ LOGO: "Crowned V" (since 22 Dec 2026)
   A pixel-art ice V wearing the mayor's gold crown, on a 32x32 grid.
   Drawn by 01-branding/logo.mjs, which also makes every size and banner.
   Use sizes that are a multiple of 32 so the pixels stay sharp.
-  The snowy hexagon V is the old logo. It is still in 02-in-game, 04-social,
-  final-full-board.png and the resource pack until those are redone.
+  The snowy hexagon V is the old logo. It is still in 02-in-game, 04-social and
+  final-full-board.png until those are redone.
 
 COLOURS
   Ice (backgrounds)        #EAF6FF
