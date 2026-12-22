@@ -2,6 +2,13 @@ VETO SMP · FINAL BRAND KIT
 Launch: Friday 1 January 2027 · play.vetosmp.net
 Built from the "Final Mix" board on the Style Sampler canvas.
 
+LOGO: "Crowned V" (since 22 Dec 2026)
+  A pixel-art ice V wearing the mayor's gold crown, on a 32x32 grid.
+  Drawn by 01-branding/logo.mjs, which also makes every size and banner.
+  Use sizes that are a multiple of 32 so the pixels stay sharp.
+  The snowy hexagon V is the old logo. It is still in 02-in-game, 04-social,
+  final-full-board.png and the resource pack until those are redone.
+
 COLOURS
   Ice (backgrounds)        #EAF6FF
   Navy (text)              #0B2A4A
@@ -14,7 +21,7 @@ COLOURS
   Gold (highlights)        #FFD54F
 
 FONTS (all free on Google Fonts)
-  Lilita One        wordmark and headings
+  Lilita One        headings (the logo's lettering is drawn, not a font)
   Nunito            body text and the website
   Permanent Marker  hand-written notes on dev-log posts only
   Pixelify Sans     in-game text: scoreboard, chat tags, tab list

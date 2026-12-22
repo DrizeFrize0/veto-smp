@@ -429,7 +429,7 @@ details p { margin: 0 0 14px; color: var(--muted); }
 .brand-hero > div { flex: 1 1 280px; }
 .brand-hero p { margin: 0 0 6px; }
 .brand-hero .muted { color: #a9c8e0; }
-.brand-mark { width: 120px; height: 120px; flex: none; filter: drop-shadow(0 0 18px #4fc3f788); animation: brand-float 4s ease-in-out infinite; }
+.brand-mark { width: 128px; height: 128px; flex: none; filter: drop-shadow(0 0 18px #4fc3f788); animation: brand-float 4s ease-in-out infinite; }
 .brand-mark img { width: 100%; height: 100%; }
 .brand-claim { font: clamp(38px, 6vw, 56px)/1 var(--head); color: var(--white); letter-spacing: .02em; }
 .brand-claim sup { font-size: .35em; color: var(--sky); vertical-align: super; }
@@ -511,10 +511,11 @@ details p { margin: 0 0 14px; color: var(--muted); }
 .xmas .nav { padding-top: 16px; }
 .xmas .nav.solid { top: 0; }
 .xmas .logo::after {
-  /* Santa hat. Drawn in the logo's own 0-100 units (viewBox 0 -50 100 150 = the logo box plus 50% headroom),
-     and the box is the logo box stretched upward, so hat x=50 is always the hexagon's centre at any size. No offsets. */
+  /* Santa hat, pixel art on the logo's own 32x32 grid (viewBox 0 -16 32 48 = the logo box plus 50% headroom), and the
+     box is the logo box stretched upward, so the hat is centred on the crown at any size. The gold band and gem stay
+     visible under the brim. No offsets. */
   content: ""; position: absolute; z-index: 1; left: 0; width: 100%; top: -50%; height: 150%; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -50 100 150'%3E%3Cpath d='M24 18 50 -28 76 18Z' fill='%23D62839'/%3E%3Cpath d='M50 -28 39 18H61Z' fill='%23E8414F'/%3E%3Crect x='16' y='11' width='68' height='15' rx='7.5' fill='%23fff' stroke='%230B3B66' stroke-width='2.5'/%3E%3Ccircle cx='50' cy='-29' r='9.5' fill='%23fff' stroke='%230B3B66' stroke-width='2.5'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -16 32 48' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M14 -11h4v1h-4zM13 -10h6v1h-6zM13 -9h6v1h-6zM14 -8h4v1h-4zM8 1h16v1h-16zM8 2h16v1h-16zM8 3h16v1h-16z'/%3E%3Cpath fill='%23BFE9FF' d='M8 4h16v1h-16z'/%3E%3Cpath fill='%23F0505F' d='M14 -7h1v1h-1zM13 -6h1v1h-1zM12 -5h3v1h-3zM12 -4h3v1h-3zM11 -3h3v1h-3zM10 -2h3v1h-3zM10 -1h3v1h-3zM9 0h3v1h-3z'/%3E%3Cpath fill='%23D62839' d='M15 -7h3v1h-3zM14 -6h5v1h-5zM15 -5h5v1h-5zM15 -4h5v1h-5zM14 -3h7v1h-7zM13 -2h9v1h-9zM13 -1h9v1h-9zM12 0h11v1h-11z'/%3E%3Cpath fill='%230B2A4A' d='M13 -12h6v1h-6zM12 -11h2v1h-2zM18 -11h2v1h-2zM12 -10h1v1h-1zM19 -10h1v1h-1zM12 -9h1v1h-1zM19 -9h1v1h-1zM12 -8h2v1h-2zM18 -8h2v1h-2zM12 -7h2v1h-2zM18 -7h2v1h-2zM11 -6h2v1h-2zM19 -6h2v1h-2zM11 -5h1v1h-1zM20 -5h1v1h-1zM10 -4h2v1h-2zM20 -4h2v1h-2zM9 -3h2v1h-2zM21 -3h2v1h-2zM9 -2h1v1h-1zM22 -2h1v1h-1zM8 -1h2v1h-2zM22 -1h2v1h-2zM7 0h2v1h-2zM23 0h2v1h-2zM7 1h1v1h-1zM24 1h1v1h-1zM7 2h1v1h-1zM24 2h1v1h-1zM7 3h1v1h-1zM24 3h1v1h-1zM7 4h1v1h-1zM24 4h1v1h-1zM7 5h18v1h-18z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 .lights { position: absolute; left: 0; right: 0; top: 0; height: 26px; z-index: 4; pointer-events: none; display: none; }
 .xmas .lights { display: block; }

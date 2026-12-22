@@ -60,7 +60,7 @@ function page(title, glow, seed) {
   return `<!doctype html><link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block" rel="stylesheet">
 <style>*{margin:0}body{width:${W}px;height:${H}px;position:relative;overflow:hidden;background:#071A30}
 .row{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:30px}
-.row svg{width:132px;height:132px;flex:none}
+.row svg{width:160px;height:160px;flex:none}
 h1{font:400 ${size}px/1 "Lilita One";color:#fff;letter-spacing:2px;white-space:nowrap;text-shadow:${depth},0 18px 0 #03101f88}</style>
 <svg width="${W}" height="${H}" style="position:absolute">
 <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06152A"/><stop offset="1" stop-color="#15508A"/></linearGradient>

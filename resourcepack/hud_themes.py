@@ -21,7 +21,8 @@ import hud
 from hud import S, CONTENT, LINES, BOTTOM, TAB_W, rgba, snow_cap, lights, holly, snowflake, present
 
 ROOT = pathlib.Path(__file__).resolve().parent
-LOCKUP = ROOT.parent / "brand" / "01-branding" / "logo-lockup-transparent.png"
+# The logo from before 22 Dec 2026. The new one (brand/01-branding/logo.mjs) means a new pack for every player.
+LOCKUP = ROOT / "art" / "logo-lockup-2026-old.png"
 LOGO_TOP = 30            # GUI px the panel reaches above the vanilla scoreboard box (logo lives here)
 PANEL_FILL = 0           # jado 9 Dec: no coloured fill, just border + logo over the game (0-255)
 TAB_H = 52               # tab header picture height (GUI px); the TAB config adds blank lines under it

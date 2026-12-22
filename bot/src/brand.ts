@@ -20,10 +20,13 @@ export const EMBED = COLORS.royal;
 export const SERVER_ADDRESS = "play.vetosmp.net";
 export const WEBSITE = "https://vetosmp.net";
 
+/** Goes up when the banners are redrawn, so Discord fetches the new pictures instead of its saved copy. */
+const BANNER_VERSION = 2;
+
 /** Header pictures for the fixed panels: site/img/discord/<name>.jpg, drawn by brand/03-website-discord/banners.mjs. */
 export const BANNERS = ["verify", "welcome", "rules", "guide", "how-to-join", "link-account", "roles", "support", "apply", "suggestions", "town-hall", "about-us"] as const;
 export type Banner = (typeof BANNERS)[number];
-export const bannerUrl = (banner: Banner) => `${WEBSITE}/img/discord/${banner}.jpg`;
+export const bannerUrl = (banner: Banner) => `${WEBSITE}/img/discord/${banner}.jpg?v=${BANNER_VERSION}`;
 
 /** Footer every branded embed carries: "❄ Veto SMP · play.vetosmp.net", or "❄ Veto SMP · <extra>". */
 export function brandFooter(extra?: string): { text: string } {
