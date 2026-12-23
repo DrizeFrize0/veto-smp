@@ -32,7 +32,7 @@ Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hang
 | `teleport-cooldown` | `30` |
 | `teleport-delay` | `3` (stand still 3 s, stops escape-teleporting from fights) |
 | `spawn-on-join` | `false` (only new players go to spawn) |
-| `newbies.spawnpoint` | `newbies` |
+| `newbies.spawnpoint` | `default` |
 | `newbies.kit` | `starter` |
 | `starting-balance` | `100` |
 | `currency-symbol` | `$` |
@@ -89,6 +89,7 @@ Keep `white-list=true` in `server.properties` until you've checked: cracked regi
 | `Claims.MaxAccruedBlocks` | `20000` |
 | `Claims.AbandonReturnRatio` | `1.0` |
 | `PvP.ProtectPlayersInLandClaims` | `true` |
+| `Spam.LoginCooldownSeconds` | `5` (default 60: a crash would lock a player out for a minute) |
 
 ## PvP toggle and combat tag (VetoCore, `plugins/VetoCore/config.yml` → `pvp`)
 
@@ -189,7 +190,7 @@ Season wipes clear all invites, so beta invites don't count for the race.
 
 ## In-game guide (EssentialsX text files)
 
-`infra/server/essentials/` holds `motd.txt` (shown on join) and `info.txt` (`/info`, with pages `start`, `claims`, `money`, `pvp`, `clans`, `discord`, `commands`). `configure.py` copies them in. `/rules` is a Skript script now: `infra/skript/veto/rules.sk` (see `infra/skript/README.md`). Turn off the EssentialsX one by hand, since configure.py can't edit that list: in `plugins/Essentials/config.yml` put `- rules` under `disabled-commands:`. Edit them in the repo, not on the server, or the next `configure.py` run puts the repo version back (the old file is kept once as `.veto-backup`).
+`infra/server/essentials/` holds `motd.txt` (shown on join) and `info.txt` (`/info`, with pages `start`, `claims`, `money`, `pvp`, `clans`, `discord`, `commands`). `configure.py` copies them in. `/rules` is a Skript script now: `infra/skript/veto/rules.sk` (see `infra/skript/README.md`). `configure.py` turns the EssentialsX one off (`disabled-commands`). Edit them in the repo, not on the server, or the next `configure.py` run puts the repo version back (the old file is kept once as `.veto-backup`).
 
 ## Selling to the server (EssentialsX `/sell`)
 

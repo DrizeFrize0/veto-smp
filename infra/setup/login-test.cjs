@@ -76,6 +76,7 @@ function join(username, steps) {
     console.log(`${good ? "OK  " : "FAIL"}  ${label}${good ? "" : `\n      got: ${r.how} ${r.text}\n      chat: ${r.seen.join(" | ").slice(0, 1500)}`}`);
     if (!good) failed++;
   };
+  const pause = () => new Promise((done) => setTimeout(done, 7000)); // GriefPrevention: 5 s between joins
   typeInConsole("whitelist off");
   try {
     let r = await join(NAME, [
@@ -85,15 +86,15 @@ function join(username, steps) {
     ]);
     check("cracked player: captcha, then /register", r.how === "ok", r);
 
-    await new Promise((done) => setTimeout(done, 3000));
+    await pause();
     r = await join(NAME, [[/\/login/i, "/login not-the-password"]]);
     check("wrong password is kicked", r.how === "kicked" && /password/i.test(r.text), r);
 
-    await new Promise((done) => setTimeout(done, 3000));
+    await pause();
     r = await join(NAME, [[/\/login/i, `/login ${PASSWORD}`], [/success|welcome back/i, null]]);
     check("right password logs in", r.how === "ok", r);
 
-    await new Promise((done) => setTimeout(done, 3000));
+    await pause();
     r = await join(PREMIUM_NAME, [[/\/register|\/login|captcha/i, null]]);
     check(`cracked client can't join as ${PREMIUM_NAME} (a paid account)`, !r.joined && r.how !== "timeout" && r.how !== "ok", r);
     console.log(`      it was told: ${r.how} ${r.text}`);

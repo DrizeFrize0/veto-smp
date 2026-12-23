@@ -42,19 +42,23 @@ jobs:
           java -version
           ! grep '^    !!' install.log
       - name: first-start.sh
-        env:
-          MEMORY: 4G
-        run: bash ~/vetosmp-repo/infra/setup/first-start.sh
+        run: |
+          bash ~/vetosmp-repo/infra/setup/first-start.sh | tee first-start.log
+          grep -n -i tablist ~/vetosmp/plugins/AuthMe/config.yml || true
+          # A setting that a plugin renamed would silently not apply: fail so someone fixes configure.py.
+          ! grep -A20 '^Set these by hand' first-start.log
       - name: Every plugin loaded
         run: |
           bash ~/vetosmp-repo/infra/server/console.sh plugins
           cd ~/vetosmp && grep -nE 'ERROR|Could not load|Error occurred while enabling' logs/latest.log | head -60 || true
           ! grep -qE "Could not load|Error occurred while enabling" logs/latest.log
       - name: Login rules (cracked and premium names)
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
           npm install --prefix ~/bots --no-save --ignore-scripts minecraft-protocol@1.68.0
           NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/login-test.cjs
       - name: Pregen starts and survives a restart
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
           C=~/vetosmp-repo/infra/server/console.sh
           bash $C "chunky radius 1500"; WAIT=8 bash $C "chunky start"
@@ -63,6 +67,7 @@ jobs:
           grep -q "Task running" progress.txt
           bash $C "chunky pause"
       - name: Backup and test restore (a local folder plays the Pi)
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
           sudo systemctl start ssh
           B="bash $HOME/vetosmp-repo/infra/backup/setup-vps.sh $USER@localhost"
@@ -71,11 +76,13 @@ jobs:
           $B
           crontab -l
       - name: Preflight
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
           python3 ~/vetosmp-repo/infra/setup/preflight.py ~/vetosmp | tee preflight.txt || true
           # Only the paid plugin may be missing.
           ! grep '^FAIL' preflight.txt | grep -v 'Vulcan (anti-cheat)'
       - name: Wipe dry run, world folders
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
           find ~/vetosmp/world* -maxdepth 4 -type d | head -40
           sudo systemctl stop vetosmp
