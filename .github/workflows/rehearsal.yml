@@ -44,7 +44,6 @@ jobs:
       - name: first-start.sh
         run: |
           bash ~/vetosmp-repo/infra/setup/first-start.sh | tee first-start.log
-          grep -n -i tablist ~/vetosmp/plugins/AuthMe/config.yml || true
           # A setting that a plugin renamed would silently not apply: fail so someone fixes configure.py.
           ! grep -A20 '^Set these by hand' first-start.log
       - name: Every plugin loaded

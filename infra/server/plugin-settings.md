@@ -54,7 +54,7 @@ Cracked players log in with a password (AuthMe). Premium players are auto-logged
 | `settings.security.unsafePasswords` | 20 most leaked + `minecraft`, `vetosmp` | Refused at /register |
 | `settings.sessions.enabled` / `timeout` | `true` / `60` | Same IP within 60 min skips the password |
 | `settings.restrictions.allowChat` / `allowMovement` | `false` | Nothing before login |
-| `settings.restrictions.ProtectInventoryBeforeLogIn`, `hideTablistBeforeLogin`, `settings.applyBlindEffect` | `true` | Can't see inventory, tab list or world |
+| `settings.restrictions.ProtectInventoryBeforeLogIn`, `settings.applyBlindEffect` | `true` | Can't see inventory or world. (This AuthMe has no setting to hide the tab list) |
 | `settings.restrictions.timeout` | `60` | Kick after 60 s without logging in |
 | `settings.restrictions.kickOnWrongPassword` | `true` | |
 | `settings.restrictions.ForceSingleSession` | `true` | A logged-in name can't be kicked off by a second login |

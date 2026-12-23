@@ -1,7 +1,8 @@
 // Checks the login rules of a running server by joining with real network clients:
 //   1. a cracked player can join, solve the captcha, /register, and /login the next time
-//   2. a wrong password is kicked
-//   3. a cracked client can't get in with the name of a paid Minecraft account
+//   2. rejoining from the same address within an hour skips the password (AuthMe session)
+//   3. from another address the password is needed, and a wrong one is kicked
+//   4. a cracked client can't get in with the name of a paid Minecraft account
 //
 //   npm install --prefix ~/bots --no-save minecraft-protocol
 //   NODE_PATH=~/bots/node_modules node infra/setup/login-test.cjs
@@ -11,6 +12,7 @@
 // That needs someone with one (jado).
 const mc = require("minecraft-protocol");
 const { execFileSync } = require("node:child_process");
+const net = require("node:net");
 const path = require("node:path");
 
 const CONSOLE = path.join(__dirname, "..", "server", "console.sh");
@@ -34,10 +36,13 @@ function plain(node) {
   return [node.text, node.translate, node[""], node.extra, node.with].map(plain).join("");
 }
 
-/** Joins and runs steps: [regex to wait for, reply or null]. Resolves with how it ended. */
-function join(username, steps) {
+/** Joins from an address and runs steps: [regex to wait for, reply or null]. Resolves with how it ended. */
+function join(username, steps, from = "127.0.0.1") {
   return new Promise((resolve) => {
-    const client = mc.createClient({ host: "127.0.0.1", port: 25565, username, auth: "offline", version: VERSION, hideErrors: true });
+    const client = mc.createClient({
+      host: "127.0.0.1", port: 25565, username, auth: "offline", version: VERSION, hideErrors: true,
+      connect: (c) => c.setSocket(net.connect({ host: "127.0.0.1", port: 25565, localAddress: from })),
+    });
     const seen = [];
     let step = 0, over = false;
     const end = (how, text) => {
@@ -87,12 +92,17 @@ function join(username, steps) {
     check("cracked player: captcha, then /register", r.how === "ok", r);
 
     await pause();
-    r = await join(NAME, [[/\/login/i, "/login not-the-password"]]);
-    check("wrong password is kicked", r.how === "kicked" && /password/i.test(r.text), r);
+    r = await join(NAME, [[/session reconnection/i, null]]);
+    check("same address again: no password needed", r.how === "ok", r);
+
+    // Linux answers on all of 127.x.x.x, so another one of those counts as another player's address.
+    await pause();
+    r = await join(NAME, [[/\/login/i, "/login not-the-password"]], "127.0.0.2");
+    check("another address, wrong password: kicked", r.how === "kicked" && /password/i.test(r.text), r);
 
     await pause();
-    r = await join(NAME, [[/\/login/i, `/login ${PASSWORD}`], [/success|welcome back/i, null]]);
-    check("right password logs in", r.how === "ok", r);
+    r = await join(NAME, [[/\/login/i, `/login ${PASSWORD}`], [/success|welcome back/i, null]], "127.0.0.2");
+    check("another address, right password: logged in", r.how === "ok", r);
 
     await pause();
     r = await join(PREMIUM_NAME, [[/\/register|\/login|captcha/i, null]]);

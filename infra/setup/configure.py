@@ -93,7 +93,6 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["settings.restrictions.allowChat"], False),
         (["settings.restrictions.allowMovement"], False),
         (["settings.restrictions.ProtectInventoryBeforeLogIn"], True),
-        (["settings.restrictions.hideTablistBeforeLogin", "settings.restrictions.HideTablistBeforeLogin"], True),
         (["settings.applyBlindEffect"], True),
         (["settings.restrictions.timeout"], 60),
         # One person, one login: wrong password = kick, same name can't log in twice, name rules.
