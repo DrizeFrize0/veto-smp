@@ -26,25 +26,29 @@ claude remote-control                # leave this running (tmux: `tmux new -s rc
 
 Tell Claude when Remote Control is on. From here Claude does the rest.
 
-## 3. Install (C)
+## 3. Install (C, 20 min)
 
-1. `bash ~/vetosmp-repo/infra/setup/install.sh` (Java 25, Purpur, all auto-download plugins, systemd, firewall)
-2. **J** drops the Vulcan jar into `~/vetosmp/plugins/` (WinSCP or `scp Vulcan*.jar ubuntu@<IP>:~/vetosmp/plugins/`)
-3. First start, wait for "Done", stop. Then `python3 ~/vetosmp-repo/infra/setup/configure.py ~/vetosmp`
-4. Start again. Console: everything in `infra/server/luckperms-setup.txt`, then `lp user Nulyx parent add owner`
-5. `papi ecloud download Vault`, `Player`, `Server`, `GriefPrevention`, then `papi reload`
-6. Copy `plugins/VetoCore/config.yml` → `api.token` into the bot's `.env` (step 5)
-
-7. Lock it down: `bash ~/vetosmp-repo/infra/setup/harden.sh --dry-run`, read it, then run it without `--dry-run`.
+1. `bash ~/vetosmp-repo/infra/setup/install.sh` (Java 25, Purpur 26.3, all auto-download plugins, systemd, firewall)
+2. **J** drops the Vulcan jar into `~/vetosmp/plugins/` (`scp Vulcan*.jar ubuntu@<IP>:~/vetosmp/plugins/`)
+3. `bash ~/vetosmp-repo/infra/setup/first-start.sh`. It starts the server, applies our settings, starts it again, sends the
+   ranks, scoreboard placeholders and world border, and checks that every rank arrived. If Vulcan came later: restart
+   once, then `configure.py` with the server stopped.
+4. Lock it down: `bash ~/vetosmp-repo/infra/setup/harden.sh --dry-run`, read it, then run it without `--dry-run`.
    Keep the first SSH window open and test a second login (**J** from the laptop) before closing it.
-8. **J** joins as Nulyx and registers **before anyone else gets the address**, then `/2fa add`. Same for each staff member.
+5. **J** joins and registers **before anyone else gets the address**, then `/2fa add`. Only then:
+   `console.sh "lp user Nulyx parent add owner"`. Same order for each staff member.
+
+`infra/setup/login-test.cjs` checks the login rules with real network clients (cracked register and login, wrong password,
+a stolen premium name). Run it before anyone joins. A real paid account being logged in by itself is **J**'s check.
+
+**The console:** `bash ~/vetosmp-repo/infra/server/console.sh "<command>"` types into the running server and shows the answer.
+No RCON, nothing open on the network.
 
 ## 4. World + pregen (C, overnight)
 
-1. `/vetosetup world` (border 20k wide around spawn, difficulty, gamerules)
-2. `/chunky radius 10000` then `/chunky start`. On 6 cores this takes roughly 6-10 hours. Start it before bed.
-   Players can't join during pregen (whitelist is on anyway).
-3. Hub: the Frost Vault, `docs/hub-move.md` (after pregen, so the paste isn't fighting chunk generation)
+1. `console.sh "chunky start"`. On 6 cores this takes roughly 6-10 hours, so start it before bed. It carries on by itself after
+   a restart. Progress: `console.sh "chunky progress"`. (The border is already set by first-start.sh.)
+2. Hub: the Frost Vault, `docs/hub-move.md` from step 2 (after pregen, so the paste isn't fighting chunk generation)
 
 ## 5. Bot moves from the Pi (C, 15 min, Discord stays the same)
 
@@ -61,7 +65,7 @@ scp bot-data.tgz .env ubuntu@<VPS tailscale IP>:~/vetosmp-repo/bot/
 cd ~/vetosmp-repo/bot
 docker volume create bot_bot-data
 docker run --rm -v bot_bot-data:/d -v "$PWD":/o alpine tar xzf /o/bot-data.tgz -C /d
-# .env: set VETOCORE_TOKEN to the VPS's api.token (step 3.6). Everything else stays.
+# .env: set VETOCORE_TOKEN to the VPS's api.token (plugins/VetoCore/config.yml). Everything else stays.
 docker compose up -d --build && docker compose logs -f
 ```
 
@@ -77,15 +81,13 @@ Check from your laptop: `nslookup play.vetosmp.net` shows the VPS IP. Takes a fe
 
 ## 7. Backups to the Pi (C)
 
-1. On the VPS: `ssh-keygen -t ed25519 -f ~/.ssh/veto_backup -N ""`. **J** adds the `.pub` line to the Pi's
-   `~/.ssh/authorized_keys` (Claude on the Pi can do it too).
-2. `~/.veto-backup.env` on the VPS:
-   `RESTIC_REPOSITORY=sftp:jado@<Pi tailscale name>:/home/jado/veto-backups-vps` (+ `BACKUP_WEBHOOK=` a Discord webhook for failures)
-   For the off-site copy, add `OFFSITE_REPOSITORY`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (Backblaze B2,
-   see the header of `backup.sh`) and run `infra/backup/offsite-setup.sh` once after step 3.
-3. A password into `~/.restic-pass`, `restic init`, one manual `backup.sh` run, then the cron line from install.sh
-4. **Test restore**: `infra/backup/RESTORE.md`. A backup nobody has restored is a guess.
-5. **J** copies `~/.restic-pass` into your password manager. Without it the backups can't be opened.
+1. `bash ~/vetosmp-repo/infra/backup/setup-vps.sh jado@<Pi's Tailscale name>`. The first run prints one line. Add it to
+   the Pi's `~/.ssh/authorized_keys` (that key can only move files, not log in), then run the same command again. It makes
+   the password and the repo, runs the first backup, turns on the nightly job (05:00 Amman) and does a **test restore**.
+2. Optional in `~/.veto-backup.env`: `BACKUP_WEBHOOK=` (a Discord webhook for failures).
+3. Off-site copy: add `OFFSITE_REPOSITORY`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (Backblaze B2, see the header of
+   `backup.sh`) and run `infra/backup/offsite-setup.sh` once.
+4. **J** copies `~/.restic-pass` into your password manager. Without it the backups can't be opened.
 
 ## 8. Ready check (C)
 

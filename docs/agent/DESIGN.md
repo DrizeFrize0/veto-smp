@@ -15,7 +15,7 @@ Evidence for every "now" statement is in [AUDIT.md](AUDIT.md). Diagrams are in [
 
 ## Roadmap
 
-Launch 2 Jan 2027; "ready" target 23 Dec. 15 days. Estimates are Claude working days; ✋ = needs jado.
+Launch Fri 1 Jan 2027, 6 PM Amman; "ready" target 23 Dec. 15 days. Estimates are Claude working days; ✋ = needs jado.
 
 | # | Piece | Depends on | Est. | Acceptance criteria |
 | --- | --- | --- | --- | --- |

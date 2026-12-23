@@ -43,10 +43,10 @@ export function aboutPanel(ctx: Ctx): MessageCreateOptions {
   const link = (label: string, emoji: string, url: string) => new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(label).setEmoji(emoji).setURL(url);
   const row = (buttons: ButtonBuilder[]) => new ActionRowBuilder<ButtonBuilder>().addComponents(buttons);
   const embed = brandEmbed().setTitle("ℹ️ About Veto SMP").setDescription(
-    "Veto SMP is a Java survival server where **the players run the town**. We're a small team, " +
+    "**Minecraft survival where the players vote on the rules, and the mayor can veto them.** We're a small team, " +
       "and we make our own plugin, bot, website and spawn.",
   ).addFields(
-    { name: "👑 What makes us different", value: "Every month you elect a **mayor**. Every week a new **law** drops, and the mayor can veto it. Bad mayor? Vote them out." },
+    { name: "👑 What makes us different", value: "Every week a new law changes the game, like double ore or no sleeping. Every month you elect a mayor who gets 2 vetoes. Bad mayor? Vote them out." },
     { name: "⛏ What you'll find", value: "Land claims, player shops, clans, quests, PvP you can switch off, and an event every Saturday at 7 PM (Amman). Nothing pay-to-win." },
     { name: "📅 Season 1", value: `Launch: <t:${LAUNCH}:F> (<t:${LAUNCH}:R>)` },
     { name: "🎮 Server", value: `\`${SERVER_ADDRESS}\`\nJava Edition`, inline: true },

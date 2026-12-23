@@ -6,10 +6,11 @@ The install script downloads almost everything: the Modrinth plugins, Essentials
 
 | Plugin | Where | Which file | Free? |
 | --- | --- | --- | --- |
+| Vulcan (anti-cheat) | [SpigotMC](https://www.spigotmc.org/resources/83626/), logged in with the account that bought it | The newest one. The Pi runs 2.9.7.30 on 26.3 without errors | Paid (you own it) |
 
 ## How they get onto the server
 
-When we do the server setup (week 2), I'll download these through your laptop connection and copy them to the VM. You don't have to do anything except be connected. If any page needs a login or a captcha, I'll ask you to click the download, and you just drop the file in the folder I name.
+Download Vulcan on your laptop, then in PowerShell: `scp Vulcan*.jar ubuntu@<VPS IP>:~/vetosmp/plugins/`
 
 ## After installing
 

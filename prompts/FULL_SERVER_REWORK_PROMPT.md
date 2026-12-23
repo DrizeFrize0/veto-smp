@@ -34,7 +34,7 @@ The current brief says the public repo is `DrizeFrize0/veto-smp`, the domain is 
 
 The history records major work in PRs #1–#20, #24, #26, #29 and #30. Specifically, PR #29 is described as a Christmas hub / Mayor's Square with VetoCore 0.11, and PR #30 as the resource-pack Christmas scoreboard and TAB list. Verify all PRs, branches, files and release artifacts. Some older notes mention Frozen Rotunda, Mayor's Square and Pi-only changes; resolve which is current by examining the actual world, schematics, screenshots, Git history and plans.
 
-The target launch date previously recorded was 2 January 2027. Check the current plan before using this date or reordering work.
+Launch is Friday 1 January 2027, 6 PM Amman (final, jado, 23 Dec 2026).
 
 ## 2. THE STANDARD: PLAYER EXPERIENCE, NOT BLOCK COUNT
 

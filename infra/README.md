@@ -20,11 +20,16 @@ OVH VPS
 | `setup/install.sh` | **One command that does most of the setup below** (packages, Purpur, Modrinth plugins with checksum check, firewall, service). Safe to rerun. `--dry-run` to preview. |
 | `server/start.sh` | Starts the server with Aikar's flags, 60% of the machine's RAM |
 | `server/vetosmp.service` | systemd unit so the server starts on boot and restarts on crash |
+| `setup/first-start.sh` | After install.sh: first start, our settings, ranks, border, and a check that the ranks arrived |
+| `setup/login-test.cjs` | Joins as a cracked player, with a wrong password and with a stolen premium name, and checks each result |
+| `server/console.sh` | Types a command into the running server (through `vetosmp.socket`) and shows the answer |
 | `server/server.properties` | The settings that matter (cracked, difficulty, view distance) |
 | `server/luckperms-setup.txt` | Console commands that create the ranks |
 | `server/plugin-settings.md` | What to change in each plugin's config, plus firewall ports |
 | `setup/wipe.sh` | Season reset / beta wipe: moves worlds, money, claims, shops and votes to an archive, keeps accounts and ranks. `--dry-run` first |
 | `backup/backup.sh` | Nightly restic backup to the Pi |
+| `backup/setup-vps.sh` | One-time backup setup on the VPS, ends with a test restore |
+| `backup/test-restore.sh` | Proves the newest backup opens. Run it monthly |
 | `backup/RESTORE.md` | How to restore, and how to test it |
 
 ## Fresh server setup, in order

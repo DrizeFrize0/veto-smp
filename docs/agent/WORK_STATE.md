@@ -2,7 +2,7 @@
 
 Updated: 8 Dec 2026, phase 1 done; **direction approved** (plinths, clear weather + light snow, new mansion front + reworked interior, Nice List points, VetoCore display entities). Phase 0 running on the Pi.
 
-**Goal**: rework Veto SMP's in-game experience (Christmas/winter) and make it launch-ready for 2 Jan 2027. Prompt: `FULL_SERVER_REWORK_PROMPT.md` (jado's upload, not in the repo).
+**Goal**: rework Veto SMP's in-game experience (Christmas/winter) and make it launch-ready for Fri 1 Jan 2027, 6 PM Amman. Prompt: `FULL_SERVER_REWORK_PROMPT.md` (jado's upload, not in the repo).
 
 **Verified facts**
 - main `8b0de49`: VetoCore 0.12.0, bot 0.8.0, pack with PR #30 HUD. PR #31 open, conflicts.
