@@ -215,6 +215,11 @@ SETTINGS["plugins/ArmorStandEditor/config.yml"] = [
     (["runTheUpdateChecker"], False),
 ]
 
+# Chunky: carry on with the overnight pregen after a restart instead of dropping it.
+SETTINGS["plugins/Chunky/config.yml"] = [
+    (["continue-on-restart"], True),
+]
+
 # Essentials starter kit (kits.yml). Added only if there's no "starter" kit yet.
 STARTER_KIT = """  starter:
     delay: -1

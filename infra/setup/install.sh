@@ -13,7 +13,9 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 SERVER_DIR="${SERVER_DIR:-$HOME/vetosmp}"
-MC_VERSION="${MC_VERSION:-}"                 # empty = latest Purpur version
+# Pinned for Season 1. "latest" would take 26.4.x, which only has experimental Purpur builds and no EssentialsX yet.
+# Move it at a season reset, after checking every plugin.
+MC_VERSION="${MC_VERSION:-26.3}"
 JAVA_PKG="${JAVA_PKG:-openjdk-25-jre-headless}"  # Minecraft 26.x needs Java 25
 DRY_RUN=0
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
@@ -106,7 +108,7 @@ fi
 
 # ---------------------------------------------------------------------------
 say "2/8  Purpur"
-if [[ -z "$MC_VERSION" ]]; then
+if [[ "$MC_VERSION" == "latest" ]]; then
   MC_VERSION="$(curl -fsS https://api.purpurmc.org/v2/purpur | jq -r '.versions[-1]')"
 fi
 info "Minecraft version: $MC_VERSION"
@@ -306,6 +308,7 @@ fi
 say "6/8  systemd service"
 if [[ ! -f /etc/systemd/system/vetosmp.service ]]; then
   run sh -c "sed -e 's#/home/ubuntu/vetosmp\([ /]\|\$\)#$SERVER_DIR\1#g' -e 's#/home/ubuntu/vetosmp-repo#$REPO_DIR#g' -e 's#/home/ubuntu#$HOME#g' -e 's#^User=ubuntu#User=$USER#' '$REPO_DIR/infra/server/vetosmp.service' | sudo tee /etc/systemd/system/vetosmp.service >/dev/null"
+  run sh -c "sed 's#^SocketUser=ubuntu#SocketUser=$USER#' '$REPO_DIR/infra/server/vetosmp.socket' | sudo tee /etc/systemd/system/vetosmp.socket >/dev/null"
   run sudo systemctl daemon-reload
   run sudo systemctl enable vetosmp
   info "Installed and enabled (not started yet)"
@@ -335,16 +338,14 @@ say "Download these by hand into $SERVER_DIR/plugins/"
 for line in "${MANUAL_PLUGINS[@]}"; do info "- $line"; done
 
 say "Next"
-info "1. sudo systemctl start vetosmp && journalctl -u vetosmp -f   (first start makes the world)"
-info "2. Stop it, then apply our plugin settings: python3 $REPO_DIR/infra/setup/configure.py $SERVER_DIR"
-info "   Start again and run infra/server/luckperms-setup.txt in the console"
-info "   Scoreboard placeholders: papi ecloud download Vault / Player / Server / GriefPrevention, then papi reload"
+info "1. Put the Vulcan jar in $SERVER_DIR/plugins/"
+info "2. bash $REPO_DIR/infra/setup/first-start.sh   (first start, plugin settings, ranks, border: about 10 minutes)"
 if (( IS_PI )); then
   info "3. Demo world: /worldborder center 0 0, /worldborder set 4000, /chunky radius 2000, /chunky start"
   info "   (small on purpose: a full 20k pregen takes days on a Pi and wears the SD card)"
   info "4. Resource pack from the Pi until vetosmp.net is live: infra/server/pack-server.sh (port 8790), see infra/server/pi-network.md"
 else
-  info "3. Set the border and pregen: /worldborder center 0 0, /worldborder set 20000, /chunky radius 10000, /chunky start"
+  info "3. Pregen overnight: bash $REPO_DIR/infra/server/console.sh 'chunky start'   (progress: 'chunky progress')"
 fi
 (( IS_PI )) || info "Lock the VPS down (firewall + SSH keys only): bash $REPO_DIR/infra/setup/harden.sh --dry-run, then without --dry-run"
 info "Before beta and on launch morning: python3 $REPO_DIR/infra/setup/preflight.py $SERVER_DIR [--launch]"
