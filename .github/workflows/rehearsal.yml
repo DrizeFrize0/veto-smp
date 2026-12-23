@@ -19,11 +19,19 @@ jobs:
   install:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash   # adds pipefail, so "install.sh | tee" fails when install.sh does
     steps:
       - uses: actions/checkout@v4
         with:
           path: vetosmp-repo
           persist-credentials: false
+      - name: Make the runner look like a fresh VPS
+        # It comes with Docker's own packages (they clash with Ubuntu's docker.io) and other Java versions.
+        run: |
+          sudo apt-get remove -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin 'temurin-*' || true
+          sudo apt-get update -qq
       - name: install.sh
         env:
           GITHUB_TOKEN: ${{ github.token }}
