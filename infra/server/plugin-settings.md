@@ -32,7 +32,7 @@ Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hang
 | `teleport-cooldown` | `30` |
 | `teleport-delay` | `3` (stand still 3 s, stops escape-teleporting from fights) |
 | `spawn-on-join` | `false` (only new players go to spawn) |
-| `newbies.spawnpoint` | `newbies` |
+| `newbies.spawnpoint` | `default` |
 | `newbies.kit` | `starter` |
 | `starting-balance` | `100` |
 | `currency-symbol` | `$` |
@@ -54,7 +54,7 @@ Cracked players log in with a password (AuthMe). Premium players are auto-logged
 | `settings.security.unsafePasswords` | 20 most leaked + `minecraft`, `vetosmp` | Refused at /register |
 | `settings.sessions.enabled` / `timeout` | `true` / `60` | Same IP within 60 min skips the password |
 | `settings.restrictions.allowChat` / `allowMovement` | `false` | Nothing before login |
-| `settings.restrictions.ProtectInventoryBeforeLogIn`, `hideTablistBeforeLogin`, `settings.applyBlindEffect` | `true` | Can't see inventory, tab list or world |
+| `settings.restrictions.ProtectInventoryBeforeLogIn`, `settings.applyBlindEffect` | `true` | Can't see inventory or world. (This AuthMe has no setting to hide the tab list) |
 | `settings.restrictions.timeout` | `60` | Kick after 60 s without logging in |
 | `settings.restrictions.kickOnWrongPassword` | `true` | |
 | `settings.restrictions.ForceSingleSession` | `true` | A logged-in name can't be kicked off by a second login |
@@ -89,6 +89,7 @@ Keep `white-list=true` in `server.properties` until you've checked: cracked regi
 | `Claims.MaxAccruedBlocks` | `20000` |
 | `Claims.AbandonReturnRatio` | `1.0` |
 | `PvP.ProtectPlayersInLandClaims` | `true` |
+| `Spam.LoginCooldownSeconds` | `5` (default 60: a crash would lock a player out for a minute) |
 
 ## PvP toggle and combat tag (VetoCore, `plugins/VetoCore/config.yml` → `pvp`)
 
@@ -189,7 +190,7 @@ Season wipes clear all invites, so beta invites don't count for the race.
 
 ## In-game guide (EssentialsX text files)
 
-`infra/server/essentials/` holds `motd.txt` (shown on join) and `info.txt` (`/info`, with pages `start`, `claims`, `money`, `pvp`, `clans`, `discord`, `commands`). `configure.py` copies them in. `/rules` is a Skript script now: `infra/skript/veto/rules.sk` (see `infra/skript/README.md`). Turn off the EssentialsX one by hand, since configure.py can't edit that list: in `plugins/Essentials/config.yml` put `- rules` under `disabled-commands:`. Edit them in the repo, not on the server, or the next `configure.py` run puts the repo version back (the old file is kept once as `.veto-backup`).
+`infra/server/essentials/` holds `motd.txt` (shown on join) and `info.txt` (`/info`, with pages `start`, `claims`, `money`, `pvp`, `clans`, `discord`, `commands`). `configure.py` copies them in. `/rules` is a Skript script now: `infra/skript/veto/rules.sk` (see `infra/skript/README.md`). `configure.py` turns the EssentialsX one off (`disabled-commands`). Edit them in the repo, not on the server, or the next `configure.py` run puts the repo version back (the old file is kept once as `.veto-backup`).
 
 ## Selling to the server (EssentialsX `/sell`)
 

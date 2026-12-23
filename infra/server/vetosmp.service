@@ -1,15 +1,22 @@
 # systemd unit: copy to /etc/systemd/system/vetosmp.service, then
 #   sudo systemctl daemon-reload && sudo systemctl enable --now vetosmp
-# Logs: journalctl -u vetosmp -f
+# Needs vetosmp.socket beside it (the console pipe). install.sh copies both.
+# Logs: journalctl -u vetosmp -f      Console: infra/server/console.sh "<command>"
 [Unit]
 Description=Veto SMP Minecraft server
 After=network-online.target
 Wants=network-online.target
+Requires=vetosmp.socket
+After=vetosmp.socket
 
 [Service]
 User=ubuntu
 WorkingDirectory=/home/ubuntu/vetosmp
 ExecStart=/home/ubuntu/vetosmp/start.sh
+Sockets=vetosmp.socket
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
 # always: /restart, a crash and the 'stop' console command all bring it back. To really stop it:
 #   sudo systemctl stop vetosmp   (systemd never restarts a unit you stopped yourself)
 Restart=always

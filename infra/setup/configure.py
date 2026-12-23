@@ -93,7 +93,6 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["settings.restrictions.allowChat"], False),
         (["settings.restrictions.allowMovement"], False),
         (["settings.restrictions.ProtectInventoryBeforeLogIn"], True),
-        (["settings.restrictions.hideTablistBeforeLogin"], True),
         (["settings.applyBlindEffect"], True),
         (["settings.restrictions.timeout"], 60),
         # One person, one login: wrong password = kick, same name can't log in twice, name rules.
@@ -135,6 +134,9 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["GriefPrevention.Claims.MaxAccruedBlocks", "GriefPrevention.Claims.Max Accrued Claim Blocks.Default"], 20000),
         (["GriefPrevention.Claims.AbandonReturnRatio"], 1.0),
         (["GriefPrevention.PvP.ProtectPlayersInLandClaims.PlayerOwnedClaims"], True),
+        # GriefPrevention makes everyone wait 60 s between two joins. A crash or a failed pack download would lock a new
+        # player out for a minute. AuthMe and VetoCore already stop join spam.
+        (["GriefPrevention.Spam.LoginCooldownSeconds"], 5),
         # Money sink: /buyclaimblocks costs $2 a block. Selling blocks back is off, so it can't be farmed.
         (["GriefPrevention.Economy.ClaimBlocksPurchaseCost"], 2.0),
         (["GriefPrevention.Economy.ClaimBlocksSellValue"], 0.0),
@@ -213,6 +215,11 @@ SETTINGS["plugins/ArmorStandEditor/config.yml"] = [
     (["maxScaleValue"], 2),
     (["minScaleValue"], 0.5),
     (["runTheUpdateChecker"], False),
+]
+
+# Chunky: carry on with the overnight pregen after a restart instead of dropping it.
+SETTINGS["plugins/Chunky/config.yml"] = [
+    (["continue-on-restart"], True),
 ]
 
 # Essentials starter kit (kits.yml). Added only if there's no "starter" kit yet.
@@ -353,8 +360,11 @@ def set_value(lines: list[str], number: int, path: str, value: object, result: R
         while end > number + 1 and lines[end - 1].strip() == "":
             end -= 1  # keep blank lines after the list
         if end == number + 1:
-            result.missing.append(f"{label}: {path} is a section, not a list. Set it by hand.")
-            return lines
+            # Nothing under the key: an empty list, unless the next setting is indented deeper (then it's a section).
+            after = next((l for l in lines[end:] if l.strip() and not l.lstrip().startswith("#")), "")
+            if len(after) - len(after.lstrip()) > indent:
+                result.missing.append(f"{label}: {path} is a section, not a list. Set it by hand.")
+                return lines
         current = " | ".join(l.strip()[2:] for l in lines[number + 1:end])
     elif current == "" or current.startswith(("|", ">")):
         result.missing.append(f"{label}: {path} is a section, not a value. Set it by hand.")

@@ -92,6 +92,16 @@ class ConfigureTest(unittest.TestCase):
             ["disabled-commands", "spawn-on-join", "tpa-accept-cancellation"],
         )
 
+    def test_empty_list_is_filled_but_a_section_is_left_alone(self):
+        wanted = [(["disabled-commands"], ["rules"])]
+        result = configure.Result()
+        out = configure.apply("disabled-commands:\n  #- nick\n\nnext: 1\n", wanted, result, "ess")
+        self.assertEqual("disabled-commands: ['rules']\n  #- nick\n\nnext: 1\n", out)
+        self.assertEqual([], result.missing)
+        text = "disabled-commands:\n  nick: true\n"
+        self.assertEqual(text, configure.apply(text, wanted, result, "ess"))
+        self.assertEqual(1, len(result.missing))
+
     def test_second_run_changes_nothing(self):
         settings = configure.SETTINGS["plugins/Essentials/config.yml"]
         once = configure.apply(ESSENTIALS, settings, configure.Result(), "ess")

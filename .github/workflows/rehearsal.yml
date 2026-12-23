@@ -1,0 +1,92 @@
+name: Install rehearsal
+
+# Installs the whole server on a clean Ubuntu 24.04 machine, the way docs/vps-install.md does it on the VPS, so a
+# broken download or a renamed plugin setting shows up here and not on install night. Nobody can join it and it's
+# gone when the job ends. Vulcan (paid) is never here, so preflight always reports that one.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", ".github/workflows/rehearsal.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearsal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash   # adds pipefail, so "install.sh | tee" fails when install.sh does
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: vetosmp-repo
+          persist-credentials: false
+      - name: Make the runner look like a fresh VPS
+        # It comes with Docker's own packages (they clash with Ubuntu's docker.io) and other Java versions.
+        run: |
+          sudo apt-get remove -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin 'temurin-*' || true
+          sudo apt-get update -qq
+      - name: install.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mv vetosmp-repo ~/vetosmp-repo
+          chmod 755 ~   # like a normal home folder
+          bash ~/vetosmp-repo/infra/setup/install.sh | tee install.log
+          java -version
+          ! grep '^    !!' install.log
+      - name: first-start.sh
+        run: |
+          bash ~/vetosmp-repo/infra/setup/first-start.sh | tee first-start.log
+          # A setting that a plugin renamed would silently not apply: fail so someone fixes configure.py.
+          ! grep -A20 '^Set these by hand' first-start.log
+      - name: Every plugin loaded
+        run: |
+          bash ~/vetosmp-repo/infra/server/console.sh plugins
+          cd ~/vetosmp && grep -nE 'ERROR|Could not load|Error occurred while enabling' logs/latest.log | head -60 || true
+          ! grep -qE "Could not load|Error occurred while enabling" logs/latest.log
+      - name: Login rules (cracked and premium names)
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          npm install --prefix ~/bots --no-save --ignore-scripts minecraft-protocol@1.68.0
+          NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/login-test.cjs
+      - name: Pregen starts and survives a restart
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          C=~/vetosmp-repo/infra/server/console.sh
+          bash $C "chunky radius 1500"; WAIT=8 bash $C "chunky start"
+          sudo systemctl restart vetosmp; for i in $(seq 100); do sleep 3; grep -q 'Done (' ~/vetosmp/logs/latest.log && break; done
+          WAIT=10 bash $C "chunky progress" | tee progress.txt
+          grep -q "Task running" progress.txt
+          bash $C "chunky pause"
+      - name: Backup and test restore (a local folder plays the Pi)
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          sudo systemctl start ssh
+          B="bash $HOME/vetosmp-repo/infra/backup/setup-vps.sh $USER@localhost"
+          $B > key.txt && exit 1   # the first run must stop and print the key line
+          mkdir -p ~/.ssh && grep '^restrict' key.txt >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+          $B
+          crontab -l
+      - name: Preflight
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          python3 ~/vetosmp-repo/infra/setup/preflight.py ~/vetosmp | tee preflight.txt || true
+          # Only the paid plugin may be missing.
+          ! grep '^FAIL' preflight.txt | grep -v 'Vulcan (anti-cheat)'
+      - name: Wipe dry run, world folders
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          find ~/vetosmp/world* -maxdepth 4 -type d | head -40
+          sudo systemctl stop vetosmp
+          test ! -e /run/vetosmp.stdin
+          bash ~/vetosmp-repo/infra/setup/wipe.sh --dry-run
+      - name: Logs
+        if: always()
+        run: tail -n 400 ~/vetosmp/logs/latest.log || sudo journalctl -u vetosmp -n 200 --no-pager

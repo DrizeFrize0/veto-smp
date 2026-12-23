@@ -50,7 +50,8 @@ export const PANELS: Panel[] = [
     theme: ["welcome", COLORS.sky],
     build: (ctx) => ({
       embeds: [brandEmbed().setTitle("❄ Welcome to Veto SMP").setDescription(
-        "A Java survival server run by **a mayor you elect**. A new law drops every week, and the mayor can veto it.\n\n" +
+        "**Minecraft survival where the players vote on the rules, and the mayor can veto them.**\n\n" +
+          "Every week a new law changes the game, like double ore or no sleeping. Every month you elect a mayor who gets 2 vetoes. Bad mayor? Vote them out.\n\n" +
           `**1.** Read <#${ctx.store.channel("rules")}>\n` +
           `**2.** Join: <#${ctx.store.channel("howToJoin")}>, then learn the basics in <#${ctx.store.channel("guide")}>\n` +
           `**3.** Link your account in <#${ctx.store.channel("linkAccount")}> to chat from Discord and vote for mayor in <#${ctx.store.channel("vetoVote")}>\n` +

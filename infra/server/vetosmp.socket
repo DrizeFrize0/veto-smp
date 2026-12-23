@@ -1,0 +1,13 @@
+# The server's console, as a pipe: whatever is written to /run/vetosmp.stdin is typed into the console.
+# install.sh copies it to /etc/systemd/system/ next to vetosmp.service. Use it through infra/server/console.sh.
+# Only the server's own user can write to it (0600). It exists only while the server runs.
+[Unit]
+Description=Veto SMP console input
+PartOf=vetosmp.service
+
+[Socket]
+ListenFIFO=/run/vetosmp.stdin
+SocketUser=ubuntu
+SocketMode=0600
+RemoveOnStop=true
+Service=vetosmp.service

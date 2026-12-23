@@ -2,15 +2,25 @@
 
 Copy and paste these. Update the season dates each season.
 
+## The pitch
+
+Use these words everywhere (bios, lists, Discord). Say one idea first: never "veto", "laws" and "elections" in the same first sentence.
+
+- **5 seconds:** Minecraft survival where the players vote on the rules, and the mayor can veto them.
+- **Bio:** Every week a new law changes the game, like double ore or no sleeping. Every month you elect a mayor who gets 2 vetoes. Bad mayor? Vote them out.
+- **Reel hook:** What if your Minecraft server had a president?
+
 ## Server list: short (1 line, up to 70 characters)
 
-> Survival where players elect a mayor who can veto the weekly laws
+> Survival where players vote on the rules and a mayor can veto them
 
 ## Server list: long description
 
 > **Veto SMP: Season 1 is live**
 >
-> A fresh Java survival server where the players run the town. Every week a new law changes the game: it could be double ore, or nobody can sleep. Every month you elect a mayor, who gets 2 vetoes. Bad mayor? 10 signatures start a recall vote.
+> Minecraft survival where the players vote on the rules, and the mayor can veto them.
+>
+> Every week a new law changes the game, like double ore or no sleeping. Every month you elect a mayor who gets 2 vetoes. Bad mayor? Vote them out.
 >
 > **Features**
 > - Land claims with a golden shovel. Griefing gets rolled back.

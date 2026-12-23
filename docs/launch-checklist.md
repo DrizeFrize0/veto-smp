@@ -6,9 +6,9 @@ Tick a box by editing this file on GitHub (change `[ ]` to `[x]`). If something 
 
 Who: **J** = jado (accounts, money, hands in game, people). **C** = Claude.
 
-Updated 22 Dec. Status: everything is built and runs on the Pi demo. The real server doesn't exist yet, so the
-critical path is **buy the VPS → install → pregen**. Each day without the VPS is one beta day less. Last safe day to
-buy is **28 Dec**: one evening to install, one night of pregen, one day to test. After that the launch is a gamble.
+Updated 23 Dec: the launch date is final. Everything is built and runs on the Pi demo. The real server doesn't exist yet,
+so the critical path is **buy the VPS → install → pregen**. Buy it by **25 Dec** to keep a short beta. 28 Dec is the last day a
+launch on 1 Jan still works, with no real beta.
 
 ## Done (2-17 Dec)
 
@@ -24,15 +24,15 @@ buy is **28 Dec**: one evening to install, one night of pregen, one day to test.
 
 Step by step: **`docs/vps-install.md`**. Hub: **`docs/hub-move.md`**.
 
-- [ ] **J** Buy the **OVH VPS-3** (Ubuntu 24.04, Frankfurt) with your dad. Send Claude the IP. **As soon as you can, 28 Dec at the very latest.**
+- [ ] **J** Buy the **OVH VPS-3** (Ubuntu 24.04, Frankfurt) with your dad. Send Claude the IP. **By 25 Dec.**
 - [ ] **J** Log in once, run `infra/setup/vps-bootstrap.sh`, start Remote Control (`docs/vps-install.md` step 2)
 - [ ] **J** Cloudflare: point `play.vetosmp.net` at the VPS IP (A record, **DNS only / grey cloud**). `play` has no record at all today (checked 22 Dec)
-- [ ] **C** `infra/setup/install.sh`, first start, `configure.py`, `luckperms-setup.txt`
+- [ ] **C** `infra/setup/install.sh`, then `infra/setup/first-start.sh` (settings, ranks, border)
 - [ ] **J** Drop the Vulcan jar into `plugins/` (`docs/manual-plugins.md`)
-- [ ] **C** `/vetosetup world`, then `/chunky start` (10k radius, overnight)
+- [ ] **C** `console.sh "chunky start"` (10k radius, overnight)
 - [ ] **J+C** Put the Frost Vault in (`docs/hub-move.md`, 10 minutes, jado has to be in game for the region)
 - [ ] **C** Bot moves to the VPS next to the server, `bot.url` set, `/setup` re-run
-- [ ] **C** Nightly backup VPS → Pi over Tailscale, plus **one real test restore** (`infra/backup/RESTORE.md`)
+- [ ] **C** `infra/backup/setup-vps.sh`: nightly backup VPS → Pi over Tailscale, plus a test restore
 - [ ] **J** Backblaze B2 bucket + key into `~/.veto-backup.env`, then **C** runs `infra/backup/offsite-setup.sh`
 - [ ] **J** Copy `~/.restic-pass` off the Pi and the VPS into your password manager (without it the backups can't be opened)
 - [ ] **J** Security clicks: 2FA on GitHub, Discord and Cloudflare; free proxycheck.io key into `guard.vpn.proxycheck-key`
