@@ -95,7 +95,7 @@ class Player {
   why() {
     const mode = con(`data get entity ${this.name} playerGameType`).match(/data: (\d)/)?.[1];
     const seen = fs.readFileSync(path.join(SERVER, "logs/latest.log"), "utf8").split("\n").filter((l) => l.includes(`CLICK ${this.name}`)).slice(-8);
-    return `chat: ${this.chat.join(" | ")}\n      ${this.sequence} clicks, ${this.acks} answered, game mode ${mode}, at ${position(this.name)}\n      ${seen.join("\n      ")}`;
+    return `chat: ${this.chat.join(" | ")}\n      ${this.sequence} clicks, ${this.acks} answered, game mode ${mode}, holding ${con(`data get entity ${this.name} SelectedItem`).match(/minecraft:\w+/)?.[0]}, at ${position(this.name)}\n      ${seen.join("\n      ")}`;
   }
   leave() { this.client.end(); }
 }
@@ -181,7 +181,7 @@ async function restart() {
   for (const p of [a, b]) { con(`gamemode survival ${p.name}`); con(`clear ${p.name}`); con(`execute in minecraft:overworld run tp ${p.name} ${at(23, 0, 0)}`); con(`eco set ${p.name} 1000`); }
   a.client.write("held_item_slot", { slotId: 0 });
   await sleep(1000);
-  con(`item replace entity ${a.name} weapon.mainhand with iron_ingot 1`);
+  con(`minecraft:item replace entity ${a.name} weapon.mainhand with iron_ingot 1`);
   await sleep(1000);
   await a.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
   a.client.chat("10");
@@ -193,7 +193,7 @@ async function restart() {
   b.client.chat("2");
   await sleep(3000);
   check("a stranger can buy from it", con(`data get entity ${b.name} Inventory`, 2).includes("iron_ingot") && balance(b.name) === 980, `${balance(b.name)} ${b.chat.join(" | ")}`);
-  con(`item replace entity ${a.name} weapon.mainhand with air`);
+  con(`minecraft:item replace entity ${a.name} weapon.mainhand with air`);
 
   // Moving out: everything a renter can put in a room comes back.
   const put = (x, y, z, block) => con(`execute in minecraft:overworld run setblock ${at(x, y, z)} ${block}`);
