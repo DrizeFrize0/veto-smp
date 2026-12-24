@@ -110,6 +110,11 @@ lp group settler parent add default
 lp group explorer parent add settler
 lp group veteran parent add explorer
 lp group legend parent add veteran
+lp group founder parent add default
+lp group creator parent add default
+lp group booster parent add default
+lp group ambassador parent add default
+lp group mayor parent add default
 lp group builder parent add default
 lp group jrmedia parent add default
 lp group media parent add jrmedia

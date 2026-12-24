@@ -75,6 +75,11 @@ class ConfigureTest(unittest.TestCase):
         # Keys this tiny file doesn't have are reported, never invented.
         self.assertTrue(any("captcha" in m for m in result.missing))
 
+    def test_gives_info_back_to_essentials(self):
+        text = "aliases:\n  icanhasbukkit:\n  - version $1-\n"
+        out = configure.ensure_children(text, "aliases", configure.COMMAND_ALIASES, configure.Result(), "commands.yml")
+        self.assertEqual("aliases:\n  info: ['essentials:info $1-']\n  icanhasbukkit:\n  - version $1-\n", out)
+
     def test_sets_nested_values_and_keeps_comments(self):
         result = configure.Result()
         out = configure.apply(ESSENTIALS, configure.SETTINGS["plugins/Essentials/config.yml"], result, "ess")

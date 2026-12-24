@@ -39,6 +39,7 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["spawn-limits.monsters"], 55),
         (["spawn-limits.animals"], 8),
     ],
+    "commands.yml": [],  # see COMMAND_ALIASES
     # Paper world settings (Purpur reads them too). Standard SMP tuning plus anti-xray.
     "config/paper-world-defaults.yml": [
         # Anti-xray: hides ores from x-ray packs and clients. Engine 1 is the cheap one. Vulcan doesn't do x-ray.
@@ -393,6 +394,10 @@ HOME_TIERS = {"explorer": 5, "veteran": 6, "legend": 8}
 EXTRA_HOME_TIERS = {f"vh{n}": n for n in range(1, 21)}
 
 
+# WorldEdit has its own /info (a builder tool) and wins the name, so players typing /info got "no permission".
+COMMAND_ALIASES = {"info": ["essentials:info $1-"]}
+
+
 def ensure_children(text: str, section: str, children: dict[str, object], result: Result, label: str) -> str:
     """Adds "name: value" lines under a top-level section when they're missing. Never changes existing ones."""
     lines = text.splitlines(keepends=True)
@@ -638,6 +643,8 @@ def main(argv: list[str]) -> int:
         if relative == "plugins/Essentials/config.yml":
             after = ensure_children(after, "sethome-multiple", HOME_TIERS, result, relative)
             after = ensure_children(after, "sethome-multiple", EXTRA_HOME_TIERS, result, relative)
+        if relative == "commands.yml":
+            after = ensure_children(after, "aliases", COMMAND_ALIASES, result, relative)
         if after != before and not check:
             backup = file.with_name(file.name + ".veto-backup")
             if not backup.exists():
