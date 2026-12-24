@@ -326,7 +326,7 @@ class PatchesTest(unittest.TestCase):
             r = configure.Result()
             configure.install_patches(server, False, r)
             names = sorted(p.name for p in (server / "plugins" / "VetoCore" / "patches").glob("*.schem"))
-            for n in ("square.schem", "mansion.schem", "plinths.schem", "portals.schem", "notice-board.schem", "hall-of-fame.schem", "frost-vault.schem"):
+            for n in ("square.schem", "mansion.schem", "plinths.schem", "portals.schem", "notice-board.schem", "hall-of-fame.schem", "frost-vault.schem", "clear-old-square.schem"):
                 self.assertIn(n, names)
             r2 = configure.Result()
             configure.install_patches(server, False, r2)

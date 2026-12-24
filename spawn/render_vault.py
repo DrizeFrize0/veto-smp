@@ -116,7 +116,7 @@ def palette(b):
 
 # --- things that aren't blocks: people, text, floating items ------------------------------------------------------
 SAMPLE = {"vetocore_mayor": "Alex", "vetocore_vetoes_left": "2", "vetocore_rule_active": "Double ore drops", "vetocore_rule_next": "No beds at night",
-          "vetocore_end_status": "Sealed until the End event", "vetocore_election_when": "Voting opens on the 26th"}
+          "vetocore_end_status": "Sealed until the live opening", "vetocore_election_when": "Voting opens on the 26th"}
 PEOPLE = ["Alex", "Steve", "Ari", "Zuri", "Kai"]
 ICONS = {   # 8x8 pictures: one letter per pixel
     "honey_bottle": ("...w....|..www...|...a....|..aoa...|.aoooa..|.aoooa..|.aoooa..|..aaa...", {"w": "#D9A066", "a": "#E8D5A8", "o": "#FF9F1C"}),

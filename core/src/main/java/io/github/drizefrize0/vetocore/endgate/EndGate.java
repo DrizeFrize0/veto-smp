@@ -2,13 +2,18 @@ package io.github.drizefrize0.vetocore.endgate;
 
 import io.github.drizefrize0.vetocore.bot.BotNotifier;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.command.Command;
@@ -30,7 +35,10 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class EndGate implements Listener, TabExecutor {
 
+    private static final long NOTICE_MS = 6000;
+
     private final JavaPlugin plugin;
+    private final Map<UUID, Long> noticed = new HashMap<>();
     private final BotNotifier bot;
 
     public EndGate(JavaPlugin plugin, BotNotifier bot) {
@@ -51,8 +59,31 @@ public final class EndGate implements Listener, TabExecutor {
             return;
         }
         event.setCancelled(true);
-        event.getPlayer().sendActionBar(Component.text("The End is locked. It opens at a live event, watch #announcements!",
-                NamedTextColor.LIGHT_PURPLE));
+        notice(event.getPlayer());
+    }
+
+    /** What the gate says right now, also %vetocore_end_status%. */
+    public String status() {
+        return EndText.status(open(), plugin.getConfig().getString("end.opens-at", ""), Instant.now());
+    }
+
+    /** The big purple notice: at the spawn's End gate and in any End portal. Standing there doesn't repeat it. */
+    public void notice(Player p) {
+        long now = System.currentTimeMillis();
+        if (now - noticed.getOrDefault(p.getUniqueId(), 0L) < NOTICE_MS) {
+            return;
+        }
+        noticed.put(p.getUniqueId(), now);
+        p.showTitle(Title.title(MiniMessage.miniMessage().deserialize("<gradient:#7B4FE0:#E6C8FF:#7B4FE0><b>THE END</b></gradient>"),
+                MiniMessage.miniMessage().deserialize("<#D9C7FF>" + status()),
+                Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2800), Duration.ofMillis(700))));
+        p.playSound(p.getLocation(), open() ? Sound.BLOCK_END_PORTAL_FRAME_FILL : Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.7f, 0.7f);
+        p.spawnParticle(Particle.PORTAL, p.getLocation().add(0, 1, 0), 60, 0.5, 0.8, 0.5, 0.6);
+    }
+
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        noticed.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
