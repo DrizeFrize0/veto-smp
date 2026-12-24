@@ -94,7 +94,7 @@ class Player {
   /** Why a click may have done nothing: did the server see it, and as what? */
   why() {
     const mode = con(`data get entity ${this.name} playerGameType`).match(/data: (\d)/)?.[1];
-    const seen = fs.readFileSync(path.join(SERVER, "logs/latest.log"), "utf8").split("\n").filter((l) => l.includes(`CLICK ${this.name}`)).slice(-3);
+    const seen = fs.readFileSync(path.join(SERVER, "logs/latest.log"), "utf8").split("\n").filter((l) => l.includes(`CLICK ${this.name}`)).slice(-8);
     return `chat: ${this.chat.join(" | ")}\n      ${this.sequence} clicks, ${this.acks} answered, game mode ${mode}, at ${position(this.name)}\n      ${seen.join("\n      ")}`;
   }
   leave() { this.client.end(); }
@@ -110,6 +110,19 @@ const isBlock = (x, y, z, block) => /Test passed/i.test(con(`execute in minecraf
 const position = (name) => (con(`data get entity ${name} Pos`).match(/\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]/) || []).slice(1).map(Number);
 const balance = (name) => Number((con(`balance ${name}`).match(/\$([\d,.]+)/) || [])[1]?.replaceAll(",", ""));
 
+/** Nobody could break a block that they may break: find out what stops it. */
+async function probe(p) {
+  for (const [what, command] of [["as they are", "list"], ["without passthrough deny", "rg flag -w world __global__ passthrough"], ["as operator", `op ${p.name}`]]) {
+    con(command);
+    await p.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
+    console.log(`      ${what}: ${isBlock(23, 0, 1, "air") ? "breaks" : "doesn't break"}\n      ${p.why()}`);
+    con(`execute in minecraft:overworld run setblock ${at(23, 0, 1)} oak_planks`);
+  }
+  con(`deop ${p.name}`);
+  con("rg flag -w world __global__ passthrough deny");
+  for (const e of ["block.BlockBreakEvent", "player.PlayerInteractEvent"]) console.log(con(`paper dumplisteners org.bukkit.event.${e}`, 2));
+}
+
 async function restart() {
   execFileSync("sudo", ["systemctl", "restart", "vetosmp"]);
   for (let i = 0; i < 100; i++) {
@@ -123,7 +136,8 @@ async function restart() {
   const a = new Player(`HouseA_${id}`), b = new Player(`HouseB_${id}`);
   fs.writeFileSync(path.join(SERVER, "plugins/VetoCore/houses.yml"), HOUSES);
   const scripts = path.join(SERVER, "plugins/Skript/scripts");
-  if (fs.existsSync(scripts)) fs.writeFileSync(path.join(scripts, "clicks.sk"), 'on click:\n    send "CLICK %player% %click type% %event-block% %event is cancelled%" to console\n');
+  if (fs.existsSync(scripts)) fs.writeFileSync(path.join(scripts, "clicks.sk"), ["lowest", "monitor"].flatMap((when) => ["click", "break"].map((what) =>
+    `on any ${what} with priority ${when}:\n    if event is cancelled:\n        send "CLICK %player% ${what} ${when} %event-block% cancelled" to console\n    else:\n        send "CLICK %player% ${what} ${when} %event-block% allowed" to console\n`)).join("\n"));
   await restart();
   con("whitelist off");
   con("execute in minecraft:overworld run forceload add 0 -16 48 40", 5);
@@ -156,6 +170,7 @@ async function restart() {
   check("a stranger can't break inside", isBlock(23, 0, 1, "oak_planks") && /can.t break/i.test(b.chat.join()), b.why());
   await a.run(`/house trust ${b.name}`, /can now build/);
   await b.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
+  if (!isBlock(23, 0, 1, "air")) await probe(a);
   check("a trusted player can", isBlock(23, 0, 1, "air"), b.why());
   await a.dig(HUB[0] + 20, HUB[1], HUB[2]);
   check("the renter can take the furniture out", isBlock(20, 0, 0, "air"), a.why());

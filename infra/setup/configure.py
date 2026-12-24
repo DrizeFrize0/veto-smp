@@ -525,7 +525,7 @@ def choose_hub(server: Path, check: bool, result: "Result", wanted: str | None) 
         return next((name for name, hub in HUBS.items() if re.search(rf"^\s+hub-file:\s*['\"]?{re.escape(hub['commands'])}\b", text, re.M)), "square")
     hub = HUBS[wanted]
     known = key_paths(text.splitlines(keepends=True))
-    keys = [k for k in hub if k not in ("commands", "showcase") and (k not in HUB_KEYS_SINCE_0_24 or f"hub.{k}" in known)]
+    keys = [k for k in hub if k not in ("commands", "showcase", "houses") and (k not in HUB_KEYS_SINCE_0_24 or f"hub.{k}" in known)]
     after = apply(text, [(["setup.hub-file"], hub["commands"])]
                   + [([f"hub.{key}"], hub[key]) for key in keys], result, label)
     if after != text and not check:
