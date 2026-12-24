@@ -55,10 +55,20 @@ function join() {
   };
   return client;
 }
+const serverLog = () => fs.readFileSync(path.join(SERVER, "logs", "latest.log"), "utf8").replace(/\x1b\[[0-9;]*m/g, "");
+const dollars = (m) => Number(m[1].replace(/,/g, ""));
+/** What the log says the player has, minus what VetoCore gave them until then (its random daily quest can be "Kill 15 zombies"). */
+const earned = (log) => {
+  const last = [...log.matchAll(new RegExp(`Balance of ${NAME}: \\$([\\d,.]+)`, "g"))].at(-1);
+  if (!last) return NaN;
+  const gifts = log.slice(0, last.index).matchAll(new RegExp(`\\$([\\d,.]+) added to ${NAME} account`, "g"));
+  return [...gifts].reduce((sum, m) => sum - dollars(m), dollars(last));
+};
 const balance = async () => {
-  const out = await say(`essentials:balance ${NAME}`, 1.5);
-  const m = out.replace(/\x1b\[[0-9;]*m/g, "").match(/\$\s?([\d,.]+)/);
-  return m ? Number(m[1].replace(/,/g, "")) : NaN;
+  const before = serverLog().length;
+  await say(`essentials:balance ${NAME}`, 1.5);
+  const log = serverLog();
+  return log.slice(before).includes(`Balance of ${NAME}`) ? earned(log) : NaN;
 };
 /** Kills one summoned zombie as the player. Tag veto_wild = "it spawned by itself". */
 let preys = 0;
@@ -187,7 +197,7 @@ const none = async (type) => /Test passed/i.test(await say(`execute unless entit
     await say("sleighmode auto");
     await say("whitelist on");
   }
-  const log = fs.readFileSync(path.join(SERVER, "logs", "latest.log"), "utf8");
+  const log = serverLog();
   if (failed) console.log("Server log about the player:\n" + log.split("\n").filter((l) => l.includes(NAME)).slice(-40).join("\n").slice(0, 6000));
   const bad = log.split("\n").filter((l) => /Severe Error|\[Skript\].*(error|exception)/i.test(l) && !/no errors|without errors/i.test(l));
   check("no Skript errors in the log", bad.length === 0, bad.slice(0, 15).join("\n"));
