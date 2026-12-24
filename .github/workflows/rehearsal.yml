@@ -6,7 +6,9 @@ name: Install rehearsal
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", "core/src/main/java/io/github/drizefrize0/vetocore/houses/**", ".github/workflows/rehearsal.yml"]
+    paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", ".github/workflows/rehearsal.yml",
+            "core/src/main/resources/**", "core/src/main/java/io/github/drizefrize0/vetocore/commands/**",
+            "core/src/main/java/io/github/drizefrize0/vetocore/houses/**", "spawn/region_flags.py"]
 
 permissions:
   contents: read
@@ -16,10 +18,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  core:
+  # install.sh downloads the released VetoCore. The rehearsal swaps in the one from this branch, so a change to the
+  # ranks and the VetoCore change it needs are tested together.
+  vetocore:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,8 +37,9 @@ jobs:
         with:
           name: VetoCore-rehearsal
           path: core/build/libs/VetoCore-*.jar
+
   install:
-    needs: core
+    needs: vetocore
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -75,6 +82,12 @@ jobs:
           unzip -tq GriefPrevention.jar
           ls ~/vetosmp/old-plugins
           test "$(ls ~/vetosmp/old-plugins | wc -l)" = 3
+      - uses: actions/download-artifact@v4
+        with:
+          name: VetoCore-rehearsal
+          path: vetocore
+      - name: Use this branch's VetoCore
+        run: mv vetocore/VetoCore-*.jar ~/vetosmp/plugins/VetoCore.jar
       - name: first-start.sh
         run: |
           bash ~/vetosmp-repo/infra/setup/first-start.sh | tee first-start.log
@@ -90,17 +103,22 @@ jobs:
         run: |
           npm install --prefix ~/bots --no-save --ignore-scripts minecraft-protocol@1.68.0
           NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/login-test.cjs
-      - uses: actions/download-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: VetoCore-rehearsal
-          path: branch-core
-      - name: Rentable houses, with this branch's VetoCore
-        # install.sh took the released VetoCore. This swaps in the one from this branch.
+      - name: Every rank sees and runs only its own commands
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/perms-test.cjs
+      - name: Spawn region settings exist in this WorldGuard
         if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
-          rm ~/vetosmp/plugins/VetoCore*.jar && cp branch-core/VetoCore-*.jar ~/vetosmp/plugins/VetoCore.jar
-          NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/houses-test.cjs
+          # The real region needs a player's selection, so the flags go on a region without an area here.
+          C=~/vetosmp-repo/infra/server/console.sh
+          bash $C "rg define -g -w world spawn"; bash $C "rg define -g -w world spawn-outer"
+          grep -h '^rg ' ~/vetosmp-repo/spawn/hub-commands-vault.txt | sed 's/%world%/world/' > region.txt
+          WAIT=4 bash $C --file region.txt | tee region.log
+          test "$(grep -cE "Region flag .* (set on|removed from) 'spawn'" region.log)" = "$(grep -c '^rg flag' region.txt)"
+          grep "Priority of 'spawn-outer' set to -1" region.log
+      - name: Rentable houses
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/houses-test.cjs
       - name: Pregen starts and survives a restart
         if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
