@@ -118,11 +118,24 @@ export async function downloadGame(dataDir: string, version: string): Promise<st
   const entry = manifest.versions.find((v) => v.id === version) ?? manifest.versions.find((v) => v.id === manifest.latest.release);
   if (!entry) throw new Error(`Minecraft ${version} not found`);
   const info = (await (await get(entry.url)).json()) as { downloads: { client: { url: string; sha1: string } } };
-  const jar = Buffer.from(await (await get(info.downloads.client.url)).arrayBuffer());
-  if (createHash("sha1").update(jar).digest("hex") !== info.downloads.client.sha1) throw new Error("the download was damaged");
+  const jar = await get(info.downloads.client.url);
   mkdirSync(dir, { recursive: true });
   for (const old of readdirSync(dir)) if (/^[\w.-]+\.jar(\.part)?$/.test(old)) rmSync(join(dir, old));
-  writeFileSync(`${file}.part`, jar);
+  // Straight to disk in small pieces: holding the whole file in memory pushed the bot over its limit.
+  const hash = createHash("sha1");
+  const out = openSync(`${file}.part`, "w");
+  try {
+    for await (const piece of jar.body ?? []) {
+      hash.update(piece);
+      writeFileSync(out, piece);
+    }
+  } finally {
+    closeSync(out);
+  }
+  if (hash.digest("hex") !== info.downloads.client.sha1) {
+    rmSync(`${file}.part`);
+    throw new Error("the download was damaged");
+  }
   renameSync(`${file}.part`, file);
   return file;
 }
