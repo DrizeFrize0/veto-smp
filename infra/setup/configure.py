@@ -253,6 +253,8 @@ HUBS: dict[str, dict] = {
     "vault": {"commands": "hub-commands-vault.txt", "showcase": "showcase-vault.yml", "plaza-offset": -58, "tree-twinkle": False,
               "music-radius": 180, "snowball-fights": False, "welcome.name": "The Frost Vault"},
 }
+# Hub settings that VetoCore got in 0.24. An older VetoCore has neither the setting nor the feature, so there's nothing to set.
+HUB_KEYS_SINCE_0_24 = ("snowball-fights", "welcome.name")
 PATCHES = Path(__file__).resolve().parent.parent.parent / "spawn" / "patches"
 # Commands CoreProtect must not save (logins: they contain passwords).
 COREPROTECT_BLACKLIST = Path(__file__).resolve().parent.parent / "server" / "coreprotect" / "blacklist.txt"
@@ -510,8 +512,10 @@ def choose_hub(server: Path, check: bool, result: "Result", wanted: str | None) 
     if wanted is None:
         return next((name for name, hub in HUBS.items() if re.search(rf"^\s+hub-file:\s*['\"]?{re.escape(hub['commands'])}\b", text, re.M)), "square")
     hub = HUBS[wanted]
+    known = key_paths(text.splitlines(keepends=True))
+    keys = [k for k in hub if k not in ("commands", "showcase") and (k not in HUB_KEYS_SINCE_0_24 or f"hub.{k}" in known)]
     after = apply(text, [(["setup.hub-file"], hub["commands"])]
-                  + [([f"hub.{key}"], hub[key]) for key in hub if key not in ("commands", "showcase")], result, label)
+                  + [([f"hub.{key}"], hub[key]) for key in keys], result, label)
     if after != text and not check:
         backup = file.with_name(file.name + ".veto-backup")
         if not backup.exists():
