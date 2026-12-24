@@ -36,6 +36,9 @@ Get plugins from [Modrinth](https://modrinth.com/plugins), [Hangar](https://hang
 | `newbies.kit` | `starter` |
 | `starting-balance` | `100` |
 | `currency-symbol` | `$` |
+| `max-mute-time` | `86400` (helpers mute for 24 h at most; Trial Mods and up have `essentials.mute.unlimited`) |
+
+`commands.yml` also gets an alias that sends `/info` to Essentials: WorldEdit has a command with the same name and wins otherwise.
 
 Starter kit (in `kits.yml`): stone sword, stone pickaxe, stone axe, 16 bread, 1 golden shovel (for claims). Delay `-1` (once per player).
 

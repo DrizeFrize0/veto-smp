@@ -6,22 +6,64 @@ player: //pos1 %x-94%,%y-10%,%z-168%
 player: //pos2 %x+94%,%y+75%,%z+26%
 player: /rg define spawn
 player: /rg redefine spawn
+# The same area from bedrock to the sky, so nobody builds over the hub or digs in from below.
+player: //expand vert
+player: /rg define spawn-outer
+player: /rg redefine spawn-outer
 player: //sel
+rg setpriority -w %world% spawn-outer -1
 rg flag -w %world% spawn pvp deny
-rg flag -w %world% spawn mob-spawning deny
+rg flag -w %world% spawn fall-damage deny
+rg flag -w %world% spawn firework-damage deny
+rg flag -w %world% spawn potion-splash deny
+rg flag -w %world% spawn natural-hunger-drain deny
 rg flag -w %world% spawn item-drop deny
-rg flag -w %world% spawn ice-melt deny
-rg flag -w %world% spawn snow-melt deny
-rg flag -w %world% spawn ice-form deny
-rg flag -w %world% spawn snow-fall deny
-rg flag -w %world% spawn leaf-decay deny
+rg flag -w %world% spawn enderpearl deny
+rg flag -w %world% spawn chorus-fruit-teleport deny
+rg flag -w %world% spawn sleep deny
+rg flag -w %world% spawn respawn-anchors deny
+rg flag -w %world% spawn mob-spawning deny
+rg flag -w %world% spawn mob-damage deny
+rg flag -w %world% spawn enderman-grief deny
+rg flag -w %world% spawn ravager-grief deny
+rg flag -w %world% spawn snowman-trails deny
+rg flag -w %world% spawn creeper-explosion deny
+rg flag -w %world% spawn ghast-fireball deny
+rg flag -w %world% spawn wither-damage deny
+rg flag -w %world% spawn enderdragon-block-damage deny
+rg flag -w %world% spawn other-explosion deny
+rg flag -w %world% spawn tnt deny
+rg flag -w %world% spawn wind-charge-burst deny
+rg flag -w %world% spawn breeze-charge-explosion deny
+rg flag -w %world% spawn entity-painting-destroy deny
+rg flag -w %world% spawn entity-item-frame-destroy deny
+rg flag -w %world% spawn fire-spread deny
+rg flag -w %world% spawn lava-fire deny
+rg flag -w %world% spawn lighter deny
+rg flag -w %world% spawn lightning deny
 rg flag -w %world% spawn water-flow deny
 rg flag -w %world% spawn lava-flow deny
-rg flag -w %world% spawn fire-spread deny
-rg flag -w %world% spawn creeper-explosion deny
-rg flag -w %world% spawn other-explosion deny
+rg flag -w %world% spawn pistons deny
+rg flag -w %world% spawn block-trampling deny
+rg flag -w %world% spawn use-dripleaf deny
+rg flag -w %world% spawn leaf-decay deny
+rg flag -w %world% spawn ice-form deny
+rg flag -w %world% spawn ice-melt deny
+rg flag -w %world% spawn frosted-ice-form deny
+rg flag -w %world% spawn snow-fall deny
+rg flag -w %world% spawn snow-melt deny
+rg flag -w %world% spawn mushroom-growth deny
+rg flag -w %world% spawn grass-growth deny
+rg flag -w %world% spawn mycelium-spread deny
+rg flag -w %world% spawn vine-growth deny
+rg flag -w %world% spawn rock-growth deny
+rg flag -w %world% spawn sculk-growth deny
+rg flag -w %world% spawn crop-growth deny
+rg flag -w %world% spawn soil-dry deny
+rg flag -w %world% spawn coral-fade deny
+rg flag -w %world% spawn copper-fade deny
+rg flag -w %world% spawn moisture-change deny
 rg flag -w %world% spawn vehicle-place deny
-rg flag -w %world% spawn fall-damage deny
 rg flag -w %world% spawn time-lock 18000
 rg flag -w %world% spawn weather-lock clear
 rg flag -w %world% spawn greeting-title
