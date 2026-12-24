@@ -859,7 +859,7 @@ displays:
     view: 96
   crate_vote_title:
     type: text
-    at: [24.5, 3.1, -33.5]
+    at: [23.5, 3.1, -33.5]
     yaw: 0
     text:
       - "<#4FC3F7><b>VOTE CRATE</b>"
@@ -875,7 +875,7 @@ displays:
     view: 40
   crate_vote_key:
     type: item
-    at: [24.5, 2.35, -33.5]
+    at: [23.5, 2.35, -33.5]
     yaw: 0
     item: tripwire_hook
     spin: 5
@@ -885,12 +885,12 @@ displays:
     view: 96
   crate_vote_click:
     type: click
-    at: [24.5, 0.95, -33.5]
+    at: [23.5, 0.95, -33.5]
     size: [1.3, 1.3]
     command: crates open vote
   crate_event_title:
     type: text
-    at: [30.5, 3.1, -33.5]
+    at: [31.5, 3.1, -33.5]
     yaw: 0
     text:
       - "<#B39DDB><b>EVENT CRATE</b>"
@@ -906,7 +906,7 @@ displays:
     view: 40
   crate_event_key:
     type: item
-    at: [30.5, 2.35, -33.5]
+    at: [31.5, 2.35, -33.5]
     yaw: 0
     item: tripwire_hook
     spin: 5
@@ -916,6 +916,6 @@ displays:
     view: 96
   crate_event_click:
     type: click
-    at: [30.5, 0.95, -33.5]
+    at: [31.5, 0.95, -33.5]
     size: [1.3, 1.3]
     command: crates open event

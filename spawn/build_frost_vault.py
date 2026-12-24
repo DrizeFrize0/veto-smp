@@ -1183,7 +1183,7 @@ def crate_court():
     show("crate_sign", "text", cx + .5, 1.6, cz + 6.05, yaw=0, scale=2.6, width=200, text=["<#FFD54F><b>CRATES</b>"])
     for s, key, block, col, title, sub in ((-1, "vote", "chest[facing=north]", "<#4FC3F7>", "VOTE CRATE", "Keys from /vote"),
                                            (1, "event", "ender_chest[facing=north]", "<#B39DDB>", "EVENT CRATE", "Keys from Saturday events")):
-        x, z = cx + s * 3, cz + 1
+        x, z = cx + s * 4, cz + 1
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 put(x + dx, 0, z + dz, "polished_deepslate_stairs[facing=%s]" % ({(0, -1): "south", (0, 1): "north", (-1, 0): "east", (1, 0): "west"}[(dx, dz)])
