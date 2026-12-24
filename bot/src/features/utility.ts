@@ -2,6 +2,7 @@
 import { EmbedBuilder, type Guild, type GuildMember, type Message, type User } from "discord.js";
 import { EMBED, brandEmbed, brandFooter } from "../brand.js";
 import type { Ctx } from "../context.js";
+import { findCommand } from "../prefix.js";
 import { levelOf } from "./levels.js";
 import { warningsOf } from "./warnings.js";
 
@@ -67,7 +68,7 @@ export function setAfk(ctx: Ctx, userId: string, reason: string) {
 export async function onMessageForAfk(ctx: Ctx, message: Message) {
   if (!message.inGuild() || message.author.bot) return;
   const afk = ctx.store.get().afk;
-  if (afk[message.author.id] && !/^\S*afk\b/i.test(message.content.slice(ctx.store.get().prefix.length))) {
+  if (afk[message.author.id] && findCommand(message.content, ctx.store.get().prefix)?.name !== "afk") {
     ctx.store.update((s) => { delete s.afk[message.author.id]; });
     const sent = await message.reply({ content: "👋 Welcome back, I removed your AFK.", allowedMentions: { repliedUser: false } }).catch(() => null);
     if (sent) setTimeout(() => void sent.delete().catch(() => undefined), 8000);

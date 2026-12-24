@@ -17,7 +17,7 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | Live status | 📊・server-status always shows online/offline, players and the address, updated every minute. Bot status says "Playing 3/50 on Veto SMP". |
 | Down alerts | If the server doesn't answer for 3 minutes, Staff get pinged in 📋・staff-log, and told again when it's back. |
 | Welcome | After verifying, new members get a welcome card in 💬・general with buttons to the rules, how-to-join and link channels. Optional welcome DM and goodbye message. Admins edit them with `/welcome message|dm|goodbye <text>` (use `{user}` `{name}` `{count}` `{server}`), and `/welcome test` previews. |
-| Prefix commands | Every command also works typed: `!ban @user 7d griefing`, `!kick`, `!purge 20`, `!rank`, `!help`… Quotes keep words together. Change the prefix with `/prefix`. `!help` lists what you can use. |
+| Prefix commands | Every command also works typed: `!ban @user 7d griefing`, `!kick`, `!purge 20`, `!rank`, `!help`… Quotes keep words together. `.` works the same (`.help`, `.rank`). `/prefix` changes the main prefix; `.` always stays on. `!help` lists what you can use. |
 | Levels | 15-25 XP per message (once a minute, so spam doesn't help). Level-ups are announced in 🤖・bot-commands. `/rank`, `/levels` (top 10). |
 | Giveaways | `/giveaway start prize:… duration:1d winners:1` posts an Enter button. Ends by itself, `/giveaway end` ends early, `/giveaway reroll` picks again. |
 | Fun and info | `/poll` (real Discord poll), `/afk` (tells people who ping you, cleared when you talk), `/userinfo`, `/serverinfo`, `/avatar`, `/ping`, `/help`. |

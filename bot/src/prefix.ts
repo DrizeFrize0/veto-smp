@@ -1,6 +1,6 @@
 /**
  * Text commands like "!ban @someone 7d griefing". Same actions as the slash commands, just typed.
- * The prefix is "!" by default; admins change it with /prefix.
+ * The main prefix is "!" by default; admins change it with /prefix. "." always works too.
  */
 import { EmbedBuilder, type Message } from "discord.js";
 import { brandEmbed } from "./brand.js";
@@ -18,6 +18,9 @@ import { avatarEmbed, parsePoll, pollPayload, serverInfo, setAfk, userInfo } fro
 import { clearWarnings, warningsOf } from "./features/warnings.js";
 import { STAT_KEYS, VetoCoreError, type StatKey } from "./vetocore.js";
 
+/** Works next to the main prefix, whatever that is set to. */
+export const DOT_PREFIX = ".";
+
 /** Splits on spaces but keeps "quoted text" together. Pure, tested. */
 export function tokenize(text: string): string[] {
   return [...text.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]!);
@@ -25,6 +28,8 @@ export function tokenize(text: string): string[] {
 
 export function parseCommand(content: string, prefix: string): { name: string; args: string[]; rest: string } | null {
   if (!prefix || !content.startsWith(prefix)) return null;
+  // People really do write ". top" in chat, so the dot has to touch the command.
+  if (prefix === DOT_PREFIX && /^\s/.test(content.slice(1))) return null;
   const body = content.slice(prefix.length).trim();
   const name = body.split(/\s+/)[0]?.toLowerCase();
   if (!name || !/^[a-z]+$/.test(name)) return null;
@@ -62,7 +67,7 @@ export const COMMANDS: Record<string, Command> = {
       const staff = isStaffMember(ctx, m.member);
       const lines = Object.entries(COMMANDS).filter(([, c]) => staff || !c.staff)
         .map(([, c]) => `\`${p}${c.usage}\` ${c.help}${c.staff ? " 🛡" : ""}`);
-      return brandEmbed().setTitle("Veto bot commands").setDescription(`${lines.join("\n")}\n\nEverything also works as a / command.`);
+      return brandEmbed().setTitle("Veto bot commands").setDescription(`${lines.join("\n")}\n\n${prefixHint(p)}Everything also works as a / command.`);
     },
   },
   ping: { usage: "ping", help: "Is the bot alive?", run: async (ctx) => `🏓 Pong! ${Math.round(ctx.client.ws.ping)} ms` },
@@ -243,31 +248,45 @@ const ALIASES: Record<string, string> = Object.fromEntries(
   Object.entries(COMMANDS).flatMap(([name, c]) => (c.aliases ?? []).map((a) => [a, name])),
 );
 
+/** The typed command in a message, or null for normal chat ("...", ".5", ".lol"). Aliases become the real name. */
+export function findCommand(content: string, mainPrefix: string): { name: string; command: Command; args: string[]; rest: string } | null {
+  for (const prefix of new Set([mainPrefix, DOT_PREFIX])) {
+    const parsed = parseCommand(content, prefix);
+    if (!parsed) continue;
+    const name = Object.hasOwn(ALIASES, parsed.name) ? ALIASES[parsed.name]! : parsed.name;
+    if (Object.hasOwn(COMMANDS, name)) return { ...parsed, name, command: COMMANDS[name]! };
+  }
+  return null;
+}
+
+/** One line for the help lists; empty when "." is already the main prefix. */
+export function prefixHint(mainPrefix: string): string {
+  return mainPrefix === DOT_PREFIX ? "" : `\`${DOT_PREFIX}\` works too, like \`${DOT_PREFIX}help\`. `;
+}
+
 /** Staff text commands that don't write their own mod-log entry (bans, kicks, warns and timeouts do). */
 const LOGGED = new Set(["purge", "slowmode", "lock", "unlock", "say", "clearwarnings", "giveaway", "gend", "greroll"]);
 
 export async function onPrefixMessage(ctx: Ctx, message: Message) {
   if (!message.inGuild() || message.author.bot || !message.member || message.guildId !== ctx.config.guildId) return;
-  const parsed = parseCommand(message.content, ctx.store.get().prefix);
-  if (!parsed) return;
-  const name = ALIASES[parsed.name] ?? parsed.name;
-  const command = COMMANDS[name];
-  if (!command) return;
+  const found = findCommand(message.content, ctx.store.get().prefix);
+  if (!found) return;
+  const { name, command, args, rest } = found;
   const staff = isStaffMember(ctx, message.member);
   if (command.staff && !(staff && mayUse(message.member, name))) {
     await message.reply({ content: staff ? "Your rank can't use that one." : "Staff only.", allowedMentions: { repliedUser: false } }).catch(() => undefined);
     return;
   }
   try {
-    const result = await command.run(ctx, message, parsed.args, parsed.rest);
+    const result = await command.run(ctx, message, args, rest);
     if (LOGGED.has(name)) {
-      await postTo(ctx, "modLog", `🧾 ${message.author} used \`${name}\` in ${message.channel}: ${escapeMarkdown(parsed.rest).slice(0, 300) || "(no text)"}`);
+      await postTo(ctx, "modLog", `🧾 ${message.author} used \`${name}\` in ${message.channel}: ${escapeMarkdown(rest).slice(0, 300) || "(no text)"}`);
     }
     if (!result) return;
     const body = typeof result === "string" ? { content: result } : result instanceof EmbedBuilder ? { embeds: [result] } : result;
     await message.reply({ ...body, allowedMentions: { parse: [], repliedUser: false } } as never);
   } catch (error) {
-    console.error(`!${name} failed:`, error);
+    console.error(`Text command ${name} failed:`, error);
     await message.reply({ content: "Something went wrong.", allowedMentions: { repliedUser: false } }).catch(() => undefined);
   }
 }
