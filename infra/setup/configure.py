@@ -182,6 +182,11 @@ SETTINGS["plugins/GSit/config.yml"] = [
     (["Options.CommandBlacklist"], ["skin", "nick", "tpa", "tpahere", "home", "spawn", "warp"]),
 ]
 
+# The login streak pays its money itself; the second command only plays the bells (infra/skript/veto/welcome.sk).
+SETTINGS["plugins/VetoCore/config.yml"] = [
+    (["quests.streak.commands"], ["essentials:eco give %player% %amount%", "vetostreak %player% %amount%"]),
+]
+
 # AxGraves: a grave keeps your items 15 min, only you (and staff) can open it, then it spills them.
 # Max 3 graves each so a death loop can't litter the world.
 SETTINGS["plugins/AxGraves/config.yml"] = [
@@ -485,6 +490,37 @@ def install_skript_scripts(server: Path, check: bool, result: "Result") -> None:
             dest.write_text(new, encoding="utf-8")
 
 
+# AuthMe runs this once the password is right (or a paid account was logged in), so the welcome title never plays for
+# someone who only typed the name. The commands are in infra/skript/veto/welcome.sk.
+AUTHME_ON_LOGIN = """onLogin:
+  vetowelcome:
+    command: 'vetowelcome %p'
+    executor: CONSOLE
+"""
+
+
+def install_login_welcome(server: Path, check: bool, result: "Result") -> None:
+    """Hooks /vetowelcome into plugins/AuthMe/commands.yml. Leaves the file alone if someone added their own onLogin."""
+    label = "plugins/AuthMe/commands.yml"
+    target = server / label
+    if not target.exists():
+        return
+    before = target.read_text(encoding="utf-8")
+    if re.search(r"^\s+command:.*\bvetowelcome\b", before, re.M):
+        return
+    after, hits = re.subn(r"^onLogin:[ ]*\{\}[ ]*\n?", lambda _: AUTHME_ON_LOGIN, before, count=1, flags=re.M)
+    if not hits:
+        result.missing.append(f"{label}: onLogin already has commands. Add 'vetowelcome %p' (executor CONSOLE) by hand")
+        return
+    result.changed.append(f"{label}: onLogin runs vetowelcome")
+    if check:
+        return
+    backup = target.with_name("commands.yml.veto-backup")
+    if not backup.exists():
+        shutil.copy2(target, backup)
+    target.write_text(after, encoding="utf-8")
+
+
 def install_hub_commands(server: Path, check: bool, result: "Result", source: Path = HUB_COMMANDS,
                          name: str = "hub-commands.txt") -> None:
     """Copies a spawn generator file (hub-commands.txt for /vetosetup hub, showcase.yml for /showcase reload)
@@ -643,6 +679,7 @@ def main(argv: list[str]) -> int:
     install_essentials_files(server, check, result)
     install_coreprotect_blacklist(server, check, result)
     install_skript_scripts(server, check, result)
+    install_login_welcome(server, check, result)
     hub = choose_hub(server, check, result, hub)
     for name in (h["commands"] for h in HUBS.values()):
         install_hub_commands(server, check, result, HUB_COMMANDS.parent / name, name)

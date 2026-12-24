@@ -1,0 +1,28 @@
+# One tip in chat every 10 minutes, in order, so nobody sees the same one twice in a row.
+# Keep the facts matching infra/server/essentials/info.txt.
+
+on load:
+    delete {-veto::tips::*}
+    add "&fA new law drops every week. The mayor has &b48 hours &fto veto it. See them all: &b/veto" to {-veto::tips::*}
+    add "&fWant to be mayor? Run with &b/mayor run <slogan> &fand get &b5 signatures&f." to {-veto::tips::*}
+    add "&fThe mayor only gets &b2 vetoes &fa month. Tell them which law to kill." to {-veto::tips::*}
+    add "&fHate the mayor? &b/recall sign&f. 10 signatures start a vote, 60%% yes kicks them out." to {-veto::tips::*}
+    add "&fGot an idea for a law? &b/laws suggest <name> | <what it does>" to {-veto::tips::*}
+    add "&fWhere does the election stand? &b/mayor &fshows who's running and when you can vote." to {-veto::tips::*}
+    add "&fThe mayor sets a tax on auction sales, up to 5%%, and keeps it. Vote carefully." to {-veto::tips::*}
+    add "&fFrom &b/wave &fto &b/dance &fand &b/cheer&f: people near you can see it. &b/sit &fand &b/lay &fwork too." to {-veto::tips::*}
+    add "&fLog in every day: the streak pays up to &b$500 &fa day. &b/quests" to {-veto::tips::*}
+    add "&fWild monsters drop a few coins. Farms don't pay, exploring does." to {-veto::tips::*}
+    add "&fTake the Christmas sleigh over the hub: &b/sleigh" to {-veto::tips::*}
+
+every 10 minutes:
+    if size of all players is 0:
+        stop
+    add 1 to {-veto::tip}
+    if {-veto::tip} > size of {-veto::tips::*}:
+        set {-veto::tip} to 1
+    # The sleigh tip is the last one: skip it when the sleigh isn't running.
+    if {-veto::tip} is size of {-veto::tips::*}:
+        if vetoSleighOpen() is false:
+            set {-veto::tip} to 1
+    send formatted "&b&lTIP &8» %{-veto::tips::%{-veto::tip}%}%" to all players

@@ -410,5 +410,30 @@ class CoreProtectBlacklistTest(unittest.TestCase):
             self.assertEqual(second.changed, [])
 
 
+class LoginWelcomeTest(unittest.TestCase):
+    def run_on(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "plugins" / "AuthMe" / "commands.yml"
+            target.parent.mkdir(parents=True)
+            target.write_text(text, encoding="utf-8")
+            result = configure.Result()
+            configure.install_login_welcome(Path(d), False, result)
+            return target.read_text(encoding="utf-8"), result
+
+    def test_added_once_and_other_events_stay(self):
+        fresh = "# onLogin:\n#   rules:\nonJoin: {}\nonLogin: {}\n# note\nonLogout: {}\n"
+        text, result = self.run_on(fresh)
+        self.assertEqual(len(result.changed), 1)
+        self.assertIn("\nonJoin: {}\nonLogin:\n  vetowelcome:\n    command: 'vetowelcome %p'\n    executor: CONSOLE\n# note\n", text)
+        again, result = self.run_on(text)
+        self.assertEqual((again, result.changed, result.missing), (text, [], []))
+
+    def test_own_commands_are_left_alone(self):
+        own = "onLogin:\n  mine:\n    command: 'rules'\n    executor: PLAYER\n"
+        text, result = self.run_on(own)
+        self.assertEqual(text, own)
+        self.assertEqual(len(result.missing), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,180 @@
+// Runs our Skript scripts on a real server: do they load without errors, and does each one do what it says?
+// Only for the throwaway server of the "Install rehearsal" workflow: it moves the world spawn, spawns and kills
+// monsters and gives a test account money. It refuses to run anywhere else.
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const mc = require("minecraft-protocol");
+
+if (!process.env.GITHUB_ACTIONS) {
+  console.log("This changes the world and the economy. It only runs on the throwaway server in GitHub Actions.");
+  process.exit(2);
+}
+const CONSOLE = path.join(__dirname, "..", "..", "server", "console.sh");
+const SERVER = process.env.SERVER_DIR || path.join(os.homedir(), "vetosmp");
+const say = (command, wait = 1) => execFileSync("bash", [CONSOLE, command], { encoding: "utf8", env: { ...process.env, WAIT: String(wait) } });
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const NAME = `VetoTest_${Math.floor(1000 + Math.random() * 9000)}`;
+const PASSWORD = `Test-${Math.random().toString(36).slice(2, 12)}`;
+
+let failed = 0;
+const check = (label, good, got = "") => {
+  console.log(`${good ? "OK  " : "FAIL"}  ${label}${good ? "" : `\n      got: ${String(got).slice(0, 2500)}`}`);
+  if (!good) failed++;
+};
+/** All text in a packet, whatever shape the chat component has. */
+const text = (packet) => JSON.stringify(packet, (_, v) => (typeof v === "bigint" ? String(v) : v));
+
+function join() {
+  const client = mc.createClient({ host: "127.0.0.1", port: 25565, username: NAME, auth: "offline", version: "1.21.4", hideErrors: true });
+  const seen = [];
+  client.seen = seen;
+  client.at = null;
+  client.on("packet", (data, meta) => {
+    if (["system_chat", "set_title_text", "set_title_subtitle", "action_bar", "sound_effect", "world_particles", "set_passengers", "kick_disconnect"].includes(meta.name)) {
+      seen.push(`${meta.name} ${text(data)}`);
+    }
+  });
+  client.on("add_resource_pack", ({ uuid }) => { for (const result of [3, 0]) client.write("resource_pack_receive", { uuid, result }); });
+  client.on("position", (p) => { client.at = p; client.write("teleport_confirm", { teleportId: p.teleportId }); });
+  client.on("error", (e) => seen.push(`error ${e.message}`));
+  client.on("system_chat", (p) => {
+    const line = text(p);
+    const captcha = line.match(/\/captcha (\w+)/i);
+    if (captcha && !client.captcha) { client.captcha = true; setTimeout(() => client.chat(`/captcha ${captcha[1]}`), 600); }
+    else if (/\/register/i.test(line) && !client.registered) { client.registered = true; setTimeout(() => client.chat(`/register ${PASSWORD} ${PASSWORD}`), 1500); }
+  });
+  client.saw = (re) => seen.some((line) => re.test(line));
+  client.waitFor = async (re, ms = 30_000) => {
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if (client.saw(re)) return true;
+    return false;
+  };
+  return client;
+}
+const balance = () => {
+  const out = say(`essentials:balance ${NAME}`, 1.5);
+  const m = out.replace(/\x1b\[[0-9;]*m/g, "").match(/\$\s?([\d,.]+)/);
+  return m ? Number(m[1].replace(/,/g, "")) : NaN;
+};
+/** Kills one summoned zombie as the player. Tag veto_wild = "it spawned by itself". */
+const hunt = (nbt, how = `minecraft:player_attack by ${NAME}`) => {
+  say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["prey",${nbt}`, 0.3);
+  say(`damage @e[tag=prey,limit=1] 1000 ${how}`, 0.6);
+  say("kill @e[tag=prey]", 0.3);
+};
+
+const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=minecraft:${type}]`, 1));
+
+(async () => {
+  const reload = say("sk reload all", 8);
+  check("all scripts load without errors", /reloaded|success/i.test(reload) && !/error|Can't understand|warning/i.test(reload.replace(/(no|0|without) errors?/gi, "")), reload);
+
+  // A spawn high in the air: the sleigh's path is clear there, like in the hub, and no other monsters come near.
+  say("whitelist off");
+  say("gamerule minecraft:spawn_mobs false");
+  say("execute in minecraft:overworld run setworldspawn 0 200 0");
+  say("execute in minecraft:overworld run forceload add -48 -120 48 16", 6);
+  say("execute in minecraft:overworld run fill -4 199 -4 4 199 4 minecraft:glass");
+  let c = join();
+  try {
+    check("first-timer: 'Welcome to the Capitol' title after registering", await c.waitFor(/title.*Welcome to the Capitol/, 60_000), c.seen.slice(-25).join("\n"));
+    await sleep(4000);
+    const bells = c.seen.filter((l) => /^sound_effect.*"volume":0\.(7|69)/.test(l)).length;
+    check("login streak: three bells", bells === 3, `${bells}\n${c.seen.filter((l) => l.startsWith("sound")).join("\n")}`);
+    say(`gamemode survival ${NAME}`);
+    say(`effect give ${NAME} minecraft:resistance infinite 4 true`);
+    say(`execute in minecraft:overworld run tp ${NAME} 0 200 0`, 2);
+
+    // --- emotes
+    for (const [cmd, line] of [["wave", /waves\./], ["dance", /is dancing/], ["cheer", /cheers!/]]) {
+      c.chat(`/${cmd}`);
+      check(`/${cmd}`, await c.waitFor(line, 4000), c.seen.slice(-8).join("\n"));
+      await sleep(1000);
+    }
+    c.chat("/wave");
+    check("emotes have a cooldown", await c.waitFor(/Wait a few seconds|Catch your breath|Save some/, 3000), c.seen.slice(-5).join("\n"));
+
+    // --- sleigh
+    say("sleighmode off"); c.chat("/sleigh");
+    check("/sleigh is off after /sleighmode off", await c.waitFor(/parked until December/, 3000), c.seen.slice(-5).join("\n"));
+    say("sleighmode on");
+    await sleep(3000);
+    c.chat("/sleigh");
+    check("/sleigh: the player sits in it", await c.waitFor(/set_passengers/, 6000), c.seen.slice(-8).join("\n"));
+    const spot = () => (say(`data get entity ${NAME} Pos`, 0.7).match(/\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]/) || []).slice(1).map(Number);
+    const a = spot(); await sleep(4000); const b = spot();
+    check("the sleigh carries them along the path", a.length && b.length && Math.hypot(a[0] - b[0], a[2] - b[2]) > 10 && b[1] > 205, `${a} -> ${b}`);
+    await sleep(48_000);
+    const end = spot();
+    check("the ride ends where it started", end.length && Math.hypot(end[0], end[2]) < 3 && Math.abs(end[1] - 200) < 3, end);
+    check("no sleigh parts left behind", none("block_display"));
+    c.chat("/sleigh");
+    check("second ride right away: the reindeer rest", await c.waitFor(/reindeer need a rest/, 3000), c.seen.slice(-5).join("\n"));
+
+    // --- coins for wild monsters
+    let money = balance();
+    hunt('"veto_wild"]}');
+    check("hub kill pays nothing", balance() === money, `${money} -> ${balance()}`);
+    say("execute in minecraft:overworld run forceload add 1000 0 1200 0", 5);
+    const place = (x) => {
+      say(`execute in minecraft:overworld run fill ${x - 4} 199 -4 ${x + 4} 199 4 minecraft:glass`);
+      say(`execute in minecraft:overworld run tp ${NAME} ${x} 200 0`, 2);
+    };
+    place(1000);
+    money = balance();
+    hunt('"veto_wild"]}');
+    check("wild monster pays $2", balance() === money + 2, `${money} -> ${balance()}`);
+    money = balance();
+    hunt('"other"]}');
+    check("spawned by a spawner, egg or command: nothing", balance() === money, `${money} -> ${balance()}`);
+    hunt('"veto_wild"],CustomName:"Bob"}');
+    check("named: nothing", balance() === money, `${money} -> ${balance()}`);
+    hunt('"veto_wild"],IsBaby:1b}');
+    check("baby: nothing", balance() === money, `${money} -> ${balance()}`);
+    hunt('"veto_wild"]}', "minecraft:fall");
+    check("killed by a fall (drop farm): nothing", balance() === money, `${money} -> ${balance()}`);
+    for (let i = 0; i < 8; i++) say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["crowd"]}`, 0.1);
+    hunt('"veto_wild"]}');
+    check("crowded: nothing", balance() === money, `${money} -> ${balance()}`);
+    say("kill @e[tag=crowd]");
+
+    // One place pays 10 kills an hour (one is used), the minute limit is 10: spread this over more than a minute.
+    for (let i = 0; i < 12; i++) { hunt('"veto_wild"]}'); await sleep(6500); }
+    check("one place dries up after 10 kills", balance() === money + 18, `${money} -> ${balance()}`);
+    money = balance();
+    place(1200);
+    hunt('"veto_wild"]}');
+    check("another place still pays", balance() === money + 2, `${money} -> ${balance()}`);
+    await sleep(2000);
+    check("no popups left behind", none("text_display"));
+
+    // --- goodbye and coming back
+    say(`lp user ${NAME} parent add mayor`, 3);
+    c.end();
+    await sleep(8000);
+    c = join();
+    check("next visit: 'Welcome back' title", await c.waitFor(/title.*Welcome back/, 30_000), c.seen.slice(-20).join("\n"));
+    check("the mayor's entrance is announced", await c.waitFor(/Make way! Mayor/, 6000), c.seen.slice(-10).join("\n"));
+    await sleep(4000);
+    // Log out in the middle of a ride: must not come back in the air.
+    say(`execute in minecraft:overworld run tp ${NAME} 0 200 0`, 2);
+    c.chat("/sleigh");
+    const rode = await c.waitFor(/set_passengers/, 6000);
+    await sleep(5000);
+    c.end();
+    await sleep(8000);
+    c = join();
+    await c.waitFor(/title.*Welcome back/, 30_000);
+    const back = spot();
+    check("logging out mid-ride puts you back on the ground", rode && Math.hypot(back[0], back[2]) < 3 && Math.abs(back[1] - 200) < 3, `rode=${rode} ${back}`);
+  } finally {
+    c.end();
+    say("sleighmode auto");
+    say("whitelist on");
+  }
+  const log = fs.readFileSync(path.join(SERVER, "logs", "latest.log"), "utf8");
+  const bad = log.split("\n").filter((l) => /Severe Error|\[Skript\].*(error|exception)/i.test(l) && !/no errors|without errors/i.test(l));
+  check("no Skript errors in the log", bad.length === 0, bad.slice(0, 15).join("\n"));
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
