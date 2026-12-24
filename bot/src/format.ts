@@ -26,7 +26,7 @@ function clip(text: string, max = MAX_DISCORD): string {
   return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 }
 
-/** Returns the line to post in the bridge channel, or null for events we don't show. */
+/** An event as one plain line, or null for events we don't show. features/mcchat.ts makes the nicer version. */
 export function formatEvent(event: ServerEvent): string | null {
   if (event.type === "end_open") return "🐉 **The End is now open!** Find a stronghold, the dragon is waiting.";
   if (["guard", "warn", "event", "anticheat_alert", "anticheat_punish"].includes(event.type)) return null; // staff-only, see formatGuard

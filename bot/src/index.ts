@@ -24,13 +24,14 @@ import { onPrefixMessage } from "./prefix.js";
 import { handleVerifyButton } from "./features/verify.js";
 import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
+import { postGameEvent } from "./features/mcchat.js";
 import { startStatusLoop } from "./features/status.js";
 import { currentInvite } from "./features/invite.js";
 import { siteFeed, startWebsiteSync } from "./features/website.js";
 import { handleIdeaModeration, handleTownButton, handleTownModal, handleTownSelect, onTownEvent, startTownLoop } from "./features/town.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
 import { COLORS, brandEmbed } from "./brand.js";
-import { discordToGame, formatEvent, formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
+import { discordToGame, formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
 import { rejectLongWaits, setupRunning } from "./setup/apply.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
@@ -143,8 +144,7 @@ async function onServerEvent(event: ServerEvent) {
     await onTownEvent(ctx, event.type, d); // the game shows its own lines in chat, so nothing in mc-chat
     return;
   }
-  const line = formatEvent(event);
-  if (line) await postTo(ctx, "mcChat", line); // nobody gets pinged from Minecraft chat, ever
+  await postGameEvent(ctx, event);
 }
 
 // ---- Discord -> Minecraft -------------------------------------------------
