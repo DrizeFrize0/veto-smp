@@ -24,14 +24,15 @@ import { onPrefixMessage } from "./prefix.js";
 import { handleVerifyButton } from "./features/verify.js";
 import { onSuggestion } from "./features/suggestions.js";
 import { handleStats, handleTop } from "./features/stats.js";
-import { postGameEvent } from "./features/mcchat.js";
+import { gameLine, postGameEvent } from "./features/mcchat.js";
+import { startPictures } from "./features/pictures.js";
 import { startStatusLoop } from "./features/status.js";
 import { currentInvite } from "./features/invite.js";
 import { siteFeed, startWebsiteSync } from "./features/website.js";
 import { handleIdeaModeration, handleTownButton, handleTownModal, handleTownSelect, onTownEvent, startTownLoop } from "./features/town.js";
 import { handleRoleButton, onMemberJoin, onMemberLeave } from "./features/welcome.js";
 import { COLORS, brandEmbed } from "./brand.js";
-import { discordToGame, formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
+import { formatEventReminder, formatGuard, formatVoteMonth, formatWarn, type ServerEvent } from "./format.js";
 import { rejectLongWaits, setupRunning } from "./setup/apply.js";
 import { handleCleanup, handleCleanupButton } from "./setup/cleanup.js";
 import { handleSetup } from "./setup/command.js";
@@ -161,11 +162,11 @@ client.on(Events.MessageCreate, (message) => {
 
 async function bridgeToGame(message: import("discord.js").Message) {
   if (message.channelId !== store.channel("mcChat") || message.author.bot || message.webhookId) return;
-  const text = discordToGame(message.content, message.attachments.size);
-  if (!text) return;
-  const author = message.member?.displayName ?? message.author.username;
+  if (!message.inGuild()) return;
+  const line = await gameLine(ctx, message);
+  if (!line) return;
   try {
-    await ctx.api.sendChat(author, text);
+    await ctx.api.sendChat(line);
   } catch (error) {
     if (!(error instanceof VetoCoreError)) throw error;
     await message.react("⚠️").catch(() => undefined); // server offline: show it wasn't delivered
@@ -306,6 +307,7 @@ client.once(Events.ClientReady, async (ready) => {
   ready.rest.on("rateLimited", (limit) => {
     if (setupRunning() && limit.retryAfter > 5_000) console.log(`/setup: Discord rate limit, ${Math.ceil(limit.retryAfter / 1000)}s on ${limit.method} ${limit.route}`);
   });
+  void startPictures(config); // in the background: the first download takes a minute
   if (!store.channel("welcome")) console.log("Layout not built yet. Run /setup in Discord.");
   // One loop failing to start must not stop the others.
   // The about-us text can change with a bot update: refresh it here so that doesn't need another /setup.

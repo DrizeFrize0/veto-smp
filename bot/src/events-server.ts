@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import type { ServerEvent } from "./format.js";
 
-const MAX_BODY = 16 * 1024;
+const MAX_BODY = 64 * 1024; // a full inventory from [inv] is about 10 KB
 
 export function bearerMatches(expected: string, header: string | undefined): boolean {
   if (!expected || !header?.startsWith("Bearer ")) return false;

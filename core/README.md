@@ -9,7 +9,8 @@ The custom plugin for Veto SMP. Runs on Purpur/Paper 1.21+, Java 21.
 | Discord linking | `/link` gives a 6-digit code (5 min). The player pastes it into the bot's `/link` in Discord. `/unlink` removes it. One Minecraft account per Discord account. |
 | Bot API | Small HTTP API on `127.0.0.1:8765` that the Discord bot calls. Token protected. |
 | Chat bridge (game to Discord) | Chat, joins, leaves, deaths and advancements are POSTed to `bot.url`. |
-| Chat bridge (Discord to game) | The bot POSTs to `/api/chat`, shown as `[Discord] name: message`. |
+| Chat bridge (Discord to game) | The bot POSTs to `/api/chat`, shown as `[Discord \| Role] name » message` with clickable links and files. |
+| Show items in chat | `[item]`, `[inv]`, `[ender]` (or `[i]`, `[ec]`): hover or click to look, nothing can be taken. `share.cooldown-seconds`. Saying someone's name turns it gold for them, with a soft sound. |
 | Seasons | `/season` shows the season and days until reset. |
 | Mayor + monthly rules | The heart of Veto (`town:` in config.yml). Every month: nominations days 22-25 (`/mayor run <slogan>`, 5 signatures with `/mayor sign`), voting 26-end (`/mayor vote`), winner takes office on the 1st (max 2 terms in a row). A new rule on the 1st, 8th, 15th and 22nd: goes live 48h later unless the mayor vetoes it (`/veto`, 2 a month); all rules end with the month. Players suggest rules (`/laws suggest`), staff approve, the top-voted idea becomes rule 2. `/recall sign`: 10 signatures open a 48h vote, 60% yes removes the mayor (runner-up takes over). Mayor perks: $1,000/day, `/mayor tax 0-5` (extra /ah tax paid to them), `announce`, `weather`, `time`, `mansion`, gold [Mayor] tag. 20 built-in rule effects (`town/RuleEffects.java`). Saved in `town.json`. Staff: `/mayor admin`. |
 | Bot features | Stats, leaderboards, voting from Discord and punishments from Discord, all through the API below. |
@@ -72,7 +73,7 @@ Events sent to `bot.url` (POST, same Bearer token):
 {"type": "chat", "data": {"name": "Steve", "uuid": "…", "message": "hello"}, "time": 1767355200000}
 ```
 
-Types: `chat`, `join`, `quit`, `death` (data has `message`, and `killer` if a player did it), `advancement` (`title`, `description`, `frame`: `TASK`, `GOAL` or `CHALLENGE`), `unlink`, `vote_start` (`options`), `vote_end` (`options`, `tally`, `winner`, `votes`). The player events (`chat` to `advancement`) also carry `skin`, the texture ID of the skin they're wearing, when known; `join` has `first: true` the first time.
+Types: `chat`, `join`, `quit`, `death` (data has `message`, and `killer` if a player did it), `advancement` (`title`, `description`, `frame`: `TASK`, `GOAL` or `CHALLENGE`), `unlink`, `vote_start` (`options`), `vote_end` (`options`, `tally`, `winner`, `votes`). The player events (`chat` to `advancement`) also carry `skin`, the texture ID of the skin they're wearing, when known; `join` has `first: true` the first time. `chat` has `shares` when the message shows something: `{"kind":"item","item":{…}}` or `{"kind":"inv"|"ender","slots":[…]}` (see `share/ItemJson.java`). `advancement` has `icon`, an item ID.
 
 **Security notes**
 - The bot must rate-limit `/link` per Discord user (for example 5 tries per 10 minutes). Codes are 6 digits, so without a limit someone could guess them.
@@ -89,6 +90,7 @@ Types: `chat`, `join`, `quit`, `death` (data has `message`, and `killer` if a pl
 | `api/ApiServer.java` | The HTTP API |
 | `api/Requests.java` | Token check, input validation |
 | `bot/BotNotifier.java` | Sends events to the bot |
+| `share/*` | `[item]`, `[inv]`, `[ender]` and name mentions in chat |
 | `listener/BridgeListener.java` | Listens for chat, joins, leaves, deaths, advancements |
 | `stats/*` | Reads stats files, leaderboards |
 | `punish/Punishments.java` | Checks a punishment from Discord and builds the console command |
