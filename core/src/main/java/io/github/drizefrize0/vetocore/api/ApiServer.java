@@ -10,6 +10,8 @@ import io.github.drizefrize0.vetocore.link.LinkStore;
 import io.github.drizefrize0.vetocore.founder.FounderStore;
 import io.github.drizefrize0.vetocore.ranks.RankSync;
 import io.github.drizefrize0.vetocore.punish.Punishments;
+import io.github.drizefrize0.vetocore.share.ChatShare;
+import io.github.drizefrize0.vetocore.share.ShareWords;
 import io.github.drizefrize0.vetocore.stats.PlayerStats;
 import io.github.drizefrize0.vetocore.stats.StatsService;
 import io.github.drizefrize0.vetocore.town.Town;
@@ -30,9 +32,14 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -44,7 +51,8 @@ import org.bukkit.plugin.Plugin;
  * GET    /api/link?discordId=… | ?uuid=…  -> the link, or 404
  * POST   /api/link   {"code","discordId"} -> 200 link | 404 invalid_code | 409 discord_taken
  * DELETE /api/link?discordId=…            -> 200 removed link, or 404
- * POST   /api/chat   {"author","message"} -> 204, shows "[Discord] author: message" in game
+ * POST   /api/chat   {"author","message"} -> 204, shows "[Discord | Role] author » message" in game
+ *        optional: role, color "#rrggbb", replyTo, discordId, files {"[image]": Discord file address}
  * GET    /api/stats?name=… | ?uuid=… | ?discordId=… -> {"name","uuid","founder","ranks":[…],"stats":{…}}, or 404
  * POST   /api/rank {uuid, group, add} -> runs "lp user … parent add|remove group" (groups in ranks.discord-sync-groups only)
  * GET    /api/top?stat=playtime&limit=10  -> {"stat","entries":[{"name","uuid","value"}]}
@@ -68,6 +76,7 @@ public final class ApiServer {
     private final StatsService stats;
     private final FounderStore founders;
     private final RankSync rankSync;
+    private final ChatShare share;
     private final Supplier<Map<String, String>> punishCommands;
     private final String token;
     private final Gson gson = new Gson();
@@ -75,13 +84,14 @@ public final class ApiServer {
     private final ExecutorService executor;
 
     public ApiServer(Plugin plugin, LinkService links, TownService town, StatsService stats, FounderStore founders,
-            RankSync rankSync, Supplier<Map<String, String>> punishCommands, String host, int port, String token) throws IOException {
+            RankSync rankSync, ChatShare share, Supplier<Map<String, String>> punishCommands, String host, int port, String token) throws IOException {
         this.plugin = plugin;
         this.links = links;
         this.town = town;
         this.stats = stats;
         this.founders = founders;
         this.rankSync = rankSync;
+        this.share = share;
         this.punishCommands = punishCommands;
         this.token = token;
         this.server = HttpServer.create(new InetSocketAddress(host, port), 0);
@@ -193,14 +203,44 @@ public final class ApiServer {
         if (author.isEmpty() || message.isEmpty()) {
             throw new BadRequest("author_and_message_required");
         }
-        // Plain text components: Discord users can't inject colours, click events or formatting.
-        Component line = Component.text()
-                .append(Component.text("[Discord] ", NamedTextColor.BLUE))
-                .append(Component.text(author, NamedTextColor.GRAY))
-                .append(Component.text(": ", NamedTextColor.DARK_GRAY))
-                .append(Component.text(message, NamedTextColor.WHITE))
-                .build();
-        Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getServer().sendMessage(line));
+        String role = Requests.clean(string(body, "role"), 32);
+        String replyTo = Requests.clean(string(body, "replyTo"), 32);
+        TextColor color = TextColor.fromHexString(String.valueOf(string(body, "color")));
+        Map<String, String> files = new LinkedHashMap<>();
+        if (body.has("files") && body.get("files").isJsonObject()) {
+            body.getAsJsonObject("files").entrySet().stream().limit(10)
+                    .filter(e -> e.getValue().isJsonPrimitive() && DiscordText.isDiscordFile(e.getValue().getAsString()))
+                    .forEach(e -> files.put(e.getKey(), e.getValue().getAsString()));
+        }
+        String discordId = string(body, "discordId");
+        Optional<LinkStore.Link> link = Requests.isDiscordId(discordId) ? links.findByDiscord(discordId) : Optional.empty();
+
+        // Text components, not colour codes: Discord users can't inject colours, commands or formatting.
+        TextComponent.Builder hover = Component.text().append(Component.text(author + " on Discord", NamedTextColor.WHITE));
+        link.ifPresent(l -> hover.append(Component.newline()).append(Component.text("Plays as " + l.name(), NamedTextColor.GRAY)));
+        TextComponent.Builder line = Component.text()
+                .append(Component.text(role.isEmpty() ? "[Discord] " : "[Discord | " + role + "] ", NamedTextColor.BLUE))
+                .append(Component.text(author, color == null ? NamedTextColor.GRAY : color).hoverEvent(HoverEvent.showText(hover.build())));
+        if (!replyTo.isEmpty()) {
+            line.append(Component.text(" to " + replyTo, NamedTextColor.DARK_GRAY));
+        }
+        line.append(Component.text(" \u00bb ", NamedTextColor.DARK_GRAY));
+        for (DiscordText.Part part : DiscordText.split(message, files)) {
+            Component text = Component.text(part.text(), part.url() == null ? NamedTextColor.WHITE : NamedTextColor.AQUA);
+            line.append(part.url() == null ? text : text.clickEvent(ClickEvent.openUrl(part.url()))
+                    .hoverEvent(HoverEvent.showText(Component.text("Click to open", NamedTextColor.GRAY))));
+        }
+        Component built = line.build();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            Bukkit.getConsoleSender().sendMessage(built);
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                boolean named = ShareWords.mention(player.getName()).matcher(message + " " + replyTo).find();
+                player.sendMessage(named ? ChatShare.highlight(built, player) : built);
+                if (named) {
+                    share.ping(player);
+                }
+            }
+        });
         send(exchange, 204, null);
     }
 

@@ -58,6 +58,7 @@
 &7Type &b/link &7here, then press &bLink account &7in #link-account.
 &7First link pays &a$250&7. Linked players chat with the game from Discord
 &7and run, vote and veto in #town-hall.
+&7Show off in chat: type &b[item]&7, &b[inv] &7or &b[ender]&7. It shows in Discord too.
 #mayor
 &6&lThe Mayor
 &7Every month Veto elects a &6Mayor&7. Days &f22-25&7: run with &b/mayor run <slogan>
