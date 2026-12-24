@@ -186,13 +186,28 @@ async function restart() {
   await a.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
   a.client.chat("10");
   await sleep(3000);
-  check("the renter can make a chest shop", a.chat.some((l) => /shop.*created|created.*shop|success/i.test(l)), a.why());
+  check("the renter is asked for a price", /how much you wish to trade/i.test(a.chat.join(" | ")), a.why());
   await b.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
   const prompt = b.chat.join(" | ");
-  check("clicking the shop asks a stranger how many", /iron|how many|quantity/i.test(prompt), b.why());
+  check("clicking the shop asks a stranger how many", /Shop Information.*how many you wish to BUY/is.test(prompt), b.why());
   b.client.chat("2");
   await sleep(3000);
-  check("a stranger can buy from it", con(`data get entity ${b.name} Inventory`, 2).includes("iron_ingot") && balance(b.name) === 980, `${balance(b.name)} ${b.chat.join(" | ")}`);
+  // 2 x $10, plus QuickShop's 5% tax
+  check("a stranger can buy from it", con(`data get entity ${b.name} Inventory`, 2).includes("iron_ingot") && balance(b.name) === 979, `${balance(b.name)} ${b.chat.join(" | ")}`);
+  // Nobody may turn the renter's chest into their own shop and sell what's in it.
+  con(`execute in minecraft:overworld run setblock ${at(21, 0, -2)} chest{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:20}]}`);
+  con(`clear ${b.name}`);
+  b.client.write("held_item_slot", { slotId: 0 });
+  await sleep(1000);
+  con(`minecraft:item replace entity ${b.name} weapon.mainhand with iron_ingot 1`);
+  await sleep(1000);
+  await b.hit(HUB[0] + 21, HUB[1], HUB[2] - 2);
+  b.client.chat("1");
+  await sleep(3000);
+  const tried = b.chat.join(" | ");
+  await b.hit(HUB[0] + 21, HUB[1], HUB[2] - 2);
+  check("a stranger can't make a shop out of the renter's chest", !/Shop Information|control panel/i.test(b.chat.join(" | ")) && !isBlock(21, 0, -1, "oak_wall_sign"), `${tried} || ${b.chat.join(" | ")}`);
+  console.log(`      (they were told: ${tried})`);
   con(`minecraft:item replace entity ${a.name} weapon.mainhand with air`);
 
   // Moving out: everything a renter can put in a room comes back.
@@ -208,7 +223,7 @@ async function restart() {
   check("the room is empty and the furniture is back", isBlock(24, 0, 2, "air") && isBlock(22, 0, 2, "air") && isBlock(20, 0, 0, "bookshelf"));
   put(23, 0, -2, 'chest{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:20}]}');
   await b.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
-  check("the shop is gone after moving out", !/iron|how many|quantity/i.test(b.chat.join(" | ")), b.chat.join(" | "));
+  check("the shop is gone after moving out", !/Shop Information/.test(b.chat.join(" | ")), b.chat.join(" | "));
   put(23, 0, -2, "air");
   await a.run("/house collect", /Got \d+ stacks/);
   const bag = con(`data get entity ${a.name} Inventory`, 2);
