@@ -62,6 +62,7 @@ public final class Showcase implements Listener, CommandExecutor {
     private final Plugin plugin;
     private final Supplier<Location> hubCenter;
     private final Function<String, String> placeholders;
+    private final Supplier<Map<String, Object>> extra;
     private final NamespacedKey key;
     private final MiniMessage mini = MiniMessage.miniMessage();
     private final Map<String, UUID> alive = new HashMap<>();
@@ -71,11 +72,14 @@ public final class Showcase implements Listener, CommandExecutor {
     private BukkitTask animate;
     private BukkitTask refresh;
 
-    /** placeholders: fills %...% in a line (PlaceholderAPI when installed, else VetoCore's own). */
-    public Showcase(Plugin plugin, Supplier<Location> hubCenter, Function<String, String> placeholders) {
+    /** placeholders: fills %...% in a line (PlaceholderAPI when installed, else VetoCore's own). extra: more displays in
+     * the same format that don't come from showcase.yml (the rent boards of the houses). */
+    public Showcase(Plugin plugin, Supplier<Location> hubCenter, Function<String, String> placeholders,
+                    Supplier<Map<String, Object>> extra) {
         this.plugin = plugin;
         this.hubCenter = hubCenter;
         this.placeholders = placeholders;
+        this.extra = extra;
         this.key = new NamespacedKey(plugin, "showcase");
     }
 
@@ -116,6 +120,7 @@ public final class Showcase implements Listener, CommandExecutor {
                 raw.put(id, s == null ? section.get(id) : toMap(s));
             }
         }
+        raw.putAll(extra.get());
         List<String> problems = new ArrayList<>();
         entries = ShowcaseSpec.parse(raw, problems);
         for (String p : problems) {

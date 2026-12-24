@@ -303,6 +303,23 @@ extra-homes:
     veteran: 6
     legend: 8
 
+houses:
+  # /house: the houses at spawn that players rent (where they are: houses.yml, written by the spawn generator).
+  # Rent is taken from the renter's balance every period-days. Can't pay? They have grace-days, then the house empties
+  # and their things wait in /house collect. Resets each season (wipe.sh archives houses.db).
+  enabled: true
+  prices:              # rent per period, by the tier in houses.yml
+    low: 1500          # the lower floor
+    high: 2500         # the upper floor
+  period-days: 7
+  grace-days: 3
+  max-per-player: 1
+  max-periods-ahead: 4 # /house pay: how far ahead you can pay
+  max-trusted: 10
+  mayor-percent: 15    # of every rent, paid to the mayor. No mayor = nobody gets it (it leaves the game)
+  # Things that could break the walls or annoy the neighbours
+  blocked-blocks: [TNT, LAVA, PISTON, STICKY_PISTON, DISPENSER, RESPAWN_ANCHOR, SPAWNER, FIRE, SOUL_FIRE]
+
 cosmetics:
   # /cosmetics: a money sink that isn't pay-to-win. Kept across season wipes.
   # Trails: any particle that needs no extra data. Colours and tags show through LuckPerms

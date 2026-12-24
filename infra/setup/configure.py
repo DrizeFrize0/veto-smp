@@ -250,7 +250,7 @@ SHOWCASE = Path(__file__).resolve().parent.parent.parent / "spawn" / "showcase.y
 HUBS: dict[str, dict] = {
     "square": {"commands": "hub-commands.txt", "showcase": "showcase.yml", "plaza-offset": -30, "tree-twinkle": True, "music-radius": 110},
     "vault": {"commands": "hub-commands-vault.txt", "showcase": "showcase-vault.yml", "plaza-offset": -58, "tree-twinkle": False,
-              "music-radius": 180},
+              "music-radius": 180, "houses": "vault-homes.yml"},
 }
 PATCHES = Path(__file__).resolve().parent.parent.parent / "spawn" / "patches"
 # Commands CoreProtect must not save (logins: they contain passwords).
@@ -501,6 +501,18 @@ def install_hub_commands(server: Path, check: bool, result: "Result", source: Pa
         dest.write_text(new, encoding="utf-8")
 
 
+def install_houses(server: Path, check: bool, result: "Result", name: str | None, folder: Path = HUB_COMMANDS.parent) -> None:
+    """The rentable houses of this hub, as plugins/VetoCore/houses.yml. A hub without houses takes the file away:
+    positions from another hub would make regions in the wrong place."""
+    dest = server / "plugins" / "VetoCore" / "houses.yml"
+    if name:
+        install_hub_commands(server, check, result, folder / name, "houses.yml")
+    elif dest.exists():
+        result.changed.append("plugins/VetoCore/houses.yml: removed (this hub has no houses)")
+        if not check:
+            dest.unlink()
+
+
 def choose_hub(server: Path, check: bool, result: "Result", wanted: str | None) -> str:
     """Switches VetoCore's config to another hub (wanted), or finds out which one this server uses (None)."""
     label = "plugins/VetoCore/config.yml"
@@ -647,6 +659,7 @@ def main(argv: list[str]) -> int:
     for name in (h["commands"] for h in HUBS.values()):
         install_hub_commands(server, check, result, HUB_COMMANDS.parent / name, name)
     install_hub_commands(server, check, result, HUB_COMMANDS.parent / HUBS[hub]["showcase"], "showcase.yml")
+    install_houses(server, check, result, HUBS[hub].get("houses"))
     install_patches(server, check, result)
     install_npc_skins(server, check, result)
     install_tab_layout(server, check, result)

@@ -110,6 +110,8 @@ public final class VetoCore extends JavaPlugin {
     private io.github.drizefrize0.vetocore.clans.Clans clans;
     private ApiServer apiServer;
     private TownService town;
+    private io.github.drizefrize0.vetocore.houses.HouseStore houseStore;
+    private io.github.drizefrize0.vetocore.houses.Houses houses;
 
     @Override
     public void onEnable() {
@@ -133,6 +135,7 @@ public final class VetoCore extends JavaPlugin {
             auctionStore = new AuctionStore(getDataFolder().toPath().resolve("auction.db"));
             crateStore = new CrateStore(getDataFolder().toPath().resolve("crates.db"));
             homeStore = new HomeStore(getDataFolder().toPath().resolve("homes.db"));
+            houseStore = new io.github.drizefrize0.vetocore.houses.HouseStore(getDataFolder().toPath().resolve("houses.db"));
             clanStore = new io.github.drizefrize0.vetocore.clans.ClanStore(getDataFolder().toPath().resolve("clans.db"));
             cosmeticStore = new CosmeticStore(getDataFolder().toPath().resolve("cosmetics.db"));
             pvpStore = new PvpStore(getDataFolder().toPath().resolve("pvp.db"));
@@ -207,12 +210,21 @@ public final class VetoCore extends JavaPlugin {
                 at -> {
                     getConfig().set("hub.center", at.getWorld().getName() + "," + at.getBlockX() + "," + at.getBlockY() + "," + at.getBlockZ());
                     saveConfig();
+                    // After the hub's own commands: they define the "spawn" region that the houses sit on.
+                    getServer().getScheduler().runTask(this, () -> {
+                        if (houses != null) {
+                            houses.refresh();
+                        }
+                    });
                 },
                 () -> io.github.drizefrize0.vetocore.hub.HubFireworks.show(this, hubCenter()),
-                new io.github.drizefrize0.vetocore.setup.PatchPaster(this, this::hubCenter),
+                new io.github.drizefrize0.vetocore.setup.PatchPaster(this, this::hubCenter,
+                        () -> houses == null ? (x, y, z) -> false : houses.rentedRooms()),
                 new io.github.drizefrize0.vetocore.setup.HubBlender(this, this::hubCenter)));
         enableHub();
-        showcase = new io.github.drizefrize0.vetocore.showcase.Showcase(this, this::hubCenter, this::fillPlaceholders);
+        enableHouses();
+        showcase = new io.github.drizefrize0.vetocore.showcase.Showcase(this, this::hubCenter, this::fillPlaceholders,
+                () -> houses == null ? Map.of() : houses.boards());
         showcase.start();
         register("showcase", showcase);
         EndGate endGate = new EndGate(this, bot);
@@ -252,7 +264,7 @@ public final class VetoCore extends JavaPlugin {
         if (apiServer != null) {
             apiServer.stop();
         }
-        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore, questStore, bountyStore, auctionStore, crateStore, homeStore, cosmeticStore, clanStore}) {
+        for (AutoCloseable store : new AutoCloseable[] {linkStore, founderStore, pvpStore, guardStore, warnStore, serverVoteStore, inviteStore, rankStore, questStore, bountyStore, auctionStore, crateStore, homeStore, houseStore, cosmeticStore, clanStore}) {
             if (store == null) {
                 continue;
             }
@@ -838,6 +850,44 @@ public final class VetoCore extends JavaPlugin {
         register("alts", new AltsCommand(this, guardStore));
     }
 
+    /** /house: the spawn houses players can rent. A share of every rent goes to the mayor. */
+    private void enableHouses() {
+        houses = new io.github.drizefrize0.vetocore.houses.Houses(this, houseStore, this::houseSettings, this::hubCenter, rent -> {
+            if (town != null) {
+                town.payMayor(io.github.drizefrize0.vetocore.houses.HouseRules.mayorShare(rent, houseSettings().mayorPercent()), "Your share of a house rent");
+            }
+        }, Clock.systemUTC());
+        io.github.drizefrize0.vetocore.houses.HouseCommand command = new io.github.drizefrize0.vetocore.houses.HouseCommand(houses,
+                () -> getConfig().getBoolean("menus.pack-backgrounds", false));
+        register("house", command);
+        Objects.requireNonNull(getCommand("house")).setTabCompleter(command);
+        try {
+            houses.start();
+        } catch (SQLException e) {
+            getLogger().log(Level.SEVERE, "Could not read houses.db. Renting is off until this is fixed.", e);
+            houses = null;
+            register("house", (sender, c, label, args) -> {
+                sender.sendMessage("Houses are off right now. Tell staff.");
+                return true;
+            });
+        }
+    }
+
+    private io.github.drizefrize0.vetocore.houses.HouseRules.Settings houseSettings() {
+        FileConfiguration c = getConfig();
+        Map<String, Long> prices = new HashMap<>();
+        ConfigurationSection section = c.getConfigurationSection("houses.prices");
+        if (section != null) {
+            section.getKeys(false).forEach(tier -> prices.put(tier, section.getLong(tier)));
+        }
+        java.util.Set<String> blocked = new java.util.HashSet<>();
+        c.getStringList("houses.blocked-blocks").forEach(b -> blocked.add(b.toUpperCase(java.util.Locale.ROOT)));
+        return new io.github.drizefrize0.vetocore.houses.HouseRules.Settings(c.getBoolean("houses.enabled", true), prices,
+                Duration.ofDays(Math.max(1, c.getInt("houses.period-days", 7))), Duration.ofDays(Math.max(0, c.getInt("houses.grace-days", 3))),
+                Math.max(1, c.getInt("houses.max-per-player", 1)), Math.max(1, c.getInt("houses.max-periods-ahead", 4)),
+                Math.max(0, c.getInt("houses.max-trusted", 10)), Math.max(0, Math.min(100, c.getInt("houses.mayor-percent", 15))), blocked);
+    }
+
     /** Extra scoreboard placeholders (event, season, bounty). Null = unknown, so PlaceholderAPI shows it raw. */
     private String placeholder(org.bukkit.OfflinePlayer player, String key) {
         String hud = hudPlaceholder(player, key);
@@ -868,6 +918,9 @@ public final class VetoCore extends JavaPlugin {
                 return Long.toString(Math.max(0, days));
             }
             default -> {
+                if (key.startsWith("house_")) {
+                    return houses == null ? null : houses.placeholder(key);
+                }
                 String clan = clans == null ? null : clans.placeholder(player == null ? null : player.getUniqueId(), key);
                 if (clan != null) {
                     return clan;

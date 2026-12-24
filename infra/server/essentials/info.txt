@@ -13,6 +13,7 @@
 &b/info cosmetics &7- trails, name colours, tags, hats
 &b/info ranks &7- playtime ranks and perks
 &b/info staff &7- who the staff are
+&b/info houses &7- rent a house at spawn
 &b/info commands &7- everything else
 #start
 &b&lYour first 10 minutes
@@ -58,6 +59,14 @@
 &7Type &b/link &7here, then press &bLink account &7in #link-account.
 &7First link pays &a$250&7. Linked players chat with the game from Discord
 &7and run, vote and veto in #town-hall.
+#houses
+&b&lHouses at spawn
+&7Rent one of the 16 wall houses: &b/house&7. &f$1,500 &7a week on the lower floor, &f$2,500 &7on the upper.
+&7Inside is yours: build, decorate, fill chests. The walls, floor and roof stay.
+&b/house trust <name> &7- build together · &b/house ban <name> &7- keep someone out
+&7Rent is taken by itself. Can't pay? You have &f3 days&7. &b/house pay &7pays ahead.
+&7Leave with &b/house unrent&7. Everything you put inside waits in &b/house collect&7.
+&715% of every rent goes to the &6Mayor&7. One house each.
 #mayor
 &6&lThe Mayor
 &7Every month Veto elects a &6Mayor&7. Days &f22-25&7: run with &b/mayor run <slogan>

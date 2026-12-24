@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "io.github.drizefrize0"
-version = "0.22.0"
+version = "0.23.0"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(21))
@@ -13,6 +13,7 @@ repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.extendedclip.com/releases/")
+    maven("https://maven.enginehub.org/repo/")
 }
 
 val paperVersion: String by project
@@ -21,6 +22,12 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
     // Optional: %vetocore_...% placeholders for TAB. Only used when PlaceholderAPI is installed.
     compileOnly("me.clip:placeholderapi:2.11.6")
+    // WorldGuard regions for the rentable houses. Only used when WorldGuard is installed. Not transitive: WorldEdit pins
+    // library versions that clash with Paper's.
+    for (lib in listOf("worldguard:worldguard-bukkit:7.0.9", "worldguard:worldguard-core:7.0.9",
+            "worldedit:worldedit-bukkit:7.2.15", "worldedit:worldedit-core:7.2.15")) {
+        compileOnly("com.sk89q.$lib") { isTransitive = false }
+    }
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")

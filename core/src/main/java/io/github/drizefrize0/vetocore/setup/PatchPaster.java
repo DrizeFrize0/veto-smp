@@ -1,5 +1,6 @@
 package io.github.drizefrize0.vetocore.setup;
 
+import io.github.drizefrize0.vetocore.houses.Houses;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -28,10 +29,15 @@ public final class PatchPaster {
 
     private final JavaPlugin plugin;
     private final Supplier<Location> hubCenter;
+    private final Supplier<Houses.SkipBlocks> keep;
+    private Houses.SkipBlocks skip;
+    private int kept;
     private boolean busy;
 
-    public PatchPaster(JavaPlugin plugin, Supplier<Location> hubCenter) {
+    /** keep: blocks a paste must leave alone (rented houses). Asked once per paste. */
+    public PatchPaster(JavaPlugin plugin, Supplier<Location> hubCenter, Supplier<Houses.SkipBlocks> keep) {
         this.plugin = plugin;
+        this.keep = keep;
         this.hubCenter = hubCenter;
     }
 
@@ -81,6 +87,8 @@ public final class PatchPaster {
             }
         }
         busy = true;
+        skip = keep.get();
+        kept = 0;
         run(sender, center, jobs, 0, 0, new int[1], new java.util.TreeSet<>());
     }
 
@@ -96,6 +104,7 @@ public final class PatchPaster {
             }
             sender.sendMessage(Component.text("Patches pasted" + (bad[0] > 0 ? " (" + bad[0] + " unknown blocks skipped: "
                     + String.join(", ", unknown) + ")" : "")
+                    + (kept > 0 ? ". Rented houses were left alone (" + kept + " blocks)" : "")
                     + ". Now stand on the spawn point and run /vetosetup hub, then /showcase reload.", NamedTextColor.AQUA));
             return;
         }
@@ -126,6 +135,10 @@ public final class PatchPaster {
             }
             int wy = by + y;
             if (wy < world.getMinHeight() || wy >= world.getMaxHeight()) {
+                continue;
+            }
+            if (skip.test(bx + x, wy, bz + z)) {
+                kept++;
                 continue;
             }
             world.getBlockAt(bx + x, wy, bz + z).setBlockData(data, false);

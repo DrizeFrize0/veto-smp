@@ -369,6 +369,23 @@ class ChooseHubTest(unittest.TestCase):
             self.assertEqual(self.run_configure(server, "--hub=moon"), 2)
 
 
+class HousesTest(unittest.TestCase):
+    def test_houses_come_with_the_hub_and_go_with_it(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as src:
+            server = Path(d)
+            dest = server / "plugins" / "VetoCore" / "houses.yml"
+            dest.parent.mkdir(parents=True)
+            (Path(src) / "vault-homes.yml").write_text("homes: {}\n", encoding="utf-8")
+            configure.install_houses(server, False, configure.Result(), "missing.yml", Path(src))
+            self.assertFalse(dest.exists())
+            configure.install_houses(server, False, configure.Result(), "vault-homes.yml", Path(src))
+            self.assertEqual(dest.read_text(encoding="utf-8"), "homes: {}\n")
+            configure.install_houses(server, True, configure.Result(), None, Path(src))
+            self.assertTrue(dest.exists())                          # --check changes nothing
+            configure.install_houses(server, False, configure.Result(), None, Path(src))
+            self.assertFalse(dest.exists())
+
+
 class NpcSkinsTest(unittest.TestCase):
     def test_every_npc_in_hub_commands_has_its_skin_copied(self):
         import re
