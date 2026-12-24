@@ -22,6 +22,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
@@ -90,6 +91,12 @@ public final class SpawnWelcome implements Listener {
             shown.put(id, now);
             again(p);
         }
+    }
+
+    /** The login has its own "welcome back", so the small spawn title stays away right after it. */
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        shown.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
     }
 
     @EventHandler
