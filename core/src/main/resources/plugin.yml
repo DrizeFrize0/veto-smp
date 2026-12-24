@@ -126,7 +126,7 @@ commands:
     permission: vetocore.buyhome
   house:
     description: Rent a house at spawn, decorate it and choose who can build or come in
-    usage: /house [list | info | rent <house> | trust <name> | ban <name> | pay | unrent | collect]
+    usage: /house [list | info | rent <house> | trust <name> | ban <name> | type <type> | pay | unrent | collect]
     aliases: [houses, rent]
     permission: vetocore.house
   cosmetics:

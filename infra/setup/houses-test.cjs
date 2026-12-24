@@ -69,6 +69,13 @@ class Player {
     this.client.write("block_dig", { status: 0, location: { x, y, z }, face: 1, sequence: 0 });
     await sleep(700);
   }
+  /** Left click without breaking. */
+  async hit(x, y, z) {
+    this.chat = [];
+    this.client.write("block_dig", { status: 0, location: { x, y, z }, face: 3, sequence: 0 });
+    this.client.write("block_dig", { status: 1, location: { x, y, z }, face: 3, sequence: 0 });
+    await sleep(1500);
+  }
   leave() { this.client.end(); }
 }
 
@@ -144,6 +151,25 @@ async function restart() {
   con(`execute in minecraft:overworld run tp ${b.name} ${at(23, 0, 0)}`);
   check("after unban they can", Math.floor(position(b.name)[0]) === HUB[0] + 23, position(b.name));
 
+  // A chest shop inside the house: the renter makes it, a stranger buys, but can't open the chest.
+  await a.run(`/house untrust ${b.name}`, /can't build/);
+  await a.run("/house type shop", /is now a shop/);
+  con(`execute in minecraft:overworld run setblock ${at(23, 0, -2)} chest{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:20}]}`);
+  for (const p of [a, b]) { con(`gamemode survival ${p.name}`); con(`clear ${p.name}`); con(`execute in minecraft:overworld run tp ${p.name} ${at(23, 0, 0)}`); con(`eco set ${p.name} 1000`); }
+  con(`item replace entity ${a.name} weapon.mainhand with iron_ingot 1`);
+  a.client.write("held_item_slot", { slotId: 0 });
+  await a.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
+  a.client.chat("10");
+  await sleep(3000);
+  check("the renter can make a chest shop", a.chat.some((l) => /shop.*created|created.*shop|success/i.test(l)), a.chat.join(" | "));
+  await b.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
+  const prompt = b.chat.join(" | ");
+  check("clicking the shop asks a stranger how many", /iron|how many|quantity/i.test(prompt), prompt);
+  b.client.chat("2");
+  await sleep(3000);
+  check("a stranger can buy from it", con(`data get entity ${b.name} Inventory`, 2).includes("iron_ingot") && balance(b.name) === 980, `${balance(b.name)} ${b.chat.join(" | ")}`);
+  con(`item replace entity ${a.name} weapon.mainhand with air`);
+
   // Moving out: everything a renter can put in a room comes back.
   const put = (x, y, z, block) => con(`execute in minecraft:overworld run setblock ${at(x, y, z)} ${block}`);
   put(22, 0, 2, 'chest{Items:[{Slot:0b,id:"minecraft:diamond",count:5}]}');
@@ -155,6 +181,10 @@ async function restart() {
   const evicted = con("house evict west-1 confirm", 4);
   check("staff can evict", /emptied, \d+ stacks saved/.test(evicted), evicted);
   check("the room is empty and the furniture is back", isBlock(24, 0, 2, "air") && isBlock(22, 0, 2, "air") && isBlock(20, 0, 0, "bookshelf"));
+  put(23, 0, -2, 'chest{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:20}]}');
+  await b.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
+  check("the shop is gone after moving out", !/iron|how many|quantity/i.test(b.chat.join(" | ")), b.chat.join(" | "));
+  put(23, 0, -2, "air");
   await a.run("/house collect", /Got \d+ stacks/);
   const bag = con(`data get entity ${a.name} Inventory`, 2);
   for (const item of ["diamond", "netherite_ingot", "gold_block", "emerald", "armor_stand", "golden_helmet", "chest", "red_shulker_box"]) {
@@ -166,6 +196,7 @@ async function restart() {
   check("nothing left to collect", true);
 
   // Rent while offline: A pays, B can't.
+  for (const p of [a, b]) con(`eco set ${p.name} 5000`);
   con(`gamemode survival ${a.name}`);
   await a.run("/house rent west-1 confirm", /is yours/);
   await b.run("/house rent west-6 confirm", /is yours/);

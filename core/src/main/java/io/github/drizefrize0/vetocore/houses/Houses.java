@@ -86,6 +86,7 @@ public final class Houses {
     private final Supplier<HouseRules.Settings> settings;
     private final Supplier<Location> hubCenter;
     private final LongConsumer rentPaid;
+    private final BoardLines boardLines;
     private final Clock clock;
     private final NamespacedKey originalKey;
 
@@ -95,14 +96,20 @@ public final class Houses {
     private Location hub;
     private boolean regionsReady;
 
+    /** Own board lines for a rented house (clan name, campaign slogan): {top, bottom}, or null for the normal ones. */
+    public interface BoardLines {
+        String[] of(UUID owner, HouseType type);
+    }
+
     /** rentPaid: called with every rent payment (the mayor's share is paid from it). */
     public Houses(JavaPlugin plugin, HouseStore store, Supplier<HouseRules.Settings> settings, Supplier<Location> hubCenter,
-                  LongConsumer rentPaid, Clock clock) {
+                  LongConsumer rentPaid, BoardLines boardLines, Clock clock) {
         this.plugin = plugin;
         this.store = store;
         this.settings = settings;
         this.hubCenter = hubCenter;
         this.rentPaid = rentPaid;
+        this.boardLines = boardLines;
         this.clock = clock;
         this.originalKey = new NamespacedKey(plugin, "house_original");
     }
@@ -363,6 +370,16 @@ public final class Houses {
         return Result.ok(h.label() + " is free again. Everything that was put inside waits in /house collect.");
     }
 
+    public Result setType(HouseSpec h, HouseType type) {
+        try {
+            store.setType(h.id(), type);
+        } catch (SQLException e) {
+            return broken("could not save the type of house " + h.id(), e);
+        }
+        rentals.get(h.id()).type = type;
+        return Result.ok("🏠 " + h.label() + " is now a " + type.label.toLowerCase(java.util.Locale.ROOT).replace(" hq", " HQ") + ". " + type.hint);
+    }
+
     public Result setRole(HouseSpec h, UUID uuid, String name, String role) {
         Rental r = rentals.get(h.id());
         try {
@@ -551,6 +568,8 @@ public final class Houses {
         List<Entity> out = new ArrayList<>();
         for (Entity e : hub.getWorld().getNearbyEntities(box)) {
             boolean thing = e instanceof ItemFrame || e instanceof Painting || e instanceof Item || e instanceof ArmorStand stand && !stand.isMarker();
+            // Shop plugins show an item that nobody can pick up: that isn't anyone's.
+            thing &= !(e instanceof Item item) || item.canPlayerPickup() && item.getPickupDelay() < 1000;
             if (thing && inRoom(h, e.getLocation()) && !e.getPersistentDataContainer().has(originalKey)) {
                 out.add(e);
             }
@@ -626,6 +645,9 @@ public final class Houses {
         store.finish(h.id(), r.owner, items);
         rentals.remove(h.id());
         entities.forEach(Entity::remove);
+        for (int i = 0; i < h.volume(); i++) {
+            HouseShops.remove(plugin, blockAt(h, i));
+        }
         restore(h, room);
         syncRegion(h);
         plugin.getLogger().info("House " + h.id() + " emptied, " + items.size() + " stacks saved for " + r.ownerName);
@@ -731,7 +753,11 @@ public final class Houses {
         HouseRules.Settings s = settings.get();
         boolean first = key.endsWith("_a");
         if (r != null) {
-            return first ? "<#FFD54F>" + r.ownerName : "<gray>lives here";
+            String[] own = boardLines.of(r.owner, r.type);
+            if (own != null) {   // written by players: no tags or placeholders
+                return (first ? "<#FFD54F>" : "<gray>") + own[first ? 0 : 1].replaceAll("[<>%\\\\]", "");
+            }
+            return first ? "<#FFD54F>" + r.ownerName : "<gray>" + (r.type == HouseType.HOME ? "lives here" : r.type.label);
         }
         long price = s.price(h);
         return !s.enabled() || price < 0 ? (first ? "<gray>Not for rent" : "") : first ? "<#69F0AE>FOR RENT"

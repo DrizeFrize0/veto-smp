@@ -41,7 +41,8 @@ public final class HouseStore implements AutoCloseable {
                         owner_name TEXT    NOT NULL,
                         paid_until INTEGER NOT NULL,
                         leaving    INTEGER NOT NULL DEFAULT 0 CHECK (leaving IN (0, 1)),
-                        original   BLOB    NOT NULL
+                        original   BLOB    NOT NULL,
+                        type       TEXT    NOT NULL DEFAULT 'home'
                     )""");
             s.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS members (
@@ -66,10 +67,13 @@ public final class HouseStore implements AutoCloseable {
     public synchronized Map<String, Rental> load() throws SQLException {
         Map<String, Rental> out = new LinkedHashMap<>();
         try (Statement s = connection.createStatement()) {
-            try (ResultSet r = s.executeQuery("SELECT house, owner, owner_name, paid_until, leaving, original FROM rentals ORDER BY house")) {
+            try (ResultSet r = s.executeQuery("SELECT house, owner, owner_name, paid_until, leaving, original, type FROM rentals ORDER BY house")) {
                 while (r.next()) {
-                    out.put(r.getString(1), new Rental(r.getString(1), UUID.fromString(r.getString(2)), r.getString(3),
-                            Instant.ofEpochMilli(r.getLong(4)), r.getInt(5) == 1, BitSet.valueOf(r.getBytes(6))));
+                    Rental rental = new Rental(r.getString(1), UUID.fromString(r.getString(2)), r.getString(3),
+                            Instant.ofEpochMilli(r.getLong(4)), r.getInt(5) == 1, BitSet.valueOf(r.getBytes(6)));
+                    HouseType type = HouseType.of(r.getString(7));
+                    rental.type = type == null ? HouseType.HOME : type;
+                    out.put(rental.house, rental);
                 }
             }
             try (ResultSet r = s.executeQuery("SELECT house, uuid, name, role FROM members ORDER BY rowid")) {
@@ -106,6 +110,10 @@ public final class HouseStore implements AutoCloseable {
 
     public synchronized void setPaidUntil(String house, Instant until) throws SQLException {
         update("UPDATE rentals SET paid_until = ? WHERE house = ?", until.toEpochMilli(), house);
+    }
+
+    public synchronized void setType(String house, HouseType type) throws SQLException {
+        update("UPDATE rentals SET type = ? WHERE house = ?", type.id(), house);
     }
 
     public synchronized void setLeaving(String house) throws SQLException {

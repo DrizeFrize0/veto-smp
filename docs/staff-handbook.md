@@ -74,6 +74,12 @@ Players who forgot their password: `/admin <name>` -> Reset password. They `/reg
 
 Each event has a host (one staff member) and a helper. The host announces it in Discord 2 days before, runs it, and hands out prizes. See `events.md`.
 
+## Spawn houses
+
+- `/house rentals` lists every rental. `/house evict <house>` ends one: no refund, their things go to `/house collect`. Sr. Mod and up.
+- **Games rooms (rule 6.3):** the rules and the odds must be on a sign, winners get paid, in-game money only. Report of a scam: check `/co lookup` and the payments first. First time: warn and make them pay it back. Second time: evict. **Real money or gift cards involved: evict and temp-ban straight away, and tell an admin.**
+- Rude signs or builds count like rude chat (rule 5.1): ask them to change it, evict if they don't.
+
 ## Creator tag
 
 Players who post a Veto clip (TikTok, Shorts, Reels, YouTube) in #🎬・creators can get the Creator tag. Give it when the clip is real, shows Veto by name or IP, and isn't a 3-second repost.

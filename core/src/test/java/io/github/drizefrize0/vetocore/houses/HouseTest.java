@@ -144,6 +144,8 @@ class HouseTest {
             store.setRole("west-1", friend, "Friend", "trusted");
             store.setRole("west-1", friend, "Friend", "banned"); // one role at a time
             store.setPaidUntil("west-1", NOW.plus(WEEK));
+            assertEquals(HouseType.HOME, store.load().get("west-1").type);
+            store.setType("west-1", HouseType.CAMPAIGN);
             store.setLeaving("west-1");
         }
         try (HouseStore store = new HouseStore(file)) {
@@ -151,6 +153,7 @@ class HouseTest {
             assertEquals(owner, r.owner);
             assertEquals(NOW.plus(WEEK), r.paidUntil);
             assertEquals(original, r.original);
+            assertEquals(HouseType.CAMPAIGN, r.type);
             assertTrue(r.leaving);
             assertTrue(r.trusted.isEmpty());
             assertEquals(Map.of(friend, "Friend"), r.banned);

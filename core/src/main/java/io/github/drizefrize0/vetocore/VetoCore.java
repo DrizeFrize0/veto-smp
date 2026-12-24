@@ -860,7 +860,7 @@ public final class VetoCore extends JavaPlugin {
             if (town != null) {
                 town.payMayor(io.github.drizefrize0.vetocore.houses.HouseRules.mayorShare(rent, houseSettings().mayorPercent()), "Your share of a house rent");
             }
-        }, Clock.systemUTC());
+        }, this::houseBoard, Clock.systemUTC());
         io.github.drizefrize0.vetocore.houses.HouseCommand command = new io.github.drizefrize0.vetocore.houses.HouseCommand(houses,
                 () -> getConfig().getBoolean("menus.pack-backgrounds", false));
         register("house", command);
@@ -875,6 +875,20 @@ public final class VetoCore extends JavaPlugin {
                 return true;
             });
         }
+    }
+
+    /** A clan office shows the clan's name; a campaign HQ shows the candidate and slogan while they're running. */
+    private String[] houseBoard(java.util.UUID owner, io.github.drizefrize0.vetocore.houses.HouseType type) {
+        if (type == io.github.drizefrize0.vetocore.houses.HouseType.CLAN && clans != null) {
+            String clan = clans.placeholder(owner, "clan_name");
+            return clan == null || clan.isEmpty() ? null : new String[] {clan, type.label};
+        }
+        if (type == io.github.drizefrize0.vetocore.houses.HouseType.CAMPAIGN && town != null) {
+            var candidate = town.town().state().candidates.get(owner.toString());
+            return candidate == null ? null : new String[] {"Vote " + candidate.name,
+                    candidate.slogan == null || candidate.slogan.isBlank() ? "for mayor" : candidate.slogan};
+        }
+        return null;
     }
 
     private io.github.drizefrize0.vetocore.houses.HouseRules.Settings houseSettings() {

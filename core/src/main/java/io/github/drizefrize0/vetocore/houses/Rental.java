@@ -17,6 +17,7 @@ public final class Rental {
     boolean leaving;
     /** Room blocks that came with the house. They drop nothing, so nobody can rent, strip and rent again. */
     BitSet original;
+    HouseType type = HouseType.HOME;
     /** uuid -> name */
     final Map<UUID, String> trusted = new LinkedHashMap<>();
     final Map<UUID, String> banned = new LinkedHashMap<>();

@@ -65,6 +65,7 @@
 &7Rent one of the 16 wall houses: &b/house&7. &f$1,500 &7a week on the lower floor, &f$2,500 &7on the upper.
 &7Inside is yours: build, decorate, fill chests. The walls, floor and roof stay.
 &b/house trust <name> &7- build together · &b/house ban <name> &7- keep someone out
+&b/house type &7- make it a shop, clan office, campaign HQ, games room, gallery or lounge
 &7Rent is taken by itself. Can't pay? You have &f3 days&7. &b/house pay &7pays ahead.
 &7Leave with &b/house unrent&7. Everything you put inside waits in &b/house collect&7.
 &715% of every rent goes to the &6Mayor&7. One house each.

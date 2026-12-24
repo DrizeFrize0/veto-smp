@@ -29,8 +29,8 @@ public final class HouseCommand implements TabExecutor {
 
     static final String ADMIN = "vetocore.house.admin";
 
-    private static final List<String> PLAYER = List.of("list", "info", "rent", "unrent", "trust", "untrust", "ban", "unban", "pay", "collect", "help");
-    private static final List<String> OWNER_ONLY = List.of("unrent", "trust", "untrust", "ban", "unban", "pay");
+    private static final List<String> PLAYER = List.of("list", "info", "rent", "unrent", "trust", "untrust", "ban", "unban", "type", "pay", "collect", "help");
+    private static final List<String> OWNER_ONLY = List.of("unrent", "trust", "untrust", "ban", "unban", "type", "pay");
     private static final List<String> STAFF = List.of("rentals", "evict", "reset", "tp");
 
     private final Houses houses;
@@ -61,7 +61,7 @@ public final class HouseCommand implements TabExecutor {
             case "info" -> info(player, args.length > 1 ? args[1] : null);
             case "rent" -> rent(player, args);
             case "collect" -> say(player, houses.collect(player));
-            case "unrent", "pay", "trust", "untrust", "ban", "unban" -> owner(player, sub, args);
+            case "unrent", "pay", "type", "trust", "untrust", "ban", "unban" -> owner(player, sub, args);
             default -> help(player);
         }
         return true;
@@ -89,9 +89,9 @@ public final class HouseCommand implements TabExecutor {
                 lore.add(h.feature());
             }
             lore.add(r == null ? "Free: " + HouseRules.money(s.price(h)) + " a " + HouseRules.periodName(s.period())
-                    : mine ? "Your house" : "Rented by " + r.ownerName);
+                    : (mine ? "Yours: " : r.ownerName + ": ") + r.type.label);
             lore.addAll(List.of("", "Click for details"));
-            menu.set(row * 9 + column, r == null ? Material.OAK_DOOR : mine ? Material.LIME_BED : Material.IRON_DOOR, h.label(), lore, p -> {
+            menu.set(row * 9 + column, r == null ? Material.OAK_DOOR : Material.valueOf(r.type.icon), h.label(), lore, p -> {
                 p.closeInventory();
                 p.performCommand("house info " + h.id());
             });
@@ -123,7 +123,7 @@ public final class HouseCommand implements TabExecutor {
             return;
         }
         boolean seesAll = r.owner.equals(player.getUniqueId()) || player.hasPermission(ADMIN);
-        line(player, "Rented by " + r.ownerName + ".", NamedTextColor.GRAY);
+        line(player, r.type.label + ", rented by " + r.ownerName + ".", NamedTextColor.GRAY);
         if (!seesAll) {
             return;
         }
@@ -181,6 +181,17 @@ public final class HouseCommand implements TabExecutor {
             say(player, houses.end(h));
         } else if (sub.equals("pay")) {
             say(player, houses.payAhead(player, h));
+        } else if (sub.equals("type")) {
+            HouseType type = args.length < 2 ? null : HouseType.of(args[1]);
+            if (type == null) {
+                line(player, "What is " + h.label() + " for? It shows on the board by your door.", NamedTextColor.AQUA);
+                for (HouseType t : HouseType.values()) {
+                    player.sendMessage(button("[" + t.label + "] ", "/house type " + t.id())
+                            .append(Component.text(t.hint, NamedTextColor.GRAY).decoration(TextDecoration.BOLD, false)));
+                }
+                return;
+            }
+            say(player, houses.setType(h, type));
         } else if (args.length < 2) {
             bad(player, "Who? /house " + sub + " <name>");
         } else {
@@ -231,7 +242,7 @@ public final class HouseCommand implements TabExecutor {
     private void help(Player player) {
         line(player, "🏠 Spawn houses", NamedTextColor.AQUA);
         for (String text : List.of("/house list - all houses and prices", "/house rent <house> - rent one", "/house trust | untrust <name> - who can build with you",
-                "/house ban | unban <name> - who can't come in", "/house pay - pay ahead", "/house unrent - leave", "/house collect - your things from an old house")) {
+                "/house ban | unban <name> - who can't come in", "/house type - shop, clan office, campaign HQ, games room, gallery, lounge", "/house pay - pay ahead", "/house unrent - leave", "/house collect - your things from an old house")) {
             line(player, text, NamedTextColor.GRAY);
         }
     }
@@ -328,6 +339,7 @@ public final class HouseCommand implements TabExecutor {
                 case "evict", "reset", "tp" -> staff ? houses.all().stream().map(HouseSpec::id) : Stream.empty();
                 case "trust", "ban" -> mine.isEmpty() ? Stream.empty() : Bukkit.getOnlinePlayers().stream()
                         .filter(p -> !p.equals(sender) && (!(sender instanceof Player s) || s.canSee(p))).map(Player::getName);
+                case "type" -> mine.isEmpty() ? Stream.empty() : Stream.of(HouseType.values()).map(HouseType::id);
                 case "untrust" -> mine.stream().flatMap(h -> houses.rental(h.id()).trusted.values().stream());
                 case "unban" -> mine.stream().flatMap(h -> houses.rental(h.id()).banned.values().stream());
                 default -> Stream.empty();
