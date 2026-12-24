@@ -102,6 +102,19 @@ export type TownAction =
 /** ok: the game's own message for the player. not_linked: no linked account. rejected: the game said no (message says why). */
 export type TownResult = { ok: true; message: string } | { ok: false; reason: "not_linked" | "rejected" | "off"; message: string };
 
+/** A Discord message on its way into the game. Everything after `message` is optional (VetoCore before 0.23 ignores it). */
+export interface DiscordLine {
+  author: string;
+  message: string;
+  discordId?: string;
+  role?: string;
+  /** "#rrggbb" */
+  color?: string;
+  replyTo?: string;
+  /** Label in the message, like "[image]" -> the file's address. */
+  files?: Record<string, string>;
+}
+
 /** Thrown when the Minecraft server is offline or answers with something unexpected. */
 export class VetoCoreError extends Error {}
 
@@ -142,8 +155,8 @@ export class VetoCoreClient {
     return this.json<Link>(res, [200]);
   }
 
-  async sendChat(author: string, message: string): Promise<void> {
-    const res = await this.request("POST", "/api/chat", { author, message });
+  async sendChat(line: DiscordLine): Promise<void> {
+    const res = await this.request("POST", "/api/chat", { ...line });
     if (res.status !== 204) throw new VetoCoreError(`chat failed: HTTP ${res.status}`);
   }
 

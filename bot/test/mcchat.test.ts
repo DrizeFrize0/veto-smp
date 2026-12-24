@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { COLORS } from "../src/brand.js";
 import type { Ctx } from "../src/context.js";
-import { chatMessage, eventCard, headUrl } from "../src/features/mcchat.js";
+import { chatMessage, eventCard, gameLine, headUrl, refusedName, withFiles } from "../src/features/mcchat.js";
 
 const SKIN = "292009a4925b58f02c77dadc3ecef07ea4c7472f64e0fdc32ce5522489362680";
 const PAID = "069a79f4-44e9-4726-a5be-fca90e38aaf5";
@@ -25,8 +25,16 @@ describe("chat", () => {
     expect(m.content).toContain("\\*\\*hi\\*\\*");
   });
 
-  it("falls back for names Discord refuses", () => {
-    expect(chatMessage(chat("DiscordKid", "hi"))).toBeNull();
+  it("knows the names Discord refuses", () => {
+    expect(refusedName("DiscordKid")).toBe(true);
+    expect(refusedName("Nulyx")).toBe(false);
+  });
+
+  it("swaps [item] and [inv] for what they show, and leaves them alone when nothing was shared", () => {
+    const shares = [{ kind: "item", item: { id: "minecraft:stone", name: "Cool_Stone", count: 3 } }, { kind: "inv", slots: [null] }];
+    expect(chatMessage({ type: "chat", data: { name: "Bob", message: "my [Item] and [inv]", shares } })!.content)
+      .toBe("my **\\[Cool\\_Stone x3\\]** and **\\[Bob's Inventory\\]**");
+    expect(chatMessage(chat("Bob", "my [item]"))!.content).toBe("my \\[item\\]");
   });
 });
 
@@ -100,11 +108,49 @@ describe("posting", () => {
     expect(sent).toEqual(["a: hi"]);
   });
 
+  it("uses a plain line for a name Discord refuses", async () => {
+    const { ctx, channel } = setup([hook()], hook);
+    await mod.postGameEvent(ctx, chat("DiscordKid", "hi"));
+    expect(sent).toEqual(["**DiscordKid**: hi"]);
+    expect(channel.fetchWebhooks).not.toHaveBeenCalled();
+  });
+
   it("still shows chat when Discord refuses webhooks, without asking every time", async () => {
     const { ctx, channel } = setup([], () => { throw new Error("Missing Permissions"); });
     await mod.postGameEvent(ctx, chat("a", "1"));
     await mod.postGameEvent(ctx, chat("a", "2"));
     expect(sent).toEqual(["**a**: 1", "**a**: 2"]);
     expect(channel.createWebhook).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Discord to game", () => {
+  it("labels files so each one can be clicked", () => {
+    const r = withFiles("look", [{ url: "u1", type: "image/png" }, { url: "u2", type: "image/gif" }, { url: "u3", type: null }]);
+    expect(r.message).toBe("look [image] [image 2] [file]");
+    expect(r.files).toEqual({ "[image]": "u1", "[image 2]": "u2", "[file]": "u3" });
+    expect(withFiles("a".repeat(400), [{ url: "u", type: "image/png" }]).message.length).toBeLessThanOrEqual(256);
+  });
+
+  const ctx = { store: { role: (k: string) => (k === "member" ? "m" : undefined) }, client: { user: { id: "bot" } } } as unknown as Ctx;
+  const message = (over: Record<string, unknown> = {}) => ({
+    cleanContent: "hi @Steve <:pog:123456789012345678>", attachments: new Map(), author: { id: "5", username: "jado" }, reference: null,
+    member: { displayName: "Jado", roles: { hoist: { id: "o", name: "👑 Owner" }, color: { hexColor: "#ffd54f" } } }, ...over,
+  }) as never;
+
+  it("sends the role, its colour and who is being answered", async () => {
+    const answered = { webhookId: "w", author: { id: "w", username: "Nulyx" } };
+    expect(await gameLine(ctx, message({ reference: {}, fetchReference: async () => answered }))).toEqual({
+      author: "Jado", message: "hi @Steve :pog:", discordId: "5", role: "Owner", color: "#ffd54f", replyTo: "Nulyx",
+    });
+  });
+
+  it("leaves out the everyday role, the bot's own cards and empty messages", async () => {
+    const plain = message({
+      member: { displayName: "Bob", roles: { hoist: { id: "m", name: "Member" }, color: null } },
+      reference: {}, fetchReference: async () => ({ webhookId: null, author: { id: "bot", username: "VetoSMP" } }),
+    });
+    expect(await gameLine(ctx, plain)).toEqual({ author: "Bob", message: "hi @Steve :pog:", discordId: "5" });
+    expect(await gameLine(ctx, message({ cleanContent: "" }))).toBeNull();
   });
 });
