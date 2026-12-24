@@ -368,6 +368,22 @@ class ChooseHubTest(unittest.TestCase):
             self.assertEqual(showcase(), "showcase.yml")
             self.assertEqual(self.run_configure(server, "--hub=moon"), 2)
 
+    def test_newer_settings_are_set_when_vetocore_has_them_and_skipped_when_not(self):
+        with tempfile.TemporaryDirectory() as d:
+            server = Path(d)
+            (server / "plugins" / "VetoCore").mkdir(parents=True)
+            file = server / "plugins" / "VetoCore" / "config.yml"
+            file.write_text(self.CONFIG, encoding="utf-8")
+            r = configure.Result()
+            configure.choose_hub(server, False, r, "square")
+            self.assertEqual(r.missing, [])
+            file.write_text(self.CONFIG + "  snowball-fights: false\n  welcome:\n    enabled: true\n    name: 'The Frost Vault'\n", encoding="utf-8")
+            configure.choose_hub(server, False, r, "square")
+            self.assertEqual(r.missing, [])
+            text = file.read_text(encoding="utf-8")
+            self.assertIn("snowball-fights: true", text)
+            self.assertIn("Mayor", text)
+
 
 class NpcSkinsTest(unittest.TestCase):
     def test_every_npc_in_hub_commands_has_its_skin_copied(self):
