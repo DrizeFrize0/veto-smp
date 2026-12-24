@@ -1,4 +1,4 @@
-# Welcome and goodbye: a title, chimes and a puff of snow. Also the login streak chime and the mayor's entrance.
+# "Welcome back" and goodbye: a title, chimes and a puff of snow. Also the login streak chime and the mayor's entrance.
 #
 # Everything here waits until the player has really logged in: AuthMe runs /vetowelcome after the password
 # (configure.py puts that in plugins/AuthMe/commands.yml). A name typed by an impostor gets no show.
@@ -55,14 +55,13 @@ function vetoWelcome(p: player):
         stop
     if vetoHidden({_p}) is true:
         stop
-    vetoSnowBurst(location of {_p})
     if {veto::met::%uuid of {_p}%} is set:
+        vetoSnowBurst(location of {_p})
         send title "&b&lWelcome back" with subtitle "&f%name of {_p}%" to {_p} for 3 seconds with fadein 10 ticks and with fadeout 20 ticks
         play sound "block.amethyst_block.chime" with volume 1 and pitch 1.2 to {_p}
     else:
+        # First visit: VetoCore's own welcome (title, chimes and a card with buttons) plays at spawn, so stay quiet here.
         set {veto::met::%uuid of {_p}%} to true
-        send title "&b&lWelcome to the Capitol" with subtitle "&fPlayers elect the mayor. The mayor can veto the laws." to {_p} for 5 seconds with fadein 10 ticks and with fadeout 20 ticks
-        play sound "ui.toast.challenge_complete" with volume 0.6 and pitch 1.2 to {_p}
     wait 1 second
     if {_p} is not online:
         stop

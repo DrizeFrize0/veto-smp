@@ -5,7 +5,7 @@
 #   /sleighmode auto    back to the dates
 #
 # The path is an oval inside the Frost Vault, counted from the world spawn (/vetosetup hub sets that): checked against
-# spawn/build_frost_vault.py with 3 blocks of air on every side. Before a ride it's checked again in the real world.
+# spawn/build_frost_vault.py with at least 2 blocks of air on every side. Before a ride it's checked again in the real world.
 # On another hub, or before the hub is built, it says it can't fly instead of dragging someone through a wall.
 # Nothing runs when nobody rides.
 

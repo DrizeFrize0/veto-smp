@@ -19,7 +19,7 @@ Add a row when a script takes over a command, and turn the old command off so th
 
 | Script | What it does | Change it |
 | --- | --- | --- |
-| `welcome.sk` | Title, chime and snow after logging in, puff of snow on leaving, bells for the login streak, the mayor's entrance | texts in the file |
+| `welcome.sk` | "Welcome back" title, chime and snow after logging in (the first visit has VetoCore's welcome instead), puff of snow on leaving, bells for the login streak, the mayor's entrance | texts in the file |
 | `mob-coins.sk` | $2 for wild monsters, with a floating `+$2` | limits in `options:` at the top. Read the header before raising them: they are what stops mob farms |
 | `tips.sk` | One tip in chat every 10 minutes | the list in the file. Keep it matching `info.txt` |
 

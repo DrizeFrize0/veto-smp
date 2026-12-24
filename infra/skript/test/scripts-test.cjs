@@ -78,7 +78,8 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
   say("execute in minecraft:overworld run fill -4 199 -4 4 199 4 minecraft:glass");
   let c = join();
   try {
-    check("first-timer: 'Welcome to the Capitol' title after registering", await c.waitFor(/title.*Welcome to the Capitol/, 60_000), c.seen.slice(-25).join("\n"));
+    check("login streak bells play after registering", await c.waitFor(/^sound_effect.*"volume":0\.(7|69)/, 60_000), c.seen.slice(-25).join("\n"));
+    check("first visit: no 'Welcome back' (VetoCore greets new players)", !c.saw(/title.*Welcome back/));
     await sleep(4000);
     const bells = c.seen.filter((l) => /^sound_effect.*"volume":0\.(7|69)/.test(l)).length;
     check("login streak: three bells", bells === 3, `${bells}\n${c.seen.filter((l) => l.startsWith("sound")).join("\n")}`);
