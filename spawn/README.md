@@ -4,7 +4,7 @@
 
 A city inside a glacier, 189 x 195 blocks and 83 high, completely underground. You arrive facing north: six guides, then the law stone between two giant crystals, then the Capitol cut into the far wall.
 
-`build_frost_vault.py` makes everything: `patches/frost-vault.schem`, `hub-commands-vault.txt` (NPCs, holograms, warps, region, portals, presents), `showcase-vault.yml` (boards, law stone, signs, floating items) and `renders/vault-*.jpg`. It also tests itself: every shop, room, ledge, present and NPC has to be reachable on foot and bright enough. `render_vault.py [names] [--draft]` redraws only the pictures. They use the game's own light (no shaders), plain colours instead of real textures, and made-up names on the boards.
+`build_frost_vault.py` makes everything: `patches/frost-vault.schem`, `hub-commands-vault.txt` (NPCs, holograms, warps, region, portals, presents), `showcase-vault.yml` (boards, law stone, signs, floating items), `vault-homes.yml` (the 16 rentable houses) and `renders/vault-*.jpg`. It also tests itself: every shop, room, ledge, present and NPC has to be reachable on foot and bright enough, nothing may float, overlap or block a door or window, and a house emptied by a tenant must still be closed. `render_vault.py [names] [--draft]` redraws only the pictures. They use the game's own light (no shaders), plain colours instead of real textures, and made-up names on the boards.
 
 | Where (from the spawn point) | What |
 | --- | --- |
@@ -15,6 +15,14 @@ A city inside a glacier, 189 x 195 blocks and 83 high, completely underground. Y
 | -46 (west shore) | Tavern, Bakery, Library, Post Office, three leaderboards, Banker |
 | +46 (east shore) | Crate Vault, Blacksmith, Fishmonger, Tailor, portals to the Nether, the wild and the End |
 | 18 and 33 up | Houses on the walls joined by bridges. Stairs at the north end of each shore |
+
+## The Capitol and the houses
+
+![All 16 houses](renders/vault-houses.jpg)
+
+- `vault_capitol.py`: the mayor's mansion. Two staircases on the hall's side walls go up all three floors. Each side room is one function (`council`, `treasury`, `library`, `ballroom`, `bedroom`, `lounge`). Furniture goes in with `put`, which reports anything placed on top of something else.
+- `vault_homes.py`: what every house and shop looks like. A room is a floor plan in letters, one per height: door at the top, back wall at the bottom, `KEY` says what each letter is. To change a house, change a letter and run the script.
+- Every house keeps the same 7 x 7 x 6 room (`min`..`max` in `vault-homes.yml`), so renting can empty it or put it back without touching a wall.
 
 14 hidden presents (text appears over one when you get close) and one secret room. Where they are is in the script, so don't show the code on stream.
 
