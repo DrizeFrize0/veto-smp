@@ -54,7 +54,7 @@ Every request needs `Authorization: Bearer <api.token>`.
 | `GET /api/link` | `?discordId=…` or `?uuid=…` | link, or 404 `not_linked` |
 | `POST /api/link` | `{"code":"123456","discordId":"…"}` | 200 link, 404 `invalid_code`, 409 `discord_taken` |
 | `DELETE /api/link` | `?discordId=…` | 200 removed link, or 404 |
-| `POST /api/chat` | `{"author":"name","message":"hi"}` | 204 |
+| `POST /api/chat` | `{"author":"name","message":"hi"}`, optional `role`, `color`, `replyTo`, `discordId`, `files` | 204 |
 | `GET /api/stats` | `?name=…`, `?uuid=…` or `?discordId=…` | `{"name","uuid","founder","stats":{"playtime","deaths","kills","pvp","mined","walked"}}`, or 404 |
 | `GET /api/top` | `?stat=playtime&limit=10` (stat: playtime, deaths, kills, pvp, mined, walked) | `{"stat","entries":[{"name","uuid","value"}]}` |
 | `GET /api/vote` | | `{"open":false}` or `{"open":true,"options","tally","votes"}` |

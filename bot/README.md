@@ -11,7 +11,7 @@ The Veto SMP Discord bot. TypeScript + discord.js v14, runs in Docker on the sam
 | **/cleanup** (admin) | After /setup, lists old channels and roles that aren't in the new layout. **Archive** moves the channels into a hidden 📦 Archive category (staff can read, nothing lost, old roles untouched, emptied old categories removed). **Delete** removes the channels and roles for good after a second confirm. Never touches ticket channels, threads, or Discord's required rules/updates channels. |
 | Chat bridge | Game chat shows in 🎮・mc-chat with each player's name and skin head. Joins, leaves, deaths, advancements and votes are small coloured cards. Linked players can type there and it shows in game as `[Discord] name: message`. Nobody can ping through it. |
 | Showing items | `[item]`, `[inv]` or `[ender]` in game chat posts a picture of it, drawn by the bot from Minecraft's own textures. It downloads those from Mojang once (`MINECRAFT_VERSION` in `.env`); without them the card lists the items as text. |
-| Discord in game | Messages from mc-chat show in game as `[Discord | Owner] name to someone » message`, with the role's colour and clickable links and files. |
+| Discord in game | Messages from mc-chat show in game as `[Discord \| Owner] name to someone » message`, with the role's colour and clickable links and files. |
 | Linking | Button in 🔗・link-account (or `/link <code>`). Gives the **Linked** role, plus **Founder** if they're a founder in game. `/unlink` or the Unlink button removes it. |
 | `/stats [player] [user]` | Playtime, deaths, mob kills, player kills, blocks mined, distance. Empty = you. |
 | `/top <stat>` | Top 10 leaderboard for any of those. |
