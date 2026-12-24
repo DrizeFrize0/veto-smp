@@ -110,19 +110,6 @@ const isBlock = (x, y, z, block) => /Test passed/i.test(con(`execute in minecraf
 const position = (name) => (con(`data get entity ${name} Pos`).match(/\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]/) || []).slice(1).map(Number);
 const balance = (name) => Number((con(`balance ${name}`).match(/\$([\d,.]+)/) || [])[1]?.replaceAll(",", ""));
 
-/** Nobody could break a block that they may break: find out what stops it. */
-async function probe(p) {
-  for (const [what, command] of [["as they are", "list"], ["without passthrough deny", "rg flag -w world __global__ passthrough"], ["as operator", `op ${p.name}`]]) {
-    con(command);
-    await p.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
-    console.log(`      ${what}: ${isBlock(23, 0, 1, "air") ? "breaks" : "doesn't break"}\n      ${p.why()}`);
-    con(`execute in minecraft:overworld run setblock ${at(23, 0, 1)} oak_planks`);
-  }
-  con(`deop ${p.name}`);
-  con("rg flag -w world __global__ passthrough deny");
-  for (const e of ["block.BlockBreakEvent", "player.PlayerInteractEvent"]) console.log(con(`paper dumplisteners org.bukkit.event.${e}`, 2));
-}
-
 async function restart() {
   execFileSync("sudo", ["systemctl", "restart", "vetosmp"]);
   for (let i = 0; i < 100; i++) {
@@ -163,14 +150,13 @@ async function restart() {
   const region = con("rg info -w world house-west-1", 3);
   check("the WorldGuard region has the renter and sits above spawn", new RegExp(a.name, "i").test(region) && /priority=10/i.test(region), region);
 
-  // Building: creative breaks a block with one packet.
-  for (const p of [a, b]) { con(`gamemode creative ${p.name}`); con(`execute in minecraft:overworld run tp ${p.name} ${at(23, 0, 0)}`); }
+  // Building: creative breaks a block with one packet (not with a sword in hand, so the starter kit goes).
+  for (const p of [a, b]) { con(`clear ${p.name}`); con(`gamemode creative ${p.name}`); con(`execute in minecraft:overworld run tp ${p.name} ${at(23, 0, 0)}`); }
   con(`execute in minecraft:overworld run setblock ${at(23, 0, 1)} oak_planks`);
   await b.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
   check("a stranger can't break inside", isBlock(23, 0, 1, "oak_planks") && /can.t break/i.test(b.chat.join()), b.why());
   await a.run(`/house trust ${b.name}`, /can now build/);
   await b.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
-  if (!isBlock(23, 0, 1, "air")) await probe(a);
   check("a trusted player can", isBlock(23, 0, 1, "air"), b.why());
   await a.dig(HUB[0] + 20, HUB[1], HUB[2]);
   check("the renter can take the furniture out", isBlock(20, 0, 0, "air"), a.why());
@@ -193,8 +179,10 @@ async function restart() {
   await a.run("/house type shop", /is now a shop/);
   con(`execute in minecraft:overworld run setblock ${at(23, 0, -2)} chest{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:20}]}`);
   for (const p of [a, b]) { con(`gamemode survival ${p.name}`); con(`clear ${p.name}`); con(`execute in minecraft:overworld run tp ${p.name} ${at(23, 0, 0)}`); con(`eco set ${p.name} 1000`); }
-  con(`item replace entity ${a.name} weapon.mainhand with iron_ingot 1`);
   a.client.write("held_item_slot", { slotId: 0 });
+  await sleep(1000);
+  con(`item replace entity ${a.name} weapon.mainhand with iron_ingot 1`);
+  await sleep(1000);
   await a.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
   a.client.chat("10");
   await sleep(3000);
