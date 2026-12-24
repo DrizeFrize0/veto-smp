@@ -1,0 +1,83 @@
+# /wave, /dance and /cheer. Only players within 20 blocks see them, so chat stays readable.
+
+options:
+    range: 20
+
+function vetoEmoteNear(p: player, text: string):
+    send formatted {_text} to players in radius {@range} of {_p}
+
+function vetoCanEmote(p: player) :: boolean:
+    if vetoHidden({_p}) is true:
+        send "&cYou're hidden. An emote would give you away." to {_p}
+        return false
+    return true
+
+command /wave [<player>]:
+    description: Wave at everyone near you, or at one player
+    usage: /wave [player]
+    executable by: players
+    cooldown: 5 seconds
+    cooldown message: &7Wait a few seconds before the next emote.
+    trigger:
+        if vetoCanEmote(player) is false:
+            stop
+        if arg-1 is set:
+            # Same answer for "too far" and "vanished", so it can't be used to find hidden staff.
+            if vetoHidden(arg-1) is true:
+                send "&7They aren't close enough to see you."
+                stop
+            if arg-1 is player:
+                send "&7You wave at yourself. It's a bit sad."
+                stop
+            if (players in radius {@range} of player) doesn't contain arg-1:
+                send "&7They aren't close enough to see you."
+                stop
+            vetoEmoteNear(player, "&b👋 &f%name of player% &7waves at &f%name of arg-1%&7.")
+            play sound "block.note_block.chime" with volume 0.6 and pitch 1.6 to arg-1
+        else:
+            vetoEmoteNear(player, "&b👋 &f%name of player% &7waves.")
+        loop 4 times:
+            if player is not online:
+                stop
+            make player swing their main hand
+            draw 3 happy villager particles with a distribution of vector(0.3, 0.2, 0.3) at location of player ~ vector(0, 2.2, 0)
+            wait 6 ticks
+
+command /dance:
+    description: Dance for a few seconds
+    executable by: players
+    cooldown: 10 seconds
+    cooldown message: &7Catch your breath first.
+    trigger:
+        if vetoCanEmote(player) is false:
+            stop
+        vetoEmoteNear(player, "&d♪ &f%name of player% &7is dancing.")
+        set {_notes::*} to 1, 1.26, 1.5, 2, 1.5 and 1.26
+        loop 12 times:
+            if player is not online:
+                stop
+            if mod(loop-number, 2) is 0:
+                make player swing their main hand
+            else:
+                make player swing their offhand
+            set {_i} to mod(loop-number, 6) + 1
+            draw 2 note particles with a distribution of vector(0.5, 0.3, 0.5) with a particle speed of 1 at location of player ~ vector(0, 2.1, 0)
+            play sound "block.note_block.pling" with volume 0.4 and pitch {_notes::%{_i}%} at location of player
+            wait 5 ticks
+
+command /cheer:
+    description: Cheer
+    executable by: players
+    cooldown: 10 seconds
+    cooldown message: &7Save some for later.
+    trigger:
+        if vetoCanEmote(player) is false:
+            stop
+        vetoEmoteNear(player, "&6🎉 &f%name of player% &7cheers!")
+        play sound "entity.player.levelup" with volume 0.5 and pitch 1.6 at location of player
+        loop 3 times:
+            if player is not online:
+                stop
+            make player swing their main hand
+            draw 15 totem of undying particles with a distribution of vector(0.4, 0.4, 0.4) with a particle speed of 0.3 at location of player ~ vector(0, 1.8, 0)
+            wait 8 ticks

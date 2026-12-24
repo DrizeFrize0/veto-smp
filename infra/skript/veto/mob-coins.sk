@@ -1,0 +1,78 @@
+# A few coins for hunting wild monsters, with a floating "+$2" where they died.
+#
+# Built so a mob farm isn't worth it. A kill only pays when ALL of this is true:
+#   - the monster spawned by itself. Spawners, trial spawners, eggs, raids, splits and commands never pay.
+#   - a player killed it. Falling, drowning, lava and golems never pay.
+#   - it isn't named, leashed or a baby, and there's no crowd of monsters packed around it.
+#   - it isn't near the hub, and the killer is in survival.
+#   - the killer is under all three limits below. The per-place limit is the one that beats dark-room farms,
+#     where the monsters do spawn by themselves: stand in one place and it dries up after a few kills.
+# Past a limit there's just no popup. Drops and XP are never touched.
+
+options:
+    coins: 2
+    per-day: 100
+    per-minute: 10
+    # "One place" is a 48 x 48 block square. The count starts over every hour.
+    per-place: 10
+    # More monsters than this within 6 blocks of the dead one = a farm.
+    crowd: 5
+    # Blocks from the world spawn (the hub) where nothing pays.
+    hub-radius: 200
+
+# Marks wild monsters. A scoreboard tag is saved with the monster, so it survives restarts.
+on spawn of monster:
+    if spawn reason is natural:
+        add "veto_wild" to scoreboard tags of event-entity
+
+on death of monster:
+    attacker is a player
+    victim has scoreboard tag "veto_wild"
+    set {_p} to attacker
+    set {_id} to uuid of {_p}
+    gamemode of {_p} is survival
+    # Not "name of victim": that is "Zombie" for a plain zombie, so it is always set.
+    display name of victim is not set
+    victim is not leashed
+    victim is not a baby
+    set {_at} to location of victim
+    if world of {_at} is world "world":
+        # A "stop" on purpose: a condition that fails inside an if only leaves the if, not the whole thing.
+        if distance between {_at} and spawn of world "world" < {@hub-radius}:
+            stop
+
+    # A new day empties the list, so it never grows.
+    set {_today} to now formatted as "yyyy-MM-dd"
+    if {veto::coins::day} is not {_today}:
+        delete {veto::coins::earned::*}
+        set {veto::coins::day} to {_today}
+    ({veto::coins::earned::%{_id}%} ? 0) + {@coins} <= {@per-day}
+    ({-veto::coins::minute::%{_id}%} ? 0) < {@per-minute}
+    set {_place} to "%{_id}%/%world of {_at}%/%floor((x-coordinate of {_at}) / 48)%/%floor((z-coordinate of {_at}) / 48)%"
+    ({-veto::coins::place::%{_place}%} ? 0) < {@per-place}
+    set {_near::*} to monsters in radius 6 of {_at}
+    size of {_near::*} <= {@crowd} + 1
+
+    add {@coins} to {veto::coins::earned::%{_id}%}
+    add 1 to {-veto::coins::minute::%{_id}%}
+    add 1 to {-veto::coins::place::%{_place}%}
+    add {@coins} to balance of {_p}
+
+    # The popup floats up for a second. It isn't saved with the world, so a crash can't leave one behind.
+    spawn a text display at {_at} ~ vector(0, 1.2, 0):
+        make event-entity not persistent
+        set billboard of event-entity to center
+        set text of event-entity to "&6+${@coins}"
+        set teleport duration of event-entity to 20 ticks
+        set {_popup} to event-entity
+    play sound "entity.experience_orb.pickup" with volume 0.3 and pitch 1.8 to {_p}
+    wait 2 ticks
+    force teleport {_popup} to {_at} ~ vector(0, 2.2, 0)
+    wait 20 ticks
+    delete entity within {_popup}
+
+every 1 minute:
+    delete {-veto::coins::minute::*}
+
+every 1 hour:
+    delete {-veto::coins::place::*}

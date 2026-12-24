@@ -1132,6 +1132,7 @@ def write_commands(path):
     out = ["# Frost Vault hub setup. Written by spawn/build_frost_vault.py, do not edit by hand.",
            "# Run with /vetosetup hub <x y z of the spawn point>. Safe to run again: '✖ remove' lines the first time are normal.", "",
            *region_lines(f"{rel(X0, 'x')},{rel(Y0, 'y')},{rel(Z0, 'z')}", f"{rel(X1, 'x')},{rel(Y1 + 3, 'y')},{rel(Z1, 'z')}",
+                         allow=["ride"],     # WorldGuard stops visitors from mounting anything: no ride = no /sleigh
                          deny=["vehicle-place"]),
            "", "# --- Warps and spawn ---", *(f"delwarp {w}" for w in OLD_WARPS)]
     for name, x, y, z, yaw in WARPS:

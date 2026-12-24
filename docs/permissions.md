@@ -11,7 +11,7 @@ Staff ranks include everything above them in the table, except Dev and Builder, 
 
 | Rank | Gets, on top of the rank before |
 | --- | --- |
-| **Everyone** | Login, homes (3), `/spawn` `/warp` `/tpr` `/tpa` `/back`, messages, money, `/sell`, starter kit, claims, player shops, trading, sit/lay/crawl, armor stand editor, skins, VetoCore's player commands (`/menu` `/ah` `/clan` `/mayor` `/quests` ...) |
+| **Everyone** | Login, homes (3), `/spawn` `/warp` `/tpr` `/tpa` `/back`, messages, money, `/sell`, starter kit, claims, player shops, trading, sit/lay/crawl, `/wave` `/dance` `/cheer` `/sleigh`, armor stand editor, skins, VetoCore's player commands (`/menu` `/ah` `/clan` `/mayor` `/quests` ...) |
 | Settler, Explorer, Veteran, Legend | `/hat`; `/workbench`, 5 homes; `/enderchest`, 6 homes; `/anvil`, `/ptime`, 8 homes |
 | Founder, Creator, Booster, Ambassador, Mayor, media team | A tag. No extra commands (the mayor's powers are inside `/mayor` and `/veto`) |
 | **Helper** | Mute (24 h at most), kick, warn, `/alts`, CoreProtect lookups, view inventory backups and graves |
@@ -38,7 +38,7 @@ Never use `/op`: it skips all of this.
 
 | Region | What |
 | --- | --- |
-| `spawn` | The hub itself. Visitors can't build, open chests, use doors or touch item frames and armor stands (WorldGuard's default). On top: no PvP, fall damage, hunger or mob damage; no mob spawns or griefing mobs; no explosions, fire, flowing water or lava; no ender pearls or chorus fruit into closed rooms; no beds; nothing grows, melts or fades |
+| `spawn` | The hub itself. Visitors can't build, open chests, use doors or touch item frames and armor stands (WorldGuard's default). On top: no PvP, fall damage, hunger or mob damage; no mob spawns or griefing mobs; no explosions, fire, flowing water or lava; no ender pearls or chorus fruit into closed rooms; no beds; nothing grows, melts or fades. Riding is allowed, or `/sleigh` would throw everyone off |
 | `spawn-outer` | The same area from bedrock to the sky, priority -1. Visitors can't build over the hub or dig in from below |
 | `house-<id>` | The room of a rented house, priority 10. Written by VetoCore, not by hand: the renter owns it, whoever they trust is a member |
 | `house-<id>-door` | Its front door, priority 10. Anyone can open it |

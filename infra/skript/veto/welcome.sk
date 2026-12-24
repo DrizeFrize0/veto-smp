@@ -1,0 +1,99 @@
+# "Welcome back" and goodbye: a title, chimes and a puff of snow. Also the login streak chime and the mayor's entrance.
+#
+# Everything here waits until the player has really logged in: AuthMe runs /vetowelcome after the password
+# (configure.py puts that in plugins/AuthMe/commands.yml). A name typed by an impostor gets no show.
+# Staff who are vanished get nothing, so nobody can tell they came or went.
+
+options:
+    # The mayor's entrance plays at most this often, so relogging can't spam it.
+    mayor-cooldown: 15 minutes
+
+function vetoHidden(p: player) :: boolean:
+    return true if {_p} has metadata value "vanished"
+    return true if {_p} is invisible
+    return true if gamemode of {_p} is spectator
+    return false
+
+function vetoSnowBurst(at: location):
+    draw 40 snowflake particles with a distribution of vector(0.5, 0.8, 0.5) with a particle speed of 0.05 at {_at} ~ vector(0, 1, 0)
+    draw 12 cloud particles with a distribution of vector(0.4, 0.2, 0.4) with a particle speed of 0.02 at {_at}
+
+# VetoCore pays the streak money (quests.streak in its config). This only plays the bells, so it can't pay twice.
+function vetoStreakChime(p: player, amount: number):
+    play sound "block.note_block.bell" with volume 0.7 and pitch 1 to {_p}
+    wait 3 ticks
+    play sound "block.note_block.bell" with volume 0.7 and pitch 1.26 to {_p}
+    wait 3 ticks
+    play sound "block.note_block.bell" with volume 0.7 and pitch 1.5 to {_p}
+    # Day 7 and later pays the top amount: one more bell.
+    if {_amount} >= 500:
+        wait 3 ticks
+        play sound "block.note_block.bell" with volume 0.8 and pitch 2 to {_p}
+
+function vetoMayorEntrance(p: player):
+    if {-veto::mayor::seen} is set:
+        if difference between {-veto::mayor::seen} and now is less than {@mayor-cooldown}:
+            stop
+    set {-veto::mayor::seen} to now
+    broadcast "&6&l♛ &eMake way! Mayor &6&l%name of {_p}%&e has entered the server."
+    play sound "item.goat_horn.sound.0" with volume 0.5 and pitch 1 to all players
+    # 10 blocks up, so the explosions can't hurt anyone.
+    loop 4 times:
+        if {_p} is not online:
+            stop
+        launch trailing ball large firework effect colored gold and white fading to light blue at location of {_p} ~ vector(random number between -4 and 4, 10, random number between -4 and 4) with duration 1
+        wait 12 ticks
+
+function vetoWelcome(p: player):
+    # Once per visit, even if AuthMe reports the login twice.
+    if {-veto::in::%uuid of {_p}%} is set:
+        stop
+    set {-veto::in::%uuid of {_p}%} to true
+    # Let the world and the resource pack load, or the title is over before they can see it.
+    wait 2 seconds
+    if {_p} is not online:
+        stop
+    if vetoHidden({_p}) is true:
+        stop
+    if {veto::met::%uuid of {_p}%} is set:
+        vetoSnowBurst(location of {_p})
+        send title "&b&lWelcome back" with subtitle "&f%name of {_p}%" to {_p} for 3 seconds with fadein 10 ticks and with fadeout 20 ticks
+        play sound "block.amethyst_block.chime" with volume 1 and pitch 1.2 to {_p}
+    else:
+        # First visit: VetoCore's own welcome (title, chimes and a card with buttons) plays at spawn, so stay quiet here.
+        set {veto::met::%uuid of {_p}%} to true
+    wait 1 second
+    if {_p} is not online:
+        stop
+    if {-veto::streak::%uuid of {_p}%} is set:
+        vetoStreakChime({_p}, {-veto::streak::%uuid of {_p}%})
+        delete {-veto::streak::%uuid of {_p}%}
+    if groups of {_p} contains "mayor":
+        vetoMayorEntrance({_p})
+
+command /vetowelcome <player>:
+    description: Used by AuthMe when a player has logged in. Console only
+    permission: vetosmp.console
+    executable by: console
+    trigger:
+        vetoWelcome(arg-1)
+
+command /vetostreak <player> <number>:
+    description: Used by VetoCore when a login streak pays out. Console only
+    permission: vetosmp.console
+    executable by: console
+    trigger:
+        # Usually this comes before the password, so it waits for the welcome. If it comes later, play it now.
+        if {-veto::in::%uuid of arg-1%} is set:
+            vetoStreakChime(arg-1, arg-2)
+        else:
+            set {-veto::streak::%uuid of arg-1%} to arg-2
+
+on quit:
+    delete {-veto::streak::%uuid of player%}
+    if {-veto::in::%uuid of player%} is set:
+        delete {-veto::in::%uuid of player%}
+        if vetoHidden(player) is false:
+            vetoSnowBurst(location of player)
+            play sound "block.powder_snow.break" with volume 1 and pitch 0.8 at location of player
+            send action bar "&b❄ &f%name of player% &7melted away" to (players in radius 24 of player) where [input is not player]

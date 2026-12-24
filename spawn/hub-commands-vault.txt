@@ -64,6 +64,7 @@ rg flag -w %world% spawn coral-fade deny
 rg flag -w %world% spawn copper-fade deny
 rg flag -w %world% spawn moisture-change deny
 rg flag -w %world% spawn vehicle-place deny
+rg flag -w %world% spawn ride allow
 rg flag -w %world% spawn time-lock 18000
 rg flag -w %world% spawn weather-lock clear
 rg flag -w %world% spawn greeting-title

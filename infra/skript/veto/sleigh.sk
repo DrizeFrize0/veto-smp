@@ -1,0 +1,162 @@
+# /sleigh: a Christmas ride around the hub, about 45 seconds, with snow falling behind it. Free, cosmetic.
+#
+# Runs by itself from 1 December to 10 January (the same dates as the Christmas scoreboard).
+#   /sleighmode off     stop it now          /sleighmode on     run it any time of year
+#   /sleighmode auto    back to the dates
+#
+# The path is an oval inside the Frost Vault, counted from the world spawn (/vetosetup hub sets that): checked against
+# spawn/build_frost_vault.py with at least 2 blocks of air on every side. Before a ride it's checked again in the real world.
+# On another hub, or before the hub is built, it says it can't fly instead of dragging someone through a wall.
+# Nothing runs when nobody rides.
+# WorldGuard stops visitors from mounting anything in a region, so the spawn region needs "ride allow" (the hub setup sets it).
+
+options:
+    # Middle of the oval and its size, in blocks from the world spawn.
+    middle-z: -57
+    height: 14
+    wide: 43
+    long: 58
+    # One lap = this many steps of 3 ticks.
+    steps: 300
+    max-rides: 3
+    hub-radius: 150
+
+function vetoSleighOpen() :: boolean:
+    return true if {veto::sleigh::mode} is "on"
+    return false if {veto::sleigh::mode} is "off"
+    set {_day} to (now formatted as "MMdd") parsed as integer
+    return true if {_day} >= 1201
+    return true if {_day} <= 110
+    return false
+
+# Where the sleigh is at an angle (0-360), and which way it points.
+function vetoSleighSpot(angle: number) :: location:
+    set {_s} to spawn of world "world"
+    set {_x} to {@wide} * sin({_angle})
+    set {_y} to {@height} + 3 * sin(2 * {_angle})
+    set {_z} to {@middle-z} + {@long} * cos({_angle})
+    # The brackets matter: without them Skript reads "x-coordinate of ({_s} + {_x})", which is nothing.
+    set {_at} to location((x-coordinate of {_s}) + {_x}, (y-coordinate of {_s}) + {_y}, (z-coordinate of {_s}) + {_z}, world "world")
+    set {_dx} to {@wide} * cos({_angle})
+    set {_dz} to -1 * {@long} * sin({_angle})
+    set yaw of {_at} to atan2(-1 * {_dx}, {_dz})
+    set pitch of {_at} to 0
+    return {_at}
+
+function vetoSleighClear() :: boolean:
+    loop 90 times:
+        set {_at} to vetoSleighSpot(loop-number * 4)
+        return false if block at {_at} is not air
+        return false if block at {_at} ~ vector(0, 1, 0) is not air
+    return true
+
+# One painted box. 'at' is its corner and 'size' its size, seen from the driver's seat (z = forward).
+function vetoSleighPart(l: location, block: blockdata, size: vector, at: vector) :: entity:
+    spawn a block display at {_l}:
+        make event-entity not persistent
+        set block data of event-entity to {_block}
+        set display scale of event-entity to {_size}
+        set display translation of event-entity to {_at}
+        set teleport duration of event-entity to 3 ticks
+        set {_e} to event-entity
+    return {_e}
+
+function vetoSleighEnd(p: player):
+    set {_id} to uuid of {_p}
+    delete entities within {-veto::sleigh::parts::%{_id}%::*}
+    delete {-veto::sleigh::parts::%{_id}%::*}
+    delete {-veto::sleigh::home::%{_id}%}
+
+function vetoSleighRide(p: player):
+    set {_id} to uuid of {_p}
+    set {-veto::sleigh::home::%{_id}%} to location of {_p}
+    set {_l} to vetoSleighSpot(0)
+    force teleport {_p} to {_l}
+    set {_seat} to vetoSleighPart({_l}, red_concrete[], vector(1.2, 0.5, 2.2), vector(-0.6, -0.5, -1.1))
+    set {_parts::*} to vetoSleighPart({_l}, red_concrete[], vector(1.2, 0.9, 0.2), vector(-0.6, -0.5, -1.3))
+    add vetoSleighPart({_l}, gold_block[], vector(0.12, 0.12, 3), vector(-0.55, -0.75, -1.4)) to {_parts::*}
+    add vetoSleighPart({_l}, gold_block[], vector(0.12, 0.12, 3), vector(0.43, -0.75, -1.4)) to {_parts::*}
+    add vetoSleighPart({_l}, brown_terracotta[], vector(0.5, 0.6, 1.1), vector(-0.6, -0.4, 2.4)) to {_parts::*}
+    add vetoSleighPart({_l}, brown_terracotta[], vector(0.5, 0.6, 1.1), vector(0.1, -0.4, 2.4)) to {_parts::*}
+    add vetoSleighPart({_l}, brown_terracotta[], vector(0.35, 0.4, 0.45), vector(-0.52, 0.1, 3.4)) to {_parts::*}
+    add vetoSleighPart({_l}, brown_terracotta[], vector(0.35, 0.4, 0.45), vector(0.18, 0.1, 3.4)) to {_parts::*}
+    add vetoSleighPart({_l}, redstone_block[], vector(0.12, 0.12, 0.12), vector(-0.41, 0.24, 3.84)) to {_parts::*}
+    set {-veto::sleigh::parts::%{_id}%::*} to {_seat} and {_parts::*}
+    make {_p} ride {_seat}
+    send action bar "&bHold on! &7Sneak to get off." to {_p}
+    loop {@steps} times:
+        wait 3 ticks
+        # Logged out: the quit event below already cleaned up.
+        if {-veto::sleigh::home::%{_id}%} is not set:
+            stop
+        if vehicle of {_p} is not {_seat}:
+            # Sneaked off in the air: back to where they got on. Teleported away (/spawn, /home): leave them there.
+            set {_home} to {-veto::sleigh::home::%{_id}%}
+            if world of {_p} is world of {_l}:
+                if distance between {_p} and {_l} < 8:
+                    force teleport {_p} to {_home}
+            vetoSleighEnd({_p})
+            stop
+        set {_l} to vetoSleighSpot(360 * loop-number / {@steps})
+        force teleport {_seat} to {_l}
+        force teleport {_parts::*} to {_l}
+        draw 4 snowflake particles with a distribution of vector(0.4, 0.1, 0.4) with a particle speed of 0.01 at {_l} ~ vector(0, -0.8, 0)
+        if mod(loop-number, 8) is 0:
+            play sound "block.note_block.bell" with volume 0.25 and pitch 1.8 at {_l}
+    set {_home} to {-veto::sleigh::home::%{_id}%}
+    make {_p} dismount
+    force teleport {_p} to {_home}
+    vetoSleighEnd({_p})
+
+command /sleigh:
+    description: Ride the Christmas sleigh around the hub
+    executable by: players
+    trigger:
+        if vetoSleighOpen() is false:
+            send "&7The sleigh is parked until December."
+            stop
+        if world of player is not world "world":
+            send "&7The sleigh only flies at the hub. &b/spawn"
+            stop
+        if distance between player and spawn of world "world" > {@hub-radius}:
+            send "&7The sleigh only flies at the hub. &b/spawn"
+            stop
+        if gamemode of player is spectator:
+            stop
+        if {-veto::sleigh::home::%uuid of player%} is set:
+            stop
+        if player is riding:
+            send "&7Stand up first."
+            stop
+        if {-veto::sleigh::last::%uuid of player%} is set:
+            if difference between {-veto::sleigh::last::%uuid of player%} and now is less than 2 minutes:
+                send "&7The reindeer need a rest. Try again in a couple of minutes."
+                stop
+        if size of {-veto::sleigh::home::*} >= {@max-rides}:
+            send "&7All the sleighs are out. Try again in a minute."
+            stop
+        if vetoSleighClear() is false:
+            send "&7The sleigh can't fly here. Something is in the way."
+            stop
+        set {-veto::sleigh::last::%uuid of player%} to now
+        vetoSleighRide(player)
+
+command /sleighmode <text>:
+    description: Turn the hub sleigh on, off, or back to its Christmas dates
+    usage: /sleighmode <on|off|auto>
+    permission: vetocore.setup
+    trigger:
+        if arg-1 is "on", "off" or "auto":
+            set {veto::sleigh::mode} to arg-1
+            send "&aSleigh: &f%arg-1%"
+        else:
+            send "&7/sleighmode <on|off|auto>"
+
+# Logging out mid-ride: put them back on the ground first, or they'd log in again up in the air.
+on quit:
+    if {-veto::sleigh::home::%uuid of player%} is set:
+        set {_home} to {-veto::sleigh::home::%uuid of player%}
+        make player dismount
+        force teleport player to {_home}
+        vetoSleighEnd(player)
+    delete {-veto::sleigh::last::%uuid of player%}

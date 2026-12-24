@@ -32,6 +32,9 @@ const NO_POWERS = ["settler", "explorer", "veteran", "legend", "founder", "creat
 // Playtime perks: in the player list, but shown only from this rank on.
 const PERKS = { hat: "settler", workbench: "explorer", enderchest: "veteran", anvil: "legend", ptime: "legend" };
 const PLAYTIME = ["settler", "explorer", "veteran", "legend"];
+// Our own Skript commands for everyone (infra/skript/veto). Named one by one on purpose: commands.yml lets all Skript
+// commands through, so this is what catches a staff or console command that forgot its permission.
+const SKRIPT = new Set(["rules", "serverrules", "wave", "dance", "cheer", "sleigh"]);
 // Paid plugin, so it's not on the CI server.
 const MAY_BE_MISSING = new Set(["vulcan"]);
 
@@ -127,7 +130,7 @@ function plain(node) {
       const locked = (c) => c in PERKS && !earned.includes(PERKS[c]) && !(c === "enderchest" && lists.admin && STAFF[rank]?.includes("admin"));
       const missing = [...names.filter((c) => !locked(c) && !MAY_BE_MISSING.has(c)), ...Object.keys(own).filter((c) => own[c])]
         .filter((c) => !shown.includes(c));
-      const extra = shown.filter((c) => !names.includes(c) && !(c in own) && !/^(rules|serverrules)$/.test(c)
+      const extra = shown.filter((c) => !names.includes(c) && !(c in own) && !SKRIPT.has(c)
         && !(rank === "builder" && lists.worldedit_names?.includes(c)));
       const staffOnly = STAFF[rank] ? [] : shown.filter((c) => own[c] === false);
       const early = shown.filter(locked);
@@ -136,7 +139,7 @@ function plain(node) {
       if (extra.length) wrong.push(`shouldn't be there: ${extra.join(" ")}`);
       if (staffOnly.length) wrong.push(`staff commands: ${staffOnly.join(" ")}`);
       if (early.length) wrong.push(`perks not earned yet: ${early.join(" ")}`);
-      const more = shown.filter((c) => !lists.player.includes(c) && own[c] !== true && !/^(rules|serverrules)$/.test(c));
+      const more = shown.filter((c) => !lists.player.includes(c) && own[c] !== true && !SKRIPT.has(c));
       check(`${rank}: ${shown.length} commands${more.length && more.length < 80 ? `, on top of the player ones: ${more.sort().join(" ")}` : ""}`,
         !wrong.length, wrong.join("\n      "));
     };
