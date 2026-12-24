@@ -59,6 +59,7 @@ import io.github.drizefrize0.vetocore.listener.BridgeListener;
 import io.github.drizefrize0.vetocore.season.SeasonInfo;
 import io.github.drizefrize0.vetocore.servervote.ServerVoteStore;
 import io.github.drizefrize0.vetocore.servervote.ServerVotes;
+import io.github.drizefrize0.vetocore.share.ChatShare;
 import io.github.drizefrize0.vetocore.stats.StatsService;
 import io.github.drizefrize0.vetocore.town.RuleEffects;
 import io.github.drizefrize0.vetocore.town.Town;
@@ -164,7 +165,10 @@ public final class VetoCore extends JavaPlugin {
         leaderboards = new io.github.drizefrize0.vetocore.leaderboard.Leaderboards(stats,
                 io.github.drizefrize0.vetocore.economy.Money::find);
         leaderboards.start(this);
-        getServer().getPluginManager().registerEvents(new BridgeListener(bot), this);
+        ChatShare share = new ChatShare(this, () -> getConfig().getInt("share.cooldown-seconds", 5), Clock.systemUTC());
+        getServer().getPluginManager().registerEvents(share, this);
+        register("shared", share);
+        getServer().getPluginManager().registerEvents(new BridgeListener(bot, share), this);
         getServer().getPluginManager().registerEvents(new FounderListener(this, founderStore, this::founderWindow,
                 () -> getConfig().getStringList("founder.commands"), Clock.systemUTC()), this);
 
@@ -225,7 +229,7 @@ public final class VetoCore extends JavaPlugin {
             int port = config.getInt("api.port", 8765);
             try {
                 apiServer = new ApiServer(this, links, town, stats, founderStore,
-                        new RankSync(rankStore, () -> getConfig().getStringList("ranks.discord-sync-groups")), this::punishCommands,
+                        new RankSync(rankStore, () -> getConfig().getStringList("ranks.discord-sync-groups")), share, this::punishCommands,
                         host, port, token);
                 apiServer.start();
                 getLogger().info("Bot API listening on " + host + ":" + port);
