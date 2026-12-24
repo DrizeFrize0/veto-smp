@@ -352,6 +352,7 @@ lp group srmod permission set vetocore.commands.srmod true
 lp group srmod permission set vetocore.endgate true
 lp group srmod permission set vetocore.crates.give true
 lp group srmod permission set vetocore.items true
+lp group srmod permission set vetocore.house.admin true
 lp group srmod permission set essentials.broadcast true
 lp group srmod permission set essentials.gamemode true
 lp group srmod permission set essentials.gamemode.survival true

@@ -5,7 +5,7 @@ api-version: '1.21'
 description: Veto SMP core features (Discord linking, bot API, seasons, mayor elections + monthly rules, Founder tags, PvP toggle, anti-VPN/alts, End lock, server-list vote rewards)
 author: DrizeFrize0
 website: https://github.com/DrizeFrize0/veto-smp
-softdepend: [PlaceholderAPI]
+softdepend: [PlaceholderAPI, WorldGuard, GriefPrevention]
 
 commands:
   link:
@@ -128,6 +128,11 @@ commands:
     usage: /buyhome [confirm]
     aliases: [buyhomes]
     permission: vetocore.buyhome
+  house:
+    description: Rent a house at spawn, decorate it and choose who can build or come in
+    usage: /house [list | info | rent <house> | trust <name> | ban <name> | type <type> | pay | unrent | collect]
+    aliases: [houses, rent]
+    permission: vetocore.house
   cosmetics:
     description: The cosmetic shop (trails, name colours, chat tags, hats)
     usage: /cosmetics
@@ -205,6 +210,12 @@ permissions:
   vetocore.buyhome:
     description: Use /buyhome
     default: true
+  vetocore.house:
+    description: Rent a spawn house with /house
+    default: true
+  vetocore.house.admin:
+    description: See, end and reset every house rental, and walk into any house
+    default: op
   vetocore.cosmetics:
     description: Use /cosmetics
     default: true

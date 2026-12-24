@@ -188,6 +188,14 @@ public final class TownService {
         }
     }
 
+    /** Pays the mayor a share of something (house rent). Nothing happens while there is no mayor. Main thread. */
+    public void payMayor(long amount, String why) {
+        TownState.Mayor mayor = town.state().mayor;
+        if (amount > 0 && mayor != null) {
+            pay(UUID.fromString(mayor.uuid), amount, why);
+        }
+    }
+
     private void pay(UUID uuid, long amount, String why) {
         if (money == null) {
             money = Money.find();
