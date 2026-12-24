@@ -35,6 +35,7 @@
 &b/balance &7· &b/pay <name> <amount> &7· &b/baltop
 &7Earn: &b/sell hand &7or &b/sell all &7for crops, mob drops, fish, logs, iron.
 &7      &b/worth hand &7shows a price. Diamonds don't sell: trade them.
+&7      Wild monsters drop &a$2 &7(up to $100 a day). Farms and spawners don't pay.
 &7      &b/vote &7daily for $250 + 100 claim blocks.
 &7      Invite friends: they type &b/invitedby <you>&7. &a$100 &7at 1, &a$200 &7at 3, &a$350 &7at 5.
 &7      Most invites by 15 Jan wins the &#69F0AEAmbassador &7rank: &b/invites top
@@ -75,6 +76,8 @@
 &b/mayor &7- the mayor and election · &b/veto &7- this month's rules
 &b/laws &7- suggest rules · &b/recall &7- remove the mayor · &b/warnings
 &b/buyhome &7- one more home (price doubles each time)
+&b/sit /lay &7- take a break · &b/wave /dance /cheer &7- people near you see it
+&b/sleigh &7- Christmas ride over the hub (until 10 January)
 #quests
 &b&lQuests and streaks
 &7Every day you get &b3 quests&7, every week &b1 big one&7. Type &b/quests&7.

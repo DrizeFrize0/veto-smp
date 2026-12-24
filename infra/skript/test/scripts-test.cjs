@@ -95,23 +95,6 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     c.chat("/wave");
     check("emotes have a cooldown", await c.waitFor(/Wait a few seconds|Catch your breath|Save some/, 3000), c.seen.slice(-5).join("\n"));
 
-    // --- sleigh
-    say("sleighmode off"); c.chat("/sleigh");
-    check("/sleigh is off after /sleighmode off", await c.waitFor(/parked until December/, 3000), c.seen.slice(-5).join("\n"));
-    say("sleighmode on");
-    await sleep(3000);
-    c.chat("/sleigh");
-    check("/sleigh: the player sits in it", await c.waitFor(/set_passengers/, 6000), c.seen.slice(-8).join("\n"));
-    const spot = () => (say(`data get entity ${NAME} Pos`, 0.7).match(/\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]/) || []).slice(1).map(Number);
-    const a = spot(); await sleep(4000); const b = spot();
-    check("the sleigh carries them along the path", a.length && b.length && Math.hypot(a[0] - b[0], a[2] - b[2]) > 10 && b[1] > 205, `${a} -> ${b}`);
-    await sleep(48_000);
-    const end = spot();
-    check("the ride ends where it started", end.length && Math.hypot(end[0], end[2]) < 3 && Math.abs(end[1] - 200) < 3, end);
-    check("no sleigh parts left behind", none("block_display"));
-    c.chat("/sleigh");
-    check("second ride right away: the reindeer rest", await c.waitFor(/reindeer need a rest/, 3000), c.seen.slice(-5).join("\n"));
-
     // --- coins for wild monsters
     let money = balance();
     hunt('"veto_wild"]}');
@@ -139,10 +122,33 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     check("crowded: nothing", balance() === money, `${money} -> ${balance()}`);
     say("kill @e[tag=crowd]");
 
-    // One place pays 10 kills an hour (one is used), the minute limit is 10: spread this over more than a minute.
-    for (let i = 0; i < 12; i++) { hunt('"veto_wild"]}'); await sleep(6500); }
-    check("one place dries up after 10 kills", balance() === money + 18, `${money} -> ${balance()}`);
+    // One place pays 10 kills an hour, and one is used. 9 more also just fit the 10-a-minute limit.
+    for (let i = 0; i < 9; i++) hunt('"veto_wild"]}');
+    check("ten kills in one place pay", balance() === money + 18, `${money} -> ${balance()}`);
+
+    // --- sleigh
+    say(`execute in minecraft:overworld run tp ${NAME} 0 200 0`, 2);
+    say("sleighmode off"); c.chat("/sleigh");
+    check("/sleigh is off after /sleighmode off", await c.waitFor(/parked until December/, 3000), c.seen.slice(-5).join("\n"));
+    say("sleighmode on");
+    await sleep(3000);
+    c.chat("/sleigh");
+    check("/sleigh: the player sits in it", await c.waitFor(/set_passengers/, 6000), c.seen.slice(-8).join("\n"));
+    const spot = () => (say(`data get entity ${NAME} Pos`, 0.7).match(/\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]/) || []).slice(1).map(Number);
+    const a = spot(); await sleep(4000); const b = spot();
+    check("the sleigh carries them along the path", a.length && b.length && Math.hypot(a[0] - b[0], a[2] - b[2]) > 10 && b[1] > 205, `${a} -> ${b}`);
+    await sleep(46_000);
+    const end = spot();
+    check("the ride ends where it started", end.length && Math.hypot(end[0], end[2]) < 3 && Math.abs(end[1] - 200) < 3, end);
+    check("no sleigh parts left behind", none("block_display"));
+    c.chat("/sleigh");
+    check("second ride right away: the reindeer rest", await c.waitFor(/reindeer need a rest/, 3000), c.seen.slice(-5).join("\n"));
+
+    // The ride took longer than a minute limit lasts, so from here only the per-place limit can say no.
+    place(1000);
     money = balance();
+    hunt('"veto_wild"]}');
+    check("the same place has dried up", balance() === money, `${money} -> ${balance()}`);
     place(1200);
     hunt('"veto_wild"]}');
     check("another place still pays", balance() === money + 2, `${money} -> ${balance()}`);

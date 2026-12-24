@@ -34,7 +34,8 @@ function vetoSleighSpot(angle: number) :: location:
     set {_x} to {@wide} * sin({_angle})
     set {_y} to {@height} + 3 * sin(2 * {_angle})
     set {_z} to {@middle-z} + {@long} * cos({_angle})
-    set {_at} to location(x-coordinate of {_s} + {_x}, y-coordinate of {_s} + {_y}, z-coordinate of {_s} + {_z}, world "world")
+    # The brackets matter: without them Skript reads "x-coordinate of ({_s} + {_x})", which is nothing.
+    set {_at} to location((x-coordinate of {_s}) + {_x}, (y-coordinate of {_s}) + {_y}, (z-coordinate of {_s}) + {_z}, world "world")
     set {_dx} to {@wide} * cos({_angle})
     set {_dz} to -1 * {@long} * sin({_angle})
     set yaw of {_at} to atan2(-1 * {_dx}, {_dz})
@@ -55,7 +56,7 @@ function vetoSleighPart(l: location, block: blockdata, size: vector, at: vector)
         set block data of event-entity to {_block}
         set display scale of event-entity to {_size}
         set display translation of event-entity to {_at}
-        set teleport duration of event-entity to 3
+        set teleport duration of event-entity to 3 ticks
         set {_e} to event-entity
     return {_e}
 
@@ -96,7 +97,7 @@ function vetoSleighRide(p: player):
             vetoSleighEnd({_p})
             stop
         set {_l} to vetoSleighSpot(360 * loop-number / {@steps})
-        force teleport {_seat} to {_l} while retaining passengers
+        force teleport {_seat} to {_l}
         force teleport {_parts::*} to {_l}
         draw 4 snowflake particles with a distribution of vector(0.4, 0.1, 0.4) with a particle speed of 0.01 at {_l} ~ vector(0, -0.8, 0)
         if mod(loop-number, 8) is 0:

@@ -45,7 +45,7 @@ on death of monster:
         set {veto::coins::day} to {_today}
     ({veto::coins::earned::%{_id}%} ? 0) + {@coins} <= {@per-day}
     ({-veto::coins::minute::%{_id}%} ? 0) < {@per-minute}
-    set {_place} to "%{_id}%/%world of {_at}%/%floor(x-coordinate of {_at} / 48)%/%floor(z-coordinate of {_at} / 48)%"
+    set {_place} to "%{_id}%/%world of {_at}%/%floor((x-coordinate of {_at}) / 48)%/%floor((z-coordinate of {_at}) / 48)%"
     ({-veto::coins::place::%{_place}%} ? 0) < {@per-place}
     set {_near::*} to monsters in radius 6 of {_at}
     size of {_near::*} <= {@crowd} + 1
@@ -59,8 +59,8 @@ on death of monster:
     spawn a text display at {_at} ~ vector(0, 1.2, 0):
         make event-entity not persistent
         set billboard of event-entity to center
-        set text of event-entity to formatted "&6+$%{@coins}%"
-        set teleport duration of event-entity to 20
+        set text of event-entity to "&6+${@coins}"
+        set teleport duration of event-entity to 20 ticks
         set {_popup} to event-entity
     play sound "entity.experience_orb.pickup" with volume 0.3 and pitch 1.8 to {_p}
     wait 2 ticks
