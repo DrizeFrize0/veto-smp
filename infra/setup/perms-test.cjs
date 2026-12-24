@@ -39,16 +39,16 @@ function plain(node) {
   console.log("logged in:", in_, "declare packets", n);
   const out = { groups: {}, replies: {} };
   await sleep(4000);
-  const groups = ["default", "settler", "explorer", "veteran", "legend", "founder", "creator", "booster", "ambassador", "mayor", "jrmedia", "media", "srmedia", "builder", "helper", "trialmod", "mod", "srmod", "admin", "dev", "headmanager", "owner"];
+  const groups = ["default", "legend", "builder", "mod", "owner"];
   for (const g of groups) {
     const before = n;
-    if (g !== "default") con(`lp user ${NAME} parent set ${g}`);
+    if (g !== "default") console.log(con(`lp user ${NAME} parent set ${g}`).slice(0, 400));
     for (let i = 0; i < 12 && n === before && g !== "default"; i++) await sleep(500);
     await sleep(700);
     out.groups[g] = cmds; console.log(g, cmds?.length, "updates", n - before);
     if (g === "default" || g === "mod") {
       for (const line of ["/plugins", "/version", "/bukkit:plugins", "/minecraft:me hi", "/me hi", "/tpr", "/back", "/baltop", "/ignore Notch", "/homes", "/list", "/help", "/rules", "/spawn", "/warp", "/trade", "/sit", "/skin", "/npc", "/dh", "/gmusic", "/portal", "/co i", "/vulcan", "/viaver", "/tab", "/axir", "/grave", "/chunky", "/mv", "/rg list", "//wand", "/tps", "/seed", "/afk", "/r hi", "/near", "/lp", "/authme", "/premium", "/papi", "/sk", "/quickshop", "/voicechat", "/packetevents", "/protocol", "/ase", "/sort"]) {
-        chat.length = 0; c.chat(line); await sleep(650); (out.replies[g] ??= {})[line] = chat.join(" | ").slice(0, 300);
+        chat.length = 0; c.chat(line); await sleep(450); (out.replies[g] ??= {})[line] = chat.join(" | ").slice(0, 300);
       }
       tab = null; c.write("tab_complete", { transactionId: 7, text: "/" }); await sleep(1500); out[`tab_${g}`] = tab;
     }

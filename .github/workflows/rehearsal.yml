@@ -71,17 +71,24 @@ jobs:
           ! grep -qE "Could not load|Error occurred while enabling" logs/latest.log
       - name: PROBE
         run: |
-          mkdir -p ~/probe/yml; cd ~/vetosmp/plugins
-          for j in *.jar; do unzip -p "$j" plugin.yml > ~/probe/yml/"$j".plugin.yml 2>/dev/null || true; unzip -p "$j" paper-plugin.yml > ~/probe/yml/"$j".paper.yml 2>/dev/null || true; done
-          C=~/vetosmp-repo/infra/server/console.sh
-          bash $C "rg define -g -w world spawn" | tee ~/probe/rg.txt
-          for f in pvp mob-spawning item-drop ice-melt snow-melt ice-form snow-fall leaf-decay water-flow lava-flow fire-spread creeper-explosion other-explosion vehicle-place vehicle-destroy fall-damage enderpearl chorus-fruit-teleport lava-fire lighter pistons tnt ghast-fireball wither-damage enderdragon-block-damage enderman-grief ravager-grief snowman-trails lightning frosted-ice-form frosted-ice-melt mushroom-growth grass-growth mycelium-spread vine-growth rock-growth sculk-growth crop-growth soil-dry coral-fade mob-damage natural-hunger-drain firework-damage potion-splash wind-charge-burst breeze-charge-explosion sleep respawn-anchors entity-painting-destroy entity-item-frame-destroy item-frame-rotation damage-animals exp-drops use-dripleaf block-trampling moisture-change copper-fade nonplayer-protection-domains; do WAIT=0.4 bash $C "rg flag -w world spawn $f deny" | tee -a ~/probe/rg.txt; done
-          WAIT=2 bash $C "rg info -w world spawn" | tee -a ~/probe/rg.txt
-          cp ~/vetosmp/spigot.yml ~/vetosmp/purpur.yml ~/vetosmp/commands.yml ~/vetosmp/config/*.yml ~/vetosmp/plugins/LuckPerms/config.yml ~/vetosmp/plugins/Essentials/config.yml ~/probe/ || true
-          cp ~/vetosmp/plugins/WorldGuard/config.yml ~/probe/wg.yml || true
+          python3 - <<'PY'
+          import zipfile,glob,os
+          try: import yaml
+          except ImportError: os.system("sudo apt-get install -y -qq python3-yaml"); import yaml
+          for j in sorted(glob.glob(os.path.expanduser("~/vetosmp/plugins/*.jar"))):
+            z=zipfile.ZipFile(j)
+            for f in ("plugin.yml","paper-plugin.yml"):
+              if f not in z.namelist(): continue
+              try: d=yaml.safe_load(z.read(f))
+              except Exception as e: print("@@BAD",j,e); continue
+              if not isinstance(d,dict): continue
+              print("@@PLUGIN",d.get("name"),f,"default-permission:",d.get("default-permission"))
+              if d.get("name")!="VetoCore":
+                for c,v in (d.get("commands") or {}).items(): print("@@CMD",d["name"],c,(v or {}).get("permission"),"aliases",(v or {}).get("aliases"))
+                for c,v in (d.get("permissions") or {}).items(): print("@@PERM",d["name"],c,(v or {}).get("default"),list(((v or {}).get("children") or {}))[:60] if isinstance((v or {}).get("children"),(dict,list)) else "")
+          PY
+          grep -v '^ *#' ~/vetosmp/spigot.yml | sed -n 1,60p; grep -v '^ *#' ~/vetosmp/config/paper-global.yml; grep -n "command\|permission" ~/vetosmp/purpur.yml; cat ~/vetosmp/commands.yml; grep -v '^ *#' ~/vetosmp/plugins/LuckPerms/config.yml | grep .; cat ~/vetosmp/plugins/WorldGuard/config.yml | grep -v '#'
           npm install --prefix ~/bots --no-save --ignore-scripts minecraft-protocol@1.68.0
-          NODE_PATH=~/bots/node_modules timeout 400 node ~/vetosmp-repo/infra/setup/perms-test.cjs ~/probe/perms.json | tee ~/probe/perms.log || true
-          cp ~/vetosmp/logs/latest.log ~/probe/ || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: probe, path: ~/probe}
+          NODE_PATH=~/bots/node_modules timeout 300 node ~/vetosmp-repo/infra/setup/perms-test.cjs ~/perms.json || true
+          echo; echo "@@JSON"; python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/perms.json')));[print('@@G',g,' '.join(sorted(x or '?' for x in (c or [])))) for g,c in d['groups'].items()];[print('@@R',g,k,'=>',v) for g,r in d['replies'].items() for k,v in r.items()]"
+          tail -60 ~/vetosmp/logs/latest.log
