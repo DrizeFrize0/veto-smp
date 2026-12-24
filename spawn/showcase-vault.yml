@@ -14,32 +14,6 @@ displays:
     scale: 7.0
     brightness: 15
     view: 96
-  clock_hour:
-    type: block
-    at: [0.5, 46.5, -132.88]
-    yaw: 0
-    block: polished_blackstone
-    spin: 0
-    bob: 0
-    hand: hour
-    hand-size: [0.4, 1.7]
-    zone: Asia/Amman
-    scale: 1.0
-    brightness: 15
-    view: 96
-  clock_minute:
-    type: block
-    at: [0.5, 46.5, -132.8]
-    yaw: 0
-    block: light_blue_concrete
-    spin: 0
-    bob: 0
-    hand: minute
-    hand-size: [0.25, 2.7]
-    zone: Asia/Amman
-    scale: 1.0
-    brightness: 15
-    view: 96
   room_hall:
     type: text
     at: [0.5, 7.6, -160.97]
@@ -131,6 +105,198 @@ displays:
     scale: 1
     brightness: 15
     view: 16
+  clock_12:
+    type: text
+    at: [0.5, 50.6, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>XII</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 3.6
+    brightness: 15
+    view: 96
+  clock_1:
+    type: text
+    at: [2.275, 50.274, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>I</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 2.4
+    brightness: 15
+    view: 96
+  clock_2:
+    type: text
+    at: [3.574, 48.975, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>II</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 2.4
+    brightness: 15
+    view: 96
+  clock_3:
+    type: text
+    at: [4.05, 47.05, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>III</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 3.6
+    brightness: 15
+    view: 96
+  clock_4:
+    type: text
+    at: [3.574, 45.425, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>IV</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 2.4
+    brightness: 15
+    view: 96
+  clock_5:
+    type: text
+    at: [2.275, 44.126, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>V</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 2.4
+    brightness: 15
+    view: 96
+  clock_6:
+    type: text
+    at: [0.5, 43.5, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>VI</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 3.6
+    brightness: 15
+    view: 96
+  clock_7:
+    type: text
+    at: [-1.275, 44.126, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>VII</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 2.4
+    brightness: 15
+    view: 96
+  clock_8:
+    type: text
+    at: [-2.574, 45.425, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>VIII</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 2.4
+    brightness: 15
+    view: 96
+  clock_9:
+    type: text
+    at: [-3.05, 47.05, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>IX</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 3.6
+    brightness: 15
+    view: 96
+  clock_10:
+    type: text
+    at: [-2.574, 48.975, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>X</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 2.4
+    brightness: 15
+    view: 96
+  clock_11:
+    type: text
+    at: [-1.275, 50.274, -132.98]
+    yaw: 0
+    text:
+      - "<#0B2A4A><b>XI</b>"
+    line-width: 100
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 2.4
+    brightness: 15
+    view: 96
+  clock_hour:
+    type: block
+    at: [0.5, 47.5, -132.9]
+    yaw: 0
+    block: polished_blackstone
+    spin: 0
+    bob: 0
+    hand: hour
+    hand-size: [0.42, 2.1]
+    zone: Asia/Amman
+    scale: 1.0
+    brightness: 15
+    view: 96
+  clock_minute:
+    type: block
+    at: [0.5, 47.5, -132.8]
+    yaw: 0
+    block: blue_concrete
+    spin: 0
+    bob: 0
+    hand: minute
+    hand-size: [0.26, 3.3]
+    zone: Asia/Amman
+    scale: 1.0
+    brightness: 15
+    view: 96
+  clock_pin:
+    type: block
+    at: [0.5, 47.2, -132.8]
+    yaw: 0
+    block: gold_block
+    spin: 0
+    bob: 0
+    scale: 0.6
+    brightness: 15
+    view: 96
   law_mayor:
     type: text
     at: [-2.9, 4.5, -48.98]
@@ -194,12 +360,81 @@ displays:
     view: 96
   heart:
     type: block
-    at: [0.5, 5.4, -57.5]
+    at: [0.5, 5, -57.5]
     yaw: 0
     block: amethyst_block
     spin: 14
     bob: 0.35
     glow: "#B39DDB"
+    scale: 1.9
+    brightness: 15
+    view: 96
+  heart_shard_0:
+    type: item
+    at: [1.985, 5.2, -56.015]
+    yaw: 0
+    item: amethyst_shard
+    spin: 6
+    bob: 0.2
+    scale: 0.8
+    brightness: 15
+    view: 96
+  heart_shard_1:
+    type: item
+    at: [-0.985, 5.7, -56.015]
+    yaw: 0
+    item: amethyst_shard
+    spin: 7
+    bob: 0.2
+    scale: 0.8
+    brightness: 15
+    view: 96
+  heart_shard_2:
+    type: item
+    at: [-0.985, 5.2, -58.985]
+    yaw: 0
+    item: amethyst_shard
+    spin: 8
+    bob: 0.2
+    scale: 0.8
+    brightness: 15
+    view: 96
+  heart_shard_3:
+    type: item
+    at: [1.985, 5.7, -58.985]
+    yaw: 0
+    item: amethyst_shard
+    spin: 9
+    bob: 0.2
+    scale: 0.8
+    brightness: 15
+    view: 96
+  afk_sign:
+    type: text
+    at: [0.5, 7.9, -57.5]
+    yaw: 0
+    text:
+      - "<#B39DDB><b>THE AFK LOUNGE</b>"
+      - "<#E6E0FF>Rest by the heart, earn Nice List points"
+      - "<gray>1 point every 15 minutes, up to 8 a day"
+    line-width: 260
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    billboard: center
+    scale: 1.3
+    brightness: 15
+    view: 40
+  lodge_name:
+    type: text
+    at: [0.5, 6.05, 10.7]
+    yaw: 180
+    text:
+      - "<#FFD9A0><b>THE LODGE</b>"
+    line-width: 300
+    shadow: true
+    background: "#00000000"
+    refresh: 0
     scale: 1.6
     brightness: 15
     view: 96
@@ -581,8 +816,55 @@ displays:
     yaw: 0
     text:
       - "<#B39DDB><b>THE END</b>"
-      - "<#FFD54F>Locked until the launch event"
+      - "<#BFD3E6>%vetocore_end_status%"
       - "<gray>Stand on the light"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 30
+    billboard: center
+    scale: 1.1
+    brightness: 15
+    view: 96
+  crate_help:
+    type: text
+    at: [27.5, 0.3, -30.05]
+    yaw: 180
+    text:
+      - "<#FFD54F><b>GET A KEY</b>"
+      - "<white>/vote or events"
+      - "<white>or find all presents"
+      - ""
+      - "<#FFD54F><b>CLICK A CRATE</b>"
+      - "<white>No key? See the prizes"
+    line-width: 130
+    shadow: false
+    background: "#00000000"
+    refresh: 0
+    scale: 1.5
+    brightness: 15
+    view: 96
+  crate_sign:
+    type: text
+    at: [27.5, 1.6, -28.95]
+    yaw: 0
+    text:
+      - "<#FFD54F><b>CRATES</b>"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 2.6
+    brightness: 15
+    view: 96
+  crate_vote_title:
+    type: text
+    at: [24.5, 3.1, -33.5]
+    yaw: 0
+    text:
+      - "<#4FC3F7><b>VOTE CRATE</b>"
+      - "<#BFD3E6>Keys from /vote"
+      - "<gray>Click to open"
     line-width: 200
     shadow: true
     background: "#00000000"
@@ -590,4 +872,50 @@ displays:
     billboard: center
     scale: 1.1
     brightness: 15
+    view: 40
+  crate_vote_key:
+    type: item
+    at: [24.5, 2.35, -33.5]
+    yaw: 0
+    item: tripwire_hook
+    spin: 5
+    bob: 0.1
+    scale: 0.8
+    brightness: 15
     view: 96
+  crate_vote_click:
+    type: click
+    at: [24.5, 0.95, -33.5]
+    size: [1.3, 1.3]
+    command: crates open vote
+  crate_event_title:
+    type: text
+    at: [30.5, 3.1, -33.5]
+    yaw: 0
+    text:
+      - "<#B39DDB><b>EVENT CRATE</b>"
+      - "<#BFD3E6>Keys from Saturday events"
+      - "<gray>Click to open"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    billboard: center
+    scale: 1.1
+    brightness: 15
+    view: 40
+  crate_event_key:
+    type: item
+    at: [30.5, 2.35, -33.5]
+    yaw: 0
+    item: tripwire_hook
+    spin: 5
+    bob: 0.1
+    scale: 0.8
+    brightness: 15
+    view: 96
+  crate_event_click:
+    type: click
+    at: [30.5, 0.95, -33.5]
+    size: [1.3, 1.3]
+    command: crates open event
