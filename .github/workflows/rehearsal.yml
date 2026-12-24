@@ -6,7 +6,8 @@ name: Install rehearsal
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", ".github/workflows/rehearsal.yml"]
+    paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", ".github/workflows/rehearsal.yml",
+            "core/src/main/resources/**", "core/src/main/java/io/github/drizefrize0/vetocore/commands/**", "spawn/region_flags.py"]
 
 permissions:
   contents: read
@@ -16,7 +17,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # install.sh downloads the released VetoCore. The rehearsal swaps in the one from this branch, so a change to the
+  # ranks and the VetoCore change it needs are tested together.
+  vetocore:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew jar --no-daemon
+        working-directory: core
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VetoCore-rehearsal
+          path: core/build/libs/VetoCore-*.jar
+
   install:
+    needs: vetocore
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -59,6 +81,12 @@ jobs:
           unzip -tq GriefPrevention.jar
           ls ~/vetosmp/old-plugins
           test "$(ls ~/vetosmp/old-plugins | wc -l)" = 3
+      - uses: actions/download-artifact@v4
+        with:
+          name: VetoCore-rehearsal
+          path: vetocore
+      - name: Use this branch's VetoCore
+        run: mv vetocore/VetoCore-*.jar ~/vetosmp/plugins/VetoCore.jar
       - name: first-start.sh
         run: |
           bash ~/vetosmp-repo/infra/setup/first-start.sh | tee first-start.log
@@ -69,26 +97,55 @@ jobs:
           bash ~/vetosmp-repo/infra/server/console.sh plugins
           cd ~/vetosmp && grep -nE 'ERROR|Could not load|Error occurred while enabling' logs/latest.log | head -60 || true
           ! grep -qE "Could not load|Error occurred while enabling" logs/latest.log
-      - name: PROBE
+      - name: Login rules (cracked and premium names)
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
-          python3 - <<'PY'
-          import zipfile,glob,os
-          try: import yaml
-          except ImportError: os.system("sudo apt-get install -y -qq python3-yaml"); import yaml
-          for j in sorted(glob.glob(os.path.expanduser("~/vetosmp/plugins/*.jar"))):
-            z=zipfile.ZipFile(j)
-            for f in ("plugin.yml","paper-plugin.yml"):
-              if f not in z.namelist(): continue
-              try: d=yaml.safe_load(z.read(f))
-              except Exception as e: print("@@BAD",j,e); continue
-              if not isinstance(d,dict): continue
-              print("@@PLUGIN",d.get("name"),f,"default-permission:",d.get("default-permission"))
-              if d.get("name")!="VetoCore":
-                for c,v in (d.get("commands") or {}).items(): print("@@CMD",d["name"],c,(v or {}).get("permission"),"aliases",(v or {}).get("aliases"))
-                for c,v in (d.get("permissions") or {}).items(): print("@@PERM",d["name"],c,(v or {}).get("default"),list(((v or {}).get("children") or {}))[:60] if isinstance((v or {}).get("children"),(dict,list)) else "")
-          PY
-          grep -v '^ *#' ~/vetosmp/spigot.yml | sed -n 1,60p; grep -v '^ *#' ~/vetosmp/config/paper-global.yml; grep -n "command\|permission" ~/vetosmp/purpur.yml; cat ~/vetosmp/commands.yml; grep -v '^ *#' ~/vetosmp/plugins/LuckPerms/config.yml | grep .; cat ~/vetosmp/plugins/WorldGuard/config.yml | grep -v '#'
           npm install --prefix ~/bots --no-save --ignore-scripts minecraft-protocol@1.68.0
-          NODE_PATH=~/bots/node_modules timeout 300 node ~/vetosmp-repo/infra/setup/perms-test.cjs ~/perms.json || true
-          echo; echo "@@JSON"; python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/perms.json')));[print('@@G',g,' '.join(sorted(x or '?' for x in (c or [])))) for g,c in d['groups'].items()];[print('@@R',g,k,'=>',v) for g,r in d['replies'].items() for k,v in r.items()]"
-          tail -60 ~/vetosmp/logs/latest.log
+          NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/login-test.cjs
+      - name: Every rank sees and runs only its own commands
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/perms-test.cjs
+      - name: Spawn region settings exist in this WorldGuard
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          # The real region needs a player's selection, so the flags go on a region without an area here.
+          C=~/vetosmp-repo/infra/server/console.sh
+          bash $C "rg define -g -w world spawn"; bash $C "rg define -g -w world spawn-outer"
+          grep -h '^rg ' ~/vetosmp-repo/spawn/hub-commands-vault.txt | sed 's/%world%/world/' > region.txt
+          WAIT=4 bash $C --file region.txt | tee region.log
+          test "$(grep -c "Region flag .* set on 'spawn'" region.log)" = "$(grep -c '^rg flag' region.txt)"
+          bash $C "rg info -w world spawn-outer" | grep -i 'priority: -1'
+      - name: Pregen starts and survives a restart
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          C=~/vetosmp-repo/infra/server/console.sh
+          bash $C "chunky radius 1500"; WAIT=8 bash $C "chunky start"
+          sudo systemctl restart vetosmp; for i in $(seq 100); do sleep 3; grep -q 'Done (' ~/vetosmp/logs/latest.log && break; done
+          WAIT=10 bash $C "chunky progress" | tee progress.txt
+          grep -q "Task running" progress.txt
+          bash $C "chunky pause"
+      - name: Backup and test restore (a local folder plays the Pi)
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          sudo systemctl start ssh
+          B="bash $HOME/vetosmp-repo/infra/backup/setup-vps.sh $USER@localhost"
+          $B > key.txt && exit 1   # the first run must stop and print the key line
+          mkdir -p ~/.ssh && grep '^restrict' key.txt >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+          $B
+          crontab -l
+      - name: Preflight
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          python3 ~/vetosmp-repo/infra/setup/preflight.py ~/vetosmp | tee preflight.txt || true
+          # Only the paid plugin may be missing.
+          ! grep '^FAIL' preflight.txt | grep -v 'Vulcan (anti-cheat)'
+      - name: Wipe dry run, world folders
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          find ~/vetosmp/world* -maxdepth 4 -type d | head -40
+          sudo systemctl stop vetosmp
+          test ! -e /run/vetosmp.stdin
+          bash ~/vetosmp-repo/infra/setup/wipe.sh --dry-run
+      - name: Logs
+        if: always()
+        run: tail -n 400 ~/vetosmp/logs/latest.log || sudo journalctl -u vetosmp -n 200 --no-pager

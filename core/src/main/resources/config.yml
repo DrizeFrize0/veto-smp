@@ -107,6 +107,14 @@ warn:
     3: 'essentials:tempban %player% 1d Reached 3 warnings. Appeal in a Discord ticket.'
     5: 'essentials:tempban %player% 7d Reached 5 warnings. Appeal in a Discord ticket.'
 
+commands:
+  # Players only see (tab) and run the commands their rank needs. The lists are commands.yml inside VetoCore
+  # (core/src/main/resources/commands.yml), so an update brings new ones. Ranks get a list with vetocore.commands.<list>.
+  filter: true
+  # Add more here without a new VetoCore, for example a plugin you're trying out. "plugin:*" = all its commands.
+  extra:
+    player: []
+
 setup:
   # /vetosetup world runs these from the console. %x% %z% = world spawn, %nx% %nz% = same spot in the
   # Nether, %world% = main world name. Border = 10,000 blocks each way from spawn (20,000 wide).

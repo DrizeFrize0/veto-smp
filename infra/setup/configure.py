@@ -72,6 +72,8 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["disabled-commands"], ["rules"]),
         (["newbies.kit"], "starter"),
         (["starting-balance"], 100),
+        # Helpers mute for 24 h at most (docs/staff-rules/helper.md). Trial Mods and up have mute.unlimited.
+        (["max-mute-time"], 86400),
         (["currency-symbol"], "$"),
     ],
     # Login security (lesson: learn/19-secure-login-and-admin.md). Cracked accounts type a password;
@@ -252,6 +254,8 @@ HUBS: dict[str, dict] = {
     "vault": {"commands": "hub-commands-vault.txt", "showcase": "showcase-vault.yml", "plaza-offset": -58, "tree-twinkle": False,
               "music-radius": 180},
 }
+# The ranks and their permissions: /vetosetup ranks runs this file.
+RANKS = Path(__file__).resolve().parent.parent / "server" / "luckperms-setup.txt"
 PATCHES = Path(__file__).resolve().parent.parent.parent / "spawn" / "patches"
 # Commands CoreProtect must not save (logins: they contain passwords).
 COREPROTECT_BLACKLIST = Path(__file__).resolve().parent.parent / "server" / "coreprotect" / "blacklist.txt"
@@ -647,6 +651,7 @@ def main(argv: list[str]) -> int:
     for name in (h["commands"] for h in HUBS.values()):
         install_hub_commands(server, check, result, HUB_COMMANDS.parent / name, name)
     install_hub_commands(server, check, result, HUB_COMMANDS.parent / HUBS[hub]["showcase"], "showcase.yml")
+    install_hub_commands(server, check, result, RANKS, "ranks.txt")
     install_patches(server, check, result)
     install_npc_skins(server, check, result)
     install_tab_layout(server, check, result)

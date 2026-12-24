@@ -32,6 +32,8 @@ from pathlib import Path
 
 import numpy as np
 
+from region_flags import region_lines
+
 HERE = Path(__file__).resolve().parent
 X0, X1, Y0, Y1, Z0, Z1 = -94, 94, -10, 72, -106, 88      # the box that gets pasted
 SPAWN = (0, 62)
@@ -1159,14 +1161,9 @@ OLD_HOLOS = ["egg_elves", "egg_clock", "egg_mistletoe", "egg_codex", "egg_room4"
 def write_commands(path):
     out = ["# Frost Vault hub setup. Written by spawn/build_frost_vault.py, do not edit by hand.",
            "# Run with /vetosetup hub <x y z of the spawn point>. Safe to run again: '✖ remove' lines the first time are normal.", "",
-           "# --- WorldGuard spawn region (you make the selection, so these run as you) ---",
-           f"player: //pos1 {rel(X0, 'x')},{rel(Y0, 'y')},{rel(Z0, 'z')}", f"player: //pos2 {rel(X1, 'x')},{rel(Y1 + 3, 'y')},{rel(Z1, 'z')}",
-           "player: /rg define spawn", "player: /rg redefine spawn", "player: //sel"]
-    for flag in ("pvp", "mob-spawning", "item-drop", "ice-melt", "snow-melt", "ice-form", "snow-fall", "leaf-decay", "water-flow", "lava-flow",
-                 "fire-spread", "creeper-explosion", "other-explosion", "vehicle-place", "fall-damage"):
-        out.append(f"rg flag -w %world% spawn {flag} deny")
-    out += ["rg flag -w %world% spawn time-lock 18000", "rg flag -w %world% spawn weather-lock clear",
-            "rg flag -w %world% spawn greeting-title ❄ The Frost Vault ❄", "", "# --- Warps and spawn ---"]
+           *region_lines(f"{rel(X0, 'x')},{rel(Y0, 'y')},{rel(Z0, 'z')}", f"{rel(X1, 'x')},{rel(Y1 + 3, 'y')},{rel(Z1, 'z')}",
+                         "❄ The Frost Vault ❄", deny=["vehicle-place"]),
+           "", "# --- Warps and spawn ---"]
     for name, x, y, z, yaw in WARPS:
         out += [f"player: /tp @s {rel(x + .5, 'x')} {rel(y, 'y')} {rel(z + .5, 'z')} {yaw} 0", f"player: /setwarp {name}"]
     out += [f"player: /tp @s {rel(SPAWN[0] + .5, 'x')} {rel(0, 'y')} {rel(SPAWN[1] + .5, 'z')} 180 0", "player: /setspawn",

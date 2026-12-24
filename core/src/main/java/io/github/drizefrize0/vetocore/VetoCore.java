@@ -202,7 +202,7 @@ public final class VetoCore extends JavaPlugin {
                 new io.github.drizefrize0.vetocore.admin.AdminLog(getDataFolder().toPath().resolve("admin-log.txt")), getLogger());
         register("admin", admin);
         Objects.requireNonNull(getCommand("admin")).setTabCompleter(admin);
-        register("vetosetup", new WorldSetupCommand(() -> getConfig().getStringList("setup.world-commands"),
+        register("vetosetup", new WorldSetupCommand(this, () -> getConfig().getStringList("setup.world-commands"),
                 () -> getDataFolder().toPath().resolve(getConfig().getString("setup.hub-file", "hub-commands.txt")),
                 at -> {
                     getConfig().set("hub.center", at.getWorld().getName() + "," + at.getBlockX() + "," + at.getBlockY() + "," + at.getBlockZ());
@@ -219,6 +219,11 @@ public final class VetoCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(endGate, this);
         register("endgate", endGate);
         Objects.requireNonNull(getCommand("endgate")).setTabCompleter(endGate);
+
+        // Players only see and run the commands their rank needs.
+        io.github.drizefrize0.vetocore.commands.CommandGate gate = new io.github.drizefrize0.vetocore.commands.CommandGate(this);
+        getServer().getPluginManager().registerEvents(gate, this);
+        getServer().getScheduler().runTask(this, gate::warnAboutUnknown); // after every plugin has started
 
         if (config.getBoolean("api.enabled", true)) {
             String host = config.getString("api.host", "127.0.0.1");
