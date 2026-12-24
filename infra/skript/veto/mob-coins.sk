@@ -31,7 +31,8 @@ on death of monster:
     set {_p} to attacker
     set {_id} to uuid of {_p}
     gamemode of {_p} is survival
-    name of victim is not set
+    # Not "name of victim": that is "Zombie" for a plain zombie, so it is always set.
+    display name of victim is not set
     victim is not leashed
     victim is not a baby
     set {_at} to location of victim
