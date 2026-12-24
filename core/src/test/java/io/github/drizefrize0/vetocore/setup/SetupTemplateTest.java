@@ -35,6 +35,8 @@ class SetupTemplateTest {
         assertArrayEquals(new double[] {44.5, -18, 856.5, 0, 0},
                 SetupTemplate.teleport(SetupTemplate.fillHub("/tp @s %x+0.5% %y+2% %z-62.5% 0 0", "world", 44, -20, 919)));
         assertNull(SetupTemplate.teleport("setwarp afk"));
+        assertEquals("afk", SetupTemplate.warpName("/setwarp afk"));
+        assertNull(SetupTemplate.warpName("/setspawn"));
         assertNull(SetupTemplate.teleport("tp @s ~ ~ ~ 0 0"));
     }
 }
