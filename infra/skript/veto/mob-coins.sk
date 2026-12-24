@@ -37,7 +37,9 @@ on death of monster:
     victim is not a baby
     set {_at} to location of victim
     if world of {_at} is world "world":
-        distance between {_at} and spawn of world "world" > {@hub-radius}
+        # A "stop" on purpose: a condition that fails inside an if only leaves the if, not the whole thing.
+        if distance between {_at} and spawn of world "world" < {@hub-radius}:
+            stop
 
     # A new day empties the list, so it never grows.
     set {_today} to now formatted as "yyyy-MM-dd"

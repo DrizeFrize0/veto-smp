@@ -61,10 +61,11 @@ const balance = async () => {
   return m ? Number(m[1].replace(/,/g, "")) : NaN;
 };
 /** Kills one summoned zombie as the player. Tag veto_wild = "it spawned by itself". */
+let preys = 0;
 const hunt = async (nbt, how = `minecraft:player_attack by ${NAME}`) => {
-  await say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["prey",${nbt}`, 0.3);
-  await say(`damage @e[tag=prey,limit=1] 1000 ${how}`, 0.6);
-  await say("kill @e[tag=prey]", 0.3);
+  const tag = `prey${++preys}`; // its own tag: a dead one lies around for a second and would catch the next hit
+  await say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["${tag}",${nbt}`, 0.3);
+  await say(`damage @e[tag=${tag},limit=1] 1000 ${how}`, 0.6);
 };
 
 const none = async (type) => /Test passed/i.test(await say(`execute unless entity @e[type=minecraft:${type}]`, 1));
@@ -127,8 +128,10 @@ const none = async (type) => /Test passed/i.test(await say(`execute unless entit
     await say("kill @e[tag=crowd]");
 
     // One place pays 10 kills an hour, and one is used. 9 more also just fit the 10-a-minute limit.
-    for (let i = 0; i < 9; i++) await hunt('"veto_wild"]}');
-    check("ten kills in one place pay", await balance() === money + 18, `${money} -> ${await balance()}`);
+    await sleep(2000); // until the dead crowd is gone
+    const after = [];
+    for (let i = 0; i < 9; i++) { await hunt('"veto_wild"]}'); after.push(await balance()); }
+    check("ten kills in one place pay", after.at(-1) === money + 18, `${money} -> ${after}`);
 
     // --- sleigh
     await say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
