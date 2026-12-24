@@ -849,7 +849,6 @@ def front():
             solid(s * (23 - 2 * i), 42 + i, ZF, s * (23 - 2 * i), 42 + i, ZF + 5, "smooth_quartz_slab[type=bottom]")
         if 0 < i < 10:
             solid(-19 + 2 * i, 42 + i, ZF + 5, 19 - 2 * i, 42 + i, ZF + 5, "quartz_bricks")
-    b.shape(lambda a, q, _: (a * a + (q - 46) ** 2) < 3.2 ** 2, -4, 42, ZF + 6, 4, 50, ZF + 6, "gold_block")
     # windows with sills and heads
     for lo, hi, xs in ((5, 10, (-24, -16, 16, 24)), (16, 20, (-24, -16, -8, 0, 8, 16, 24)), (27, 32, (-16, -8, 8, 16, -24, 24))):
         for x in xs:
@@ -895,8 +894,6 @@ def front():
     for x in (-3, 3):
         b.put(x, F3, ZF + 6, "sea_lantern")
     b.show("capitol_name", "text", .5, 22.1, ZF + 8.03, scale=7.0, width=300, text=["<#0B2A4A><b>THE CAPITOL</b>"], shadow=False)
-    b.show("clock_hour", "block", .5, 46.5, ZF + 7.12, block="polished_blackstone", hand="hour", hand_size=(.4, 1.7))
-    b.show("clock_minute", "block", .5, 46.5, ZF + 7.2, block="light_blue_concrete", hand="minute", hand_size=(.25, 2.7))
 
 
 BOX = (-34, -10, ZF - 24, 34, 54, ZF + 11)                                            # everything above lives in here

@@ -8,8 +8,9 @@ A city inside a glacier, 189 x 195 blocks and 83 high, completely underground. Y
 
 | Where (from the spawn point) | What |
 | --- | --- |
-| 0, 0 | Guides: Wild, Shop, Clans, Events, Rules, Quests. The Old Lamplighter stands behind you |
-| 0, -58 | Plaza and law stone: mayor, this week's law, next election. Click it for `/mayor` |
+| 0, 0 | Guides: Wild, Shop, Clans, Events, Rules, Quests, between two fire pits. Behind you: an open lodge with a fireplace and the Old Lamplighter |
+| +27, -35 | Crate island (`/warp crates`): Vote and Event crates. Click one: it opens if you have a key, else it shows the prizes |
+| 0, -58 | Plaza and law stone: mayor, this week's law, next election. Click it for `/mayor`. Behind it, under the amethyst heart: the AFK lounge (`/warp afk`) |
 | 0, -140 | The Capitol: hall, council chamber, treasury / Hall of Mayors, library, ballroom / office, bedroom, lounge, speech balcony |
 | -46 (west shore) | Tavern, Bakery, Library, Post Office, three leaderboards, Banker |
 | +46 (east shore) | Crate Vault, Blacksmith, Fishmonger, Tailor, portals to the Nether, the wild and the End |
@@ -23,11 +24,11 @@ A city inside a glacier, 189 x 195 blocks and 83 high, completely underground. Y
 - `vault_homes.py`: what every house and shop looks like. A room is a floor plan in letters, one per height: door at the top, back wall at the bottom, `KEY` says what each letter is. To change a house, change a letter and run the script.
 - Every house keeps the same 7 x 7 x 6 room (`min`..`max` in `vault-homes.yml`), so renting can empty it or put it back without touching a wall.
 
-14 hidden presents and one secret room. Where they are is in the script, so don't show the code on stream.
+14 hidden presents (text appears over one when you get close) and one secret room. Where they are is in the script, so don't show the code on stream.
 
 ## Putting it in the world
 
-Needs VetoCore 0.18+ (run once, so its config has `hub.plaza-offset`). Pick a spot where the ground is at least Y 55 everywhere in the box: not under an ocean. Spawn point about Y -20, so the box goes from Y -30 to Y 52.
+Needs VetoCore 0.24+ (run once, so its config has the new settings). Pick a spot where the ground is at least Y 55 everywhere in the box: not under an ocean. Spawn point about Y -20, so the box goes from Y -30 to Y 52.
 
 1. Back up the world. Stop the server, `python3 infra/setup/configure.py <server> --hub=vault`, start it.
 2. `/vetosetup hub <x> -20 <z>`: sets the hub centre. NPCs land inside solid rock for now, that's fine.
@@ -36,6 +37,12 @@ Needs VetoCore 0.18+ (run once, so its config has `hub.plaza-offset`). Pick a sp
 5. Walk it. Then `/setspawn` is already done, but check `/spawn` with a second account.
 
 Never run `/vetosetup blend` here (VetoCore refuses it). Back to Mayor's Square: `configure.py <server> --hub=square`, then `/vetosetup hub` with its old spawn point. The square itself is untouched by all this if the vault gets its own spot.
+
+**Updating a vault that is already there:** back up, update VetoCore, step 1, then steps 3 and 4 with the same spot. The paste freezes the server for up to a minute.
+
+**The AFK lounge** gives 1 Nice List point per 15 minutes, 8 a day at most, never money. 40 points unlock the Dreamer chat tag. Settings: `nice-list` in VetoCore's config. When the End has a date, put it in `end.opens-at` and the End gate counts down.
+
+**Removing the old Mayor's Square above the vault (Pi only):** `/vetosetup patch clear-old-square confirm` puts snowy hills and spruces where it stood ([top view](renders/clear-old-square.png), made by `clear_old_square.py`). It only fits a vault whose spawn point is 114 blocks under the square's. Never paste it anywhere else: it replaces 195 x 195 blocks of whatever is there. After this, going back to the square means pasting `mayors-square.schem` again.
 
 # Christmas spawn: Mayor's Square
 

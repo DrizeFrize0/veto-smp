@@ -32,11 +32,19 @@ public final class PresentHunt implements Listener, CommandExecutor {
     private final JavaPlugin plugin;
     private final NamespacedKey foundKey;
     private final Supplier<List<String>> rewards;
+    private final PresentHolograms holograms;
 
     public PresentHunt(JavaPlugin plugin, Supplier<List<String>> rewards) {
         this.plugin = plugin;
         this.rewards = rewards;
         this.foundKey = new NamespacedKey(plugin, "presents_found");
+        this.holograms = new PresentHolograms(plugin, this::presents, (p, key) -> HuntRules.found(
+                p.getPersistentDataContainer().get(foundKey, PersistentDataType.STRING)).contains(key));
+    }
+
+    /** Plugin off: take the floating text away. */
+    public void stop() {
+        holograms.stop();
     }
 
     private List<String> presents() {
@@ -68,6 +76,7 @@ public final class PresentHunt implements Listener, CommandExecutor {
         int n = HuntRules.progress(found, presents);
         p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, b.getLocation().add(0.5, 1, 0.5), 20, 0.4, 0.4, 0.4);
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f);
+        holograms.pop(p, key, n, presents.size());
         if (n < presents.size()) {
             p.sendMessage(Component.text("🎁 You found a hidden present! " + n + "/" + presents.size(), NamedTextColor.GOLD));
             return;

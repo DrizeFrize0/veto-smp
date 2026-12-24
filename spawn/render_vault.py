@@ -25,7 +25,11 @@ POT = [(.31, 0, .31, .69, .38, .69), (.35, .38, .35, .65, 1, .65)]
 WHITE = (1, .93, .82) * 3
 
 # Blocks the concepts never used, or that need another shape here: rgb, texture, glow, boxes.
+CANDLES = [(.3, 0, .3, .7, .4, .7), (.42, .4, .42, .58, .6, .58)]
 MORE = {
+    "white_stained_glass": ((245, 245, 245), SMOOTH, None, None, .6), "chiseled_quartz_block": ((232, 226, 214), TILE),
+    "red_candle": ((170, 45, 40), SMOOTH, None, CANDLES), "purple_candle": ((115, 45, 160), SMOOTH, None, CANDLES),
+    "cobbled_deepslate": ((77, 77, 80), NOISE),
     "yellow_stained_glass": ((255, 214, 120), SMOOTH, None, None, .45), "red_stained_glass": ((200, 40, 40), SMOOTH, None, None, .7),
     "lime_stained_glass": ((130, 210, 60), SMOOTH, None, None, .7), "black_stained_glass": ((24, 20, 40), SMOOTH, None, None, .85),
     "light_blue_stained_glass": ((130, 190, 235), SMOOTH, None, None, .45),
@@ -105,8 +109,15 @@ def spec(state, glow_of):
     elif name == "ladder":
         boxes = [EDGE[props["facing"]]]
     elif "fence" in name or name == "iron_bars":
-        arms = [(0, .1, .42, 1, .95, .58)] if props.get("east") else [(.42, .1, 0, .58, .95, 1)] if props.get("north") else []
-        base, boxes = name.replace("_fence", ""), POST + arms
+        on = {d for d in ("north", "south", "east", "west") if props.get(d) == "true"}
+        arms = []
+        if on & {"east", "west"}:
+            arms.append((0 if "west" in on else .42, .1, .42, 1 if "east" in on else .58, .95, .58))
+        if on & {"north", "south"}:
+            arms.append((.42, .1, 0 if "north" in on else .42, .58, .95, 1 if "south" in on else .58))
+        base, boxes = name.replace("_fence", ""), arms if len(arms) == 2 else POST + arms
+    elif name == "snow":
+        base, boxes = "snow_block", [(0, 0, 0, 1, int(props["layers"]) / 8, 1)]
     elif name in ("lantern", "soul_lantern") and "hanging" not in props:
         boxes = [(.3, 0, .3, .7, .55, .7)]
     elif name == "iron_chain":
@@ -154,7 +165,7 @@ def palette(b, cam):
 
 # --- things that aren't blocks: people, text, floating items ------------------------------------------------------
 SAMPLE = {"vetocore_mayor": "Alex", "vetocore_vetoes_left": "2", "vetocore_rule_active": "Double ore drops", "vetocore_rule_next": "No beds at night",
-          "vetocore_election_when": "Voting opens on the 26th"}
+          "vetocore_end_status": "Sealed until the live opening", "vetocore_election_when": "Voting opens on the 26th"}
 PEOPLE = ["Alex", "Steve", "Ari", "Zuri", "Kai"]
 ICONS = {   # 8x8 pictures: one letter per pixel
     "honey_bottle": ("...w....|..www...|...a....|..aoa...|.aoooa..|.aoooa..|.aoooa..|..aaa...", {"w": "#D9A066", "a": "#E8D5A8", "o": "#FF9F1C"}),
@@ -168,6 +179,7 @@ ICONS = {   # 8x8 pictures: one letter per pixel
     "clock": ("..gggg..|.gbbbbg.|gbbwbbbg|gbbwbbbg|gbbwwwbg|gbbbbbbg|.gbbbbg.|..gggg..", {"g": "#FFD54F", "b": "#3A6EA5", "w": "#FFFFFF"}),
     "iron_sword": ("......ii|.....iii|....iii.|b..iii..|bbiii...|.bbi....|.bbb....|b..bb...", {"i": "#E8E8E8", "b": "#6B4226"}),
     "gold_ingot": ("........|...yyyy.|..yYYYy.|.yYYYyy.|yyyyyyo.|yoooooo.|yooooo..|........", {"y": "#FFE873", "Y": "#FFF6B0", "o": "#E0A526"}),
+    "amethyst_shard": ("......p.|.....ppp|....pPp.|...pPpp.|..pPpp..|.pPpp...|.ppp....|..p.....", {"p": "#8E5FD0", "P": "#D7BBFF"}),
     "mace": (".mmmm...|mMMMMm..|mMMMMm..|mMMMMm..|.mmmmb..|....bbb.|.....bbb|......bb", {"m": "#4A4E57", "M": "#7A808C", "b": "#8FB8D8"}),
 }
 
@@ -386,6 +398,10 @@ SHOTS = {   # camera, look at, field of view
     "bedroom": ((-13.6, 28.5, -81.6), (-24, 26, -97), 98),
     "lounge": ((13.6, 28.5, -81.6), (26, 26, -96), 98),
     "ledge": ((-46.5, 35, 21), (14, 6, -30), 80),
+    "lodge": ((0.5, 9, 46), (0.5, 0, 68), 88),
+    "crates": ((27.5, 3.2, 18.5), (27.5, 1.8, 30), 78),
+    "afk": ((0.5, 7, -14), (0.5, 3, 6), 80),
+    "clock": ((-17, 27, -62), (3, 45, -80), 85),
     "glacier": ((-15.5, 44.5, 39.5), (4, 8, -30), 92),
 }
 X0 = Y0 = Z0 = 0
