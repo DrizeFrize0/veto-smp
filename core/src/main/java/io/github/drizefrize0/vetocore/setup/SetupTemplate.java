@@ -64,6 +64,12 @@ public final class SetupTemplate {
         return out;
     }
 
+    /** The name in a "setwarp name" line, or null for any other command. */
+    public static String warpName(String line) {
+        String[] p = (line.startsWith("/") ? line.substring(1) : line).split("\\s+");
+        return p.length == 2 && p[0].equals("setwarp") ? p[1] : null;
+    }
+
     /** The command lines of a hub file: blank lines and # comments are skipped. */
     public static List<String> lines(List<String> file) {
         List<String> out = new ArrayList<>();
