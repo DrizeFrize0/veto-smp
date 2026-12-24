@@ -253,10 +253,13 @@ SHOWCASE = Path(__file__).resolve().parent.parent.parent / "spawn" / "showcase.y
 # The hubs you can pick with --hub=<name>: the files each uses, and its VetoCore settings. The choice is remembered
 # in VetoCore's config (setup.hub-file), so later runs without --hub keep it.
 HUBS: dict[str, dict] = {
-    "square": {"commands": "hub-commands.txt", "showcase": "showcase.yml", "plaza-offset": -30, "tree-twinkle": True, "music-radius": 110},
+    "square": {"commands": "hub-commands.txt", "showcase": "showcase.yml", "plaza-offset": -30, "tree-twinkle": True, "music-radius": 110,
+               "snowball-fights": True, "welcome.name": "Mayor's Square"},
     "vault": {"commands": "hub-commands-vault.txt", "showcase": "showcase-vault.yml", "plaza-offset": -58, "tree-twinkle": False,
-              "music-radius": 180},
+              "music-radius": 180, "snowball-fights": False, "welcome.name": "The Frost Vault"},
 }
+# Hub settings that VetoCore got in 0.24. An older VetoCore has neither the setting nor the feature, so there's nothing to set.
+HUB_KEYS_SINCE_0_24 = ("snowball-fights", "welcome.name")
 PATCHES = Path(__file__).resolve().parent.parent.parent / "spawn" / "patches"
 # Commands CoreProtect must not save (logins: they contain passwords).
 COREPROTECT_BLACKLIST = Path(__file__).resolve().parent.parent / "server" / "coreprotect" / "blacklist.txt"
@@ -545,8 +548,10 @@ def choose_hub(server: Path, check: bool, result: "Result", wanted: str | None) 
     if wanted is None:
         return next((name for name, hub in HUBS.items() if re.search(rf"^\s+hub-file:\s*['\"]?{re.escape(hub['commands'])}\b", text, re.M)), "square")
     hub = HUBS[wanted]
+    known = key_paths(text.splitlines(keepends=True))
+    keys = [k for k in hub if k not in ("commands", "showcase") and (k not in HUB_KEYS_SINCE_0_24 or f"hub.{k}" in known)]
     after = apply(text, [(["setup.hub-file"], hub["commands"])]
-                  + [([f"hub.{key}"], hub[key]) for key in ("plaza-offset", "tree-twinkle", "music-radius")], result, label)
+                  + [([f"hub.{key}"], hub[key]) for key in keys], result, label)
     if after != text and not check:
         backup = file.with_name(file.name + ".veto-backup")
         if not backup.exists():

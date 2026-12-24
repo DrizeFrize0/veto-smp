@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * /crates: open crates with keys from voting and events.
+ * /crate open <crate>: opens one if you have a key, else shows the prizes (the crates at spawn run it).
  * /crate give <player> <crate> [amount]: for console (vote rewards) and staff (event prizes).
  */
 public final class Crates implements TabExecutor {
@@ -61,6 +62,13 @@ public final class Crates implements TabExecutor {
             CrateRoll.Crate c = crates.get().get(args[1].toLowerCase(Locale.ROOT));
             if (c != null) {
                 preview(player, c);
+            }
+            return true;
+        }
+        if (args.length >= 2 && args[0].equalsIgnoreCase("open")) {        // the crates at spawn run this
+            CrateRoll.Crate c = crates.get().get(args[1].toLowerCase(Locale.ROOT));
+            if (c != null) {
+                open(player, c);
             }
             return true;
         }
@@ -186,11 +194,12 @@ public final class Crates implements TabExecutor {
                                       @NotNull String alias, @NotNull String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
+            out.add("open");
             out.add("preview");
             if (sender.hasPermission("vetocore.crates.give")) {
                 out.add("give");
             }
-        } else if ((args.length == 2 && args[0].equalsIgnoreCase("preview")) || (args.length == 3 && args[0].equalsIgnoreCase("give"))) {
+        } else if ((args.length == 2 && (args[0].equalsIgnoreCase("preview") || args[0].equalsIgnoreCase("open"))) || (args.length == 3 && args[0].equalsIgnoreCase("give"))) {
             out.addAll(crates.get().keySet());
         }
         return out;
