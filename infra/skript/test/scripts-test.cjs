@@ -1,7 +1,8 @@
 // Runs our Skript scripts on a real server: do they load without errors, and does each one do what it says?
 // Only for the throwaway server of the "Install rehearsal" workflow: it moves the world spawn, spawns and kills
 // monsters and gives a test account money. It refuses to run anywhere else.
-const { execFileSync } = require("node:child_process");
+const { execFile } = require("node:child_process");
+const { promisify } = require("node:util");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -13,7 +14,9 @@ if (!process.env.GITHUB_ACTIONS) {
 }
 const CONSOLE = path.join(__dirname, "..", "..", "server", "console.sh");
 const SERVER = process.env.SERVER_DIR || path.join(os.homedir(), "vetosmp");
-const say = (command, wait = 1) => execFileSync("bash", [CONSOLE, command], { encoding: "utf8", env: { ...process.env, WAIT: String(wait) } });
+// Never blocks: the bot has to answer keep-alives while we type, or the server drops it after 30 seconds.
+const say = async (command, wait = 1) =>
+  (await promisify(execFile)("bash", [CONSOLE, command], { encoding: "utf8", env: { ...process.env, WAIT: String(wait) } })).stdout;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const NAME = `VetoTest_${Math.floor(1000 + Math.random() * 9000)}`;
 const PASSWORD = `Test-${Math.random().toString(36).slice(2, 12)}`;
@@ -52,30 +55,30 @@ function join() {
   };
   return client;
 }
-const balance = () => {
-  const out = say(`essentials:balance ${NAME}`, 1.5);
+const balance = async () => {
+  const out = await say(`essentials:balance ${NAME}`, 1.5);
   const m = out.replace(/\x1b\[[0-9;]*m/g, "").match(/\$\s?([\d,.]+)/);
   return m ? Number(m[1].replace(/,/g, "")) : NaN;
 };
 /** Kills one summoned zombie as the player. Tag veto_wild = "it spawned by itself". */
-const hunt = (nbt, how = `minecraft:player_attack by ${NAME}`) => {
-  say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["prey",${nbt}`, 0.3);
-  say(`damage @e[tag=prey,limit=1] 1000 ${how}`, 0.6);
-  say("kill @e[tag=prey]", 0.3);
+const hunt = async (nbt, how = `minecraft:player_attack by ${NAME}`) => {
+  await say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["prey",${nbt}`, 0.3);
+  await say(`damage @e[tag=prey,limit=1] 1000 ${how}`, 0.6);
+  await say("kill @e[tag=prey]", 0.3);
 };
 
-const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=minecraft:${type}]`, 1));
+const none = async (type) => /Test passed/i.test(await say(`execute unless entity @e[type=minecraft:${type}]`, 1));
 
 (async () => {
-  const reload = say("sk reload all", 8);
+  const reload = await say("sk reload all", 8);
   check("all scripts load without errors", /reloaded|success/i.test(reload) && !/error|Can't understand|warning/i.test(reload.replace(/(no|0|without) errors?/gi, "")), reload);
 
   // A spawn high in the air: the sleigh's path is clear there, like in the hub, and no other monsters come near.
-  say("whitelist off");
-  say("gamerule minecraft:spawn_mobs false");
-  say("execute in minecraft:overworld run setworldspawn 0 200 0");
-  say("execute in minecraft:overworld run forceload add -48 -120 48 16", 6);
-  say("execute in minecraft:overworld run fill -4 199 -4 4 199 4 minecraft:glass");
+  await say("whitelist off");
+  await say("gamerule minecraft:spawn_mobs false");
+  await say("execute in minecraft:overworld run setworldspawn 0 200 0");
+  await say("execute in minecraft:overworld run forceload add -48 -120 48 16", 6);
+  await say("execute in minecraft:overworld run fill -4 199 -4 4 199 4 minecraft:glass");
   let c = join();
   try {
     check("login streak bells play after registering", await c.waitFor(/^sound_effect.*"volume":0\.(7|69)/, 60_000), c.seen.slice(-25).join("\n"));
@@ -83,9 +86,9 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     await sleep(4000);
     const bells = c.seen.filter((l) => /^sound_effect.*"volume":0\.(7|69)/.test(l)).length;
     check("login streak: three bells", bells === 3, `${bells}\n${c.seen.filter((l) => l.startsWith("sound")).join("\n")}`);
-    say(`gamemode survival ${NAME}`);
-    say(`effect give ${NAME} minecraft:resistance infinite 4 true`);
-    say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
+    await say(`gamemode survival ${NAME}`);
+    await say(`effect give ${NAME} minecraft:resistance infinite 4 true`);
+    await say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
 
     // --- emotes
     for (const [cmd, line] of [["wave", /waves\./], ["dance", /is dancing/], ["cheer", /cheers!/]]) {
@@ -97,67 +100,67 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     check("emotes have a cooldown", await c.waitFor(/Wait a few seconds|Catch your breath|Save some/, 3000), c.seen.slice(-5).join("\n"));
 
     // --- coins for wild monsters
-    let money = balance();
-    hunt('"veto_wild"]}');
-    check("hub kill pays nothing", balance() === money, `${money} -> ${balance()}`);
-    say("execute in minecraft:overworld run forceload add 990 -16 1210 16", 5);
-    const place = (x) => {
-      say(`execute in minecraft:overworld run fill ${x - 4} 199 -4 ${x + 4} 199 4 minecraft:glass`);
-      say(`execute in minecraft:overworld run minecraft:tp ${NAME} ${x} 200 0`, 2);
+    let money = await balance();
+    await hunt('"veto_wild"]}');
+    check("hub kill pays nothing", await balance() === money, `${money} -> ${await balance()}`);
+    await say("execute in minecraft:overworld run forceload add 990 -16 1210 16", 5);
+    const place = async (x) => {
+      await say(`execute in minecraft:overworld run fill ${x - 4} 199 -4 ${x + 4} 199 4 minecraft:glass`);
+      await say(`execute in minecraft:overworld run minecraft:tp ${NAME} ${x} 200 0`, 2);
     };
-    place(1000);
-    money = balance();
-    hunt('"veto_wild"]}');
-    check("wild monster pays $2", balance() === money + 2, `${money} -> ${balance()}`);
-    money = balance();
-    hunt('"other"]}');
-    check("spawned by a spawner, egg or command: nothing", balance() === money, `${money} -> ${balance()}`);
-    hunt('"veto_wild"],CustomName:"Bob"}');
-    check("named: nothing", balance() === money, `${money} -> ${balance()}`);
-    hunt('"veto_wild"],IsBaby:1b}');
-    check("baby: nothing", balance() === money, `${money} -> ${balance()}`);
-    hunt('"veto_wild"]}', "minecraft:fall");
-    check("killed by a fall (drop farm): nothing", balance() === money, `${money} -> ${balance()}`);
-    for (let i = 0; i < 8; i++) say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["crowd"]}`, 0.1);
-    hunt('"veto_wild"]}');
-    check("crowded: nothing", balance() === money, `${money} -> ${balance()}`);
-    say("kill @e[tag=crowd]");
+    await place(1000);
+    money = await balance();
+    await hunt('"veto_wild"]}');
+    check("wild monster pays $2", await balance() === money + 2, `${money} -> ${await balance()}`);
+    money = await balance();
+    await hunt('"other"]}');
+    check("spawned by a spawner, egg or command: nothing", await balance() === money, `${money} -> ${await balance()}`);
+    await hunt('"veto_wild"],CustomName:"Bob"}');
+    check("named: nothing", await balance() === money, `${money} -> ${await balance()}`);
+    await hunt('"veto_wild"],IsBaby:1b}');
+    check("baby: nothing", await balance() === money, `${money} -> ${await balance()}`);
+    await hunt('"veto_wild"]}', "minecraft:fall");
+    check("killed by a fall (drop farm): nothing", await balance() === money, `${money} -> ${await balance()}`);
+    for (let i = 0; i < 8; i++) await say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["crowd"]}`, 0.1);
+    await hunt('"veto_wild"]}');
+    check("crowded: nothing", await balance() === money, `${money} -> ${await balance()}`);
+    await say("kill @e[tag=crowd]");
 
     // One place pays 10 kills an hour, and one is used. 9 more also just fit the 10-a-minute limit.
-    for (let i = 0; i < 9; i++) hunt('"veto_wild"]}');
-    check("ten kills in one place pay", balance() === money + 18, `${money} -> ${balance()}`);
+    for (let i = 0; i < 9; i++) await hunt('"veto_wild"]}');
+    check("ten kills in one place pay", await balance() === money + 18, `${money} -> ${await balance()}`);
 
     // --- sleigh
-    say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
-    say("sleighmode off"); c.chat("/sleigh");
+    await say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
+    await say("sleighmode off"); c.chat("/sleigh");
     check("/sleigh is off after /sleighmode off", await c.waitFor(/parked until December/, 3000), c.seen.slice(-5).join("\n"));
-    say("sleighmode on");
+    await say("sleighmode on");
     await sleep(3000);
     c.chat("/sleigh");
     check("/sleigh: the player sits in it", await c.waitFor(/set_passengers/, 6000), c.seen.slice(-8).join("\n"));
-    const spot = () => (say(`data get entity ${NAME} Pos`, 0.7).match(/\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]/) || []).slice(1).map(Number);
-    const a = spot(); await sleep(4000); const b = spot();
+    const spot = async () => ((await say(`data get entity ${NAME} Pos`, 0.7)).match(/\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]/) || []).slice(1).map(Number);
+    const a = await spot(); await sleep(4000); const b = await spot();
     check("the sleigh carries them along the path", a.length && b.length && Math.hypot(a[0] - b[0], a[2] - b[2]) > 10 && b[1] > 205, `${a} -> ${b}`);
     await sleep(46_000);
-    const end = spot();
+    const end = await spot();
     check("the ride ends where it started", end.length && Math.hypot(end[0], end[2]) < 3 && Math.abs(end[1] - 200) < 3, end);
-    check("no sleigh parts left behind", none("block_display"));
+    check("no sleigh parts left behind", await none("block_display"));
     c.chat("/sleigh");
     check("second ride right away: the reindeer rest", await c.waitFor(/reindeer need a rest/, 3000), c.seen.slice(-5).join("\n"));
 
     // The ride took longer than a minute limit lasts, so from here only the per-place limit can say no.
-    place(1000);
-    money = balance();
-    hunt('"veto_wild"]}');
-    check("the same place has dried up", balance() === money, `${money} -> ${balance()}`);
-    place(1200);
-    hunt('"veto_wild"]}');
-    check("another place still pays", balance() === money + 2, `${money} -> ${balance()}`);
+    await place(1000);
+    money = await balance();
+    await hunt('"veto_wild"]}');
+    check("the same place has dried up", await balance() === money, `${money} -> ${await balance()}`);
+    await place(1200);
+    await hunt('"veto_wild"]}');
+    check("another place still pays", await balance() === money + 2, `${money} -> ${await balance()}`);
     await sleep(2000);
-    check("no popups left behind", none("text_display"));
+    check("no popups left behind", await none("text_display"));
 
     // --- goodbye and coming back
-    say(`lp user ${NAME} parent add mayor`, 3);
+    await say(`lp user ${NAME} parent add mayor`, 3);
     c.end();
     await sleep(8000);
     c = join();
@@ -165,7 +168,7 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     check("the mayor's entrance is announced", await c.waitFor(/Make way! Mayor/, 6000), c.seen.slice(-10).join("\n"));
     await sleep(4000);
     // Log out in the middle of a ride: must not come back in the air.
-    say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
+    await say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
     c.chat("/sleigh");
     const rode = await c.waitFor(/set_passengers/, 6000);
     await sleep(5000);
@@ -173,12 +176,12 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     await sleep(8000);
     c = join();
     await c.waitFor(/title.*Welcome back/, 30_000);
-    const back = spot();
+    const back = await spot();
     check("logging out mid-ride puts you back on the ground", rode && Math.hypot(back[0], back[2]) < 3 && Math.abs(back[1] - 200) < 3, `rode=${rode} ${back}`);
   } finally {
     c.end();
-    say("sleighmode auto");
-    say("whitelist on");
+    await say("sleighmode auto");
+    await say("whitelist on");
   }
   const log = fs.readFileSync(path.join(SERVER, "logs", "latest.log"), "utf8");
   if (failed) console.log("Server log about the player:\n" + log.split("\n").filter((l) => l.includes(NAME)).slice(-40).join("\n").slice(0, 6000));
