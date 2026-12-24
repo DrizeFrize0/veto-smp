@@ -136,7 +136,10 @@ public final class WorldSetupCommand implements CommandExecutor {
 
     private static boolean runAs(Player player, String line) {
         String cmd = line.startsWith("/") ? line.substring(1) : line;
-        boolean ok = player.performCommand(cmd);
+        // Essentials' /tp moves you a moment later, so the /setwarp on the next line saved the old spot. This moves you now.
+        double[] to = SetupTemplate.teleport(cmd);
+        boolean ok = to == null ? player.performCommand(cmd)
+                : player.teleport(new Location(player.getWorld(), to[0], to[1], to[2], (float) to[3], (float) to[4]));
         player.sendMessage(Component.text((ok ? "✔ " : "✖ ") + "(you) " + cmd, ok ? NamedTextColor.GREEN : NamedTextColor.RED));
         return ok;
     }

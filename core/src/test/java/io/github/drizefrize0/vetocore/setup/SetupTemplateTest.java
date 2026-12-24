@@ -1,6 +1,8 @@
 package io.github.drizefrize0.vetocore.setup;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -26,5 +28,13 @@ class SetupTemplateTest {
     @Test
     void worldTemplateStillWorks() {
         assertEquals("worldborder center 44 916", SetupTemplate.fill("worldborder center %x% %z%", "world", 44, 916));
+    }
+
+    @Test
+    void readsTheTeleportBeforeAWarp() {
+        assertArrayEquals(new double[] {44.5, -18, 856.5, 0, 0},
+                SetupTemplate.teleport(SetupTemplate.fillHub("/tp @s %x+0.5% %y+2% %z-62.5% 0 0", "world", 44, -20, 919)));
+        assertNull(SetupTemplate.teleport("setwarp afk"));
+        assertNull(SetupTemplate.teleport("tp @s ~ ~ ~ 0 0"));
     }
 }
