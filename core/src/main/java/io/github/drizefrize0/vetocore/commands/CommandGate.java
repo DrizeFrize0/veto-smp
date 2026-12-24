@@ -69,7 +69,8 @@ public final class CommandGate implements Listener {
             return;
         }
         Set<String> entries = rules().entries(player::hasPermission);
-        event.getCommands().removeIf(label -> !own(player, label) && !CommandRules.shown(label, entries, this::fromPlugin));
+        event.getCommands().removeIf(label -> !(own(player, label) && map().getCommand(label).getName().equals(label))
+                && !CommandRules.shown(label, entries, this::fromPlugin));
     }
 
     /** Hacked clients can ask for the arguments of a command they can't see, or for the whole list. */

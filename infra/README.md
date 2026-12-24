@@ -24,7 +24,7 @@ OVH VPS
 | `setup/login-test.cjs` | Joins as a cracked player, with a wrong password and with a stolen premium name, and checks each result |
 | `server/console.sh` | Types a command into the running server (through `vetosmp.socket`) and shows the answer |
 | `server/server.properties` | The settings that matter (cracked, difficulty, view distance) |
-| `server/luckperms-setup.txt` | Console commands that create the ranks |
+| `server/luckperms-setup.txt` | Console commands that create the ranks (who gets what: `docs/permissions.md`) |
 | `server/plugin-settings.md` | What to change in each plugin's config, plus firewall ports |
 | `setup/wipe.sh` | Season reset / beta wipe: moves worlds, money, claims, shops and votes to an archive, keeps accounts and ranks. `--dry-run` first |
 | `backup/backup.sh` | Nightly restic backup to the Pi |

@@ -8,13 +8,17 @@ Keep the server fun and fair. You're there to help players first and punish seco
 
 | Rank | Can do |
 | --- | --- |
-| Helper | Mute, warn, look up history, inspect blocks with CoreProtect |
-| Mod | Everything a helper can, plus bans, rollbacks, vanish, invsee |
+| Helper | Mute (24 h at most), kick, warn, look up history, inspect blocks with CoreProtect |
+| Trial Mod | Everything a helper can, plus tempbans, rollbacks, invsee |
+| Mod | Everything a trial mod can, plus bans, vanish, teleport |
+| Sr. Mod | Everything a mod can, plus events, the End gate and the whitelist |
 | Jr. Media Manager | Post in #dev-log and #events, talk in #staff-chat. No moderation, tickets or logs |
 | Media Manager | Same, plus #announcements |
 | Sr. Media Manager | Same, plus pings and deleting posts in those channels and #creators |
 | Head Manager | Runs the whole team, Admins included. Same powers as Admin; only the owner gives this rank |
 | Owner | Everything |
+
+The full list per rank: `docs/permissions.md`.
 
 Admins change ranks with `/staff set` in Discord (never by hand): it swaps the old rank, adds the Staff role (not for Builders and the media team) and updates the game rank if the account is linked. `/staff list` shows the whole team.
 
@@ -33,11 +37,11 @@ Admins change ranks with `/staff set` in Discord (never by hand): it swaps the o
 3. To undo it: `/co rollback u:PlayerName t:24h r:30`. **Always add a radius**, or you roll back the whole map.
 4. Screenshot the lookup before rolling back. That's your evidence for an appeal.
 
-## The /admin menu
+## The /admin menu (Admins)
 
 `/admin` = server page (whitelist, End gate, save, day, weather, health). `/admin <name>` = one player: teleport, inventory, warnings, alts, block log, warn/kick/mute/tempban/ban with preset reasons, and login tools (reset password, mark premium or cracked). Buttons run the normal command as you, so you can only do what your rank allows. Risky ones ask "are you sure?". Every click is saved in `plugins/VetoCore/admin-log.txt` and other staff see it in chat.
 
-Players who forgot their password: `/admin <name>` -> Reset password. They `/register` again next join. Staff accounts: turn on `/2fa add`.
+Players who forgot their password: ask jado. Only the owner can reset one (whoever can reset passwords can take any account, the owner's too). They `/register` again next join. Staff accounts: turn on `/2fa add`.
 
 ## How to punish
 
@@ -78,11 +82,11 @@ Each event has a host (one staff member) and a helper. The host announces it in 
 
 Players who post a Veto clip (TikTok, Shorts, Reels, YouTube) in #🎬・creators can get the Creator tag. Give it when the clip is real, shows Veto by name or IP, and isn't a 3-second repost.
 
-1. In game (console or as staff): `lp user NAME parent add creator`. Shows `[Creator]` before their name.
-2. In Discord: give them the **Creator** role.
+1. In Discord: give them the **Creator** role.
+2. If their account is linked, the bot adds `[Creator]` in game by itself. If not, ask them to `/link`.
 3. Tell jado, so the best clips get reposted on Veto's accounts.
 
-Take it away the same way (`lp user NAME parent remove creator`) if they post something that breaks the rules.
+Take the role away if they post something that breaks the rules.
 
 ## Invites and votes
 
@@ -92,6 +96,6 @@ Players get money for voting (`/vote`) and for bringing friends (`/invitedby`). 
 
 The server is crashing, a dupe is spreading, or there's a raid of hackers:
 
-1. `/whitelist on` stops new joins.
+1. `/whitelist on` stops new joins (Sr. Mod and up).
 2. Ping jado in Discord.
 3. Don't try to fix the server files yourself.

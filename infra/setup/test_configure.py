@@ -89,7 +89,7 @@ class ConfigureTest(unittest.TestCase):
         self.assertNotIn("currency-symbol", " ".join(result.changed))
         self.assertEqual(
             sorted(m.split(": ")[1].split(" =")[0] for m in result.missing),
-            ["disabled-commands", "spawn-on-join", "tpa-accept-cancellation"],
+            ["disabled-commands", "max-mute-time", "spawn-on-join", "tpa-accept-cancellation"],
         )
 
     def test_empty_list_is_filled_but_a_section_is_left_alone(self):
