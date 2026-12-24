@@ -6,7 +6,7 @@ name: Install rehearsal
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", ".github/workflows/rehearsal.yml"]
+    paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", "core/src/main/java/io/github/drizefrize0/vetocore/houses/**", ".github/workflows/rehearsal.yml"]
 
 permissions:
   contents: read
@@ -16,7 +16,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  core:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew jar --no-daemon
+        working-directory: core
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VetoCore-rehearsal
+          path: core/build/libs/VetoCore-*.jar
   install:
+    needs: core
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -74,6 +90,17 @@ jobs:
         run: |
           npm install --prefix ~/bots --no-save --ignore-scripts minecraft-protocol@1.68.0
           NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/login-test.cjs
+      - uses: actions/download-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: VetoCore-rehearsal
+          path: branch-core
+      - name: Rentable houses, with this branch's VetoCore
+        # install.sh took the released VetoCore. This swaps in the one from this branch.
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          rm ~/vetosmp/plugins/VetoCore*.jar && cp branch-core/VetoCore-*.jar ~/vetosmp/plugins/VetoCore.jar
+          NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/houses-test.cjs
       - name: Pregen starts and survives a restart
         if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
