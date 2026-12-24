@@ -12,8 +12,9 @@
 #   4. Tailscale: the private network the nightly backups use to reach the Pi
 #   5. Clones the repo to ~/vetosmp-repo
 #   6. Installs Claude Code, so Claude can run the rest through Remote Control
+#   7. Logs in to Tailscale (prints a link to open)
 # It does NOT change SSH settings or the provider's firewall, and it never touches a Minecraft world.
-# Then: docs/vps-install.md, step 3.
+# Then: the last commands in "Part 1" of docs/vps-install.md.
 set -euo pipefail
 
 DRY=0
@@ -32,7 +33,7 @@ run()  { if (( DRY )); then info "[dry-run] $*"; else "$@"; fi; }
 say "1/6  System updates"
 run sudo apt-get update -qq
 run sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq
-run sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq unattended-upgrades git curl
+run sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq unattended-upgrades git curl tmux
 run sudo dpkg-reconfigure -f noninteractive unattended-upgrades
 info "Security updates install by themselves. A kernel update needs a reboot: do it at a quiet hour."
 
@@ -66,7 +67,6 @@ if command -v tailscale >/dev/null 2>&1; then
 else
   run sh -c "curl -fsSL https://tailscale.com/install.sh | sh"
 fi
-info "Log it in once (opens a link to approve in your Tailscale account): sudo tailscale up --ssh=false"
 
 say "5/6  The repo"
 if [[ -d "$REPO_DIR/.git" ]]; then
@@ -81,9 +81,20 @@ if command -v claude >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/claude" ]]; then
 else
   run sh -c "curl -fsSL https://claude.ai/install.sh | bash"
 fi
-info "Then: cd $REPO_DIR && claude    (log in once), then start Remote Control the same way as on the Pi."
 
-say "Done"
-info "Next: docs/vps-install.md step 3 (install.sh). Claude can take it from here over Remote Control."
+# Last, because it waits for a person: everything above is already done if this one gets interrupted.
+say "Tailscale login"
+if tailscale ip -4 >/dev/null 2>&1; then
+  info "Already logged in: $(tailscale ip -4 | sed -n 1p)"
+else
+  info "Open the link below on your laptop and approve this server. The script waits here until you do."
+  run sudo tailscale up --ssh=false
+fi
+
+say "Done. Now type these, one at a time"
+info "cd ~/vetosmp-repo && tmux new -s rc"
+info "claude                  (log in, say yes to trusting the folder, then type /exit)"
+info "claude remote-control   (leave it running: press Ctrl+B, then D)"
+info "Then tell Claude it's on. Claude does the rest (docs/vps-install.md)."
 (( DRY )) && info "(dry run: nothing was changed)"
 exit 0

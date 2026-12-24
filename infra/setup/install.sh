@@ -6,7 +6,8 @@
 #   bash ~/vetosmp-repo/infra/setup/install.sh            # do everything
 #   bash ~/vetosmp-repo/infra/setup/install.sh --dry-run  # only print what it would do
 #
-# Safe to run again: each step skips what's already done.
+# Safe to run again: each step skips what's already done, and plugins with a newer release are updated (the old jar
+# goes to old-plugins/). Stop the server first when you re-run it to update, then start it again.
 # It does NOT touch a cloud provider's own firewall panel (OVH Network Firewall, Oracle security list)
 # and never deletes worlds.
 set -euo pipefail
@@ -58,6 +59,26 @@ info() { printf '    %s\n' "$*"; }
 run()  { if (( DRY_RUN )); then info "[dry-run] $*"; else "$@"; fi; }
 
 need_cmd() { command -v "$1" >/dev/null 2>&1; }
+
+# The name a plugin gives itself in its jar (plugin.yml), e.g. FancyNpcs. Empty if the file isn't a plugin.
+plugin_name() {
+  { unzip -p "$1" paper-plugin.yml 2>/dev/null || unzip -p "$1" plugin.yml 2>/dev/null || true; } \
+    | tr -d "\r\"'" | sed -n 's/^name:[[:space:]]*\([^[:space:]#]*\).*/\1/p' | sed -n 1p
+}
+# retire_old JAR: move every other jar of the same plugin out of plugins/, so a re-run is an update and the
+# server never sees two versions. Kept in old-plugins/ in case the new one misbehaves.
+retire_old() {
+  local new="$SERVER_DIR/plugins/$1" name jar
+  if (( DRY_RUN )) || [[ ! -f "$new" ]]; then return 0; fi
+  name="$(plugin_name "$new")"
+  if [[ -z "$name" ]]; then return 0; fi
+  for jar in "$SERVER_DIR"/plugins/*.jar; do
+    if [[ "$jar" == "$new" || "$(plugin_name "$jar")" != "$name" ]]; then continue; fi
+    mkdir -p "$SERVER_DIR/old-plugins"
+    mv -f "$jar" "$SERVER_DIR/old-plugins/"
+    info "   replaces $(basename "$jar") (moved to old-plugins/)"
+  done
+}
 
 IS_PI=0
 grep -qi "raspberry pi" /proc/device-tree/model 2>/dev/null && IS_PI=1
@@ -158,13 +179,15 @@ for slug in "${MODRINTH_PLUGINS[@]}"; do
     info "?? $slug: not tagged for $MC_VERSION yet, using its newest release. Check the log after starting."
   fi
   name="$(jq -r .filename <<<"$file_json")"
-  if [[ -f "$SERVER_DIR/plugins/$name" ]]; then
+  want="$(jq -r .hashes.sha512 <<<"$file_json")"
+  # Compare the contents too: some plugins (GriefPrevention.jar, SkinsRestorer.jar) use the same file name every release.
+  if [[ -f "$SERVER_DIR/plugins/$name" && "$(sha512sum "$SERVER_DIR/plugins/$name" | cut -d' ' -f1)" == "$want" ]]; then
     info "ok $name (already there)"
+    retire_old "$name"
     continue
   fi
   if (( DRY_RUN )); then info "[dry-run] download $name"; continue; fi
   curl -fsSL -o "$SERVER_DIR/plugins/$name.part" "$(jq -r .url <<<"$file_json")"
-  want="$(jq -r .hashes.sha512 <<<"$file_json")"
   got="$(sha512sum "$SERVER_DIR/plugins/$name.part" | cut -d' ' -f1)"
   if [[ "$want" != "$got" ]]; then
     rm -f "$SERVER_DIR/plugins/$name.part"
@@ -173,6 +196,7 @@ for slug in "${MODRINTH_PLUGINS[@]}"; do
   fi
   mv "$SERVER_DIR/plugins/$name.part" "$SERVER_DIR/plugins/$name"
   info "ok $name"
+  retire_old "$name"
 done
 
 # GitHub allows 60 API calls an hour without a token. Set GITHUB_TOKEN (any read-only token) if re-runs say "couldn't read".
@@ -186,11 +210,12 @@ if [[ -z "$ESS_TAG" || "$ESS_TAG" == "null" ]]; then
 else
   for mod in "${ESSENTIALS_MODULES[@]}"; do
     name="$mod-$ESS_TAG.jar"
-    if [[ -f "$SERVER_DIR/plugins/$name" ]]; then info "ok $name (already there)"; continue; fi
+    if [[ -f "$SERVER_DIR/plugins/$name" ]]; then info "ok $name (already there)"; retire_old "$name"; continue; fi
     if (( DRY_RUN )); then info "[dry-run] download $name"; continue; fi
     if curl -fsSL -o "$SERVER_DIR/plugins/$name.part" "https://github.com/EssentialsX/Essentials/releases/download/$ESS_TAG/$name"; then
       mv "$SERVER_DIR/plugins/$name.part" "$SERVER_DIR/plugins/$name"
       info "ok $name"
+      retire_old "$name"
     else
       rm -f "$SERVER_DIR/plugins/$name.part"
       info "!! $name: download failed. Get it from https://github.com/EssentialsX/Essentials/releases"
@@ -199,12 +224,14 @@ else
 fi
 
 say "4/8  Plugins from GitHub releases"
-# get_jar NAME URL: download to plugins/ unless a file with that name is already there.
+# get_jar NAME URL: download to plugins/ unless a file with that name is already there. ProtocolLib.jar, FastLoginBukkit.jar
+# and nuvotifier.jar have no version in the name: delete them first if you want a newer build.
 get_jar() {
-  if [[ -f "$SERVER_DIR/plugins/$1" ]]; then info "ok $1 (already there)"; return; fi
+  if [[ -f "$SERVER_DIR/plugins/$1" ]]; then info "ok $1 (already there)"; retire_old "$1"; return; fi
   if (( DRY_RUN )); then info "[dry-run] download $1"; return; fi
   if curl -fsSL -o "$SERVER_DIR/plugins/$1.part" "$2"; then
     mv "$SERVER_DIR/plugins/$1.part" "$SERVER_DIR/plugins/$1"; info "ok $1"
+    retire_old "$1"
   else
     rm -f "$SERVER_DIR/plugins/$1.part"; info "!! $1: download failed ($2)"
   fi

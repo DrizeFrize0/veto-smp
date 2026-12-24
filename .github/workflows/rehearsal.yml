@@ -41,6 +41,24 @@ jobs:
           bash ~/vetosmp-repo/infra/setup/install.sh | tee install.log
           java -version
           ! grep '^    !!' install.log
+      - name: Running install.sh again updates plugins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd ~/vetosmp/plugins
+          ls *.jar > /tmp/before.txt
+          # Fake an old server: last month's jars, and one whose file name never changes but whose contents did.
+          mv FancyNpcs-*.jar FancyNpcs-0.0.1.jar
+          mv EssentialsX-*.jar EssentialsX-0.0.1.jar
+          mv TAB*.jar TAB.v0.0.1.jar
+          echo old > GriefPrevention.jar
+          bash ~/vetosmp-repo/infra/setup/install.sh | tee again.log
+          ! grep '^    !!' again.log
+          rm again.log
+          ls *.jar | diff /tmp/before.txt -
+          unzip -tq GriefPrevention.jar
+          ls ~/vetosmp/old-plugins
+          test "$(ls ~/vetosmp/old-plugins | wc -l)" = 3
       - name: first-start.sh
         run: |
           bash ~/vetosmp-repo/infra/setup/first-start.sh | tee first-start.log

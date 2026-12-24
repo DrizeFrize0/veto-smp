@@ -25,10 +25,9 @@ launch on 1 Jan still works, with no real beta.
 Step by step: **`docs/vps-install.md`**. Hub: **`docs/hub-move.md`**.
 
 - [ ] **J** Buy the **OVH VPS-3** (Ubuntu 24.04, Frankfurt) with your dad. Send Claude the IP. **By 25 Dec.**
-- [ ] **J** Log in once, run `infra/setup/vps-bootstrap.sh`, start Remote Control (`docs/vps-install.md` step 2)
+- [ ] **J** Upload your SSH key and the Vulcan jar, run `infra/setup/vps-bootstrap.sh`, start Remote Control (`docs/vps-install.md` steps 2-3)
 - [ ] **J** Cloudflare: point `play.vetosmp.net` at the VPS IP (A record, **DNS only / grey cloud**). `play` has no record at all today (checked 22 Dec)
 - [ ] **C** `infra/setup/install.sh`, then `infra/setup/first-start.sh` (settings, ranks, border)
-- [ ] **J** Drop the Vulcan jar into `plugins/` (`docs/manual-plugins.md`)
 - [ ] **C** `console.sh "chunky start"` (10k radius, overnight)
 - [ ] **J+C** Put the Frost Vault in (`docs/hub-move.md`, 10 minutes, jado has to be in game for the region)
 - [ ] **C** Bot moves to the VPS next to the server, `bot.url` set, `/setup` re-run
