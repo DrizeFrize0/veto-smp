@@ -48,7 +48,7 @@ function plain(node) {
     out.groups[g] = cmds; console.log(g, cmds?.length, "updates", n - before);
     if (g === "default" || g === "mod") {
       for (const line of ["/plugins", "/version", "/bukkit:plugins", "/minecraft:me hi", "/me hi", "/tpr", "/back", "/baltop", "/ignore Notch", "/homes", "/list", "/help", "/rules", "/spawn", "/warp", "/trade", "/sit", "/skin", "/npc", "/dh", "/gmusic", "/portal", "/co i", "/vulcan", "/viaver", "/tab", "/axir", "/grave", "/chunky", "/mv", "/rg list", "//wand", "/tps", "/seed", "/afk", "/r hi", "/near", "/lp", "/authme", "/premium", "/papi", "/sk", "/quickshop", "/voicechat", "/packetevents", "/protocol", "/ase", "/sort"]) {
-        chat.length = 0; c.chat(line); await sleep(450); (out.replies[g] ??= {})[line] = chat.join(" | ").slice(0, 300);
+        chat.length = 0; c.chat(line); await sleep(1050); (out.replies[g] ??= {})[line] = chat.join(" | ").slice(0, 300);
       }
       tab = null; c.write("tab_complete", { transactionId: 7, text: "/" }); await sleep(1500); out[`tab_${g}`] = tab;
     }
