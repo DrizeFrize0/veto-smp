@@ -42,7 +42,9 @@ class Player {
     this.chat = [];
     const c = this.client = mc.createClient({ host: "127.0.0.1", port: 25565, username: this.name, auth: "offline", version: VERSION, hideErrors: true });
     c.on("add_resource_pack", ({ uuid }) => { for (const result of [3, 0]) c.write("resource_pack_receive", { uuid, result }); });
-    c.on("position", ({ teleportId }) => c.write("teleport_confirm", { teleportId }));
+    // The server ignores clicks until the client says it has loaded, and stops sending chunks nobody confirms.
+    c.on("position", ({ teleportId }) => { c.write("teleport_confirm", { teleportId }); c.write("player_loaded", {}); });
+    c.on("chunk_batch_finished", () => c.write("chunk_batch_received", { chunksPerTick: 20 }));
     c.on("system_chat", ({ content }) => this.chat.push(plain(content)));
     for (const p of ["disconnect", "kick_disconnect"]) c.on(p, ({ reason }) => this.chat.push(`KICKED ${plain(reason)}`));
     c.on("error", (e) => this.chat.push(`ERROR ${e.message}`));
@@ -66,6 +68,7 @@ class Player {
   }
   async run(command, answer) { this.chat = []; this.client.chat(command); return this.wait(answer); }
   async dig(x, y, z) {
+    this.chat = [];
     this.client.write("block_dig", { status: 0, location: { x, y, z }, face: 1, sequence: 0 });
     await sleep(700);
   }
@@ -124,18 +127,18 @@ async function restart() {
   check("a second house is refused", !!await a.run("/house rent west-6 confirm", /already rent a house/));
   check("a rented house can't be rented again", !!await b.run("/house rent west-1 confirm", /already rented/));
   const region = con("rg info -w world house-west-1", 3);
-  check("the WorldGuard region has the renter and sits above spawn", new RegExp(a.name, "i").test(region) && /Priority: 10/i.test(region), region);
+  check("the WorldGuard region has the renter and sits above spawn", new RegExp(a.name, "i").test(region) && /priority=10/i.test(region), region);
 
   // Building: creative breaks a block with one packet.
   for (const p of [a, b]) { con(`gamemode creative ${p.name}`); con(`execute in minecraft:overworld run tp ${p.name} ${at(23, 0, 0)}`); }
   con(`execute in minecraft:overworld run setblock ${at(23, 0, 1)} oak_planks`);
   await b.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
-  check("a stranger can't break inside", isBlock(23, 0, 1, "oak_planks"));
+  check("a stranger can't break inside", isBlock(23, 0, 1, "oak_planks") && /can.t break/i.test(b.chat.join()), b.chat.join(" | "));
   await a.run(`/house trust ${b.name}`, /can now build/);
   await b.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
-  check("a trusted player can", isBlock(23, 0, 1, "air"));
+  check("a trusted player can", isBlock(23, 0, 1, "air"), `${b.chat.join(" | ")} at ${position(b.name)}`);
   await a.dig(HUB[0] + 20, HUB[1], HUB[2]);
-  check("the renter can take the furniture out", isBlock(20, 0, 0, "air"));
+  check("the renter can take the furniture out", isBlock(20, 0, 0, "air"), `${a.chat.join(" | ")} at ${position(a.name)}`);
   await a.dig(HUB[0] + 23, HUB[1] - 1, HUB[2]);
   check("the renter can't break the floor", isBlock(23, -1, 0, "stone"));
   await a.dig(HUB[0] + 20, HUB[1] - 1, HUB[2]);
@@ -151,8 +154,7 @@ async function restart() {
   con(`execute in minecraft:overworld run tp ${b.name} ${at(23, 0, 0)}`);
   check("after unban they can", Math.floor(position(b.name)[0]) === HUB[0] + 23, position(b.name));
 
-  // A chest shop inside the house: the renter makes it, a stranger buys, but can't open the chest.
-  await a.run(`/house untrust ${b.name}`, /can't build/);
+  // A chest shop inside the house (the ban also took B off the trusted list): the renter makes it, a stranger buys, but can't open the chest.
   await a.run("/house type shop", /is now a shop/);
   con(`execute in minecraft:overworld run setblock ${at(23, 0, -2)} chest{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:20}]}`);
   for (const p of [a, b]) { con(`gamemode survival ${p.name}`); con(`clear ${p.name}`); con(`execute in minecraft:overworld run tp ${p.name} ${at(23, 0, 0)}`); con(`eco set ${p.name} 1000`); }
