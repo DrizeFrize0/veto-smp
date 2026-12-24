@@ -1,6 +1,11 @@
-# Run these in the server console (without the leading slash). Sets up the Veto SMP ranks.
-# Lines marked VERIFY: plugins rename permissions between versions. Check the plugin's page
-# before running them, and test each rank on an alt before launch (/lp user NAME permission check ...).
+# Sets up the Veto SMP ranks. first-start.sh runs this on a new server. On a running one: configure.py copies it to
+# plugins/VetoCore/ranks.txt, then the owner types /vetosetup ranks.
+#
+# Every run empties each rank first, so this file is the whole truth: a permission added by hand is gone after it.
+# Who gets what, in words: docs/permissions.md. A permission alone isn't enough to use a command: it must also be in
+# the rank's list in core/src/main/resources/commands.yml (lines "vetocore.commands.<list>" below).
+# infra/setup/perms-test.cjs joins as every rank and checks it.
+# Lines marked VERIFY can't be tested in CI (the plugin isn't there).
 
 # ---- Groups -------------------------------------------------------------------------------
 # Staff ladder (top to bottom): owner, headmanager, admin, dev, srmod, mod, trialmod, helper, builder
@@ -35,6 +40,52 @@ lp group mayor setweight 20
 lp group mayor meta setprefix 20 " &#FFD54F[Mayor]"
 lp group mayor meta set rank-text "[Mayor]"
 
+# Start clean: no leftovers from an older version of this file.
+lp group default permission clear
+lp group default parent clear
+lp group owner permission clear
+lp group owner parent clear
+lp group headmanager permission clear
+lp group headmanager parent clear
+lp group admin permission clear
+lp group admin parent clear
+lp group dev permission clear
+lp group dev parent clear
+lp group srmod permission clear
+lp group srmod parent clear
+lp group mod permission clear
+lp group mod parent clear
+lp group trialmod permission clear
+lp group trialmod parent clear
+lp group helper permission clear
+lp group helper parent clear
+lp group srmedia permission clear
+lp group srmedia parent clear
+lp group media permission clear
+lp group media parent clear
+lp group jrmedia permission clear
+lp group jrmedia parent clear
+lp group builder permission clear
+lp group builder parent clear
+lp group settler permission clear
+lp group settler parent clear
+lp group explorer permission clear
+lp group explorer parent clear
+lp group veteran permission clear
+lp group veteran parent clear
+lp group legend permission clear
+lp group legend parent clear
+lp group founder permission clear
+lp group founder parent clear
+lp group creator permission clear
+lp group creator parent clear
+lp group booster permission clear
+lp group booster parent clear
+lp group ambassador permission clear
+lp group ambassador parent clear
+lp group mayor permission clear
+lp group mayor parent clear
+
 # Weights decide which prefix shows when someone has several groups (highest wins).
 lp group owner setweight 100
 lp group headmanager setweight 95
@@ -53,11 +104,17 @@ lp group veteran setweight 13
 lp group explorer setweight 12
 lp group settler setweight 11
 
-# Inheritance: each rank gets everything from the one below.
+# Inheritance: each rank gets everything from the one below. Dev is next to the staff ladder, not on it: a dev builds,
+# and only moderates with a mod rank on top (docs/staff-rules/dev.md).
 lp group settler parent add default
 lp group explorer parent add settler
 lp group veteran parent add explorer
 lp group legend parent add veteran
+lp group founder parent add default
+lp group creator parent add default
+lp group booster parent add default
+lp group ambassador parent add default
+lp group mayor parent add default
 lp group builder parent add default
 lp group jrmedia parent add default
 lp group media parent add jrmedia
@@ -67,7 +124,7 @@ lp group trialmod parent add helper
 lp group mod parent add trialmod
 lp group srmod parent add mod
 lp group admin parent add srmod
-lp group dev parent add srmod
+lp group dev parent add default
 lp group headmanager parent add admin
 lp group owner parent add headmanager
 
@@ -136,37 +193,69 @@ lp group admin meta set rank-text "[Admin]"
 lp group headmanager meta set rank-text "[Head Manager]"
 lp group owner meta set rank-text "[Owner]"
 
-# Everyone: 3 homes, tpa, kit, shops, claims, clans, pvp toggle
+# ---- Everyone ---------------------------------------------------------------------------------
+# Homes (3), teleports, chat
 lp group default permission set essentials.sethome true
 lp group default permission set essentials.home true
 lp group default permission set essentials.delhome true
 lp group default permission set essentials.sethome.multiple true
 lp group default permission set essentials.sethome.multiple.default true
+lp group default permission set essentials.spawn true
+lp group default permission set essentials.back true
+lp group default permission set essentials.tpr true
+lp group default permission set essentials.warp true
+lp group default permission set essentials.warp.list true
 lp group default permission set essentials.tpa true
+lp group default permission set essentials.tpahere true
 lp group default permission set essentials.tpaccept true
 lp group default permission set essentials.tpdeny true
-lp group default permission set essentials.spawn true
+lp group default permission set essentials.tpacancel true
+lp group default permission set essentials.tptoggle true
+lp group default permission set essentials.msg true
+lp group default permission set essentials.afk true
+lp group default permission set essentials.list true
+# Money. /sell prices: infra/server/essentials/worth.yml
 lp group default permission set essentials.kit true
 lp group default permission set essentials.kits.starter true
 lp group default permission set essentials.balance true
+lp group default permission set essentials.balancetop true
 lp group default permission set essentials.pay true
-# Selling farm and mob items to the server (prices: infra/server/essentials/worth.yml)
 lp group default permission set essentials.sell true
+lp group default permission set essentials.worth true
 # In-game guide texts (configure.py installs them): join message, /info <page>. /rules is Skript (no permission needed)
 lp group default permission set essentials.motd true
 lp group default permission set essentials.info true
-lp group default permission set essentials.worth true
-# /buyclaimblocks ($2 a block, set by configure.py). VERIFY: GriefPrevention gives this to everyone by default
+# /buyclaimblocks ($2 a block, set by configure.py)
 lp group default permission set griefprevention.buysellclaimblocks true
-# /vote and /topvoters (VetoCore, on by default)
+# Player shops. QuickShop only gives this to ops by itself. No free teleports to shops
+lp group default permission set quickshop.player true
+lp group default permission set quickshop.browse.teleport false
+lp group default permission set quickshop.tag.tagged.teleport false
+# VetoCore (on by default too, written out so it's all in one place)
 lp group default permission set vetocore.vote true
 lp group default permission set vetocore.invite true
-lp group default permission set essentials.msg true
 lp group default permission set vetocore.pvp true
 lp group default permission set vetocore.link true
 lp group default permission set vetocore.season true
 lp group default permission set vetocore.veto true
 lp group default permission set vetocore.warnings true
+# Things plugins and Minecraft give everyone that nobody needs: the plugin list and version (tells attackers what to
+# try), vanilla /me and /msg (they get around a mute), giving yourself armor stand items or making stands unbreakable,
+# claim sieges, playing music over the hub's. The owner gets each of these back below.
+lp group default permission set bukkit.command.plugins false
+lp group default permission set bukkit.command.version false
+lp group default permission set minecraft.command.me false
+lp group default permission set minecraft.command.msg false
+lp group default permission set minecraft.command.teammsg false
+lp group default permission set minecraft.command.trigger false
+lp group default permission set asedit.give false
+lp group default permission set asedit.reload false
+lp group default permission set asedit.update false
+lp group default permission set asedit.toggleInvulnerability false
+lp group default permission set GMusic.Music false
+lp group default permission set griefprevention.siege false
+lp group default permission set fastlogin.bukkit.command.cracked false
+lp group default permission set authme.player.unregister false
 
 # ---- Playtime rank perks (small, never pay-to-win) -------------------------------------------
 # Settler (5h): /hat
@@ -182,22 +271,43 @@ lp group legend permission set essentials.sethome.multiple.legend true
 lp group legend permission set essentials.anvil true
 lp group legend permission set essentials.ptime true
 
-# Builder: creative tools for spawn and event builds, no moderation powers
+# Founder, Creator, Booster, Ambassador, Mayor and the media team are tags only: no permissions here.
+
+# ---- Builder: builds the spawn and event areas, no moderation powers --------------------------------------------
+lp group builder permission set vetocore.commands.builder true
 lp group builder permission set essentials.gamemode true
 lp group builder permission set essentials.gamemode.creative true
 lp group builder permission set essentials.gamemode.survival true
+lp group builder permission set essentials.gamemode.spectator true
 lp group builder permission set essentials.fly true
-lp group builder permission set worldedit.* true
-lp group builder permission set worldguard.region.* true
-lp group builder permission set essentials.warp true
+lp group builder permission set essentials.speed true
 lp group builder permission set essentials.setwarp true
+lp group builder permission set worldedit.* true
+# WorldEdit without its server-wide switches
+lp group builder permission set worldedit.reload false
+lp group builder permission set worldedit.scripting.* false
+lp group builder permission set worldedit.schematic.delete false
+lp group builder permission set worldedit.regen false
+# May build inside protected regions and look at them, not change or delete them
+lp group builder permission set worldguard.region.bypass.* true
+lp group builder permission set worldguard.region.info.* true
+lp group builder permission set worldguard.region.list true
+lp group builder permission set worldguard.region.wand true
 
-# Helper: mute, kick, warn (VetoCore), CoreProtect lookups
+# ---- Helper: mute (24 h at most, max-mute-time in configure.py), kick, warn, look up block history ---------------
+lp group helper permission set vetocore.commands.helper true
 lp group helper permission set essentials.mute true
+lp group helper permission set essentials.mute.offline true
 lp group helper permission set essentials.kick true
+lp group helper permission set essentials.mute.notify true
+lp group helper permission set essentials.kick.notify true
+lp group helper permission set essentials.tempban.notify true
+lp group helper permission set essentials.ban.notify true
 lp group helper permission set vetocore.warn true
 lp group helper permission set coreprotect.inspect true
 lp group helper permission set coreprotect.lookup true
+# Not the command history: it shows everyone's private messages. Admin and up can
+lp group helper permission set coreprotect.lookup.command false
 # Vulcan alerts in chat (VERIFY the node with /vulcan help)
 lp group helper permission set vulcan.alerts true
 # VetoCore: VPN/alt alerts in chat and /alts
@@ -206,63 +316,151 @@ lp group helper permission set vetocore.alerts true
 lp group helper permission set axinventoryrestore.view true
 lp group helper permission set axgraves.list.other true
 
-# Trial Mod: temp bans and rollbacks on probation (no permanent bans, no unbans)
+# ---- Trial Mod: temp bans and rollbacks on probation (no permanent bans, no unbans) ------------------------------
+lp group trialmod permission set vetocore.commands.trialmod true
 lp group trialmod permission set essentials.tempban true
 lp group trialmod permission set essentials.tempban.offline true
+lp group trialmod permission set essentials.tempban.unlimited true
+lp group trialmod permission set essentials.mute.unlimited true
+lp group trialmod permission set essentials.invsee true
 lp group trialmod permission set coreprotect.rollback true
 lp group trialmod permission set coreprotect.restore true
-lp group trialmod permission set essentials.invsee true
 # Give lost items back after a glitch/lag death (always check CoreProtect first)
 lp group trialmod permission set axinventoryrestore.restore true
 lp group trialmod permission set axinventoryrestore.teleport true
 lp group trialmod permission set axgraves.tp true
 
-# Mod: bans and rollbacks
+# ---- Mod: bans, vanish, teleport to a player (to watch a suspected cheater), work inside claims ------------------
+lp group mod permission set vetocore.commands.mod true
 lp group mod permission set essentials.ban true
 lp group mod permission set essentials.ban.offline true
-lp group mod permission set essentials.tempban true
-lp group mod permission set essentials.tempban.offline true
+lp group mod permission set essentials.banip true
 lp group mod permission set essentials.unban true
-lp group mod permission set coreprotect.* true
+lp group mod permission set essentials.unbanip true
+lp group mod permission set essentials.tp true
 lp group mod permission set essentials.vanish true
-lp group mod permission set essentials.invsee true
+lp group mod permission set essentials.vanish.see true
+lp group mod permission set coreprotect.teleport true
 lp group mod permission set griefprevention.ignoreclaims true
-lp group mod permission set vetocore.veto.admin true
 lp group mod permission set vetocore.pvp.admin true
 lp group mod permission set axinventoryrestore.search true
 lp group mod permission set axinventoryrestore.manualbackup true
 lp group mod permission set axgraves.admin true
 
-# Sr. Mod: everything a mod has, plus clan admin, End gate and running the weekly events
+# ---- Sr. Mod: clan admin, End gate, running the weekly events, closing the door in an emergency ------------------
+lp group srmod permission set vetocore.commands.srmod true
 lp group srmod permission set vetocore.endgate true
 lp group srmod permission set vetocore.crates.give true
 lp group srmod permission set vetocore.items true
 lp group srmod permission set essentials.broadcast true
 lp group srmod permission set essentials.gamemode true
+lp group srmod permission set essentials.gamemode.survival true
 lp group srmod permission set essentials.gamemode.spectator true
+lp group srmod permission set minecraft.command.whitelist true
 
-# Admin: runs the server day to day. Can promote staff up to Sr. Mod on the staff track.
-lp group admin permission set essentials.* true
-lp group admin permission set griefprevention.* true
-lp group admin permission set vetocore.* true
+# ---- Admin: runs the server day to day -------------------------------------------------------------------------
+# Written out instead of essentials.*, vetocore.* and griefprevention.*. Those also held /sudo (run a command as the
+# owner), the hub paster, reading private chat, and whatever the next plugin update adds.
+lp group admin permission set vetocore.commands.admin true
+lp group admin permission set vetocore.admin true
+lp group admin permission set vetocore.veto.admin true
+lp group admin permission set vetocore.endgate.bypass true
+# Teleport, look at players
+lp group admin permission set essentials.tphere true
+lp group admin permission set essentials.tppos true
+lp group admin permission set essentials.whois true
+lp group admin permission set essentials.seen true
+lp group admin permission set essentials.seen.extra true
+lp group admin permission set essentials.enderchest true
+lp group admin permission set essentials.enderchest.others true
+lp group admin permission set essentials.invsee.modify true
+lp group admin permission set essentials.home.others true
+# Events and testing. Every /give and /eco is in the console log and CoreProtect
+lp group admin permission set essentials.gamemode.creative true
+lp group admin permission set essentials.gamemode.others true
+lp group admin permission set essentials.fly true
+lp group admin permission set essentials.fly.others true
+lp group admin permission set essentials.god true
+lp group admin permission set essentials.speed true
+lp group admin permission set essentials.heal true
+lp group admin permission set essentials.heal.others true
+lp group admin permission set essentials.feed true
+lp group admin permission set essentials.feed.others true
+lp group admin permission set essentials.give true
+lp group admin permission set essentials.item true
+lp group admin permission set essentials.itemspawn.item-all true
+lp group admin permission set essentials.give.item-all true
+lp group admin permission set essentials.eco true
+lp group admin permission set essentials.clearinventory true
+lp group admin permission set essentials.clearinventory.others true
+lp group admin permission set essentials.setwarp true
+lp group admin permission set essentials.warp.overwrite.* true
+lp group admin permission set essentials.delwarp true
+lp group admin permission set essentials.time true
+lp group admin permission set essentials.time.set true
+lp group admin permission set essentials.weather true
+lp group admin permission set minecraft.command.save-all true
+# Lower staff can't punish an admin
+lp group admin permission set essentials.kick.exempt true
+lp group admin permission set essentials.mute.exempt true
+lp group admin permission set essentials.tempban.exempt true
+lp group admin permission set essentials.ban.exempt true
+# Claims
+lp group admin permission set griefprevention.adminclaims true
+lp group admin permission set griefprevention.deleteclaims true
+lp group admin permission set griefprevention.adjustclaimblocks true
+lp group admin permission set griefprevention.transferclaim true
+lp group admin permission set griefprevention.restorenature true
+lp group admin permission set griefprevention.claimslistother true
+lp group admin permission set griefprevention.visualizenearbyclaims true
+lp group admin permission set griefprevention.seeclaimsize true
+# Command history (private messages): serious reports only
+lp group admin permission set coreprotect.lookup.command true
+# Staff ranks up to Sr. Mod: /lp user NAME promote staff
 lp group admin permission set luckperms.user.promote true
 lp group admin permission set luckperms.user.demote true
 lp group admin permission set luckperms.user.info true
+# Not here on purpose: resetting passwords (/authme unregister). An admin could reset the owner's and take the account.
 
 # Head Manager: runs the whole team. Gets everything Admin has (inheritance above), nothing extra in game.
 
-# Dev: plugin and performance tools (needs no economy or ban powers beyond Sr. Mod)
+# ---- Dev: performance tools and server info. No moderation, items or world editing on the live server ------------
+lp group dev permission set vetocore.commands.dev true
 lp group dev permission set spark true
 lp group dev permission set spark.* true
-lp group dev permission set vetocore.* true
-lp group dev permission set essentials.gamemode.creative true
-lp group dev permission set worldedit.* true
+lp group dev permission set bukkit.command.tps true
+lp group dev permission set bukkit.command.mspt true
+lp group dev permission set bukkit.command.plugins true
+lp group dev permission set bukkit.command.version true
+lp group dev permission set essentials.gc true
+lp group dev permission set essentials.gamemode true
+lp group dev permission set essentials.gamemode.survival true
+lp group dev permission set essentials.gamemode.spectator true
 
-# Owner: everything
+# ---- Owner: everything ---------------------------------------------------------------------------------------
 lp group owner permission set * true
+# A "false" on a lower rank beats the star, so give each of them back
+lp group owner permission set bukkit.command.plugins true
+lp group owner permission set bukkit.command.version true
+lp group owner permission set minecraft.command.me true
+lp group owner permission set minecraft.command.msg true
+lp group owner permission set minecraft.command.teammsg true
+lp group owner permission set minecraft.command.trigger true
+lp group owner permission set asedit.give true
+lp group owner permission set asedit.reload true
+lp group owner permission set asedit.update true
+lp group owner permission set asedit.toggleInvulnerability true
+lp group owner permission set GMusic.Music true
+lp group owner permission set griefprevention.siege true
+lp group owner permission set fastlogin.bukkit.command.cracked true
+lp group owner permission set authme.player.unregister true
+lp group owner permission set quickshop.browse.teleport true
+lp group owner permission set quickshop.tag.tagged.teleport true
+lp group owner permission set coreprotect.lookup.command true
 
 # Give yourself owner (replace the name):
 # lp user YOUR_NAME parent set owner
+# Never use op: it skips all of this.
 
 # ---- Discord ---------------------------------------------------------------------------------
 # /setup in Discord makes a role for every rank above in a matching colour (a bit brighter, so names

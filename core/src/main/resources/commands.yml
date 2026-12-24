@@ -1,0 +1,166 @@
+# Which commands each rank sees in tab-complete and may run. Everything else is hidden and answers "Unknown command".
+#
+# - Everyone gets "player". The other lists need vetocore.commands.<list>, set in infra/server/luckperms-setup.txt.
+#   Staff ranks inherit, so a mod also has the helper and trialmod lists.
+# - A list only lets a command through. The command's own permission still decides if it works.
+# - VetoCore's own commands (/menu, /ah, /clan ...) don't go here: whoever has their permission gets them.
+# - Other names work without being listed: /tell runs because /msg is here. Only the names below show in tab.
+# - "plugin:*" = every command of that plugin.
+# - On one server only: commands.extra in plugins/VetoCore/config.yml.
+# After adding a plugin with a player command: add it here, or nobody but the owner can use it.
+
+player:
+  # Login (AuthMe, FastLogin)
+  - login
+  - register
+  - captcha
+  - changepassword
+  - logout
+  - 2fa
+  - premium
+  # Getting around (Essentials)
+  - spawn
+  - home
+  - sethome
+  - delhome
+  - tpa
+  - tpahere
+  - tpaccept
+  - tpdeny
+  - tpacancel
+  - tptoggle
+  - tpr
+  - back
+  - warp
+  # Chat
+  - msg
+  - r
+  - ignore
+  - unignore
+  - ignorelist
+  - afk
+  - list
+  # Money and kits
+  - balance
+  - baltop
+  - pay
+  - sell
+  - worth
+  - kit
+  # Help
+  - info
+  # Playtime rank perks (the permission keeps them hidden until you have the rank)
+  - hat
+  - workbench
+  - enderchest
+  - anvil
+  - ptime
+  # Land claims (GriefPrevention)
+  - claim
+  - claimslist
+  - extendclaim
+  - subdivideclaims
+  - basicclaims
+  - claimexplosions
+  - abandonclaim
+  - abandonallclaims
+  - buyclaimblocks
+  - trust
+  - untrust
+  - trustlist
+  - containertrust
+  - accesstrust
+  - permissiontrust
+  - trapped
+  - givepet
+  # Shops and trading (QuickShop's and AxTrade's chat buttons run these)
+  - qs
+  - quickshop
+  - trade
+  - axtrade
+  # Small things
+  - grave
+  - sit
+  - lay
+  - crawl
+  - bellyflop
+  - spin
+  - ase
+  - skin
+  - skins
+  - voicechat
+  - crates
+  # Our own Skript commands (/rules ...). Skript's admin command needs skript.admin, so it stays hidden.
+  - skript:*
+
+helper:
+  - mute
+  - kick
+  - co
+  - axir
+  - vulcan
+
+trialmod:
+  - tempban
+  - invsee
+
+mod:
+  - ban
+  - banip
+  - unban
+  - unbanip
+  - tp
+  - vanish
+  - ignoreclaims
+
+srmod:
+  - gamemode
+  - broadcast
+  - whitelist
+
+admin:
+  # Essentials
+  - tphere
+  - tppos
+  - whois
+  - seen
+  - endersee
+  - fly
+  - god
+  - speed
+  - heal
+  - feed
+  - give
+  - item
+  - eco
+  - clearinventory
+  - time
+  - weather
+  - setwarp
+  - delwarp
+  - save-all
+  # Claims
+  - adminclaims
+  - deleteclaim
+  - transferclaim
+  - restorenature
+  - adjustbonusclaimblocks
+  # Ranks up to Sr. Mod
+  - lp
+
+dev:
+  - spark
+  - tps
+  - mspt
+  - plugins
+  - version
+  - gc
+  - gamemode
+
+builder:
+  - worldedit:*
+  - gamemode
+  - fly
+  - speed
+  - setwarp
+  - rg

@@ -2,6 +2,8 @@
 
 You build the server: plugins, configs, the bot and the website. You are not a moderator unless you also hold a mod rank.
 
+In game you have performance tools and spectator, no moderation or world editing: docs/permissions.md.
+
 ## Rules
 1. **Test on the dev server first.** Nothing goes live without the Owner saying yes.
 2. **All code goes through GitHub** as a pull request. No editing files live on the server.

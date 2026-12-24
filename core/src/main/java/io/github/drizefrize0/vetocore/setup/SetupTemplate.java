@@ -47,6 +47,23 @@ public final class SetupTemplate {
         return line.startsWith("/") ? line.substring(1) : line;
     }
 
+    /** x, y, z, yaw, pitch of a filled "tp @s x y z yaw pitch" line, or null for any other command. */
+    public static double[] teleport(String line) {
+        String[] p = (line.startsWith("/") ? line.substring(1) : line).split("\\s+");
+        if (p.length != 7 || !p[0].equals("tp") || !p[1].equals("@s")) {
+            return null;
+        }
+        double[] out = new double[5];
+        try {
+            for (int i = 0; i < 5; i++) {
+                out[i] = Double.parseDouble(p[i + 2]);
+            }
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        return out;
+    }
+
     /** The command lines of a hub file: blank lines and # comments are skipped. */
     public static List<String> lines(List<String> file) {
         List<String> out = new ArrayList<>();

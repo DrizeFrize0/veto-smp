@@ -125,10 +125,11 @@ const none = async (type) => /Test passed/i.test(await say(`execute unless entit
     for (let i = 0; i < 8; i++) await say(`execute at ${NAME} run summon minecraft:zombie ~3 ~ ~ {NoAI:1b,Tags:["crowd"]}`, 0.1);
     await hunt('"veto_wild"]}');
     check("crowded: nothing", await balance() === money, `${money} -> ${await balance()}`);
-    await say("kill @e[tag=crowd]");
+    await say("minecraft:kill @e[tag=crowd]"); // plain "kill" is EssentialsX's, which only kills players
 
     // One place pays 10 kills an hour, and one is used. 9 more also just fit the 10-a-minute limit.
     await sleep(2000); // until the dead crowd is gone
+    check("the crowd is gone", /Test passed/i.test(await say("execute unless entity @e[tag=crowd]")));
     const after = [];
     for (let i = 0; i < 9; i++) { await hunt('"veto_wild"]}'); after.push(await balance()); }
     check("ten kills in one place pay", after.at(-1) === money + 18, `${money} -> ${after}`);

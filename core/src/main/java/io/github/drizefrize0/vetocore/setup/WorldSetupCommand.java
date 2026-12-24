@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Iterator;
 import java.util.List;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
@@ -15,6 +16,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 /**
  * /vetosetup world: runs the console commands in {@code setup.world-commands} once, with the world
@@ -25,11 +27,15 @@ import org.bukkit.entity.Player;
  * generator) around the paste point: NPC guides, holograms, leaderboards, warps, the WorldGuard region.
  * A player stands where they pasted the hub; the console gives the coordinates.
  *
+ * /vetosetup ranks: runs plugins/VetoCore/ranks.txt (infra/server/luckperms-setup.txt), so the ranks can be updated
+ * in game without pasting every line.
+ *
  * /vetosetup patch &lt;name|all|list&gt; [confirm]: pastes hub patches at hub.center (see PatchPaster).
  * /vetosetup blend [confirm]: slopes the land around the hub into the hills (see HubBlender).
  */
 public final class WorldSetupCommand implements CommandExecutor {
 
+    private final Plugin plugin;
     private final Supplier<List<String>> commands;
     private final Supplier<Path> hubFile;
     private final java.util.function.Consumer<Location> onHub;
@@ -37,9 +43,10 @@ public final class WorldSetupCommand implements CommandExecutor {
     private final PatchPaster patches;
     private final HubBlender blender;
 
-    public WorldSetupCommand(Supplier<List<String>> commands, Supplier<Path> hubFile,
+    public WorldSetupCommand(Plugin plugin, Supplier<List<String>> commands, Supplier<Path> hubFile,
                              java.util.function.Consumer<Location> onHub, Runnable fireworks, PatchPaster patches,
                              HubBlender blender) {
+        this.plugin = plugin;
         this.commands = commands;
         this.hubFile = hubFile;
         this.onHub = onHub;
@@ -52,6 +59,10 @@ public final class WorldSetupCommand implements CommandExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length >= 1 && args[0].equalsIgnoreCase("hub")) {
             return hub(sender, args);
+        }
+        if (args.length == 1 && args[0].equalsIgnoreCase("ranks")) {
+            ranks(sender);
+            return true;
         }
         if (args.length >= 1 && args[0].equalsIgnoreCase("patch")) {
             patches.command(sender, args);
@@ -67,7 +78,7 @@ public final class WorldSetupCommand implements CommandExecutor {
             return true;
         }
         if (args.length != 1 || !args[0].equalsIgnoreCase("world")) {
-            sender.sendMessage(Component.text("Usage: /vetosetup world | hub [x y z] | patch <name|all|list> | blend | fireworks", NamedTextColor.RED));
+            sender.sendMessage(Component.text("Usage: /vetosetup world | ranks | hub [x y z] | patch <name|all|list> | blend | fireworks", NamedTextColor.RED));
             return true;
         }
         World world = Bukkit.getWorlds().get(0);
@@ -81,6 +92,27 @@ public final class WorldSetupCommand implements CommandExecutor {
         sender.sendMessage(Component.text("Ran " + ran + " setup commands around spawn " + spawn.getBlockX() + ", "
                 + spawn.getBlockZ() + ". Start the pregen overnight with /chunky start.", NamedTextColor.AQUA));
         return true;
+    }
+
+    private void ranks(CommandSender sender) {
+        List<String> lines;
+        try {
+            lines = SetupTemplate.lines(Files.readAllLines(plugin.getDataFolder().toPath().resolve("ranks.txt"), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            sender.sendMessage(Component.text("Can't read plugins/VetoCore/ranks.txt. Run configure.py to copy it from the repo.", NamedTextColor.RED));
+            return;
+        }
+        sender.sendMessage(Component.text("Setting up the ranks, about " + (lines.size() / 20 + 1) + " s...", NamedTextColor.GRAY));
+        // One line a tick: LuckPerms works in the background, and the order matters (clear a rank, then fill it).
+        Iterator<String> left = lines.iterator();
+        Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+            if (left.hasNext()) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), left.next());
+                return;
+            }
+            task.cancel();
+            sender.sendMessage(Component.text("Ran " + lines.size() + " rank commands. The answers are in the console log.", NamedTextColor.AQUA));
+        }, 1L, 1L);
     }
 
     private boolean hub(CommandSender sender, String[] args) {
@@ -136,7 +168,10 @@ public final class WorldSetupCommand implements CommandExecutor {
 
     private static boolean runAs(Player player, String line) {
         String cmd = line.startsWith("/") ? line.substring(1) : line;
-        boolean ok = player.performCommand(cmd);
+        // Essentials' /tp moves you a moment later, so the /setwarp on the next line saved the old spot. This moves you now.
+        double[] to = SetupTemplate.teleport(cmd);
+        boolean ok = to == null ? player.performCommand(cmd)
+                : player.teleport(new Location(player.getWorld(), to[0], to[1], to[2], (float) to[3], (float) to[4]));
         player.sendMessage(Component.text((ok ? "✔ " : "✖ ") + "(you) " + cmd, ok ? NamedTextColor.GREEN : NamedTextColor.RED));
         return ok;
     }

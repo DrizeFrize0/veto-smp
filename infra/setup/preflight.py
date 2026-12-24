@@ -218,6 +218,8 @@ def check_vetocore(server: Path, launch: bool, r: Report, today: datetime) -> No
         r.add(WARN, f"events.first = {cfg.get('events.first')} is before launch ({LAUNCH:%d %b})")
     if cfg.get("anticheat.punish") == "true" and today < LAUNCH + timedelta(days=7):
         r.add(WARN, "anticheat.punish is true in launch week: false flags will ban real players (plan: alert-only first week)")
+    if cfg.get("commands.filter") == "false":
+        r.add(FAIL, "commands.filter is off: players see and can try every plugin's commands")
     if cfg.get("end.open") == "true":
         r.add(WARN, "The End is open already (plan: opens at an event)")
 
