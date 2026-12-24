@@ -132,7 +132,7 @@ public final class SpawnWelcome implements Listener {
 
     private void card(Player p) {
         for (String line : List.of("",
-                "  <gradient:#4FC3F7:#E3F6FF><b>❄ Welcome, <name></b></gradient>",
+                "  <gradient:#4FC3F7:#E3F6FF><b>❄ Welcome to the Capitol, <name></b></gradient>",
                 "  <#BFD3E6>You have a starter kit and nobody has a clue who you are. Fix that:",
                 "",
                 "  <hover:show_text:'<gray>Teleports you somewhere random to build'><click:run_command:'/tpr'><#7CB342><b>[ Find land ]</b></click></hover>"
