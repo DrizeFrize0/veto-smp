@@ -135,7 +135,7 @@ export const commands = [
     .addSubcommand((c) => c.setName("dm").setDescription("DM new members the essentials").addBooleanOption((o) => o.setName("on").setDescription("On?").setRequired(true)))
     .addSubcommand((c) => c.setName("goodbye").setDescription("Say when someone leaves").addBooleanOption((o) => o.setName("on").setDescription("On?").setRequired(true)))
     .addSubcommand((c) => c.setName("test").setDescription("Show the welcome card for yourself")),
-  new SlashCommandBuilder().setName("prefix").setDescription("Change the text command prefix (admin)").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  new SlashCommandBuilder().setName("prefix").setDescription("Change the main text command prefix, . always works too (admin)").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption((o) => o.setName("prefix").setDescription("Like ! or ? or v!").setRequired(true).setMinLength(1).setMaxLength(3)),
   new SlashCommandBuilder()
     .setName("setup")

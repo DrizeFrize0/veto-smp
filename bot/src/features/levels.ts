@@ -3,6 +3,7 @@ import { EmbedBuilder, type Message, type User } from "discord.js";
 import { brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
 import { postTo } from "../context.js";
+import { findCommand } from "../prefix.js";
 
 const COOLDOWN = 60_000;
 
@@ -45,7 +46,9 @@ export function rankOf(ctx: Ctx, userId: string): { xp: number; rank: number; to
 }
 
 export async function onMessageForXp(ctx: Ctx, message: Message) {
-  if (!message.inGuild() || message.author.bot || message.content.startsWith(ctx.store.get().prefix)) return;
+  if (!message.inGuild() || message.author.bot) return;
+  const { prefix } = ctx.store.get();
+  if (message.content.startsWith(prefix) || findCommand(message.content, prefix)) return;
   const levelUp = grantXp(ctx, message.author.id, Date.now());
   if (levelUp) {
     await postTo(ctx, "botCommands", {

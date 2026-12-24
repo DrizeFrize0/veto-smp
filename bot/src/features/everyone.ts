@@ -2,7 +2,7 @@
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
 import { brandEmbed } from "../brand.js";
 import type { Ctx } from "../context.js";
-import { COMMANDS } from "../prefix.js";
+import { COMMANDS, prefixHint } from "../prefix.js";
 import { isStaffMember } from "./automod.js";
 import { levelsEmbed, rankEmbed } from "./levels.js";
 import { avatarEmbed, pollPayload, serverInfo, setAfk, userInfo } from "./utility.js";
@@ -21,7 +21,7 @@ export async function handleEveryoneCommand(ctx: Ctx, interaction: ChatInputComm
       const lines = Object.values(COMMANDS).filter((c) => staff || !c.staff).map((c) => `\`${p}${c.usage}\` ${c.help}${c.staff ? " 🛡" : ""}`);
       return interaction.reply({
         embeds: [brandEmbed().setTitle("Veto bot commands").setDescription(
-          `Type them with **${p}** or use the / version.\n\n${lines.join("\n")}\n\nAlso: /link, /unlink, /close${staff ? ", /mc (game punishments), /staff (ranks), /setup, /automod, /announce, /changelog, /ticket, /welcome, /prefix" : ""}`,
+          `Type them with **${p}** or use the / version. ${prefixHint(p)}\n\n${lines.join("\n")}\n\nAlso: /link, /unlink, /close${staff ? ", /mc (game punishments), /staff (ranks), /setup, /automod, /announce, /changelog, /ticket, /welcome, /prefix" : ""}`,
         )],
         flags: MessageFlags.Ephemeral,
       });
@@ -59,7 +59,7 @@ export async function handleEveryoneCommand(ctx: Ctx, interaction: ChatInputComm
       const prefix = opts.getString("prefix", true).trim();
       if (!prefix || /\s|[`@#]/.test(prefix)) return interaction.reply({ content: "No spaces, backticks, @ or #.", flags: MessageFlags.Ephemeral });
       ctx.store.update((s) => { s.prefix = prefix; });
-      return interaction.reply({ content: `✅ Text commands now start with **${prefix}** (try \`${prefix}help\`).`, flags: MessageFlags.Ephemeral });
+      return interaction.reply({ content: `✅ Text commands now start with **${prefix}** (try \`${prefix}help\`). ${prefixHint(prefix)}`.trim(), flags: MessageFlags.Ephemeral });
     }
   }
 }

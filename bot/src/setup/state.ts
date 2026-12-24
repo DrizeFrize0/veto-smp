@@ -30,7 +30,7 @@ export interface State {
   /** message ID -> giveaway. */
   giveaways: Record<string, Giveaway>;
   welcome: WelcomeSettings;
-  /** Prefix for text commands, like "!" in "!ban". */
+  /** Main prefix for text commands, like "!" in "!ban". "." always works as well. */
   prefix: string;
   applications: ApplicationsState;
   /** Our social media links, shown in about-us. Set with /socials. */
