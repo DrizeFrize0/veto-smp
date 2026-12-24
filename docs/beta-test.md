@@ -1,6 +1,6 @@
 # Closed beta: 24-30 Dec
 
-Send this to beta testers (friends + staff). The goal is to **break things now** so they don't break on launch night.
+The full test list for beta testers (friends + staff). Short messages to send them: `beta-invites.md`. The goal is to **break things now** so they don't break on launch night.
 Everything in the beta world gets wiped on 30 Dec. Beta testers keep their account, rank and **Founder** tag.
 
 ## Before you join
@@ -49,7 +49,8 @@ inventory. That's where bugs hide.
 
 ### Day 4: the town (the main idea of the server)
 - [ ] `/laws`: read the rules. Does it make sense to someone new?
-- [ ] `/mayor`, `/mayor run <slogan>`, sign for a friend, vote (voting opens 26 Dec)
+- [ ] `/mayor`, `/mayor run <slogan>`, sign for a friend, vote. Sign-ups close at the end of 25 Dec and voting opens 26 Dec. If the
+      beta opens later than that, staff run `/mayor admin appoint <player>` so there's a mayor to test with
 - [ ] Discord #town-hall: do the buttons work? Does it match the game?
 - [ ] Suggest a law (`/laws suggest`) and vote on other ideas
 - [ ] Start a recall petition against the beta mayor (if there is one)

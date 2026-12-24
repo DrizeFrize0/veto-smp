@@ -40,16 +40,10 @@ Use these words everywhere (bios, lists, Discord). Say one idea first: never "ve
 
 Survival, SMP, Economy, Land Claim, Clans/Factions, PvE, Voice Chat, Cracked/Non-premium, Events
 
-## Server lists to submit to (week 4)
+## Server lists to submit to
 
-| Site | Note |
-| --- | --- |
-| minecraft-server-list.com | Big, free listing, voting supported |
-| minecraftservers.org | Big, needs NuVotifier for vote rewards |
-| minecraft-mp.com | Free, voting supported |
-
-Set up NuVotifier first so votes give rewards, which keeps you higher in the lists. Votes arrive on port 8192, so run
-`infra/setup/harden.sh --votes` on the VPS (it's closed by default), then put each vote link in VetoCore's `votes.sites`.
+See **`server-lists.md`**: which three sites to use, what to paste and when. minecraftservers.org, minecraft-mp.com and
+minecraft-server-list.com are out: they ban cracked servers.
 
 ## Discord: announcements
 

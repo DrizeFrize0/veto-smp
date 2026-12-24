@@ -44,19 +44,21 @@ Step by step: **`docs/vps-install.md`**. Hub: **`docs/hub-move.md`**.
 
 ## Closed beta (24-30 Dec)
 
-- [ ] **J** Invite friends + staff (whitelist on) and send them **`docs/beta-test.md`** (what to break, how to report)
+- [ ] **J** Invite friends + staff (whitelist on) with the messages in **`docs/beta-invites.md`**. The full test list is `docs/beta-test.md`
 - [ ] **C** Fix what breaks. Watch spark for lag and #anticheat for false flags
-- [ ] **J** List the server on 2-3 sites (`docs/listings-and-announcements.md`), add each vote link to VetoCore `votes.sites`, press each site's test-vote button. **C** first runs
-      `harden.sh --votes`: votes arrive on port 8192, which is closed by default
 - [ ] **J** Post beta clips + daily countdown
 - [ ] **C** **30 Dec:** backup, then `infra/setup/wipe.sh --label beta` (resets worlds, money, claims, shops, votes, the town and its beta election; keeps accounts, ranks, links, Founder tags). Pregen again, re-apply the hub
+- [ ] **J** **31 Dec:** submit the server to the 3 lists in `docs/server-lists.md` (**C** runs `harden.sh --votes` first and adds the vote links)
 
 ## Launch day (Fri 1 Jan)
 
-- [ ] **C** Morning: backup taken, `whitelist off`, `white-list=false` + `enforce-whitelist=false`, restart
-- [ ] **C** `python3 infra/setup/preflight.py ~/vetosmp --launch` shows **0 fail**
-- [ ] **J** 5:30 PM: announcement in Discord + all socials with the season end date (15 April)
-- [ ] **J** 6 PM: open. Be online with staff for the first 4 hours
+Hour by hour: **`docs/launch-day.md`**.
+
+- [ ] **C** Morning: backup, restart. **The whitelist stays on until 6 PM**, so nobody gets a head start
+- [ ] **C** 5 PM: `python3 infra/setup/preflight.py ~/vetosmp --launch`: the only fail is the whitelist
+- [ ] **J** 5:30 PM: "30 minutes" post in Discord + stories
+- [ ] **C** 6 PM: `whitelist off`, preflight again shows **0 fail**
+- [ ] **J** 6:01 PM: "LIVE" announcement in Discord + all socials. Be online with staff for the first 4 hours
 - [ ] **C** Watch logs, TPS and #anticheat all evening
 - [ ] **J** Sat 2 Jan, 7 PM: first weekly event (Treasure hunt)
 
