@@ -58,8 +58,14 @@ npc remove toboggan_elf
 npc remove caroler_1
 npc remove caroler_2
 npc remove caroler_3
+npc remove mayor
+npc create mayor --location %x+0.5% %y+4% %z-159.5% --world %world%
+npc displayname mayor <#FFD54F><b>THE MAYOR</b>
+npc turn_to_player mayor true
+npc skin mayor mayor_v2.png
+npc action mayor any_click add player_command mayor
 npc remove capitol_guard_west
-npc create capitol_guard_west --location %x-2.5% %y+3% %z-141.5% --world %world%
+npc create capitol_guard_west --location %x-2.5% %y+3% %z-143.5% --world %world%
 npc displayname capitol_guard_west <#4FC3F7>Capitol Guard
 npc turn_to_player capitol_guard_west true
 npc skin capitol_guard_west capitol_guard_v2.png
@@ -68,7 +74,7 @@ npc action capitol_guard_west any_click add message <#4FC3F7>Laws to the left, g
 npc action capitol_guard_west any_click add message <#4FC3F7>No weapons in the hall. <gray>Snowballs are a grey area.
 npc action capitol_guard_west any_click add message <#4FC3F7>The mayor's in a meeting. <gray>The mayor is always in a meeting.
 npc remove capitol_guard_east
-npc create capitol_guard_east --location %x+3.5% %y+3% %z-141.5% --world %world%
+npc create capitol_guard_east --location %x+3.5% %y+3% %z-143.5% --world %world%
 npc displayname capitol_guard_east <#4FC3F7>Capitol Guard
 npc turn_to_player capitol_guard_east true
 npc skin capitol_guard_east capitol_guard_v2.png
@@ -76,12 +82,6 @@ npc action capitol_guard_east any_click add execute_random_action
 npc action capitol_guard_east any_click add message <#4FC3F7>Laws to the left, gold to the right, mayor straight ahead.
 npc action capitol_guard_east any_click add message <#4FC3F7>No weapons in the hall. <gray>Snowballs are a grey area.
 npc action capitol_guard_east any_click add message <#4FC3F7>There is no secret archive. <gray>Please stop asking.
-npc remove mayor
-npc create mayor --location %x+0.5% %y+3% %z-160.5% --world %world%
-npc displayname mayor <#FFD54F><b>THE MAYOR</b>
-npc turn_to_player mayor true
-npc skin mayor mayor_v2.png
-npc action mayor any_click add player_command mayor
 npc remove guide_wild
 npc create guide_wild --location %x-9.5% %y+1% %z-2.5% --world %world%
 npc displayname guide_wild <#7CB342><b>WILD</b>

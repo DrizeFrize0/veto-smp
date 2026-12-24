@@ -1,6 +1,209 @@
 # VetoCore displays in the Frost Vault. Written by spawn/build_frost_vault.py, do not edit by hand.
 # at: [x, y, z] from hub.center (the spawn point). Format: core/.../showcase/ShowcaseSpec.java
 displays:
+  booth_click_1:
+    type: click
+    at: [-15.5, 3, -160.5]
+    size: [1.3, 1.5]
+    command: mayor
+  booth_click_2:
+    type: click
+    at: [-19.5, 3, -160.5]
+    size: [1.3, 1.5]
+    command: mayor
+  booth_click_3:
+    type: click
+    at: [-23.5, 3, -160.5]
+    size: [1.3, 1.5]
+    command: mayor
+  room_council:
+    type: text
+    at: [-19.5, 7.1, -160.9]
+    yaw: 0
+    text:
+      - "  <#FFD54F><b>VOTING BOOTHS</b>  "
+      - "<#4FC3F7>──────────"
+      - " <white>Click a lectern to vote "
+      - " <white><#BFE9FF>%vetocore_election_when% "
+    line-width: 240
+    shadow: true
+    background: "#C00B2A4A"
+    refresh: 60
+    scale: 1.25
+    brightness: 15
+    view: 24
+  room_door_council:
+    type: text
+    at: [-9.97, 9.1, -144.5]
+    yaw: -90
+    text:
+      - "<#FFD54F><b>COUNCIL CHAMBER</b>"
+      - "<#BFE9FF>Vote for the mayor"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.35
+    brightness: 15
+    view: 32
+  room_treasury:
+    type: text
+    at: [20.5, 8.1, -151.95]
+    yaw: 0
+    text:
+      - "  <#FFD54F><b>THE TREASURY</b>  "
+      - "<#4FC3F7>──────────"
+      - " <white>Your taxes at work "
+      - " <white><gray>Look, don't touch "
+    line-width: 240
+    shadow: true
+    background: "#C00B2A4A"
+    refresh: 0
+    scale: 1.25
+    brightness: 15
+    view: 24
+  treasury_ingot:
+    type: item
+    at: [20.5, 8.5, -160.5]
+    yaw: 0
+    item: gold_ingot
+    spin: 9
+    bob: 0.12
+    scale: 1.2
+    brightness: 15
+    view: 32
+  room_door_treasury:
+    type: text
+    at: [10.97, 9.1, -144.5]
+    yaw: 90
+    text:
+      - "<#FFD54F><b>THE TREASURY</b>"
+      - "<#BFE9FF>Where your taxes sleep"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.35
+    brightness: 15
+    view: 32
+  room_library:
+    type: text
+    at: [-19.5, 20.2, -160.95]
+    yaw: 0
+    text:
+      - "  <#FFD54F><b>THE BIG LIBRARY</b>  "
+      - "<#4FC3F7>────────────"
+      - " <white>Every law, every veto "
+      - " <white><#BFE9FF>Guide: <white>/guide "
+    line-width: 240
+    shadow: true
+    background: "#C00B2A4A"
+    refresh: 0
+    scale: 1.25
+    brightness: 15
+    view: 24
+  room_door_library:
+    type: text
+    at: [-9.97, 20.1, -144.5]
+    yaw: -90
+    text:
+      - "<#FFD54F><b>THE BIG LIBRARY</b>"
+      - "<#BFE9FF>Shhh"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.35
+    brightness: 15
+    view: 32
+  room_ballroom:
+    type: text
+    at: [20.5, 17.6, -159.9]
+    yaw: 0
+    text:
+      - "  <#FFD54F><b>THE BALLROOM</b>  "
+      - "<#4FC3F7>──────────"
+      - " <white>Best dancer gets nothing "
+    line-width: 240
+    shadow: true
+    background: "#C00B2A4A"
+    refresh: 0
+    scale: 1.1
+    brightness: 15
+    view: 24
+  room_door_ballroom:
+    type: text
+    at: [10.97, 20.1, -144.5]
+    yaw: 90
+    text:
+      - "<#FFD54F><b>THE BALLROOM</b>"
+      - "<#BFE9FF>Dress code: anything but dirt"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.35
+    brightness: 15
+    view: 32
+  room_bedroom:
+    type: text
+    at: [-19.5, 30.3, -156.95]
+    yaw: 0
+    text:
+      - "  <#FFD54F><b>THE MAYOR'S BED</b>  "
+      - "<#4FC3F7>────────────"
+      - " <white>Laws are made here "
+      - " <white><gray>Mostly at 3 AM "
+    line-width: 240
+    shadow: true
+    background: "#C00B2A4A"
+    refresh: 0
+    scale: 0.9
+    brightness: 15
+    view: 14
+  room_door_bedroom:
+    type: text
+    at: [-9.97, 31.1, -144.5]
+    yaw: -90
+    text:
+      - "<#FFD54F><b>MAYOR'S BEDROOM</b>"
+      - "<#BFE9FF>Do not disturb"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.35
+    brightness: 15
+    view: 32
+  room_lounge:
+    type: text
+    at: [26.95, 30.6, -151.5]
+    yaw: 90
+    text:
+      - "  <#FFD54F><b>THE LOUNGE</b>  "
+      - "<#4FC3F7>────────"
+      - " <white>Deals get made here "
+    line-width: 240
+    shadow: true
+    background: "#C00B2A4A"
+    refresh: 0
+    scale: 1.0
+    brightness: 15
+    view: 18
+  room_door_lounge:
+    type: text
+    at: [10.97, 31.1, -144.5]
+    yaw: 90
+    text:
+      - "<#FFD54F><b>THE LOUNGE</b>"
+      - "<#BFE9FF>Members of the public welcome"
+    line-width: 200
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.35
+    brightness: 15
+    view: 32
   capitol_name:
     type: text
     at: [0.5, 22.1, -131.97]
@@ -40,97 +243,114 @@ displays:
     scale: 1.0
     brightness: 15
     view: 96
-  room_hall:
+  room_directory_west:
     type: text
-    at: [0.5, 7.6, -160.97]
+    at: [-6.5, 6.1, -146.5]
     yaw: 0
     text:
-      - "<white><b>VETO"
-    line-width: 200
-    shadow: false
-    background: "#00000000"
-    refresh: 0
-    scale: 1.5
-    brightness: 15
-    view: 96
-  room_council:
-    type: text
-    at: [-20.5, 8, -161.4]
-    yaw: 0
-    text:
-      - "<#4FC3F7><b>COUNCIL CHAMBER</b>"
-      - "<gray>Vote for the mayor here: <white>/mayor"
+      - "  <#FFD54F><b>UPSTAIRS</b>  "
+      - "<#4FC3F7>────────"
+      - " <white><#BFE9FF>1st <white>Library, Mayors, Ballroom "
+      - " <white><#BFE9FF>2nd <white>Mayor's office, Lounge "
     line-width: 240
     shadow: true
-    background: "#00000000"
+    background: "#C00B2A4A"
     refresh: 0
-    billboard: center
-    scale: 1
+    billboard: vertical
+    scale: 0.8
     brightness: 15
-    view: 16
-  booth_click:
-    type: click
-    at: [-21.5, 3, -160.5]
-    size: [14, 3]
-    command: mayor
-  room_bank:
+    view: 14
+  room_directory_east:
     type: text
-    at: [21.5, 8, -153.5]
+    at: [7.5, 6.1, -146.5]
     yaw: 0
     text:
-      - "<#FFD54F><b>THE TREASURY</b>"
-      - "<gray>Your taxes at work"
+      - "  <#FFD54F><b>UPSTAIRS</b>  "
+      - "<#4FC3F7>────────"
+      - " <white><#BFE9FF>1st <white>Library, Mayors, Ballroom "
+      - " <white><#BFE9FF>2nd <white>Mayor's office, Lounge "
     line-width: 240
     shadow: true
-    background: "#00000000"
+    background: "#C00B2A4A"
     refresh: 0
-    billboard: center
-    scale: 1
+    billboard: vertical
+    scale: 0.8
     brightness: 15
-    view: 16
+    view: 14
   room_mayors:
     type: text
-    at: [0.5, 19, -160.8]
+    at: [0.5, 17.2, -160.96]
     yaw: 0
     text:
-      - "<#FFD54F><b>HALL OF MAYORS</b>"
-      - "<gray>In office now: <white>%vetocore_mayor%"
-    line-width: 240
+      - "  <#FFD54F><b>HALL OF MAYORS</b>  "
+      - "<#4FC3F7>───────────"
+      - " <white>In office now "
+      - " <white><#FFD54F><b>%vetocore_mayor%</b> "
+      - " <white><#BFE9FF>%vetocore_election_when% "
+    line-width: 170
     shadow: true
     background: "#00000000"
     refresh: 60
-    scale: 1
+    scale: 1.5
     brightness: 15
-    view: 20
-  room_ballroom:
+    view: 28
+  room_frame_west:
     type: text
-    at: [21.5, 17.4, -161.4]
+    at: [-4.5, 19.15, -160.96]
     yaw: 0
     text:
-      - "<#F48FB1><b>BALLROOM</b>"
+      - "<#FFD54F>Next mayor"
+      - "<white>Could be you"
     line-width: 240
     shadow: true
     background: "#00000000"
     refresh: 0
-    billboard: center
-    scale: 1
+    scale: 0.8
+    brightness: 15
+    view: 14
+  room_frame_east:
+    type: text
+    at: [5.5, 19.15, -160.96]
+    yaw: 0
+    text:
+      - "<#FFD54F>Next mayor"
+      - "<white>Could be you"
+    line-width: 240
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 0.8
+    brightness: 15
+    view: 14
+  room_top_floor:
+    type: text
+    at: [0.5, 27.7, -160.96]
+    yaw: 0
+    text:
+      - "  <#FFD54F><b>THE MAYOR'S FLOOR</b>  "
+      - "<#4FC3F7>──────────────"
+      - " <white>Knock first "
+    line-width: 170
+    shadow: true
+    background: "#00000000"
+    refresh: 0
+    scale: 1.05
     brightness: 15
     view: 16
   room_office:
     type: text
-    at: [0.5, 28, -156.5]
+    at: [0.5, 25.16, -153.96]
     yaw: 0
     text:
       - "<#FFD54F><b>THE MAYOR'S DESK</b>"
-      - "<white>%vetocore_mayor%"
+      - "<white><b>%vetocore_mayor%</b> <#BFE9FF>Vetoes left: %vetocore_vetoes_left%"
     line-width: 240
     shadow: true
     background: "#00000000"
     refresh: 60
-    billboard: center
-    scale: 1
+    scale: 1.1
     brightness: 15
-    view: 16
+    view: 20
   law_mayor:
     type: text
     at: [-2.9, 4.5, -48.98]

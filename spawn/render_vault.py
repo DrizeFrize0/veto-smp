@@ -53,6 +53,30 @@ MORE = {
     "deepslate_tile": BLOCKS["deepslate_tiles"], "prismarine_brick": BLOCKS["prismarine_bricks"], "warped": BLOCKS["warped_planks"],
     "spruce": BLOCKS["spruce_planks"], "dark_oak": BLOCKS["dark_oak_planks"], "red_nether_brick": ((70, 8, 10), BRICK),
 }
+WOODS = {"oak": (162, 131, 79), "birch": (193, 175, 121), "jungle": (160, 115, 81), "acacia": (168, 90, 50), "mangrove": (118, 54, 49), "cherry": (227, 179, 173),
+         "bamboo": (194, 174, 82), "pale_oak": (228, 218, 216), "crimson": (101, 49, 71)}
+for _w, _rgb in WOODS.items():
+    MORE[_w] = MORE[_w + "_planks"] = (_rgb, PLANK)
+    MORE[f"stripped_{_w}_log"] = MORE[f"stripped_{_w}_block"] = (_rgb, LOG)
+    MORE[_w + "_log"] = (tuple(int(c * .55) for c in _rgb), LOG)
+MORE.update({
+    "waxed_copper": BLOCKS["copper_block"], "waxed_exposed_copper": ((161, 126, 104), TILE), "waxed_weathered_copper": ((108, 153, 110), TILE),
+    "waxed_oxidized_copper": BLOCKS["oxidized_copper"], "copper_block": BLOCKS["copper_block"], "raw_copper_block": ((154, 105, 79), NOISE),
+    "deepslate_brick": BLOCKS["deepslate_bricks"], "brick": BLOCKS["bricks"], "purpur": ((170, 126, 170), TILE), "quartz": BLOCKS["smooth_quartz"],
+    "quartz_block": BLOCKS["smooth_quartz"], "chiseled_quartz_block": BLOCKS["quartz_bricks"], "mud_bricks": ((137, 104, 79), BRICK), "red_nether_bricks": ((70, 8, 10), BRICK),
+    "polished_blackstone_bricks": ((48, 43, 50), BRICK), "diorite_wall": ((190, 190, 192), NOISE, None, [(.31, 0, .31, .69, 1, .69), (.18, 0, .18, .82, .85, .82)]),
+    "purple_terracotta": ((118, 70, 86), SMOOTH), "target": ((226, 170, 158), TILE), "composter": ((112, 70, 31), PLANK), "carved_pumpkin": ((200, 118, 24), NOISE),
+    "brewing_stand": ((150, 120, 90), SMOOTH, None, CROSS), "stonecutter": ((120, 118, 116), TILE, None, SLAB), "lightning_rod": ((192, 108, 80), SMOOTH, None, POST),
+    "white_candle": ((235, 230, 220), SMOOTH, None, [(.42, 0, .42, .58, .45, .58)]), "azalea": ((101, 125, 48), LEAF), "flowering_azalea": ((130, 120, 80), LEAF),
+    "flowering_azalea_leaves": ((130, 115, 85), LEAF), "cherry_leaves": ((229, 173, 194), LEAF), "seagrass": ((40, 120, 90), LEAF, None, CROSS),
+    "potted_fern": ((80, 120, 60), LEAF, None, POT), "potted_bamboo": ((95, 140, 40), LEAF, None, POT), "potted_flowering_azalea_bush": ((150, 120, 90), LEAF, None, POT),
+    "potted_pink_tulip": ((230, 160, 190), LEAF, None, POT), "crimson_fungus": ((150, 40, 30), LEAF, None, CROSS),
+    **{f: (c, LEAF, None, CROSS) for f, c in (("poppy", (200, 45, 35)), ("cornflower", (70, 106, 230)), ("allium", (180, 125, 220)), ("red_tulip", (210, 60, 40)))},
+    **{c + "_stained_glass": (BLOCKS[c + "_wool"][0], SMOOTH, None, None, .5) for c in ("white", "orange", "magenta", "pink", "purple", "blue")},
+})
+QUARTER = {("north", "left"): (0, .5, 0, .5, 1, .5), ("north", "right"): (.5, .5, 0, 1, 1, .5), ("south", "left"): (.5, .5, .5, 1, 1, 1), ("south", "right"): (0, .5, .5, .5, 1, 1),
+           ("west", "left"): (0, .5, .5, .5, 1, 1), ("west", "right"): (0, .5, 0, .5, 1, .5), ("east", "left"): (.5, .5, 0, 1, 1, .5), ("east", "right"): (.5, .5, .5, 1, 1, 1)}
+EDGE = {"north": (0, 0, .8, 1, 1, 1), "south": (0, 0, 0, 1, 1, .2), "west": (.8, 0, 0, 1, 1, 1), "east": (0, 0, 0, .2, 1, 1)}         # a door or ladder facing that way
 HALVES = {"north": (0, .5, 0, 1, 1, .5), "south": (0, .5, .5, 1, 1, 1), "west": (0, .5, 0, .5, 1, 1), "east": (.5, .5, 0, 1, 1, 1)}
 
 
@@ -62,13 +86,24 @@ def spec(state, glow_of):
     props = dict(p.split("=") for p in props.rstrip("]").split(",") if p)
     base, boxes = name, None
     if name.endswith("_stairs"):
-        base, boxes = name[:-7], [SLAB[0], HALVES[props["facing"]]]
+        shape = props.get("shape", "straight")
+        base, boxes = name[:-7], [SLAB[0], QUARTER[props["facing"], shape[6:]] if shape.startswith("outer") else HALVES[props["facing"]]]
         if props.get("half") == "top":
             boxes = [(x0, 1 - y1, z0, x1, 1 - y0, z1) for x0, y0, z0, x1, y1, z1 in boxes]
     elif name.endswith("_slab"):
         base, boxes = name[:-5], TOP if props.get("type") == "top" else SLAB
     elif name.endswith("_carpet"):
         base, boxes = name[:-7] + "_wool", CARPET
+    elif name.endswith("_door"):
+        base, boxes = name[:-5], [EDGE[props["facing"]]]
+    elif name.endswith("_wall_banner"):
+        base, boxes = name[:-12] + "_wool", [EDGE[props["facing"]]]
+    elif name.endswith("_bed"):
+        base, boxes = name[:-4] + "_wool", BED
+    elif name.endswith("_pressure_plate") and name not in MORE:
+        base, boxes = name[:-15], CARPET
+    elif name == "ladder":
+        boxes = [EDGE[props["facing"]]]
     elif "fence" in name or name == "iron_bars":
         arms = [(0, .1, .42, 1, .95, .58)] if props.get("east") else [(.42, .1, 0, .58, .95, 1)] if props.get("north") else []
         base, boxes = name.replace("_fence", ""), POST + arms
@@ -84,23 +119,37 @@ def spec(state, glow_of):
     return rgb, pattern, glow_of(state), boxes or (own if own is not None else [(0, 0, 0, 1, 1, 1)]), alpha
 
 
-def palette(b):
-    """The grid again with one byte per block, and what each number looks like."""
-    rows, ids, number = [[0.] * 21], {}, np.zeros(len(b.STATES), dtype=np.uint8)
+def palette(b, cam):
+    """The grid again with one byte per block, and what each number looks like. There is room for 255 looks: when the build has more,
+    the ones farthest from the camera borrow the most similar look that made it."""
+    looks, ids, state_look = [], {}, np.zeros(len(b.STATES), dtype=int)
     for i, state in enumerate(b.STATES):
         if state == "minecraft:air":
             continue
         rgb, pattern, level, boxes, alpha = spec(state[10:], b.glow_of)
         key = (rgb, pattern, level, tuple(boxes), alpha)
         if key not in ids:
-            ids[key] = len(rows)
+            ids[key] = len(looks) + 1
             g = level / 15
             flat = [v for q in boxes for v in q] + [0] * (12 - 6 * len(boxes))
-            rows.append([*render3d.linear(rgb), g, g * .9, g * .8, alpha, pattern, len(boxes), *flat])
-        number[i] = ids[key]
-    if len(rows) > 256:
-        raise ValueError(f"{len(rows)} looks, the tracer has room for 256")
-    return number[b.grid], np.array(rows, dtype=np.float32)
+            looks.append([*render3d.linear(rgb), g, g * .9, g * .8, alpha, pattern, len(boxes), *flat])
+        state_look[i] = ids[key]
+    looks = np.array([[0.] * 21] + looks, dtype=np.float32)
+    grid = state_look[b.grid]
+    if len(looks) > 256:
+        x, y, z = (np.arange(n) + o - c for n, o, c in zip(b.grid.shape, (b.X0, b.Y0, b.Z0), cam))
+        far = np.sqrt((x ** 2)[:, None, None] + (2 * y ** 2)[None, :, None] + (z ** 2)[None, None, :])
+        nearest = np.full(len(looks), np.inf)
+        np.minimum.at(nearest, grid.ravel(), far.ravel())
+        nearest[0] = -1
+        order = np.argsort(nearest, kind="stable")
+        kept, number = order[:256], np.zeros(len(looks), dtype=int)
+        number[kept] = np.arange(256)
+        for q in order[256:]:
+            unlike = np.abs(looks[kept[1:], :3] - looks[q, :3]).sum(1) + 3 * np.abs(looks[kept[1:], 3:] - looks[q, 3:]).sum(1)
+            number[q] = 1 + int(unlike.argmin())
+        grid, looks = number[grid], looks[kept]
+    return grid.astype(np.uint8), looks
 
 
 # --- things that aren't blocks: people, text, floating items ------------------------------------------------------
@@ -140,7 +189,7 @@ def sample(text):
     return re.sub(r"%(\w+)%", lambda m: SAMPLE.get(m[1], m[1]), text)
 
 
-def label(lines, plate=True, width=400, px=5):
+def label(lines, plate=True, width=400, px=5, back=(0, 0, 0, 70)):
     """MiniMessage lines as a picture. One font pixel is px pixels here and 1/40 block in the game. Returns image, width, height in blocks."""
     font, runs = ImageFont.truetype(FONT, 8 * px), []
     for line in lines:
@@ -159,7 +208,7 @@ def label(lines, plate=True, width=400, px=5):
         runs.append(row)
     widths = [sum(font.getlength(t) for t, _ in row) * .86 for row in runs]
     w, h = int(max(widths) / .86) + 4 * px, (10 * len(runs) + 1) * px
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 70 if plate else 0))
+    im = Image.new("RGBA", (w, h), back if plate else (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     for i, row in enumerate(runs):
         x = (w - widths[i] / .86) / 2
@@ -273,8 +322,8 @@ def scene(b, cam, view=1.0):
         i, j, k = (int(np.clip(math.floor(v) - o, 0, n - 1)) for v, o, n in zip((x, y + .5, z), (b.X0, b.Y0, b.Z0), b.grid.shape))
         return .35 + .65 * (lit[i, j, k] / 15) ** 1.3
 
-    def text(x, y, z, lines, yaw=None, scale=1., plate=True, hang=False, width=400):
-        im, w, h = label(lines, plate, width)
+    def text(x, y, z, lines, yaw=None, scale=1., plate=True, hang=False, width=400, back=(0, 0, 0, 70)):
+        im, w, h = label(lines, plate, width, back=back)
         w, h = w * scale, h * scale
         if yaw is None:
             d = np.array([cam[0] - x, 0, cam[2] - z])
@@ -300,8 +349,9 @@ def scene(b, cam, view=1.0):
         yaw = o.get("yaw", 0)
         if kind == "text":
             if near(x, z, o.get("view_exact", 90)):
-                text(x, y, z, o["text"], None if o.get("billboard") == "center" else yaw, o.get("scale", 1), o.get("billboard") == "center",
-                     width=o.get("width", 200))
+                turns, argb = "billboard" in o, bytes.fromhex(o.get("background", "#00000000")[1:])
+                text(x, y, z, o["text"], None if turns else yaw, o.get("scale", 1), turns or argb[0] > 0, width=o.get("width", 200),
+                     back=(*argb[1:], argb[0]) if argb[0] else (0, 0, 0, 70))
         elif kind == "item":
             s, a = o["scale"] * .9, math.radians(yaw + 25)
             r = np.array([math.cos(a), 0, math.sin(a)]) * s
@@ -326,27 +376,57 @@ SHOTS = {   # camera, look at, field of view
     "gates": ((33, 3.2, -9), (54, 5, 8), 82),
     "tavern": ((-45.6, 1.75, 25.5), (-56, 1.3, 24.4), 92),
     "smithy": ((46.6, 1.75, 39.5), (57, 1.3, 40.5), 92),
-    "hall": ((0.5, 4.8, -78), (0.5, 6.6, -99), 84),
+    "hall": ((0.5, 5.2, -77), (0.5, 8, -99), 92),
+    "council": ((-13, 6.5, -81.6), (-26, 4.5, -97), 95),
+    "treasury": ((14, 6.5, -81.6), (24, 5, -99), 95),
+    "mayors": ((-5.5, 16, -81), (4, 14, -99), 95),
+    "big-library": ((-13.6, 17, -81.6), (-26, 17, -97), 98),
+    "ballroom": ((13.6, 17.5, -81.6), (26, 16, -98), 98),
+    "office": ((0.5, 27.5, -80.5), (0.5, 26.5, -97), 95),
+    "bedroom": ((-13.6, 28.5, -81.6), (-24, 26, -97), 98),
+    "lounge": ((13.6, 28.5, -81.6), (26, 26, -96), 98),
     "ledge": ((-46.5, 35, 21), (14, 6, -30), 80),
     "glacier": ((-15.5, 44.5, 39.5), (4, 8, -30), 92),
 }
 X0 = Y0 = Z0 = 0
 
 
+def houses(b, size=(640, 360), spp=16):
+    """One picture of all 16 wall houses, outside and inside, for renders/vault-houses.jpg."""
+    sheet = Image.new("RGB", (size[0] * 4, (size[1] + 28) * 8), "#0B2A4A")
+    d, font, off = ImageDraw.Draw(sheet), ImageFont.truetype(FONT, 17), np.array([-X0, -Y0, -Z0])
+    for n, (key, h) in enumerate(b.HOUSES.items()):
+        s = -1 if h["yaw"] == 90 else 1
+        x, y, z = h["door"][0] + b.SPAWN[0] + .5, h["door"][1], h["door"][2] + b.SPAWN[1] + .5
+        left, top = n // 8 * 2 * size[0], n % 8 * (size[1] + 28)
+        side = -1 if key.endswith("-5") else 1                                            # a crystal stands in front of the fifth ones
+        for k, (cam, look, fov) in enumerate((((x - s * (13 if side > 0 else 7), y + 5, z + side * 7), (x + s * 2, y + 2.5, z), 62 if side > 0 else 85),
+                                              ((x + s, y + 2.7, z - 2.9), (x + s * 6.2, y + .6, z + 1.6), 100))):
+            quads, tmp = scene(b, cam), HERE / "renders" / "house.tmp.jpg"
+            render3d.View(*palette(b, cam), -500, lamps=(15, WHITE)).shot(tmp, tuple(np.array(cam) + off), tuple(np.array(look) + off), fov, "game", size, spp,
+                                                                       paint=lambda im: quads.paint(im, cam, look, fov))
+            sheet.paste(Image.open(tmp), (left + k * size[0], top + 28))
+            tmp.unlink()
+        d.text((left + 8, top + 4), f"{h['name']}: {h['feature']}", font=font, fill="#FFD54F")
+    sheet.save(HERE / "renders" / "vault-houses.jpg", quality=86)
+    print("renders/vault-houses.jpg")
+
+
 def main(b, only=None, size=(1600, 900), spp=32):
     global X0, Y0, Z0
     X0, Y0, Z0 = b.X0, b.Y0, b.Z0
-    grid, pal = palette(b)
-    view = render3d.View(grid, pal, -500, lamps=(15, WHITE))
     out = HERE / "renders"
     off = np.array([-X0, -Y0, -Z0])
     for name, (cam, look, fov) in SHOTS.items():
         if only and name not in only:
             continue
         quads = scene(b, cam)
+        view = render3d.View(*palette(b, cam), -500, lamps=(15, WHITE))
         view.shot(out / f"vault-{name}.jpg", tuple(np.array(cam) + off), tuple(np.array(look) + off), fov, "game", size, spp,
                   paint=lambda im: quads.paint(im, cam, look, fov))
         print(f"renders/vault-{name}.jpg")
+    if not only or "houses" in only:
+        houses(b)
 
 
 if __name__ == "__main__":
