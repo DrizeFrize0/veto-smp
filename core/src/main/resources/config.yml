@@ -103,6 +103,9 @@ guard:
 end:
   # The End stays locked until staff run /endgate open at the event. Saved here automatically.
   open: false
+  # When it opens, for the countdown on the gate at spawn, like '2027-02-06T19:00:00+03:00'. Empty = "until the live opening".
+  # It never opens by itself: staff still run /endgate open.
+  opens-at: ''
 
 warn:
   # Only warnings from the last this-many days count towards the totals below.
@@ -171,6 +174,22 @@ hub:
   tree-twinkle: true
   # Hostile mobs never spawn in the hub square, and any that wander in are removed.
   keep-mobs-out: true
+  # Snowballs that hit a player at spawn knock them back. Mayor's Square only (configure.py --hub=square turns it on).
+  snowball-fights: false
+  # The title when you walk into spawn. Your first visit gets the big one, with buttons in chat.
+  welcome:
+    enabled: true
+    name: 'The Frost Vault'
+
+nice-list:
+  # The AFK lounge at spawn (/nicelist). One point per this many minutes there, up to daily-cap a day. Never money.
+  minutes-per-point: 15
+  daily-cap: 8
+  # This many points unlock the chat tag below (cosmetics.tags). It can't be bought.
+  tag-points: 40
+  tag: dreamer
+  # Set by /vetosetup hub.
+  zones: []
 
 hud:
   # Resource-pack scoreboard and tab list (%vetocore_hud_board% etc., see infra/server/tab/).
@@ -341,6 +360,7 @@ cosmetics:
     nomad: {name: 'Nomad', text: 'Nomad', hex: '#80DEEA', price: 7500}
     grinder: {name: 'Grinder', text: 'Grinder', hex: '#FFB300', price: 7500}
     night_owl: {name: 'Night Owl', text: '☾ Night Owl', hex: '#B388FF', price: 7500}
+    dreamer: {name: 'Dreamer', text: '☾ Dreamer', hex: '#B39DDB', price: 0}   # earned in the AFK lounge, see nice-list
     rich: {name: 'Rich', text: '★ Rich', hex: '#FFD54F', price: 50000}
   hats:
     top_hat: {name: 'Top Hat', price: 12000}

@@ -66,19 +66,19 @@ rg flag -w %world% spawn moisture-change deny
 rg flag -w %world% spawn vehicle-place deny
 rg flag -w %world% spawn time-lock 18000
 rg flag -w %world% spawn weather-lock clear
-rg flag -w %world% spawn greeting-title ❄ The Frost Vault ❄
+rg flag -w %world% spawn greeting-title
 
 # --- Warps and spawn ---
 player: /tp @s %x+0.5% %y+0% %z-121.5% 180 0
 player: /setwarp mansion
+player: /tp @s %x+0.5% %y+2% %z-62.5% 0 0
+player: /setwarp afk
 player: /tp @s %x+0.5% %y+0% %z+0.5% 180 0
 player: /setwarp spawn
 player: /tp @s %x-41.5% %y+0% %z-36.5% 90 0
 player: /setwarp tavern
 player: /tp @s %x-41.5% %y+0% %z-84.5% 90 0
 player: /setwarp library
-player: /tp @s %x+42.5% %y+0% %z-36.5% -90 0
-player: /setwarp crates
 player: /tp @s %x-38.5% %y+0% %z-57.5% 90 0
 player: /setwarp halloffame
 player: /tp @s %x+43.5% %y+0% %z-69.5% -90 0
@@ -87,6 +87,8 @@ player: /tp @s %x+43.5% %y+0% %z-57.5% -90 0
 player: /setwarp wild
 player: /tp @s %x+43.5% %y+0% %z-45.5% -90 0
 player: /setwarp end
+player: /tp @s %x+27.5% %y+0% %z-38.5% 0 0
+player: /setwarp crates
 player: /tp @s %x+0.5% %y+0% %z+0.5% 180 0
 player: /setspawn
 setworldspawn %x+0% %y+0% %z+0%
@@ -96,12 +98,19 @@ npc remove guide_santa
 npc remove crate_elf
 npc remove cocoa
 npc remove snowball_elf
+npc remove snowball_kid
 npc remove toboggan_elf
 npc remove caroler_1
 npc remove caroler_2
 npc remove caroler_3
+npc remove mayor
+npc create mayor --location %x+0.5% %y+4% %z-159.5% --world %world%
+npc displayname mayor <#FFD54F><b>THE MAYOR</b>
+npc turn_to_player mayor true
+npc skin mayor mayor_v2.png
+npc action mayor any_click add player_command mayor
 npc remove capitol_guard_west
-npc create capitol_guard_west --location %x-2.5% %y+3% %z-141.5% --world %world%
+npc create capitol_guard_west --location %x-2.5% %y+3% %z-143.5% --world %world%
 npc displayname capitol_guard_west <#4FC3F7>Capitol Guard
 npc turn_to_player capitol_guard_west true
 npc skin capitol_guard_west capitol_guard_v2.png
@@ -110,7 +119,7 @@ npc action capitol_guard_west any_click add message <#4FC3F7>Laws to the left, g
 npc action capitol_guard_west any_click add message <#4FC3F7>No weapons in the hall. <gray>Snowballs are a grey area.
 npc action capitol_guard_west any_click add message <#4FC3F7>The mayor's in a meeting. <gray>The mayor is always in a meeting.
 npc remove capitol_guard_east
-npc create capitol_guard_east --location %x+3.5% %y+3% %z-141.5% --world %world%
+npc create capitol_guard_east --location %x+3.5% %y+3% %z-143.5% --world %world%
 npc displayname capitol_guard_east <#4FC3F7>Capitol Guard
 npc turn_to_player capitol_guard_east true
 npc skin capitol_guard_east capitol_guard_v2.png
@@ -118,12 +127,6 @@ npc action capitol_guard_east any_click add execute_random_action
 npc action capitol_guard_east any_click add message <#4FC3F7>Laws to the left, gold to the right, mayor straight ahead.
 npc action capitol_guard_east any_click add message <#4FC3F7>No weapons in the hall. <gray>Snowballs are a grey area.
 npc action capitol_guard_east any_click add message <#4FC3F7>There is no secret archive. <gray>Please stop asking.
-npc remove mayor
-npc create mayor --location %x+0.5% %y+3% %z-160.5% --world %world%
-npc displayname mayor <#FFD54F><b>THE MAYOR</b>
-npc turn_to_player mayor true
-npc skin mayor mayor_v2.png
-npc action mayor any_click add player_command mayor
 npc remove guide_wild
 npc create guide_wild --location %x-9.5% %y+1% %z-2.5% --world %world%
 npc displayname guide_wild <#7CB342><b>WILD</b>
@@ -161,7 +164,7 @@ npc turn_to_player guide_quests true
 npc skin guide_quests guide_quests_v2.png
 npc action guide_quests any_click add player_command quests
 npc remove lamplighter
-npc create lamplighter --location %x-7.5% %y+0% %z+8.5% --world %world%
+npc create lamplighter --location %x-4.5% %y+0% %z+9.5% --world %world%
 npc displayname lamplighter <#FFD54F>Old Lamplighter
 npc turn_to_player lamplighter true
 npc skin lamplighter lamplighter_v2.png
@@ -240,7 +243,7 @@ npc displayname end_guard <#B39DDB><b>END GUARD</b>
 npc turn_to_player end_guard true
 npc skin end_guard end_guard_v2.png
 npc action end_guard any_click add execute_random_action
-npc action end_guard any_click add message <#B39DDB>Nobody goes in until the launch event. <gray>Not even the mayor.
+npc action end_guard any_click add message <#B39DDB>Sealed. <gray>It opens at a live event, and not even the mayor gets in early.
 npc action end_guard any_click add message <#B39DDB>You look like someone who forgets their pickaxe. <gray>Come back with pearls.
 npc remove fisher
 npc create fisher --location %x-25.5% %y-1% %z-77.5% --world %world%
@@ -251,13 +254,6 @@ npc action fisher any_click add execute_random_action
 npc action fisher any_click add message <#4FC3F7>Shh. <gray>You'll wake the big one.
 npc action fisher any_click add message <#4FC3F7>Eleven years I've been sitting here. <gray>Caught a boot.
 npc action fisher any_click add message <#4FC3F7>That light under the ice? <gray>I don't ask. It doesn't ask.
-npc remove snowball_kid
-npc create snowball_kid --location %x+27.5% %y-1% %z-35.5% --world %world%
-npc displayname snowball_kid <white><b>SNOWBALL KID</b>
-npc turn_to_player snowball_kid true
-npc skin snowball_kid snowball_kid_v2.png
-npc action snowball_kid any_click add console_command minecraft:give {player} snowball 16
-npc action snowball_kid any_click add message <white>16 snowballs. Aim for the mayor!
 npc remove miner
 npc create miner --location %x+35.5% %y+0% %z-5.5% --world %world%
 npc displayname miner <#FFA24C><b>LOST MINER</b>
@@ -283,6 +279,7 @@ dh h delete mailbox
 dh h delete gate
 dh h delete carolers
 dh h delete hint_guide_santa
+dh h delete snowballs
 dh h delete egg_vault
 dh h create egg_vault -l:%world%:%x+27.5%:%y-5%:%z-156.5% <#FFD54F>The Mayor's secret archive
 dh lines add egg_vault 1 &7Every veto ever cast is filed here.
@@ -323,16 +320,12 @@ dh h delete stairs_east
 dh h create stairs_east -l:%world%:%x+57.5%:%y+4%:%z-119.5% <#D7A27A>&lWALL HOUSES
 dh lines add stairs_east 1 &7Up the stairs
 dh h setdisplayrange stairs_east 32
-dh h delete snowballs
-dh h create snowballs -l:%world%:%x+27.5%:%y+2.6%:%z-35.5% &f&lSNOWBALL FIGHT
-dh lines add snowballs 1 &7Snowballs knock people back
-dh h setdisplayrange snowballs 24
 
 # --- Portals (VetoCore /hubportal) ---
 hubportal clear
 hubportal add plinth_nether %world% %x+47% %y+0% %z-71% %x+49% %y+2% %z-69% wait:3 tpr world_nether
 hubportal add plinth_wild %world% %x+47% %y+0% %z-59% %x+49% %y+2% %z-57% wait:3 tpr world
-hubportal add plinth_end %world% %x+47% %y+0% %z-47% %x+49% %y+2% %z-45% say:The End opens at the launch event. Watch #announcements!
+hubportal add plinth_end %world% %x+47% %y+0% %z-47% %x+49% %y+2% %z-45% end
 
 # --- Hidden presents (/presents) ---
 presents clear
@@ -350,3 +343,7 @@ presents add %world% %x-29% %y+14% %z-143%
 presents add %world% %x+30% %y+25% %z-161%
 presents add %world% %x+30% %y+25% %z-139%
 presents add %world% %x+12% %y+0% %z+0%
+
+# --- AFK lounge (/nicelist) ---
+nicelist zone clear
+nicelist zone add %world% %x-4% %y+1% %z-64% %x+4% %y+6% %z-52%

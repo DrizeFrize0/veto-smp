@@ -23,8 +23,9 @@ DENY = [
 ]
 
 
-def region_lines(pos1, pos2, greeting, allow=(), deny=()):
-    """hub-commands lines that make the region. pos1/pos2 are "x,y,z" corners with the %x% placeholders in them."""
+def region_lines(pos1, pos2, greeting="", allow=(), deny=()):
+    """hub-commands lines that make the region. pos1/pos2 are "x,y,z" corners with the %x% placeholders in them.
+    VetoCore draws the welcome (hub/SpawnWelcome), so by default WorldGuard's plain greeting is taken away: no value = remove."""
     out = ["# --- WorldGuard spawn region (you make the selection, so these run as you) ---",
            f"player: //pos1 {pos1}", f"player: //pos2 {pos2}",
            "player: /rg define spawn", "player: /rg redefine spawn",
@@ -34,4 +35,4 @@ def region_lines(pos1, pos2, greeting, allow=(), deny=()):
     out += [f"rg flag -w %world% spawn {flag} deny" for flag in [*DENY, *deny]]
     out += [f"rg flag -w %world% spawn {flag} allow" for flag in allow]
     return out + ["rg flag -w %world% spawn time-lock 18000", "rg flag -w %world% spawn weather-lock clear",
-                  f"rg flag -w %world% spawn greeting-title {greeting}"]
+                  f"rg flag -w %world% spawn greeting-title {greeting}".rstrip()]

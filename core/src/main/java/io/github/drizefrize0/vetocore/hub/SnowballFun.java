@@ -1,5 +1,6 @@
 package io.github.drizefrize0.vetocore.hub;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -13,21 +14,25 @@ import org.bukkit.util.Vector;
 
 /**
  * Snowball fights at the hub: a snowball that hits a player near the hub knocks them back a little,
- * with a puff of snow. No damage, and it works even though PvP is off at spawn.
+ * with a puff of snow. No damage, and it works even though PvP is off at spawn. Only Mayor's Square has it
+ * (hub.snowball-fights): the Frost Vault has crates where the fight was.
  */
 public final class SnowballFun implements Listener {
 
     private final Supplier<Location> center;
     private final Supplier<Integer> radius;
 
-    public SnowballFun(Supplier<Location> center, Supplier<Integer> radius) {
+    private final BooleanSupplier enabled;
+
+    public SnowballFun(Supplier<Location> center, Supplier<Integer> radius, BooleanSupplier enabled) {
+        this.enabled = enabled;
         this.center = center;
         this.radius = radius;
     }
 
     @EventHandler
     public void onHit(ProjectileHitEvent event) {
-        if (!(event.getEntity() instanceof Snowball ball) || !(event.getHitEntity() instanceof Player hit)
+        if (!enabled.getAsBoolean() || !(event.getEntity() instanceof Snowball ball) || !(event.getHitEntity() instanceof Player hit)
                 || !(ball.getShooter() instanceof Player)) {
             return;
         }

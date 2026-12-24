@@ -113,7 +113,7 @@ jobs:
           bash $C "rg define -g -w world spawn"; bash $C "rg define -g -w world spawn-outer"
           grep -h '^rg ' ~/vetosmp-repo/spawn/hub-commands-vault.txt | sed 's/%world%/world/' > region.txt
           WAIT=4 bash $C --file region.txt | tee region.log
-          test "$(grep -c "Region flag .* set on 'spawn'" region.log)" = "$(grep -c '^rg flag' region.txt)"
+          test "$(grep -cE "Region flag .* (set on|removed from) 'spawn'" region.log)" = "$(grep -c '^rg flag' region.txt)"
           grep "Priority of 'spawn-outer' set to -1" region.log
       - name: Pregen starts and survives a restart
         if: ${{ !cancelled() }}   # one failure shouldn't hide the next

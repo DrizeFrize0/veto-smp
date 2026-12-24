@@ -8,8 +8,12 @@ Writes:
     spawn/patches/frost-vault.schem   Sponge schematic v2, pasted with /vetosetup patch frost-vault confirm
     spawn/hub-commands-vault.txt      NPCs, holograms, warps, region, portals, presents: run by /vetosetup hub
     spawn/showcase-vault.yml          VetoCore displays: boards, law stone, shop signs, floating items
+    spawn/vault-homes.yml             the 16 rentable houses: room, door, sign spot, name
     spawn/renders/vault-*.jpg         pictures (needs gcc)
-and then tests itself: every shop, room, ledge and NPC must be reachable on foot, and bright enough.
+and then tests itself: every shop, room, ledge and NPC must be reachable on foot and bright enough, nothing may float,
+overlap or pop off, and an emptied house must still be closed.
+
+The Capitol is in vault_capitol.py, what houses and shops look like in vault_homes.py, stair corners and fences in vault_shapes.py.
 
 A city inside a glacier. Nothing shows above ground, so it needs about 75 blocks of ground over the spawn point:
 put the spawn point around Y -20. Players arrive on (0, 62) facing north. x east, z south, y=0 is where you stand.
@@ -32,6 +36,9 @@ from pathlib import Path
 
 import numpy as np
 
+import vault_capitol
+import vault_homes
+import vault_shapes
 from region_flags import region_lines
 
 HERE = Path(__file__).resolve().parent
@@ -40,11 +47,13 @@ SPAWN = (0, 62)
 PLAZA = (0, 4)
 DATA_VERSION = 4189                                       # 1.21.4; newer servers upgrade it
 NX, NY, NZ = X1 - X0 + 1, Y1 - Y0 + 1, Z1 - Z0 + 1
+ZF = -78                                                   # the Capitol's front wall stands one behind this
 rng = np.random.default_rng(2027)
 
 STATES = ["minecraft:air"]
 IDS = {"minecraft:air": 0}
 grid = np.zeros((NX, NY, NZ), dtype=np.uint16)
+ROCK = np.zeros_like(grid)                                # the cave before anything was built in it
 
 
 def sid(b):
@@ -108,7 +117,7 @@ def noise(scale, seed):
 
 
 # --- what /vetosetup hub and /showcase place ---------------------------------------------------------------
-NPCS, HOLOS, PRESENTS, WARPS, PORTALS, SHOW, PLACES = [], [], [], [], [], [], []
+NPCS, HOLOS, PRESENTS, WARPS, PORTALS, SHOW, PLACES, AFK = [], [], [], [], [], [], [], []
 
 
 def npc(name, x, y, z, title, *actions, skin=None):
@@ -170,7 +179,34 @@ def cave():
     shape(lambda x, y, z: np.hypot(x, z - 4) < 15 - (y - 40) * .06, -16, 45, -12, 16, 68, 20, "air")
     shape(lambda x, y, z: np.hypot(x, z - 4) < 16, -16, 69, -12, 16, 69, 20, "light_blue_stained_glass")
     shape(lambda x, y, z: np.hypot(x, z - 4) < 16, -16, 70, -12, 16, 70, 20, "sea_lantern")
+    ROCK[:] = grid
     return open_
+
+
+def capitol_vault():
+    """The Capitol was cut out of the rock as a plain box. This closes the box and opens an arched ice vault over the roof instead."""
+    x, y, z = np.meshgrid(np.arange(X0, X1 + 1), np.arange(Y0, Y1 + 1), np.arange(Z0, Z1 + 1), indexing="ij")
+    arch = (x / 34.6) ** 2 + (np.maximum(y - 30, 0) / 30) ** 2 < 1
+    here = (y > 30) & (z >= ZF) & (z < -50) & (abs(x) <= 36)
+    was_rock = ROCK != 0
+    grid[here & ~arch & was_rock & (grid == 0)] = sid("packed_ice")
+    grid[here & arch & was_rock & (grid == ROCK) & (z < -57)] = 0
+
+
+def ice_skin():
+    """No bare rock above the shore: wherever a cut shows plain stone, it gets the glacier's own bands."""
+    n1 = noise(26, 51)[:, None, :]
+    y = np.arange(Y0, Y1 + 1)[None, :, None]
+    air = grid == 0
+    near = np.zeros_like(air)
+    for axis in range(3):
+        for step in (1, -1):
+            near |= np.roll(air, step, axis)
+    bare = np.isin(grid, [sid("stone"), sid("deepslate"), sid("andesite")]) & (grid == ROCK)
+    band = np.broadcast_to(np.floor(y + n1 * 26) % 13, grid.shape)
+    ice = np.where(band < 5, sid("blue_ice"), np.where(band < 6, sid("snow_block"), sid("packed_ice")))
+    change = near & bare & (y >= 12)
+    grid[change] = ice[change]
 
 
 def disc(cx, cz, r, y, b, r_in=-1.):
@@ -275,7 +311,7 @@ def plaza():
         "<#1565C0><b>ELECTION</b>", f"{ink}%vetocore_election_when%"])
     show("law_click", "click", .5, 3, z + 1.3, size=(11, 6), command="mayor")
     show("law_gavel", "item", .5, 12.6, z + .5, item="mace", scale=2.2, spin=10, bob=.15)
-    show("heart", "block", .5, 5.4, cz + .5, block="amethyst_block", scale=1.6, spin=14, bob=.35, glow="#B39DDB")
+    lounge(cx, cz)
     PLACES.append(("law stone", 0, 0, z + 4))
     for i in range(12):
         a = math.radians(i * 30 + 15)
@@ -286,6 +322,33 @@ def plaza():
         for s in (-1, 1):
             lamp(s * 5, z, light="soul_lantern" if z < 0 else "lantern")
     holo("vault_lake", 22.5, 3.4, 34.5, ["<#4FC3F7><b>THE GLOWING LAKE</b>", "<gray>Nobody knows what's under there."], 24)
+
+
+def lounge(cx, cz):
+    """The amethyst heart behind the law stone is the AFK lounge: sit in the ring, collect Nice List points (VetoCore hub/AfkLounge)."""
+    disc(cx, cz, 2.4, 2, "purple_carpet", 1.3)
+    disc(cx, cz, 1.3, 1, "amethyst_block")
+    for s, f in ((-1, "west"), (1, "east")):                                      # two sofas along the crystals
+        for z in range(cz - 1, cz + 2):
+            put(cx + s * 3, 2, z, f"dark_oak_stairs[facing={f}]")
+        for z in (cz - 2, cz + 2):
+            put(cx + s * 3, 2, z, "dark_oak_planks")
+            put(cx + s * 3, 3, z, "lantern" if z > cz else "purple_candle[candles=3,lit=true]")
+    for x in range(cx - 1, cx + 2):                                               # one with its back to the law stone
+        put(x, 2, cz + 5, "dark_oak_stairs[facing=south]")
+    for x in (cx - 2, cx + 2):
+        put(x, 2, cz + 5, "dark_oak_planks")
+        put(x, 3, cz + 5, "potted_blue_orchid")
+    show("heart", "block", cx + .5, 5.0, cz + .5, block="amethyst_block", scale=1.9, spin=14, bob=.35, glow="#B39DDB")
+    for i in range(4):                                                            # shards around it
+        a = math.radians(45 + i * 90)
+        show(f"heart_shard_{i}", "item", cx + .5 + 2.1 * math.cos(a), 5.2 + .5 * (i % 2), cz + .5 + 2.1 * math.sin(a),
+             item="amethyst_shard", scale=.8, spin=6 + i, bob=.2)
+    show("afk_sign", "text", cx + .5, 7.9, cz + .5, billboard="center", scale=1.3, width=260, view_exact=40, text=[
+        "<#B39DDB><b>THE AFK LOUNGE</b>", "<#E6E0FF>Rest by the heart, earn Nice List points", "<gray>1 point every 15 minutes, up to 8 a day"])
+    AFK.append((cx - 4, 1, cz - 6, cx + 4, 6, cz + 6))
+    WARPS.append(("afk", cx, 2, cz - 5, 0))
+    PLACES.append(("afk lounge", cx, 2, cz - 3))
 
 
 # --- arrival -------------------------------------------------------------------------------------------------
@@ -314,15 +377,133 @@ def arrival():
     for s in (-1, 1):                                                 # gate posts onto the causeway
         fill(s * 5, 0, 49, s * 5, 6, 49, "quartz_pillar[axis=y]")
         put(s * 5, 7, 49, "sea_lantern")
-        fill(s * 11, 0, z + 5, s * 11, 5, z + 5, "polished_deepslate")
-        put(s * 11, 6, z + 5, "soul_campfire")
     WARPS.append(("spawn", x, 0, z, 180))
-    npc("lamplighter", -8, 0, z + 8, "<#FFD54F>Old Lamplighter", *chatter(
+    lodge(z)
+    npc("lamplighter", -5, 0, z + 9, "<#FFD54F>Old Lamplighter", *chatter(
         "<#FFD54F>Lit every lamp in this place myself. <gray>All 1,204 of them.",
         "<white>The mayor sleeps upstairs in the Capitol. <gray>Don't tell anyone I said that.",
         "<white>Stairs at the north end of each shore go up to the wall houses.",
         "<gray>There are 14 presents hidden down here. <white>/presents",
         "<white>Don't like the mayor? <gray>Ten signatures and a vote. <white>/recall"))
+
+
+def tree(x, z, h, y=0):
+    """A snowy spruce in the round."""
+    for j in range(2, h):
+        r = (h - j) * .42 * (1 if j % 2 else .72)
+        shape(lambda a, _, c, r=r: np.hypot(a - x, c - z) <= r + .2, x - 5, y + j, z - 5, x + 5, y + j, z + 5, "spruce_leaves[persistent=true]")
+        if j % 2 and r > 1:                                                       # snow lies on the wide layers, outside the next one up
+            r2 = (h - j - 1) * .42 * .72
+            shape(lambda a, _, c, r=r, r2=r2: (np.hypot(a - x, c - z) <= r + .2) & (np.hypot(a - x, c - z) > r2 + .2),
+                  x - 5, y + j + 1, z - 5, x + 5, y + j + 1, z + 5, "snow[layers=1]")
+    fill(x, y, z, x, y + h - 2, z, "spruce_log[axis=y]")
+    put(x, y + h - 1, z, "spruce_leaves[persistent=true]")
+    put(x, y + h, z, "snow[layers=1]")
+
+
+def garland(x0, z0, x1, z1, y):
+    """Fir garland between two posts, sagging, with lanterns under it."""
+    n = max(abs(x1 - x0), abs(z1 - z0))
+    for i in range(1, n):
+        t = i / n
+        gx, gz = round(x0 + (x1 - x0) * t), round(z0 + (z1 - z0) * t)
+        sag = round(1.4 * math.sin(math.pi * t))
+        put(gx, y - sag, gz, "spruce_leaves[persistent=true]")
+        if i % 3 == 2 and i < n - 1:
+            put(gx, y - sag - 1, gz, "lantern[hanging=true]")
+
+
+def lodge(z):
+    """Where you arrive: a rug and a ring of garlands round the platform, two fire pits, and an open lodge with a fireplace behind you."""
+    disc(0, z, 3.3, 0, "red_carpet", 1.6)
+    disc(0, z, 4.3, 0, "white_carpet", 3.3)
+    posts = [(round(12.4 * math.sin(math.radians(d))), z - round(12.4 * math.cos(math.radians(d)))) for d in (102, 128, 154)]
+    for s in (-1, 1):
+        for (x, pz) in posts:
+            fill(s * x, 0, pz, s * x, 5, pz, "spruce_log[axis=y]")
+            put(s * x, 0, pz, "polished_deepslate")
+            put(s * x, 6, pz, "spruce_slab[type=bottom]")
+        for a, b in zip(posts, posts[1:]):
+            garland(s * a[0], a[1], s * b[0], b[1], 5)
+        # fire pit: a fire in a stone ring with seats on three sides, open to the platform
+        fx, fz = s * 7, z + 6
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                put(fx + dx, 0, fz + dz, "campfire[lit=true]" if not (dx or dz) else "cobbled_deepslate_slab[type=bottom]" if dx and dz else
+                    "polished_deepslate_slab[type=bottom]")
+        out = "east" if s > 0 else "west"
+        for dz in (-1, 0, 1):
+            put(fx + s * 3, 0, fz + dz, f"spruce_stairs[facing={out}]")
+        for dx in (-1, 0, 1):
+            put(fx + dx, 0, fz + 3, "spruce_stairs[facing=south]")
+        put(fx + s * 3, 0, fz + 3, "spruce_log[axis=y]")
+        put(fx + s * 3, 1, fz + 3, "lantern")
+    # the lodge
+    z0, z1, w = z + 12, z + 18, 7
+    fill(-w - 1, 0, z0 - 1, w + 1, 9, z1, "air")
+    fill(-w, -1, z0, w, -1, z1, "spruce_planks")
+    fill(-w - 1, -1, z0 - 1, w + 1, -1, z0 - 1, "stripped_spruce_log[axis=x]")
+    fill(-w, 0, z1, w, 4, z1, "spruce_planks")
+    fill(-w, 0, z1, w, 0, z1, "stone_bricks")
+    for x in (-w, w):
+        fill(x, 0, z0 + 2, x, 4, z1, "spruce_planks")
+        fill(x, 0, z0 + 2, x, 0, z1, "stone_bricks")
+        fill(x, 2, z0 + 3, x, 3, z0 + 4, "yellow_stained_glass")
+        for pz in (z0, z1):
+            fill(x, 0, pz, x, 4, pz, "dark_oak_log[axis=y]")
+    for x in (-3, 3):
+        fill(x, 0, z0, x, 4, z0, "dark_oak_log[axis=y]")
+    fill(-w, 5, z0, w, 5, z0, "dark_oak_log[axis=x]")
+    fill(-w, 5, z1, w, 5, z1, "dark_oak_log[axis=x]")
+    for i in range(4):                                                                # roof: ridge along x, eaves 1 out
+        for pz, f in ((z0 - 1 + i, "south"), (z1 + 1 - i, "north")):
+            fill(-w - 1, 5 + i, pz, w + 1, 5 + i, pz, f"deepslate_tile_stairs[facing={f}]")
+        for x in (-w, w):
+            if i:
+                fill(x, 4 + i, z0 + i, x, 4 + i, z1 - i, "spruce_planks")
+    fill(-w - 1, 9, z0 + 3, w + 1, 9, z0 + 3, "deepslate_tile_slab[type=bottom]")
+    fill(-w, 8, z0 + 3, w, 8, z0 + 3, "stripped_dark_oak_log[axis=x]")
+    for x in (-w, w):                                                                  # side walls reach the roof
+        fill(x, 5, z0 + 1, x, 5, z1 - 1, "stripped_dark_oak_log[axis=z]")
+    for x in range(-w + 1, w):                                                         # garland on the beam
+        if x % 3:
+            put(x, 4, z0, "spruce_leaves[persistent=true]") if abs(x) != 3 else None
+        elif abs(x) != 3:
+            put(x, 4, z0, "lantern[hanging=true]")
+    for x, y0, y1 in ((-2, 0, 4), (2, 0, 4)):                                            # fireplace in the back wall, chimney through the roof
+        fill(x, y0, z1 - 1, x, y1, z1, "bricks")
+    fill(-1, 2, z1 - 1, 1, 4, z1, "bricks")
+    fill(-1, 0, z1, 1, 1, z1, "bricks")
+    fill(-1, 5, z1 - 1, 1, 10, z1, "bricks")
+    put(0, 0, z1 - 1, "campfire[lit=true]")
+    for x in (-1, 1):
+        put(x, 0, z1 - 1, "spruce_log[axis=z]")
+        put(x, 1, z1 - 1, "bricks")
+    fill(-2, 2, z1 - 2, 2, 2, z1 - 2, "dark_oak_slab[type=top]")                         # mantel
+    for x, b in ((-2, "red_candle[candles=3,lit=true]"), (-1, "potted_spruce_sapling"), (1, "potted_blue_orchid"), (2, "red_candle[candles=2,lit=true]")):
+        put(x, 3, z1 - 2, b)
+    fill(-2, 0, z0 + 1, 2, 0, z1 - 3, "red_carpet")
+    for s, f in ((-1, "west"), (1, "east")):
+        for pz in (z0 + 2, z0 + 3):                                                    # sofas either side of the rug
+            put(s * 4, 0, pz, f"dark_oak_stairs[facing={f}]")
+        put(s * 4, 0, z0 + 4, "barrel[facing=up]")
+        put(s * 4, 1, z0 + 4, "lantern")
+        for h in range(3):
+            fill(s * 4, h, z1 - 1, s * 6, h, z1 - 1, "bookshelf")
+        put(s * 6, 0, z0 + 3, "barrel[facing=up]")
+        put(s * 6, 1, z0 + 3, "potted_spruce_sapling")
+        put(s * 5, 3, z1 - 1, "candle[candles=3,lit=true]")
+        put(s * 4, 7, z0 + 3, "iron_chain[axis=y]")
+        put(s * 4, 6, z0 + 3, "lantern[hanging=true]")
+    PLACES.append(("lodge", 0, 0, z0 + 2))
+    for x, pz, h in ((-13, z + 13, 11), (13, z + 14, 12), (-19, z + 7, 9), (19, z + 8, 10), (-11, z + 19, 8), (24, z + 1, 8), (-25, z + 2, 9)):
+        if get(x, 1, pz) == "air":
+            tree(x, pz, h)
+    show("lodge_name", "text", .5, 6.05, z0 - 1.3, yaw=180, scale=1.6, width=300, text=["<#FFD9A0><b>THE LODGE</b>"])
+    r, a = noise(9, 71), np.hypot(GX, GZ - z)                                              # drifts of snow on the stone round the platform
+    drift = (r > .52) & (a > 14.5) & (GZ > 55) & (grid[:, -Y0, :] == 0)
+    drift &= np.isin(grid[:, -1 - Y0, :], [sid(b) for b in ("calcite", "polished_diorite", "andesite", "diorite")])
+    layer(drift, 0, "snow[layers=1]", "snow[layers=2]", "snow[layers=1]")
 
 
 # --- leaderboards (west shore) and portals (east shore) --------------------------------------------------------
@@ -362,8 +543,7 @@ GATES = [  # name, z, title, subtitle, action, frame, filling, ground, glowing m
      "crying_obsidian", "red_stained_glass", ("netherrack", "crimson_nylium", "blackstone"), "shroomlight", "magma_block", "#FF5252"),
     ("wild", 4, "<#7CB342>", "THE OVERWORLD", "A random spot in the overworld", "wait:3 tpr world",
      "mossy_stone_bricks", "lime_stained_glass", ("grass_block", "moss_block", "podzol"), "verdant_froglight", "grass_block", "#7CB342"),
-    ("end", 16, "<#B39DDB>", "THE END", "<#FFD54F>Locked until the launch event",
-     "say:The End opens at the launch event. Watch #announcements!",
+    ("end", 16, "<#B39DDB>", "THE END", "%vetocore_end_status%", "end",
      "end_stone_bricks", "black_stained_glass", ("end_stone", "end_stone_bricks", "purpur_block"), "pearlescent_froglight", "end_stone", "#B39DDB")]
 
 
@@ -389,20 +569,17 @@ def gates():
         for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
             put(px + dx, -1, z + dz, light if not (dx or dz) else "polished_deepslate")
         show(f"gate_{name}_block", "block", px + .5, 1.0, z + .5, block=block, scale=1.0, spin=12, bob=.12, glow=glow)
-        show(f"gate_{name}_title", "text", px + .5, 2.6, z + .5, billboard="center", scale=1.1, width=200,
-             text=[f"{col}<b>{title}</b>", sub if sub.startswith("<") else "<#BFD3E6>" + sub, "<gray>Stand on the light"])
+        show(f"gate_{name}_title", "text", px + .5, 2.6, z + .5, billboard="center", scale=1.1, width=200, refresh=30 if name == "end" else 0,
+             text=[f"{col}<b>{title}</b>", "<#BFD3E6>" + sub, "<gray>Stand on the light"])
         PORTALS.append((f"plinth_{name}", px - 1, 0, z - 1, px + 1, 2, z + 1, action))
         WARPS.append((name, px - 5, 0, z, -90))
         PLACES.append((f"gate {name}", px, 0, z))
     npc("end_guard", 43, 0, 19, "<#B39DDB><b>END GUARD</b>", *chatter(
-        "<#B39DDB>Nobody goes in until the launch event. <gray>Not even the mayor.",
+        "<#B39DDB>Sealed. <gray>It opens at a live event, and not even the mayor gets in early.",
         "<#B39DDB>You look like someone who forgets their pickaxe. <gray>Come back with pearls."))
 
 
 # --- houses ----------------------------------------------------------------------------------------------------
-ROOFS = ["deepslate_tile", "warped", "dark_prismarine", "prismarine_brick"]
-
-
 def frame_of(s, front, zc, y):
     """Local coordinates of a house on side s (-1 west, 1 east): u = blocks in from the front wall, v = along z."""
     out, back = ("east", "west") if s < 0 else ("west", "east")
@@ -412,12 +589,13 @@ def frame_of(s, front, zc, y):
     return at
 
 
-def house(s, front, zc, y, roof, body="calcite", trim="dark_oak", wall=4, light="lantern"):
-    """9 x 9 timber-frame house with its door to the lake and a steep stair roof. Open to the rafters inside."""
+def house(s, front, zc, y, roof, body="calcite", trim="dark_oak", wall=4, glass="yellow", floor="spruce_planks", door=None):
+    """9 x 9 timber-frame house facing the lake, with a steep stair roof. Open to the rafters inside. door: a kind of wood or copper, or an open doorway."""
     at = frame_of(s, front, zc, y)
+    pane, ridge = f"{glass}_stained_glass", roof_block(roof)
     for u in range(9):
         for v in range(-4, 5):
-            at(u, -1, v, "spruce_planks" if 0 < u < 8 and abs(v) < 4 else "stone_bricks")
+            at(u, -1, v, floor if 0 < u < 8 and abs(v) < 4 else "stone_bricks")
             for h in range(0, wall + 9):
                 if abs(v) + max(0, h - wall) <= 5:
                     at(u, h, v, "air")
@@ -429,42 +607,51 @@ def house(s, front, zc, y, roof, body="calcite", trim="dark_oak", wall=4, light=
     for v in (-2, 2):                                                    # front and back windows
         for u in (0, 8):
             for h in (1, 2):
-                at(u, h, v, "yellow_stained_glass")
+                at(u, h, v, pane)
     for u in (3, 5):
         for v in (-4, 4):
             for h in (1, 2):
-                at(u, h, v, "yellow_stained_glass")
-    for h in (0, 1):                                                       # open doorway
-        at(0, h, 0, "air")
+                at(u, h, v, pane)
+    for h, half in ((0, "lower"), (1, "upper")):
+        at(0, h, 0, f"{door}_door[facing={{in}},half={half},hinge=left,open=false]" if door else "air")
     at(0, 2, 0, f"stripped_{trim}_log[axis=z]")
     for i in range(6):                                                     # roof, eaves 1 out
         v, h = 5 - i, wall + i
         for u in range(-1, 10):
             for sign, f in ((1, "north"), (-1, "south")):
-                at(u, h, sign * v, f"{roof}_stairs[facing={f}]" if v else f"{roof}{'s' if roof.endswith(('tile', 'brick')) else '_planks' if roof == 'warped' else ''}")
+                at(u, h, sign * v, f"{roof}_stairs[facing={f}]" if v else ridge)
         if v and i:
             for u in (0, 8):                                               # gables
                 for k in range(-v + 1, v):
                     at(u, h, k, body if abs(k) < v - 1 or v == 1 else f"stripped_{trim}_log[axis=y]")
     for u in (0, 8):
-        at(u, wall + 2, 0, "yellow_stained_glass")
+        at(u, wall + 2, 0, pane)
     for v in (-1, 1):
         at(-1, 2, v, "wall_torch[facing={out}]")
-    for u in range(1, 8):                                                  # tie beam with a lantern
-        at(u, wall, 0, f"stripped_{trim}_log[axis=x]")
-    at(4, wall - 1, 0, light + "[hanging=true]")
+    for u in range(1, 8):                                                  # ridge beam with two lanterns, above the part a tenant can change
+        at(u, wall + 4, 0, f"stripped_{trim}_log[axis=x]")
+    for u in (2, 6):
+        at(u, wall + 3, 0, "lantern[hanging=true]")
     return at
 
 
-def bookcase(at, u, v, n=3):
-    for h in range(n):
-        at(u, h, v, "bookshelf")
+def roof_block(roof):
+    """The full block that goes with a stair: brick stairs, bricks."""
+    if roof in ("dark_prismarine",):
+        return roof
+    if roof in ("purpur", "quartz"):
+        return roof + "_block"
+    return roof + ("s" if roof.endswith(("tile", "brick")) else "_planks")
 
 
-def shop(s, zc, key, title, col, roof, body, icon, keeper, keeper_title, actions, furnish, warp=None):
+def reader(s, front, zc, y):
+    return lambda u, h, v: get(front + s * u, y + h, zc + v)
+
+
+def shop(s, zc, key, title, col, roof, body, icon, keeper, keeper_title, actions, warp=None):
     front = s * 46
     at = house(s, front, zc, 0, roof, body)
-    furnish(at)
+    vault_homes.furnish(at, reader(s, front, zc, 0), vault_homes.SHOPS[key], f"shop {key}")
     npc(keeper, front + s * 5, 0, zc, keeper_title, *actions)
     for v in range(-2, 3):
         at(0, 3, v, "dark_oak_planks")                                    # sign board over the door
@@ -480,165 +667,59 @@ def shop(s, zc, key, title, col, roof, body, icon, keeper, keeper_title, actions
 
 
 def shops():
-    def tavern(at):
-        for v in range(-3, 4):
-            at(6, 0, v, "spruce_planks" if v else "spruce_slab[type=top]")
-        for v in (-3, -1, 1, 3):
-            at(7, 1, v, "barrel[facing={out}]")
-            at(7, 0, v, "barrel[facing={out}]")
-        for v in (-3, 3):
-            at(2, 0, v, "spruce_fence")
-            at(2, 1, v, "spruce_pressure_plate")
-            at(3, 0, v, "spruce_stairs[facing={in}]")
-            at(1, 0, v, "spruce_stairs[facing={out}]")
-        at(6, 1, -2, "candle[candles=3,lit=true]")
-        at(6, 1, 2, "cake")
-
-    def bakery(at):
-        for v in (-3, -2, 2, 3):
-            at(7, 0, v, "smoker[facing={out},lit=true]")
-            at(7, 1, v, "bricks")
-            at(7, 2, v, "bricks")
-        for v in (-3, -2, 2, 3):
-            at(3, 0, v, "birch_planks")
-        at(3, 1, -3, "cake")
-        at(3, 1, -2, "cake")
-        at(3, 1, 3, "cake")
-        at(3, 1, 2, "candle[candles=2,lit=true]")
-        at(1, 0, -3, "hay_block[axis=y]")
-
-    def library(at):
-        for u in (2, 3, 4, 6):
-            for v in (-3, 3):
-                bookcase(at, u, v)
-        for v in (-3, -2, 2, 3):
-            bookcase(at, 7, v)
-        at(5, 0, -2, "lectern[facing={out}]")
-        at(5, 0, 2, "enchanting_table")
-        for v in (-2, 2):
-            at(2, 0, v, "red_carpet")
-
-    def post(at):
-        for v in (-3, -2, -1, 1, 2, 3):
-            at(6, 0, v, "spruce_planks")
-        for v in range(-3, 4):
-            for h in (0, 1, 2):
-                if v or h == 2:
-                    at(7, h, v, "chiseled_bookshelf[facing={out}]" if (v + h) % 2 else "barrel[facing={out}]")
-        for h, b in ((0, "red_concrete"), (1, "red_concrete"), (2, "gold_block")):
-            at(-2, h, -3, b)                                                # the letter box outside
-        at(2, 0, 3, "white_wool")
-        at(2, 0, -3, "brown_wool")
-
-    def crates(at):
-        for v, c in ((-3, "ender_chest[facing=north]"), (3, "ender_chest[facing=south]")):
-            at(4, 0, v, c)
-        for v in (-3, 3):
-            at(6, 0, v, "gold_block")
-            at(6, 1, v, "chest[facing={out}]")
-            at(2, 0, v, "raw_gold_block")
-        for v in (-2, 2):
-            at(7, 0, v, "amethyst_block")
-            at(7, 1, v, "amethyst_cluster[facing=up]")
-
-    def smithy(at):
-        for v in (-3, -2):
-            at(7, 0, v, "blast_furnace[facing={out},lit=true]")
-            at(7, 1, v, "bricks")
-            at(7, 2, v, "bricks")
-        at(7, 0, 3, "lava_cauldron")
-        at(6, 0, 3, "smithing_table")
-        at(3, 0, -3, "anvil[facing=north]")
-        at(3, 0, 3, "grindstone[face=floor,facing=north]")
-        at(1, 0, 3, "iron_block")
-
-    def fishmonger(at):
-        for v in (-3, -2, 2, 3):
-            at(3, 0, v, "barrel[facing=up]")
-            at(7, 0, v, "water_cauldron[level=3]")
-        at(3, 1, -3, "blue_ice")
-        at(3, 1, 3, "prismarine")
-        for v in (-3, 3):
-            at(6, 0, v, "dried_kelp_block")
-
-    def tailor(at):
-        for i, c in enumerate(("red", "yellow", "light_blue", "white")):
-            v = (-3, -2, 2, 3)[i]
-            for h in range(3):
-                at(7, h, v, f"{('red', 'orange', 'yellow', 'lime', 'light_blue', 'purple')[(i + h * 2) % 6]}_wool")
-            at(3, 0, v, "loom[facing={out}]" if i in (0, 3) else c + "_carpet")
-
     shop(-1, 25, "tavern", "THE FROZEN MUG", "<#D7A27A>", "deepslate_tile", "spruce_planks", "honey_bottle", "innkeeper",
          "<#D7A27A><b>INNKEEPER</b>", [("message", "<#D7A27A>Here you go! <gray>(It's very hot. And very pretend.)"),
-                                       ("console_command", "effect give {player} minecraft:speed 30 0 true")], tavern, "tavern")
+                                       ("console_command", "effect give {player} minecraft:speed 30 0 true")], "tavern")
     shop(-1, 39, "bakery", "BAKERY", "<#FFCC80>", "warped", "calcite", "bread", "baker", "<#FFCC80><b>BAKER</b>", chatter(
         "<#FFCC80>Fresh out of the oven! <gray>Everything here freezes in four minutes.",
-        "<#FFCC80>The mayor has bought eleven cakes this week. <gray>Eleven."), bakery)
+        "<#FFCC80>The mayor has bought eleven cakes this week. <gray>Eleven."))
     shop(-1, -23, "library", "LIBRARY", "<#B39DDB>", "dark_prismarine", "calcite", "enchanted_book", "librarian",
-         "<#B39DDB><b>LIBRARIAN</b>", [("player_command", "guide"), ("message", "<#B39DDB>Everything about the server is in this book.")], library, "library")
+         "<#B39DDB><b>LIBRARIAN</b>", [("player_command", "guide"), ("message", "<#B39DDB>Everything about the server is in this book.")], "library")
     shop(-1, -37, "post", "POST OFFICE", "<#FF8A80>", "prismarine_brick", "spruce_planks", "writable_book", "postie",
-         "<#FF8A80><b>POSTIE</b>", [("message", "<white>Post your ideas in <#4FC3F7>#suggestions</#4FC3F7> on Discord: <u>vetosmp.net/discord</u>")], post)
+         "<#FF8A80><b>POSTIE</b>", [("message", "<white>Post your ideas in <#4FC3F7>#suggestions</#4FC3F7> on Discord: <u>vetosmp.net/discord</u>")])
     shop(1, 25, "crates", "CRATE VAULT", "<#FFD54F>", "deepslate_tile", "polished_deepslate", "tripwire_hook", "keykeeper",
-         "<#FFD54F><b>KEYKEEPER</b>", [("player_command", "crates")], crates, "crates")
+         "<#FFD54F><b>KEYKEEPER</b>", [("player_command", "crates")])
     shop(1, 39, "smithy", "BLACKSMITH", "<#FF8A65>", "dark_prismarine", "stone_bricks", "iron_pickaxe", "blacksmith",
          "<#FF8A65><b>BLACKSMITH</b>", chatter("<#FF8A65>Bring your own iron. <gray>And your own pickaxe. Actually, bring everything.",
-                                              "<#FF8A65>A netherite sword? <gray>In this economy?"), smithy)
+                                              "<#FF8A65>A netherite sword? <gray>In this economy?"))
     shop(1, -23, "fish", "FISHMONGER", "<#4FC3F7>", "prismarine_brick", "calcite", "cod", "fishmonger",
          "<#4FC3F7><b>FISHMONGER</b>", chatter("<#4FC3F7>Caught this morning. <gray>Which morning is a private matter.",
-                                              "<#4FC3F7>Ask the fisher on the lake about the big one."), fishmonger)
+                                              "<#4FC3F7>Ask the fisher on the lake about the big one."))
     shop(1, -37, "tailor", "TAILOR", "<#F48FB1>", "warped", "spruce_planks", "leather_chestplate", "tailor",
-         "<#F48FB1><b>TAILOR</b>", [("player_command", "cosmetics")], tailor)
+         "<#F48FB1><b>TAILOR</b>", [("player_command", "cosmetics")])
 
 
 LEVEL1, LEVEL2 = 18, 33
 ROW1, ROW2 = (-30, -12, 8, 28, 46), (-22, 0, 22)
 
 
-def home(at, n):
-    """Five simple interiors for the wall houses."""
-    kind = n % 5
-    beds = ["light_blue", "red", "white", "purple", "lime"]
-    if kind in (0, 2):
-        c = beds[n % 5]
-        at(6, 0, -3, f"{c}_bed[facing={{in}},part=foot]")
-        at(7, 0, -3, f"{c}_bed[facing={{in}},part=head]")
-        at(7, 0, -2, "barrel[facing=up]")
-        at(7, 1, -2, "candle[candles=2,lit=true]")
-        for u in (3, 4, 5):
-            for v in (-1, 0, 1):
-                at(u, 0, v, c + "_carpet")
-        at(7, 0, 3, "chest[facing={out}]")
-        bookcase(at, 6, 3, 2)
-    elif kind == 1:
-        for v in (-3, -2):
-            at(7, 0, v, "furnace[facing={out},lit=true]")
-        at(7, 0, 0, "crafting_table")
-        at(4, 0, -2, "spruce_fence")
-        at(4, 1, -2, "spruce_pressure_plate")
-        at(3, 0, -2, "spruce_stairs[facing={out}]")
-        at(5, 0, -2, "spruce_stairs[facing={in}]")
-        for v in (2, 3):
-            at(7, 0, v, "barrel[facing={out}]")
-    elif kind == 3:
-        for v in (-3, -2, 2, 3):
-            bookcase(at, 7, v)
-        at(5, 0, 3, "cartography_table")
-        at(4, 0, -3, "lectern[facing={out}]")
-        at(4, 0, 0, "blue_carpet")
-    else:
-        for h in range(3):
-            at(7, h, -1, "bricks")
-            at(7, h, 1, "bricks")
-        at(7, 0, 0, "campfire[lit=true]")
-        at(7, 2, 0, "bricks")
-        for v in (-2, 2):
-            at(4, 0, v, f"spruce_stairs[facing={{out}}]")
-        for v in (-1, 0, 1):
-            at(4, 0, v, "brown_carpet")
+HOUSE_BOX = (-70, -1, -46, 70, 46, 54)                        # shops and wall houses
+HOUSES = {}                                                  # id -> what spawn/vault-homes.yml says about it
+
+
+def home(s, front, z, y):
+    """The next rentable house: each has its own look in vault_homes.py."""
+    n = len(HOUSES)
+    key, look = f"{'west' if s < 0 else 'east'}-{n % 8 + 1}", vault_homes.HOMES[n]
+    at = house(s, front, z, y, look["roof"], look["body"], look["trim"], glass=look["glass"], floor=look["floor"], door=look["door"])
+    read = reader(s, front, z, y)
+    vault_homes.furnish(at, read, look, look["name"])
+    for u, h, v, block in look["yard"]:
+        if read(u, h, v) != "air" and not (abs(v) == 5 and h == 4):                 # a chimney goes through the eaves
+            vault_homes.CLASHES.append(f"{look['name']} yard: {block} on top of {read(u, h, v)} at u {u}, h {h}, v {v}")
+        at(u, h, v, block)
+
+    def spot(u, h, v):
+        return front + s * u - SPAWN[0], y + h, z + v - SPAWN[1]
+    a, c = spot(1, 0, -3), spot(7, 5, 3)
+    HOUSES[key] = dict(name=look["name"], feature=look["feature"], tier="low" if y == LEVEL1 else "high", min=[min(p) for p in zip(a, c)],
+                       max=[max(p) for p in zip(a, c)], door=spot(0, 0, 0), sign=spot(-1, 1, 1), spawn=spot(1, 0, 0), yaw=90 if s < 0 else -90)
+    PLACES.append((f"{key} {look['name']}", front + s, y, z))
+    if any("ladder" in p for p in map(str, look["plan"])) or "#" in str(look["plan"]):
+        PLACES.append((f"{key} upstairs", front + s * 6, y + 5, z))
 
 
 def ledges():
-    n = 0
     for s in (-1, 1):
         for y, near, zs in ((LEVEL1, 54, ROW1), (LEVEL2, 46, ROW2)):
             for z in zs:
@@ -654,11 +735,13 @@ def ledges():
                 for e in (-7, 7):
                     for u in range(0, 13):
                         put(s * (near + u), y, z + e, "spruce_fence[east=true,west=true]")
-                house(s, s * (near + 4), z, y, ROOFS[n % 4], "calcite" if n % 3 else "spruce_planks")
-                home(frame_of(s, s * (near + 4), z, y), n)
+                home(s, s * (near + 4), z, y)
                 put(x0, y + 1, z, "lantern")
-                PLACES.append((f"wall house {s * near},{y},{z}", s * (near + 7), y, z))
-                n += 1
+                for u in range(near + 13, 91):                                 # ice shelf from the deck back to the glacier: no gap behind the house
+                    for c in range(-7, 8):
+                        for d in (1, 2, 3):
+                            if get(s * u, y - d, z + c) == "air":
+                                put(s * u, y - d, z + c, "snow_block" if d == 1 else "packed_ice")
             for a, b in zip(zs, zs[1:]):                                    # sagging bridges between ledges
                 z0, z1 = a + 7, b - 7
                 bx = s * (near + 2)
@@ -694,275 +777,96 @@ def ledges():
             fill(s * 55, y, z, s * 56, y, z, "spruce_stairs[facing=north]")
             put(s * 55, y - 1, z, "spruce_planks") if i else None
             put(s * 56, y - 1, z, "spruce_planks") if i else None
+            for x in (54, 57):                                                 # rails, where there's room for one
+                if i > (0 if x == 54 else 2) and get(s * x, y, z) == "air":
+                    put(s * x, y, z, "stripped_spruce_log[axis=z]")
+                    if get(s * x, y + 1, z) == "air":
+                        put(s * x, y + 1, z, "spruce_fence")
         fill(s * 55, LEVEL2, 29, s * 56, LEVEL2 + 3, 29, "air")
         fill(s * 55, LEVEL1, 45, s * 57, LEVEL1 + 2, 46, "air")
         holo(f"stairs_{'west' if s < 0 else 'east'}", s * 57 + .5, 4, -57.5, ["<#D7A27A><b>WALL HOUSES</b>", "<gray>Up the stairs"], 32)
 
 
-# --- the Capitol ---------------------------------------------------------------------------------------------------
-ZF = -78                                                   # the front wall stands one behind this
-F1, F2, F3 = 3, 14, 25                                      # standing height on each floor
-
-
-def column(x, z, y, h, r=1.6):
-    k = 3
-    for y0, y1, rr, b in ((y, y, r + .9, "smooth_quartz"), (y + 1, y + h - 2, r, "quartz_pillar[axis=y]"), (y + h - 1, y + h - 1, r + .9, "smooth_quartz")):
-        shape(lambda a, _, c: np.hypot(a - x, c - z) <= rr, x - k, y0, z - k, x + k, y1, z + k, b)
-
-
-def chandelier(x, z, top, drop):
-    fill(x, top - drop, z, x, top, z, "iron_chain[axis=y]")
-    for dx, dz in ((0, 0), (2, 0), (-2, 0), (0, 2), (0, -2), (1, 0), (-1, 0), (0, 1), (0, -1)):
-        put(x + dx, top - drop, z + dz, "dark_oak_fence")
-        if abs(dx) + abs(dz) != 1:
-            put(x + dx, top - drop - 1, z + dz, "lantern[hanging=true]")
-
-
-def capitol():
-    fill(-34, 0, ZF, 34, 50, -60, "air")
-    d = (abs(GX) <= 36) & (GZ >= ZF) & (GZ < -50) & (grid[:, 1 - Y0, :] == 0)
-    layer(d, -1, "calcite", "polished_diorite", "calcite")
-    # shell, floors, three rooms per floor
-    zb = ZF - 23
-    fill(-33, -1, zb - 1, 33, 40, ZF - 1, "calcite")
-    for y in (F1, F2, F3):
-        fill(-31, y, zb + 1, 31, y + 9, ZF - 2, "air")
-        fill(-31, y - 1, zb + 1, 31, y - 1, ZF - 2, "dark_oak_planks" if y != F1 else "polished_diorite")
-        fill(-31, y + 9, zb + 1, 31, y + 9, ZF - 2, "spruce_planks")
-        for x in (-11, 11):
-            fill(x, y, zb + 1, x, y + 8, ZF - 2, "calcite")
-            fill(x, y, zb + 1, x, y, ZF - 2, "polished_deepslate")
-            fill(x, y, ZF - 13, x, y + 3, ZF - 11, "air")                        # doorways
-            fill(x, y + 4, ZF - 14, x, y + 4, ZF - 10, "stripped_dark_oak_log[axis=z]")
-            for z in (ZF - 14, ZF - 10):
-                fill(x, y, z, x, y + 3, z, "dark_oak_log[axis=y]")
-        for x in (-31, 31):                                                       # wall lights
-            for z in (ZF - 5, ZF - 17):
-                put(x, y + 4, z, "sea_lantern")
-    # front: steps, two rows of columns, balcony, pediment
-    fill(-30, 0, ZF, 30, 2, ZF + 7, "polished_diorite")
-    for i in range(3):
-        fill(-10, i, ZF + 10 - i, 10, i, ZF + 10 - i, "smooth_quartz_stairs[facing=north]")
-        fill(-10, 0, ZF + 9 - i, 10, i, ZF + 8, "polished_diorite")
-    for x in (-28, -20, -12, -5, 5, 12, 20, 28):
-        column(x, ZF + 4, 3, 19)
-    fill(-31, 22, ZF, 31, 24, ZF + 7, "smooth_quartz")
-    fill(-31, 24, ZF + 7, 31, 24, ZF + 7, "gold_block")
-    for x in range(-31, 32):
-        put(x, 25, ZF + 7, "polished_diorite" if x % 4 == 0 else "quartz_slab[type=bottom]")
-    for x in (-20, -12, -5, 5, 12, 20):
-        column(x, ZF + 4, 25, 15)
-    fill(-23, 40, ZF, 23, 41, ZF + 7, "smooth_quartz")
-    for i in range(12):
-        fill(-23 + 2 * i, 42 + i, ZF, 23 - 2 * i, 42 + i, ZF + 5, "smooth_quartz")
-    shape(lambda a, q, _: np.hypot(a, q - 46) < 3.2, -4, 42, ZF + 6, 4, 50, ZF + 6, "gold_block")
-    for lo, hi, xs in ((5, 10, (-24, -16, 16, 24)), (16, 20, (-24, -16, -8, 0, 8, 16, 24)), (27, 32, (-16, -8, 8, 16, -24, 24))):
-        for x in xs:
-            fill(x - 1, lo, ZF - 1, x + 1, hi, ZF - 1, "yellow_stained_glass")
-    fill(-4, 3, ZF - 1, 4, 11, ZF - 1, "gold_block")
-    fill(-2, 3, ZF - 1, 2, 9, ZF - 1, "air")
-    for x in (-3, 3):
-        fill(x, 3, ZF - 1, x, 10, ZF - 1, "stripped_dark_oak_log[axis=y]")
-    fill(-3, 10, ZF - 1, 3, 10, ZF - 1, "stripped_dark_oak_log[axis=x]")
-    fill(-2, F3, ZF - 1, 2, F3 + 5, ZF - 1, "air")                                  # balcony doors
-    for x in (-24, 24):
-        fill(x - 2, 9, ZF + 7, x + 2, 21, ZF + 7, "light_blue_wool")
-        fill(x, 12, ZF + 7, x, 18, ZF + 7, "gold_block")
-        fill(x - 2, 9, ZF + 7, x - 2, 9, ZF + 7, "air")
-        fill(x + 2, 9, ZF + 7, x + 2, 9, ZF + 7, "air")
-    put(0, F3, ZF + 6, "lectern[facing=south]")
-    for x in (-3, 3):
-        put(x, F3, ZF + 6, "sea_lantern")
-    show("capitol_name", "text", .5, 22.1, ZF + 8.03, scale=7.0, width=300, text=["<#0B2A4A><b>THE CAPITOL</b>"], shadow=False)
-    show("clock_hour", "block", .5, 46.5, ZF + 7.12, block="polished_blackstone", hand="hour", hand_size=(.4, 1.7))
-    show("clock_minute", "block", .5, 46.5, ZF + 7.2, block="light_blue_concrete", hand="minute", hand_size=(.25, 2.7))
-    # stairs in the hall: east side up to the first floor, west side on up to the mayor
-    for x0, y in ((7, F1), (-9, F2)):
-        fill(x0, y + 9, ZF - 14, x0 + 2, y + 10, ZF - 5, "air")
-        for i in range(11):
-            z = ZF - 4 - i
-            fill(x0, y + i, z, x0 + 2, y + i + 3, z, "air")
-            fill(x0, y + i, z, x0 + 2, y + i, z, "dark_oak_stairs[facing=north]")
-            fill(x0, y, z, x0 + 2, y + i - 1, z, "dark_oak_planks") if i else None
-        rail = x0 - 1 if x0 > 0 else x0 + 3
-        fill(rail, y + 11, ZF - 14, rail, y + 11, ZF - 4, "dark_oak_fence[north=true,south=true]")
-        fill(x0, y + 11, ZF - 3, x0 + 2, y + 11, ZF - 3, "dark_oak_fence[east=true,west=true]")
-    rooms()
-
-
-def rooms():
-    zb = ZF - 22
-    # ground: the hall
-    fill(-1, F1, ZF - 19, 1, F1, ZF - 2, "red_carpet")
-    chandelier(0, ZF - 9, F1 + 8, 2)
-    chandelier(0, ZF - 17, F1 + 8, 2)
-    fill(-3, F1, ZF - 20, 3, F1, ZF - 20, "dark_oak_planks")
-    put(-3, F1 + 1, ZF - 20, "candle[candles=3,lit=true]")
-    put(3, F1 + 1, ZF - 20, "potted_blue_orchid")
-    for x in (-10, 10):
-        put(x, F1, ZF - 3, "potted_spruce_sapling")
-    for z in range(ZF - 21, ZF - 1):                                              # marble floor: a dark line down each side of the carpet
-        for x in (-3, 3):
-            put(x, F1 - 1, z, "polished_blackstone")
-        if z % 4 == 0:
-            for x in range(-10, 11):
-                if abs(x) > 3:
-                    put(x, F1 - 1, z, "polished_blackstone")
-    for x in (-5, 5):
-        for z in (ZF - 3, ZF - 10, ZF - 17):
-            fill(x, F1, z, x, F1 + 8, z, "quartz_pillar[axis=y]")
-            put(x, F1, z, "gold_block")
-            put(x, F1 + 8, z, "gold_block")
-            for q, f in ((1, "west"), (-1, "east")):
-                put(x + q, F1 + 8, z, f"smooth_quartz_stairs[facing={f},half=top]")
-                put(x + q, F1 + 3, z, f"wall_torch[facing={'east' if q > 0 else 'west'}]")
-    shape(lambda a, q, _: np.hypot(a, q - F1 - 5) < 2.6, -3, F1 + 2, zb, 3, F1 + 8, zb, "gold_block")
-    shape(lambda a, q, _: np.hypot(a, q - F1 - 5) < 1.5, -3, F1 + 2, zb, 3, F1 + 8, zb, "light_blue_concrete")
-    for x in (-8, 6):
-        fill(x, F1 + 2, zb, x + 2, F1 + 7, zb, "light_blue_wool")
-        fill(x + 1, F1 + 3, zb, x + 1, F1 + 6, zb, "gold_block")
-        fill(x, F1 + 8, zb, x + 2, F1 + 8, zb, "stripped_dark_oak_log[axis=x]")
-    for z in (ZF - 8, ZF - 9, ZF - 15, ZF - 16):                                      # waiting benches along the west wall
-        put(-10, F1, z, "dark_oak_stairs[facing=west]")
-    show("room_hall", "text", .5, F1 + 4.6, zb + 1.03, scale=1.5, width=200, shadow=False, text=["<white><b>VETO"])
-    for x in (-3, 3):
-        npc(f"capitol_guard_{'west' if x < 0 else 'east'}", x, F1, ZF - 2, "<#4FC3F7>Capitol Guard", *chatter(
-            "<#4FC3F7>Laws to the left, gold to the right, mayor straight ahead.", "<#4FC3F7>No weapons in the hall. <gray>Snowballs are a grey area.",
-            "<#4FC3F7>The mayor's in a meeting. <gray>The mayor is always in a meeting." if x < 0 else "<#4FC3F7>There is no secret archive. <gray>Please stop asking."),
-            skin="capitol_guard_v2.png")
-    npc("mayor", 0, F1, ZF - 21, "<#FFD54F><b>THE MAYOR</b>", ("player_command", "mayor"))
-    # ground west: council chamber with voting booths
-    fill(-25, F1, ZF - 16, -17, F1, ZF - 8, "blue_carpet")
-    fill(-23, F1, ZF - 15, -19, F1, ZF - 9, "dark_oak_slab[type=top]")
-    for z in range(ZF - 15, ZF - 8, 2):
-        put(-24, F1, z, "dark_oak_stairs[facing=west]")
-        put(-18, F1, z, "dark_oak_stairs[facing=east]")
-    put(-21, F1 + 1, ZF - 12, "candle[candles=4,lit=true]")
-    chandelier(-21, ZF - 12, F1 + 8, 2)
-    for z in (ZF - 4, ZF - 20):
-        for x in (-29, -25, -21, -17):
-            if z == ZF - 20:
-                for dx in (0, 3):
-                    fill(x + dx, F1, z - 1, x + dx, F1 + 2, z + 1, "light_blue_wool")
-                fill(x + 1, F1, z - 1, x + 2, F1, z - 1, "lectern[facing=south]")
-    show("room_council", "text", -20.5, F1 + 5, ZF - 21.4, billboard="center", scale=1, width=240, view_exact=16,
-         text=["<#4FC3F7><b>COUNCIL CHAMBER</b>", "<gray>Vote for the mayor here: <white>/mayor"])
-    show("booth_click", "click", -21.5, F1, ZF - 20.5, size=(14, 3), command="mayor")
-    # ground east: the bank vault
-    for x in range(14, 30, 3):
-        fill(x, F1, zb, x, F1 + 2 + x % 2, zb, "gold_block")
-        put(x + 1, F1, zb, "raw_gold_block")
-    fill(13, F1, ZF - 15, 30, F1 + 6, ZF - 15, "iron_bars[east=true,west=true]")
-    fill(20, F1, ZF - 15, 22, F1 + 2, ZF - 15, "air")
-    for x in (15, 27):
-        for z in (ZF - 5, ZF - 9):
-            put(x, F1, z, "chest[facing=south]")
-            put(x + 1, F1, z, "barrel[facing=up]")
-    chandelier(21, ZF - 8, F1 + 8, 2)
-    chandelier(21, ZF - 18, F1 + 8, 2)
-    show("room_bank", "text", 21.5, F1 + 5, ZF - 13.5, billboard="center", scale=1, width=240, view_exact=16,
-         text=["<#FFD54F><b>THE TREASURY</b>", "<gray>Your taxes at work"])
-    present(29, F1, zb, "yellow")
-    # first floor: Hall of Mayors, library, ballroom
-    for i, x in enumerate((-4, 0, 4)):
-        fill(x, F2, zb, x, F2, zb, "polished_deepslate")
-        put(x, F2 + 1, zb, "gold_block" if x == 0 else "iron_block")
-    chandelier(0, ZF - 12, F2 + 8, 2)
-    show("room_mayors", "text", .5, F2 + 5, zb + 1.2, scale=1, width=240, view_exact=20, refresh=60,
-         text=["<#FFD54F><b>HALL OF MAYORS</b>", "<gray>In office now: <white>%vetocore_mayor%"])
-    for z in range(ZF - 20, ZF - 3, 4):
-        if not ZF - 15 < z < ZF - 9:
-            for x in (-29, -28, -25, -24, -20, -19):
-                fill(x, F2, z, x, F2 + 3, z, "bookshelf")
-    fill(-24, F2, ZF - 13, -20, F2, ZF - 11, "purple_carpet")
-    put(-22, F2, ZF - 12, "lectern[facing=east]")
-    chandelier(-21, ZF - 12, F2 + 8, 2)
-    fill(14, F2 - 1, zb + 2, 28, F2 - 1, ZF - 4, "polished_diorite")
-    for x in range(14, 29):
-        for z in range(zb + 2, ZF - 3):
-            if (x + z) % 2:
-                put(x, F2 - 1, z, "polished_blackstone")
-    for x in (13, 30):
-        for z in (ZF - 5, ZF - 8, ZF - 18):
-            put(x, F2, z, f"red_nether_brick_stairs[facing={'west' if x == 13 else 'east'}]")
-    put(21, F2, zb, "jukebox")
-    put(20, F2, zb, "note_block")
-    put(22, F2, zb, "note_block")
-    chandelier(21, ZF - 8, F2 + 8, 2)
-    chandelier(21, ZF - 17, F2 + 8, 2)
-    show("room_ballroom", "text", 21.5, F2 + 3.4, zb + .6, billboard="center", scale=1, width=240, view_exact=16, text=["<#F48FB1><b>BALLROOM</b>"])
-    # top: the mayor's office, bedroom, lounge
-    fill(-4, F3, ZF - 18, 4, F3, ZF - 8, "light_blue_carpet")
-    fill(-3, F3, ZF - 17, 3, F3, ZF - 17, "dark_oak_planks")
-    put(0, F3 + 1, ZF - 17, "bell[attachment=floor]")
-    put(-3, F3 + 1, ZF - 17, "candle[candles=3,lit=true]")
-    put(0, F3, ZF - 18, "dark_oak_stairs[facing=north]")
-    for x in (-6, -5, 5, 6):
-        fill(x, F3, zb, x, F3 + 4, zb, "bookshelf")
-    chandelier(0, ZF - 11, F3 + 8, 2)
-    show("room_office", "text", .5, F3 + 3, ZF - 16.5, billboard="center", scale=1, width=240, view_exact=16, refresh=60,
-         text=["<#FFD54F><b>THE MAYOR'S DESK</b>", "<white>%vetocore_mayor%"])
-    fill(-26, F3, ZF - 17, -17, F3, ZF - 8, "white_carpet")
-    for x in (-22, -21):
-        put(x, F3, zb, "light_blue_bed[facing=north,part=head]")
-        put(x, F3, zb + 1, "light_blue_bed[facing=north,part=foot]")
-    for x in (-24, -19):
-        put(x, F3, zb, "barrel[facing=up]")
-        put(x, F3 + 1, zb, "lantern")
-    fill(-30, F3, ZF - 6, -30, F3 + 3, ZF - 4, "bookshelf")
-    chandelier(-21, ZF - 12, F3 + 8, 2)
-    for x in (18, 19, 20, 22, 23, 24):
-        fill(x, F3, zb, x, F3 + 5, zb, "bricks")
-    fill(21, F3 + 2, zb, 21, F3 + 5, zb, "bricks")
-    put(21, F3, zb, "campfire[lit=true]")
-    fill(18, F3, ZF - 17, 24, F3, ZF - 10, "red_carpet")
-    for z in (ZF - 16, ZF - 14, ZF - 12):
-        put(17, F3, z, "dark_oak_stairs[facing=west]")
-        put(25, F3, z, "dark_oak_stairs[facing=east]")
-    chandelier(21, ZF - 9, F3 + 8, 2)
-    for name, x, y, z in (("council", -14, F1, ZF - 12), ("treasury", 14, F1, ZF - 12), ("hall of mayors", 0, F2, ZF - 12), ("big library", -14, F2, ZF - 12),
-                          ("ballroom", 14, F2, ZF - 12), ("office", 0, F3, ZF - 6), ("bedroom", -14, F3, ZF - 12), ("lounge", 14, F3, ZF - 12),
-                          ("balcony", 0, F3, ZF + 3)):
-        PLACES.append((name, x, y, z))
-    # the secret archive under the treasury: a ladder behind the gold
-    fill(24, -8, zb + 1, 30, -4, ZF - 14, "air")
-    fill(24, -9, zb + 1, 30, -9, ZF - 14, "deepslate_tiles")
-    for y in range(-8, F1):
-        put(30, y, ZF - 16, "ladder[facing=west]")
-    for z in (zb + 1, zb + 3):
-        fill(24, -8, z, 26, -6, z, "bookshelf")
-    put(24, -8, ZF - 15, "shroomlight")
-    put(31, -5, ZF - 16, "shroomlight")
-    present(26, -8, ZF - 14, "purple")
-    PLACES.append(("archive", 28, -8, ZF - 16))
-    holo("egg_vault", 27.5, -5, ZF - 16.5, ["<#FFD54F>The Mayor's secret archive", "<gray>Every veto ever cast is filed here.", "<gray>You were never here."], 6)
-    WARPS.append(("mansion", 0, 0, ZF + 18, 180))
+# --- the Capitol: the building itself is in vault_capitol.py ---
+def clock():
+    """The Capitol clock: a frosted glass dial lit from behind, gold rim, twelve numerals, and hands on Amman time."""
+    cy, z = 47, ZF + 6
+    dial = lambda r: lambda a, q, _: np.hypot(a, q - cy) < r  # noqa: E731
+    shape(dial(5.4), -6, 42, z - 1, 6, 53, z, "gold_block")
+    shape(dial(4.4), -5, 42, z - 1, 5, 52, z - 1, "sea_lantern")
+    shape(dial(4.4), -5, 42, z, 5, 52, z, "white_stained_glass")
+    for x in (-1, 0, 1):                                                         # keystone on top, scrolls at the sides
+        put(x, 53, z, "quartz_slab[type=bottom]" if x else "chiseled_quartz_block")
+    for s, f in ((-1, "east"), (1, "west")):
+        fill(s * 6, 42, z, s * 7, 43, z, "smooth_quartz")
+        put(s * 6, 44, z, f"smooth_quartz_stairs[facing={f}]")
+        put(s * 8, 42, z, f"smooth_quartz_stairs[facing={f}]")
+    front = z + 1.02
+    for i, numeral in enumerate(("XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI")):
+        a = math.radians(i * 30)
+        size = 3.6 if i % 3 == 0 else 2.4
+        show(f"clock_{i or 12}", "text", .5 + 3.55 * math.sin(a), cy + .5 + 3.55 * math.cos(a) - size * .125, front, scale=size, width=100,
+             shadow=False, text=[f"<#0B2A4A><b>{numeral}</b>"])
+    show("clock_hour", "block", .5, cy + .5, z + 1.1, block="polished_blackstone", hand="hour", hand_size=(.42, 2.1))
+    show("clock_minute", "block", .5, cy + .5, z + 1.2, block="blue_concrete", hand="minute", hand_size=(.26, 3.3))
+    show("clock_pin", "block", .5, cy + .2, z + 1.2, block="gold_block", scale=.6)
 
 
 # --- life on the lake, crystals on the walls, lights on chains -------------------------------------------------------
 def lake_life():
-    for dx in (-1, 0, 1):                                                           # an ice fishing hole
-        for dz in (-1, 0, 1):
-            put(-28 + dx, -2, -14 + dz, "water")
-            put(-28 + dx, -3, -14 + dz, "blue_ice")
+    disc(-28, -14, 3.1, -1, "snow[layers=2]", 1.6)                                    # an ice fishing hole, snow shovelled round it
+    disc(-28, -14, 1.4, -2, "water")
+    disc(-28, -14, 1.4, -3, "blue_ice")
     put(-25, -1, -14, "spruce_stairs[facing=east]")
     put(-25, -1, -12, "barrel[facing=up]")
     put(-25, 0, -12, "lantern")
     npc("fisher", -26, -1, -16, "<#4FC3F7><b>ICE FISHER</b>", *chatter(
         "<#4FC3F7>Shh. <gray>You'll wake the big one.", "<#4FC3F7>Eleven years I've been sitting here. <gray>Caught a boot.",
         "<#4FC3F7>That light under the ice? <gray>I don't ask. It doesn't ask."))
-    npc("snowball_kid", 27, -1, 26, "<white><b>SNOWBALL KID</b>", ("console_command", "minecraft:give {player} snowball 16"),
-        ("message", "<white>16 snowballs. Aim for the mayor!"))
-    for x, z in ((24, 22), (31, 24), (30, 30), (22, 28)):
-        for i in range(-1, 2):
-            put(x + i, -1, z, "snow_block")
-        put(x, 0, z, "snow_block")
-    holo("snowballs", 27.5, 2.6, 26.5, ["<white><b>SNOWBALL FIGHT</b>", "<gray>Snowballs knock people back"], 24)
     npc("miner", 35, 0, 56, "<#FFA24C><b>LOST MINER</b>", ("player_command", "presents"),
         ("message", "<#FFA24C>I came down here for diamonds and found presents. <gray>14 of them."))
     for x, z in ((37, 58), (36, 58)):
         put(x, 0, z, "raw_iron_block")
     put(37, 0, 57, "coal_block")
+
+
+def crate_court():
+    """A round island on the lake with the crates on it (was the snowball fight). Click one: a key opens it, no key shows the prizes."""
+    cx, cz, r = 27, 27, 8
+    road(12, cz, cx - r, cz, 1)
+    road(cx + r, cz, 44, cz, 1)
+    for y in (-4, -3, -2):
+        disc(cx, cz, r + 1, y, "stone_bricks")
+    disc(cx, cz, r, -1, "polished_deepslate")
+    disc(cx, cz, r - 1, -1, "calcite")
+    disc(cx, cz, 3.6, -1, "gold_block", 2.6)
+    disc(cx, cz, 1.3, -1, "polished_diorite")
+    put(cx, -1, cz, "sea_lantern")
+    for s in (-1, 1):                                                                 # crystals behind the crates, leaning out
+        crystal(cx + s * 6, 0, cz + 4, (s * .4, 1, .3), 9, 1.7, core="amethyst_block" if s < 0 else "sea_lantern")
+        lamp(cx + s * 5, cz - 5, h=5)
+    fill(cx - 2, 0, cz + 5, cx + 2, 3, cz + 5, "spruce_planks")                         # how-to board at the back
+    for x in (cx - 3, cx + 3):
+        fill(x, 0, cz + 5, x, 4, cz + 5, "dark_oak_log[axis=y]")
+    fill(cx - 3, 4, cz + 5, cx + 3, 4, cz + 5, "dark_oak_log[axis=x]")
+    fill(cx - 4, 5, cz + 5, cx + 4, 5, cz + 5, "deepslate_tile_slab[type=bottom]")
+    show("crate_help", "text", cx + .5, .3, cz + 4.95, yaw=180, scale=1.5, width=130, shadow=False, text=[
+        "<#FFD54F><b>GET A KEY</b>", "<white>/vote or events", "<white>or find all presents", "", "<#FFD54F><b>CLICK A CRATE</b>", "<white>No key? See the prizes"])
+    show("crate_sign", "text", cx + .5, 1.6, cz + 6.05, yaw=0, scale=2.6, width=200, text=["<#FFD54F><b>CRATES</b>"])
+    for s, key, block, col, title, sub in ((-1, "vote", "chest[facing=north]", "<#4FC3F7>", "VOTE CRATE", "Keys from /vote"),
+                                           (1, "event", "ender_chest[facing=north]", "<#B39DDB>", "EVENT CRATE", "Keys from Saturday events")):
+        x, z = cx + s * 4, cz + 1
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                put(x + dx, 0, z + dz, "polished_deepslate_stairs[facing=%s]" % ({(0, -1): "south", (0, 1): "north", (-1, 0): "east", (1, 0): "west"}[(dx, dz)])
+                    if (dx == 0) != (dz == 0) else "polished_deepslate_slab[type=bottom]" if dx else "gold_block" if key == "vote" else "amethyst_block")
+        put(x, 1, z, block)
+        show(f"crate_{key}_title", "text", x + .5, 3.1, z + .5, billboard="center", scale=1.1, width=200, view_exact=40,
+             text=[f"{col}<b>{title}</b>", f"<#BFD3E6>{sub}", "<gray>Click to open"])
+        show(f"crate_{key}_key", "item", x + .5, 2.35, z + .5, item="tripwire_hook", scale=.8, spin=5, bob=.1)
+        show(f"crate_{key}_click", "click", x + .5, .95, z + .5, size=(1.3, 1.3), command=f"crates open {key}")
+        PLACES.append((f"crate {key}", x, 0, z - 2))
+    WARPS.append(("crates", cx, 0, cz - 4, 0))
 
 
 def walls():
@@ -999,25 +903,57 @@ def walls():
 def presents():
     """Twelve more, somewhere a curious player gets to on foot (the test checks)."""
     for x, y, z, c in ((-59, LEVEL1, -4, "red"), (65, LEVEL1, 34, "lime"), (-57, LEVEL2, 28, "light_blue"), (57, LEVEL2, -28, "purple"),
-                       (0, 2, 4, "white"), (-53, 0, 41, "orange"), (53, 0, -21, "light_blue"), (-32, -1, -30, "red"), (-29, F2, ZF - 3, "yellow"),
-                       (30, F3, ZF - 21, "red"), (30, 25, ZF + 1, "white"), (12, 0, SPAWN[1], "lime")):
+                       (0, 2, 4, "white"), (-53, 0, 41, "orange"), (53, 0, -21, "light_blue"), (-32, -1, -30, "red"), (-29, vault_capitol.F2, vault_capitol.ZF - 3, "yellow"),
+                       (30, vault_capitol.F3, vault_capitol.ZF - 21, "red"), (30, 25, vault_capitol.ZF + 1, "white"), (12, 0, SPAWN[1], "lime")):
         present(x, y, z, c)
     for i, (x, y, z) in enumerate(PRESENTS):
         PLACES.append((f"present {i + 1}", x, y, z))
 
 
+# --- fences and bars ---------------------------------------------------------------------------------------------------
+def is_full(b):
+    return b not in ("air", "water") and not any(k in b for k in OPEN if k != "glass") and not b.startswith(("light", "potted", "candle", "end_rod"))
+
+
+def join_fences():
+    """Joins every fence and bar to what is next to it, the way the game does when you place one. A rail that climbs gets a second
+    fence at each step, so it never breaks up into loose posts."""
+    kind = np.array([1 if s.partition("[")[0].endswith("_fence") else 2 if s.startswith("minecraft:iron_bars") else 0 for s in STATES])
+    def fences():
+        return kind[grid] == 1
+    f = fences()
+    air = np.array([s[10:] == "air" for s in STATES])[grid]
+    lamp_ = np.array([s == "minecraft:lantern" for s in STATES])[grid]
+    for i, j, k in np.argwhere(f[1:-1, :-3, 1:-1]) + (1, 0, 1):
+        beside = [(i + 1, k), (i - 1, k), (i, k + 1), (i, k - 1)]
+        if f[i, j + 1, k] or not any(f[a, j + 1, c] and not f[a, j, c] for a, c in beside):
+            continue
+        if air[i, j + 1, k]:
+            grid[i, j + 1, k] = grid[i, j, k]
+        elif lamp_[i, j + 1, k] and air[i, j + 2, k]:
+            grid[i, j + 2, k], grid[i, j + 1, k] = grid[i, j + 1, k], grid[i, j, k]
+    f = fences()
+    full = np.array([is_full(s[10:]) for s in STATES])[grid]
+    bars = np.array([s.startswith("minecraft:iron_bars") for s in STATES])[grid]
+    for i, j, k in np.argwhere(f | bars):
+        name, same = STATES[grid[i, j, k]].partition("[")[0], f if f[i, j, k] else bars
+        sides = [d for d, a, c in (("east", 1, 0), ("north", 0, -1), ("south", 0, 1), ("west", -1, 0))
+                 if 0 <= i + a < NX and 0 <= k + c < NZ and (same[i + a, j, k + c] or full[i + a, j, k + c])]
+        grid[i, j, k] = sid(name + ("[" + ",".join(d + "=true" for d in sides) + "]" if sides else ""))
+
+
 # --- light ------------------------------------------------------------------------------------------------------------
 GLOW = {"sea_lantern": 15, "shroomlight": 15, "lantern": 15, "soul_lantern": 10, "campfire": 15, "soul_campfire": 10, "torch": 14, "froglight": 15,
         "lava_cauldron": 15, "ender_chest": 7, "crying_obsidian": 10, "enchanting_table": 7, "amethyst_cluster": 5, "magma_block": 3}
-OPEN = ("air", "carpet", "torch", "lantern", "candle", "light[", "pressure_plate", "amethyst_cluster", "ladder", "sapling", "orchid",
+OPEN = ("air", "carpet", "snow[", "leaves", "torch", "lantern", "candle", "light[", "pressure_plate", "amethyst_cluster", "ladder", "sapling", "orchid",
         "chain", "fence", "slab", "stairs", "glass", "trapdoor", "iron_bars", "campfire", "bed[", "water", "lectern", "pointed_dripstone", "bell",
-        "anvil", "grindstone", "cake", "chest[", "cauldron", "enchanting")
+        "anvil", "grindstone", "_door[", "banner", "leaves", "azalea", "brewing_stand", "_wall", "seagrass", "poppy", "cornflower", "allium", "tulip", "fungus", "cake", "chest[", "cauldron", "enchanting")
 
 
 def glow_of(b):
     if b.startswith("light["):
         return int(re.search(r"level=(\d+)", b)[1])
-    if b.startswith("candle"):
+    if "candle[" in b:
         return 3 * int(re.search(r"candles=(\d)", b)[1]) if "lit=true" in b else 0
     if "lit=true" in b and "furnace" in b or b.startswith("smoker"):
         return 13
@@ -1068,7 +1004,8 @@ def add_light():
 
 
 # --- tests -------------------------------------------------------------------------------------------------------------
-WALK_IN = ("carpet", "torch", "light[", "candle", "pressure_plate", "ladder", "lantern", "sapling", "orchid", "amethyst_cluster", "chain")
+WALK_IN = ("_door[", "banner", "fungus", "poppy", "cornflower", "allium", "tulip", "carpet", "snow[", "torch", "light[", "candle", "pressure_plate", "ladder",
+           "lantern", "sapling", "orchid", "amethyst_cluster", "chain")
 
 
 def walk_in(b):
@@ -1113,6 +1050,37 @@ def walk():
     return seen
 
 
+def furniture(seen):
+    """The Capitol, the shops and the wall houses: nothing broken, nothing overlapping, no window or doorway blocked."""
+    me = sys.modules[__name__]
+    out = vault_capitol.CLASHES + vault_homes.CLASHES + vault_shapes.broken(me, vault_capitol.BOX) + vault_capitol.check(seen)
+    for key, h in HOUSES.items():
+        s, (dx, dy, dz) = -1 if h["yaw"] == 90 else 1, h["door"]
+        front, z = dx + SPAWN[0], dz + SPAWN[1]
+        box = sorted((front - s * 4, front + s * 9))
+        out += [f"{key} ({h['name']}): {p}" for p in vault_shapes.broken(me, (box[0], dy - 1, z - 7, box[1], dy + 10, z + 7))]
+        read = reader(s, front, z, dy)
+        for u in range(9):                                                             # empty the room in your head: is the shell still closed?
+            for v in range(-4, 5):
+                for y in range(-1, 6):
+                    if (u in (0, 8) or abs(v) == 4 or y == -1) and read(u, y, v) == "air":
+                        out.append(f"{key}: hole in the shell at u {u}, h {y}, v {v}")
+        for u, y, v in [(1, y, v) for y in (1, 2) for v in (-2, 2)] + [(7, y, v) for y in (1, 2) for v in (-2, 2)] + [
+                (u, y, v) for u in (3, 5) for y in (1, 2) for v in (-3, 3)]:
+            if not see_through(read(u, y, v)):
+                out.append(f"{key}: {read(u, y, v)} blocks a window at u {u}, h {y}, v {v}")
+        for v in range(-2, 3):
+            for y in (3, 4):
+                if read(-1, y, v) != "air" and not read(-1, y, v).startswith("light["):
+                    out.append(f"{key}: the rent board has no room, {read(-1, y, v)}")
+    for text in (SHOW, HOLOS):
+        for name, *rest in text:
+            x, y, z = rest[1:4] if text is SHOW else rest[:3]
+            if vault_shapes.full(get(math.floor(x), math.floor(y + .1), math.floor(z))):
+                out.append(f"{name} hangs inside {get(math.floor(x), math.floor(y + .1), math.floor(z))}")
+    return out
+
+
 def check():
     seen, problems = walk(), []
     lit = light_map()
@@ -1134,6 +1102,7 @@ def check():
         problems.append(f"{len(dark)} walkable spots darker than 8, first at {[int(v) + o for v, o in zip(dark[0], (X0, Y0, Z0))]}")
     if len(PRESENTS) != 14:
         problems.append(f"{len(PRESENTS)} presents, the NPCs say 14")
+    problems += furniture(seen)
     print(f"walk test: {len(seen)} spots reached, {len(PLACES)} places and {len(NPCS)} NPCs checked, darkest spot {min(lit[p] for p in seen)}")
     return problems
 
@@ -1153,16 +1122,16 @@ def dh(text):
 
 
 # Mayor's Square NPCs and holograms that have no place here: removed if this server had that hub first.
-OLD_NPCS = ["guide_santa", "crate_elf", "cocoa", "snowball_elf", "toboggan_elf", "caroler_1", "caroler_2", "caroler_3"]
+OLD_NPCS = ["guide_santa", "crate_elf", "cocoa", "snowball_elf", "snowball_kid", "toboggan_elf", "caroler_1", "caroler_2", "caroler_3"]
 OLD_HOLOS = ["egg_elves", "egg_clock", "egg_mistletoe", "egg_codex", "egg_room4", "egg_hatch", "egg_hottub", "egg_sleigh", "egg_portal", "rink",
-             "slide", "arena", "mailbox", "gate", "carolers", "hint_guide_santa"]
+             "slide", "arena", "mailbox", "gate", "carolers", "hint_guide_santa", "snowballs"]
 
 
 def write_commands(path):
     out = ["# Frost Vault hub setup. Written by spawn/build_frost_vault.py, do not edit by hand.",
            "# Run with /vetosetup hub <x y z of the spawn point>. Safe to run again: '✖ remove' lines the first time are normal.", "",
            *region_lines(f"{rel(X0, 'x')},{rel(Y0, 'y')},{rel(Z0, 'z')}", f"{rel(X1, 'x')},{rel(Y1 + 3, 'y')},{rel(Z1, 'z')}",
-                         "❄ The Frost Vault ❄", deny=["vehicle-place"]),
+                         deny=["vehicle-place"]),
            "", "# --- Warps and spawn ---"]
     for name, x, y, z, yaw in WARPS:
         out += [f"player: /tp @s {rel(x + .5, 'x')} {rel(y, 'y')} {rel(z + .5, 'z')} {yaw} 0", f"player: /setwarp {name}"]
@@ -1182,6 +1151,8 @@ def write_commands(path):
             for n, a, b, c, d, e, f, action in PORTALS]
     out += ["", "# --- Hidden presents (/presents) ---", "presents clear"]
     out += [f"presents add %world% {rel(x, 'x')} {rel(y, 'y')} {rel(z, 'z')}" for x, y, z in PRESENTS]
+    out += ["", "# --- AFK lounge (/nicelist) ---", "nicelist zone clear"]
+    out += [f"nicelist zone add %world% {rel(a, 'x')} {rel(b, 'y')} {rel(c, 'z')} {rel(d, 'x')} {rel(e, 'y')} {rel(f, 'z')}" for a, b, c, d, e, f in AFK]
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
@@ -1200,7 +1171,7 @@ def write_showcase(path):
         if kind == "text":
             out.append("    text:")
             out += ['      - "' + t.replace("\\", "\\\\").replace('"', '\\"') + '"' for t in o["text"]]
-            out += [f"    line-width: {o['width']}", f"    shadow: {str(o.get('shadow', True)).lower()}", '    background: "#00000000"',
+            out += [f"    line-width: {o['width']}", f"    shadow: {str(o.get('shadow', True)).lower()}", f'    background: "{o.get("background", "#00000000")}"',
                     f"    refresh: {o.get('refresh', 0)}"]
             if "billboard" in o:
                 out.append(f"    billboard: {o['billboard']}")
@@ -1219,8 +1190,11 @@ def nbt(tid, name, payload):
     return bytes([tid]) + struct.pack(">H", len(n)) + n + payload
 
 
-def write_schem(path):
-    used, idx = np.unique(grid.transpose(1, 2, 0).ravel(), return_inverse=True)      # y, z, x order
+def write_schem(path, box=None, states=None, offset=(X0 - SPAWN[0], Y0, Z0 - SPAWN[1])):
+    """offset: where the box's lowest corner goes, counted from the spawn point."""
+    box, states = grid if box is None else box, STATES if states is None else states
+    (w, h, d) = box.shape
+    used, idx = np.unique(box.transpose(1, 2, 0).ravel(), return_inverse=True)      # y, z, x order
     data = bytearray()
     if len(used) < 128:
         data += idx.astype(np.uint8).tobytes()
@@ -1229,11 +1203,11 @@ def write_schem(path):
         data += two[np.stack([np.ones(len(idx), bool), idx >= 128], 1)].tobytes()
     integer = lambda n, v: nbt(3, n, struct.pack(">i", v))  # noqa: E731
     short = lambda n, v: nbt(2, n, struct.pack(">h", v))  # noqa: E731
-    body = (integer("Version", 2) + integer("DataVersion", DATA_VERSION) + short("Width", NX) + short("Height", NY) + short("Length", NZ)
+    body = (integer("Version", 2) + integer("DataVersion", DATA_VERSION) + short("Width", w) + short("Height", h) + short("Length", d)
             + nbt(11, "Offset", struct.pack(">iiii", 3, 0, 0, 0)) + integer("PaletteMax", len(used))
-            + nbt(10, "Palette", b"".join(integer(STATES[s], i) for i, s in enumerate(used)) + b"\0")
+            + nbt(10, "Palette", b"".join(integer(states[s], i) for i, s in enumerate(used)) + b"\0")
             + nbt(7, "BlockData", struct.pack(">i", len(data)) + bytes(data))
-            + nbt(10, "Metadata", integer("WEOffsetX", X0 - SPAWN[0]) + integer("WEOffsetY", Y0) + integer("WEOffsetZ", Z0 - SPAWN[1]) + b"\0") + b"\0")
+            + nbt(10, "Metadata", integer("WEOffsetX", offset[0]) + integer("WEOffsetY", offset[1]) + integer("WEOffsetZ", offset[2]) + b"\0") + b"\0")
     buf = io.BytesIO()
     with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as f:
         f.write(nbt(10, "Schematic", body))
@@ -1243,16 +1217,23 @@ def write_schem(path):
 
 def build():
     cave()
-    capitol()
+    vault_capitol.build(sys.modules[__name__])
+    clock()
+    capitol_vault()
     plaza()
     arrival()
     shops()
     ledges()
     boards()
     gates()
+    ice_skin()
     walls()
     lake_life()
+    crate_court()
     presents()
+    join_fences()
+    for box in (HOUSE_BOX, vault_capitol.BOX):
+        vault_shapes.settle(sys.modules[__name__], box)
     add_light()
 
 
@@ -1261,6 +1242,7 @@ if __name__ == "__main__":
     size, kinds = write_schem(HERE / "patches" / "frost-vault.schem")
     write_commands(HERE / "hub-commands-vault.txt")
     write_showcase(HERE / "showcase-vault.yml")
+    vault_homes.write_yaml(HERE / "vault-homes.yml", HOUSES)
     print(f"frost-vault.schem: {size // 1024} KB, {NX}x{NY}x{NZ}, {kinds} block states; {len(HOLOS)} holograms, {len(SHOW)} displays")
     bad = check()
     print("\n".join(bad) or "all good")

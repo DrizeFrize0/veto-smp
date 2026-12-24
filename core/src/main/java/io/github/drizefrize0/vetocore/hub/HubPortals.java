@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -33,10 +34,13 @@ public final class HubPortals implements Listener, CommandExecutor {
     private final JavaPlugin plugin;
     private final Map<UUID, Long> cooldown = new HashMap<>();
     private final Map<UUID, BukkitTask> channels = new HashMap<>();
+    private final Consumer<Player> endNotice;
     private List<PortalRules> cached;
 
-    public HubPortals(JavaPlugin plugin) {
+    /** endNotice: what the action "end" shows (EndGate's notice). */
+    public HubPortals(JavaPlugin plugin, Consumer<Player> endNotice) {
         this.plugin = plugin;
+        this.endNotice = endNotice;
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::idleRings, 40L, 10L);
     }
 
@@ -157,6 +161,10 @@ public final class HubPortals implements Listener, CommandExecutor {
             if (!portal.contains(to.getWorld().getName(), to.getBlockX(), to.getBlockY(), to.getBlockZ())) {
                 continue;
             }
+            if (portal.action().equals("end")) {
+                endNotice.accept(p);
+                return;
+            }
             long now = System.currentTimeMillis();
             if (now - cooldown.getOrDefault(p.getUniqueId(), 0L) < 3000) {
                 return;
@@ -202,7 +210,7 @@ public final class HubPortals implements Listener, CommandExecutor {
             return true;
         }
         sender.sendMessage("Hub portals: " + (lines.isEmpty() ? "none" : String.join(" | ", lines)));
-        sender.sendMessage("/hubportal add <name> <world> <x1> <y1> <z1> <x2> <y2> <z2> <command or say:message> | clear");
+        sender.sendMessage("/hubportal add <name> <world> <x1> <y1> <z1> <x2> <y2> <z2> <command, say:message or end> | clear");
         return true;
     }
 }

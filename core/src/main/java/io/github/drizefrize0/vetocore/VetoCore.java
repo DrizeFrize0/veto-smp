@@ -215,11 +215,11 @@ public final class VetoCore extends JavaPlugin {
                 () -> io.github.drizefrize0.vetocore.hub.HubFireworks.show(this, hubCenter()),
                 new io.github.drizefrize0.vetocore.setup.PatchPaster(this, this::hubCenter),
                 new io.github.drizefrize0.vetocore.setup.HubBlender(this, this::hubCenter)));
+        endGate = new EndGate(this, bot);
         enableHub();
         showcase = new io.github.drizefrize0.vetocore.showcase.Showcase(this, this::hubCenter, this::fillPlaceholders);
         showcase.start();
         register("showcase", showcase);
-        EndGate endGate = new EndGate(this, bot);
         getServer().getPluginManager().registerEvents(endGate, this);
         register("endgate", endGate);
         Objects.requireNonNull(getCommand("endgate")).setTabCompleter(endGate);
@@ -254,6 +254,12 @@ public final class VetoCore extends JavaPlugin {
         }
         if (showcase != null) {
             showcase.stop();
+        }
+        if (hunt != null) {
+            hunt.stop();
+        }
+        if (lounge != null) {
+            lounge.stop();
         }
         if (quests != null) {
             quests.stop();
@@ -619,9 +625,11 @@ public final class VetoCore extends JavaPlugin {
         register("buyhome", homes);
         Objects.requireNonNull(getCommand("buyhome")).setTabCompleter(homes);
         getServer().getPluginManager().registerEvents(homes, this);
-        Cosmetics cosmetics = new Cosmetics(this, cosmeticStore, this::cosmeticDefs,
+        cosmetics = new Cosmetics(this, cosmeticStore, this::cosmeticDefs,
                 () -> getConfig().getBoolean("cosmetics.enabled", true),
-                () -> getConfig().getBoolean("menus.pack-backgrounds", false));
+                () -> getConfig().getBoolean("menus.pack-backgrounds", false),
+                () -> Map.of(getConfig().getString("nice-list.tag", "dreamer"), "Earn " + getConfig().getInt("nice-list.tag-points", 40)
+                        + " Nice List points in the AFK lounge (/warp afk)."));
         register("cosmetics", cosmetics);
         Objects.requireNonNull(getCommand("cosmetics")).setTabCompleter(cosmetics);
         getServer().getPluginManager().registerEvents(cosmetics, this);
@@ -868,6 +876,9 @@ public final class VetoCore extends JavaPlugin {
                 return key.equals("event") ? next.event().name()
                         : io.github.drizefrize0.vetocore.events.EventText.when(next.start(), now, schedule.zone());
             }
+            case "end_status" -> {
+                return endGate == null ? "" : endGate.status();
+            }
             case "holiday" -> {
                 return io.github.drizefrize0.vetocore.leaderboard.LeaderboardText.holiday(
                         LocalDate.now(java.time.ZoneId.of("Asia/Amman")));
@@ -934,20 +945,36 @@ public final class VetoCore extends JavaPlugin {
         music.setRadio(radio);
         this.radio = radio;
         register("music", music);
-        io.github.drizefrize0.vetocore.hub.PresentHunt hunt = new io.github.drizefrize0.vetocore.hub.PresentHunt(this,
+        hunt = new io.github.drizefrize0.vetocore.hub.PresentHunt(this,
                 () -> getConfig().getStringList("hunt.reward-commands"));
         getServer().getPluginManager().registerEvents(hunt, this);
         register("presents", hunt);
-        io.github.drizefrize0.vetocore.hub.HubPortals portals = new io.github.drizefrize0.vetocore.hub.HubPortals(this);
+        io.github.drizefrize0.vetocore.hub.HubPortals portals = new io.github.drizefrize0.vetocore.hub.HubPortals(this,
+                endGate::notice);
         getServer().getPluginManager().registerEvents(portals, this);
         register("hubportal", portals);
         pets = new io.github.drizefrize0.vetocore.hub.HubPets(this, this::hubCenter);
         new io.github.drizefrize0.vetocore.hub.TreeTwinkle(this, this::hubCenter);
         getServer().getPluginManager().registerEvents(pets, this);
         getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SnowballFun(
-                this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110)), this);
+                this::hubCenter, () -> getConfig().getInt("hub.music-radius", 110),
+                () -> getConfig().getBoolean("hub.snowball-fights", false)), this);
+        getServer().getPluginManager().registerEvents(new io.github.drizefrize0.vetocore.hub.SpawnWelcome(this,
+                this::hubCenter, this::fillPlaceholders), this);
+        lounge = new io.github.drizefrize0.vetocore.hub.AfkLounge(this, player -> {
+            if (cosmetics != null) {
+                cosmetics.grantTag(player, getConfig().getString("nice-list.tag", "dreamer"));
+            }
+        });
+        getServer().getPluginManager().registerEvents(lounge, this);
+        register("nicelist", lounge);
+        Objects.requireNonNull(getCommand("nicelist")).setTabCompleter(lounge);
     }
 
+    private EndGate endGate;
+    private Cosmetics cosmetics;
+    private io.github.drizefrize0.vetocore.hub.PresentHunt hunt;
+    private io.github.drizefrize0.vetocore.hub.AfkLounge lounge;
     private io.github.drizefrize0.vetocore.hub.HubRadio radio;
     private io.github.drizefrize0.vetocore.hub.HubPets pets;
 
