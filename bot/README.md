@@ -114,7 +114,7 @@ npm run dev       # runs with auto-reload (needs a filled .env)
 | `src/features/welcome.ts` | Member role, welcome card, DM, goodbye, ping-role buttons |
 | `src/features/moderation.ts` | `/mc warn|kick|tempban|ban|unban` (in game) |
 | `src/features/discordmod.ts` | Discord ban, tempban, unban, kick, softban, timeout, warn |
-| `src/prefix.ts` | `!` and `.` text commands (parser is pure and tested) |
+| `src/prefix.ts` | `!` text commands (parser is pure and tested) |
 | `src/features/everyone.ts` | `/help /ping /rank /levels /userinfo /serverinfo /avatar /afk /poll /welcome /prefix` |
 | `src/features/levels.ts` | XP and levels |
 | `src/features/giveaways.ts` | Giveaways |
