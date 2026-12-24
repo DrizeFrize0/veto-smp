@@ -39,11 +39,23 @@ function plain(node) {
 class Player {
   constructor(name) { this.name = name; this.chat = []; }
   async join() {
-    this.chat = [];
+    this.chat = []; this.acks = 0; this.sequence = 0;
     const c = this.client = mc.createClient({ host: "127.0.0.1", port: 25565, username: this.name, auth: "offline", version: VERSION, hideErrors: true });
     c.on("add_resource_pack", ({ uuid }) => { for (const result of [3, 0]) c.write("resource_pack_receive", { uuid, result }); });
     // The server ignores clicks until the client says it has loaded, and stops sending chunks nobody confirms.
-    c.on("position", ({ teleportId }) => { c.write("teleport_confirm", { teleportId }); c.write("player_loaded", {}); });
+    const pos = { x: 0, y: 0, z: 0 };
+    c.on("position", (p) => {
+      for (const k of ["x", "y", "z"]) pos[k] = (p.flags?.[k] ? pos[k] : 0) + p[k];
+      c.write("teleport_confirm", { teleportId: p.teleportId });
+      c.write("position_look", { ...pos, yaw: 0, pitch: 0, flags: { onGround: true, hasHorizontalCollision: false } });
+      if (!this.ticking) {
+        c.write("player_loaded", {});
+        this.ticking = setInterval(() => c.write("tick_end", {}), 50);
+      }
+    });
+    c.on("ping", ({ id: n }) => c.write("pong", { id: n }));
+    c.on("end", () => { clearInterval(this.ticking); this.ticking = null; });
+    c.on("acknowledge_player_digging", () => { this.acks++; });
     c.on("chunk_batch_finished", () => c.write("chunk_batch_received", { chunksPerTick: 20 }));
     c.on("system_chat", ({ content }) => this.chat.push(plain(content)));
     for (const p of ["disconnect", "kick_disconnect"]) c.on(p, ({ reason }) => this.chat.push(`KICKED ${plain(reason)}`));
@@ -69,15 +81,21 @@ class Player {
   async run(command, answer) { this.chat = []; this.client.chat(command); return this.wait(answer); }
   async dig(x, y, z) {
     this.chat = [];
-    this.client.write("block_dig", { status: 0, location: { x, y, z }, face: 1, sequence: 0 });
+    this.client.write("block_dig", { status: 0, location: { x, y, z }, face: 1, sequence: ++this.sequence });
     await sleep(700);
   }
   /** Left click without breaking. */
   async hit(x, y, z) {
     this.chat = [];
-    this.client.write("block_dig", { status: 0, location: { x, y, z }, face: 3, sequence: 0 });
-    this.client.write("block_dig", { status: 1, location: { x, y, z }, face: 3, sequence: 0 });
+    this.client.write("block_dig", { status: 0, location: { x, y, z }, face: 3, sequence: ++this.sequence });
+    this.client.write("block_dig", { status: 1, location: { x, y, z }, face: 3, sequence: ++this.sequence });
     await sleep(1500);
+  }
+  /** Why a click may have done nothing: did the server see it, and as what? */
+  why() {
+    const mode = con(`data get entity ${this.name} playerGameType`).match(/data: (\d)/)?.[1];
+    const seen = fs.readFileSync(path.join(SERVER, "logs/latest.log"), "utf8").split("\n").filter((l) => l.includes(`CLICK ${this.name}`)).slice(-3);
+    return `chat: ${this.chat.join(" | ")}\n      ${this.sequence} clicks, ${this.acks} answered, game mode ${mode}, at ${position(this.name)}\n      ${seen.join("\n      ")}`;
   }
   leave() { this.client.end(); }
 }
@@ -104,6 +122,8 @@ async function restart() {
 (async () => {
   const a = new Player(`HouseA_${id}`), b = new Player(`HouseB_${id}`);
   fs.writeFileSync(path.join(SERVER, "plugins/VetoCore/houses.yml"), HOUSES);
+  const scripts = path.join(SERVER, "plugins/Skript/scripts");
+  if (fs.existsSync(scripts)) fs.writeFileSync(path.join(scripts, "clicks.sk"), 'on click:\n    send "CLICK %player% %click type% %event-block% %event is cancelled%" to console\n');
   await restart();
   con("whitelist off");
   con("execute in minecraft:overworld run forceload add 0 -16 48 40", 5);
@@ -133,12 +153,12 @@ async function restart() {
   for (const p of [a, b]) { con(`gamemode creative ${p.name}`); con(`execute in minecraft:overworld run tp ${p.name} ${at(23, 0, 0)}`); }
   con(`execute in minecraft:overworld run setblock ${at(23, 0, 1)} oak_planks`);
   await b.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
-  check("a stranger can't break inside", isBlock(23, 0, 1, "oak_planks") && /can.t break/i.test(b.chat.join()), b.chat.join(" | "));
+  check("a stranger can't break inside", isBlock(23, 0, 1, "oak_planks") && /can.t break/i.test(b.chat.join()), b.why());
   await a.run(`/house trust ${b.name}`, /can now build/);
   await b.dig(HUB[0] + 23, HUB[1], HUB[2] + 1);
-  check("a trusted player can", isBlock(23, 0, 1, "air"), `${b.chat.join(" | ")} at ${position(b.name)}`);
+  check("a trusted player can", isBlock(23, 0, 1, "air"), b.why());
   await a.dig(HUB[0] + 20, HUB[1], HUB[2]);
-  check("the renter can take the furniture out", isBlock(20, 0, 0, "air"), `${a.chat.join(" | ")} at ${position(a.name)}`);
+  check("the renter can take the furniture out", isBlock(20, 0, 0, "air"), a.why());
   await a.dig(HUB[0] + 23, HUB[1] - 1, HUB[2]);
   check("the renter can't break the floor", isBlock(23, -1, 0, "stone"));
   await a.dig(HUB[0] + 20, HUB[1] - 1, HUB[2]);
@@ -163,10 +183,10 @@ async function restart() {
   await a.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
   a.client.chat("10");
   await sleep(3000);
-  check("the renter can make a chest shop", a.chat.some((l) => /shop.*created|created.*shop|success/i.test(l)), a.chat.join(" | "));
+  check("the renter can make a chest shop", a.chat.some((l) => /shop.*created|created.*shop|success/i.test(l)), a.why());
   await b.hit(HUB[0] + 23, HUB[1], HUB[2] - 2);
   const prompt = b.chat.join(" | ");
-  check("clicking the shop asks a stranger how many", /iron|how many|quantity/i.test(prompt), prompt);
+  check("clicking the shop asks a stranger how many", /iron|how many|quantity/i.test(prompt), b.why());
   b.client.chat("2");
   await sleep(3000);
   check("a stranger can buy from it", con(`data get entity ${b.name} Inventory`, 2).includes("iron_ingot") && balance(b.name) === 980, `${balance(b.name)} ${b.chat.join(" | ")}`);
