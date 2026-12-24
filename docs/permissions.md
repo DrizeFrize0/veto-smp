@@ -11,7 +11,7 @@ Staff ranks include everything above them in the table, except Dev and Builder, 
 
 | Rank | Gets, on top of the rank before |
 | --- | --- |
-| **Everyone** | Login, homes (3), `/spawn` `/warp` `/tpr` `/tpa` `/back`, messages, money, `/sell`, starter kit, claims, player shops, trading, sit/lay/crawl, armor stand editor, skins, VetoCore's player commands (`/menu` `/ah` `/clan` `/mayor` `/quests` ...) |
+| **Everyone** | Login, homes (3), `/spawn` `/warp` `/tpr` `/tpa` `/back`, messages, money, `/sell`, starter kit, claims, player shops, trading, sit/lay/crawl, `/wave` `/dance` `/cheer` `/sleigh`, armor stand editor, skins, VetoCore's player commands (`/menu` `/ah` `/clan` `/mayor` `/quests` ...) |
 | Settler, Explorer, Veteran, Legend | `/hat`; `/workbench`, 5 homes; `/enderchest`, 6 homes; `/anvil`, `/ptime`, 8 homes |
 | Founder, Creator, Booster, Ambassador, Mayor, media team | A tag. No extra commands (the mayor's powers are inside `/mayor` and `/veto`) |
 | **Helper** | Mute (24 h at most), kick, warn, `/alts`, CoreProtect lookups, view inventory backups and graves |
