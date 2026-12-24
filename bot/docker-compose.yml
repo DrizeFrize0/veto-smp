@@ -17,7 +17,7 @@ services:
       - ../docs/staff-rules:/app/content/staff-rules:ro # posted in the staff rank-rules channels
       - ../resourcepack/src:/app/content/pack:ro # our own item pictures (trophies, hats) for [item] and [inv] in mc-chat
       - ../infra/server/essentials/info.txt:/app/content/guide.txt:ro # posted in #guide by /setup (same as in-game /info)
-    mem_limit: 256m # plenty for the bot; keeps the Pi's RAM for Minecraft
+    mem_limit: 512m # a ceiling, not a reservation: it uses about 100 MB, more for a moment when it starts or draws pictures
     # Cap Docker's log file so it can't slowly fill the SD card (3 x 10 MB, oldest dropped)
     logging:
       driver: json-file
