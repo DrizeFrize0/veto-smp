@@ -11,7 +11,7 @@ api:
   token: ''
 
 bot:
-  # Where VetoCore sends chat, joins, leaves and deaths. Empty = chat bridge off.
+  # Where VetoCore sends chat, joins, leaves, deaths and advancements. Empty = chat bridge off.
   # Example: http://127.0.0.1:3000/events
   url: ''
 
