@@ -78,7 +78,12 @@ const hunt = async (nbt, how = `minecraft:player_attack by ${NAME}`) => {
   await say(`damage @e[tag=${tag},limit=1] 1000 ${how}`, 0.6);
 };
 
-const none = async (type) => /Test passed/i.test(await say(`execute unless entity @e[type=minecraft:${type}]`, 1));
+/** How many entities of a type are near a spot. The hub has holograms of its own, so checks compare before and after. */
+const count = async (type, at, radius) => {
+  const out = await say(`execute in minecraft:overworld positioned ${at} if entity @e[type=minecraft:${type},distance=..${radius}]`, 1);
+  if (/Test failed/i.test(out)) return 0;
+  return Number((out.match(/Test passed\D*(\d+)/i) || [])[1] ?? NaN);
+};
 
 (async () => {
   const reload = await say("sk reload all", 8);
@@ -149,6 +154,11 @@ const none = async (type) => /Test passed/i.test(await say(`execute unless entit
     await say("sleighmode off"); c.chat("/sleigh");
     check("/sleigh is off after /sleighmode off", await c.waitFor(/parked until December/, 3000), c.seen.slice(-5).join("\n"));
     await say("sleighmode on");
+    // The hub is a protected region, where WorldGuard stops visitors from mounting anything. The same here, with the hub's own ride line.
+    await say("rg flag -w world __global__ passthrough deny");
+    const ride = fs.readFileSync(path.join(__dirname, "..", "..", "..", "spawn", "hub-commands-vault.txt"), "utf8").match(/^rg flag -w %world% spawn (ride .*)$/m);
+    if (ride) await say(`rg flag -w world __global__ ${ride[1]}`);
+    const parts = await count("block_display", "0 200 0", 130);
     await sleep(3000);
     c.chat("/sleigh");
     check("/sleigh: the player sits in it", await c.waitFor(/set_passengers/, 6000), c.seen.slice(-8).join("\n"));
@@ -158,7 +168,8 @@ const none = async (type) => /Test passed/i.test(await say(`execute unless entit
     await sleep(46_000);
     const end = await spot();
     check("the ride ends where it started", end.length && Math.hypot(end[0], end[2]) < 3 && Math.abs(end[1] - 200) < 3, end);
-    check("no sleigh parts left behind", await none("block_display"));
+    const left = await count("block_display", "0 200 0", 130);
+    check("no sleigh parts left behind", left === parts, `${parts} -> ${left}`);
     c.chat("/sleigh");
     check("second ride right away: the reindeer rest", await c.waitFor(/reindeer need a rest/, 3000), c.seen.slice(-5).join("\n"));
 
@@ -171,7 +182,8 @@ const none = async (type) => /Test passed/i.test(await say(`execute unless entit
     await hunt('"veto_wild"]}');
     check("another place still pays", await balance() === money + 2, `${money} -> ${await balance()}`);
     await sleep(2000);
-    check("no popups left behind", await none("text_display"));
+    const popups = [await count("text_display", "1000 200 0", 50), await count("text_display", "1200 200 0", 50)];
+    check("no popups left behind", popups.every((n) => n === 0), popups);
 
     // --- goodbye and coming back
     await say(`lp user ${NAME} parent add mayor`, 3);

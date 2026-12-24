@@ -8,6 +8,7 @@
 # spawn/build_frost_vault.py with at least 2 blocks of air on every side. Before a ride it's checked again in the real world.
 # On another hub, or before the hub is built, it says it can't fly instead of dragging someone through a wall.
 # Nothing runs when nobody rides.
+# WorldGuard stops visitors from mounting anything in a region, so the spawn region needs "ride allow" (the hub setup sets it).
 
 options:
     # Middle of the oval and its size, in blocks from the world spawn.
