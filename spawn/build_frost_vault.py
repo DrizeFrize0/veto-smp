@@ -1122,6 +1122,7 @@ def dh(text):
 
 
 # Mayor's Square NPCs and holograms that have no place here: removed if this server had that hub first.
+OLD_WARPS = ["arena", "market", "rink", "slide"]             # led to Mayor's Square, which this hub replaces
 OLD_NPCS = ["guide_santa", "crate_elf", "cocoa", "snowball_elf", "snowball_kid", "toboggan_elf", "caroler_1", "caroler_2", "caroler_3"]
 OLD_HOLOS = ["egg_elves", "egg_clock", "egg_mistletoe", "egg_codex", "egg_room4", "egg_hatch", "egg_hottub", "egg_sleigh", "egg_portal", "rink",
              "slide", "arena", "mailbox", "gate", "carolers", "hint_guide_santa", "snowballs"]
@@ -1132,7 +1133,7 @@ def write_commands(path):
            "# Run with /vetosetup hub <x y z of the spawn point>. Safe to run again: '✖ remove' lines the first time are normal.", "",
            *region_lines(f"{rel(X0, 'x')},{rel(Y0, 'y')},{rel(Z0, 'z')}", f"{rel(X1, 'x')},{rel(Y1 + 3, 'y')},{rel(Z1, 'z')}",
                          deny=["vehicle-place"]),
-           "", "# --- Warps and spawn ---"]
+           "", "# --- Warps and spawn ---", *(f"delwarp {w}" for w in OLD_WARPS)]
     for name, x, y, z, yaw in WARPS:
         out += [f"player: /tp @s {rel(x + .5, 'x')} {rel(y, 'y')} {rel(z + .5, 'z')} {yaw} 0", f"player: /setwarp {name}"]
     out += [f"player: /tp @s {rel(SPAWN[0] + .5, 'x')} {rel(0, 'y')} {rel(SPAWN[1] + .5, 'z')} 180 0", "player: /setspawn",

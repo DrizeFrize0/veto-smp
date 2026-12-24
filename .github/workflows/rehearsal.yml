@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", "infra/skript/**", ".github/workflows/rehearsal.yml",
-            "core/src/main/resources/**", "core/src/main/java/io/github/drizefrize0/vetocore/commands/**", "spawn/region_flags.py"]
+            "core/src/main/resources/**", "core/src/main/java/io/github/drizefrize0/vetocore/setup/**", "spawn/hub-commands-vault.txt", "core/src/main/java/io/github/drizefrize0/vetocore/commands/**", "spawn/region_flags.py"]
 
 permissions:
   contents: read
@@ -115,6 +115,18 @@ jobs:
           WAIT=4 bash $C --file region.txt | tee region.log
           test "$(grep -cE "Region flag .* (set on|removed from) 'spawn'" region.log)" = "$(grep -c '^rg flag' region.txt)"
           grep "Priority of 'spawn-outer' set to -1" region.log
+      - name: Hub setup saves every warp in its own place
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: |
+          # On the Pi every hub warp ended up on the spawn point, twice. So this runs the real command and reads the saved files.
+          WAIT=20 bash ~/vetosmp-repo/infra/server/console.sh "vetosetup hub 0 70 0" | grep -E "warp|Hub set up"
+          cd ~/vetosmp/plugins/Essentials/warps
+          grep -HE '^(x|y|z):' *.yml
+          names=$(sed -n 's|^player: /setwarp ||p' ~/vetosmp-repo/spawn/hub-commands-vault.txt)
+          for n in $names; do test -f "$n.yml"; done
+          grep -qx 'x: 27.5' crates.yml && grep -qx 'z: -38.5' crates.yml && grep -qx 'y: 72.0' afk.yml
+          # No two warps share a spot.
+          test "$(for n in $names; do grep -E '^(x|y|z):' "$n.yml" | tr '\n' ' '; echo; done | sort -u | wc -l)" = "$(wc -w <<< "$names")"
       - name: Skript scripts load and do what they say
         if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/skript/test/scripts-test.cjs
