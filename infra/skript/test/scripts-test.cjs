@@ -85,7 +85,7 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     check("login streak: three bells", bells === 3, `${bells}\n${c.seen.filter((l) => l.startsWith("sound")).join("\n")}`);
     say(`gamemode survival ${NAME}`);
     say(`effect give ${NAME} minecraft:resistance infinite 4 true`);
-    say(`execute in minecraft:overworld run tp ${NAME} 0 200 0`, 2);
+    say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
 
     // --- emotes
     for (const [cmd, line] of [["wave", /waves\./], ["dance", /is dancing/], ["cheer", /cheers!/]]) {
@@ -100,10 +100,10 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     let money = balance();
     hunt('"veto_wild"]}');
     check("hub kill pays nothing", balance() === money, `${money} -> ${balance()}`);
-    say("execute in minecraft:overworld run forceload add 1000 0 1200 0", 5);
+    say("execute in minecraft:overworld run forceload add 990 -16 1210 16", 5);
     const place = (x) => {
       say(`execute in minecraft:overworld run fill ${x - 4} 199 -4 ${x + 4} 199 4 minecraft:glass`);
-      say(`execute in minecraft:overworld run tp ${NAME} ${x} 200 0`, 2);
+      say(`execute in minecraft:overworld run minecraft:tp ${NAME} ${x} 200 0`, 2);
     };
     place(1000);
     money = balance();
@@ -128,7 +128,7 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     check("ten kills in one place pay", balance() === money + 18, `${money} -> ${balance()}`);
 
     // --- sleigh
-    say(`execute in minecraft:overworld run tp ${NAME} 0 200 0`, 2);
+    say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
     say("sleighmode off"); c.chat("/sleigh");
     check("/sleigh is off after /sleighmode off", await c.waitFor(/parked until December/, 3000), c.seen.slice(-5).join("\n"));
     say("sleighmode on");
@@ -165,7 +165,7 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     check("the mayor's entrance is announced", await c.waitFor(/Make way! Mayor/, 6000), c.seen.slice(-10).join("\n"));
     await sleep(4000);
     // Log out in the middle of a ride: must not come back in the air.
-    say(`execute in minecraft:overworld run tp ${NAME} 0 200 0`, 2);
+    say(`execute in minecraft:overworld run minecraft:tp ${NAME} 0 200 0`, 2);
     c.chat("/sleigh");
     const rode = await c.waitFor(/set_passengers/, 6000);
     await sleep(5000);
@@ -181,6 +181,7 @@ const none = (type) => /Test passed/i.test(say(`execute unless entity @e[type=mi
     say("whitelist on");
   }
   const log = fs.readFileSync(path.join(SERVER, "logs", "latest.log"), "utf8");
+  if (failed) console.log("Server log about the player:\n" + log.split("\n").filter((l) => l.includes(NAME)).slice(-40).join("\n").slice(0, 6000));
   const bad = log.split("\n").filter((l) => /Severe Error|\[Skript\].*(error|exception)/i.test(l) && !/no errors|without errors/i.test(l));
   check("no Skript errors in the log", bad.length === 0, bad.slice(0, 15).join("\n"));
   process.exit(failed ? 1 : 0);
