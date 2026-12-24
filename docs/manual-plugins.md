@@ -6,11 +6,23 @@ The install script downloads almost everything: the Modrinth plugins, Essentials
 
 | Plugin | Where | Which file | Free? |
 | --- | --- | --- | --- |
-| Vulcan (anti-cheat) | [SpigotMC](https://www.spigotmc.org/resources/83626/), logged in with the account that bought it | The newest one. The Pi runs 2.9.7.30 on 26.3 without errors | Paid (you own it) |
+| Vulcan (anti-cheat) | [SpigotMC](https://www.spigotmc.org/resources/83626/), logged in with the account that bought it | The newest one. Works on 26.3, see below | Paid (you own it) |
 
 ## How they get onto the server
 
-Download Vulcan on your laptop, then in PowerShell: `scp Vulcan*.jar ubuntu@<VPS IP>:~/vetosmp/plugins/`
+The first time, you upload Vulcan in step 2 of `docs/vps-install.md`. For a newer version later, download it, then in PowerShell:
+
+```powershell
+$jar = (Get-ChildItem ~\Downloads\Vulcan*.jar | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+scp $jar "ubuntu@<VPS IP>:vetosmp/plugins/"
+```
+
+Then delete the old Vulcan jar on the server. install.sh doesn't touch Vulcan.
+
+## Vulcan and Minecraft 26.3 (checked 24 Dec 2026)
+
+**Supported.** The SpigotMC listing says "1.8 - 26.4", and the Pi has run Vulcan 2.9.7.30 on 26.3 without errors (23 Dec).
+Not checked: the newest version number. SpigotMC blocks automated visits, so look at it when you download.
 
 ## After installing
 
