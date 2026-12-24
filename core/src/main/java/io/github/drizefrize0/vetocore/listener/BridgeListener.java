@@ -3,7 +3,6 @@ package io.github.drizefrize0.vetocore.listener;
 import io.github.drizefrize0.vetocore.bot.BotNotifier;
 import io.papermc.paper.advancement.AdvancementDisplay;
 import io.papermc.paper.event.player.AsyncChatEvent;
-import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
@@ -86,19 +85,10 @@ public final class BridgeListener implements Listener {
         Map<String, Object> data = new HashMap<>();
         data.put("name", player.getName());
         data.put("uuid", player.getUniqueId().toString());
-        String skin = skinId(player.getPlayerProfile().getTextures().getSkin());
+        String skin = SkinTexture.id(player.getPlayerProfile().getTextures().getSkin());
         if (skin != null) {
             data.put("skin", skin);
         }
         return data;
-    }
-
-    /** The texture ID at the end of http://textures.minecraft.net/texture/&lt;id&gt;, or null without a skin. */
-    static String skinId(URL skin) {
-        if (skin == null) {
-            return null;
-        }
-        String path = skin.getPath();
-        return path.substring(path.lastIndexOf('/') + 1);
     }
 }
