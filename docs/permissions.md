@@ -17,7 +17,7 @@ Staff ranks include everything above them in the table, except Dev and Builder, 
 | **Helper** | Mute (24 h at most), kick, warn, `/alts`, CoreProtect lookups, view inventory backups and graves |
 | **Trial Mod** | Tempban, longer mutes, rollback and restore, look in inventories, give lost items back |
 | **Mod** | Ban, IP ban, unban, vanish, `/tp`, work inside claims, turn someone's PvP off |
-| **Sr. Mod** | End gate, event prizes (crate keys, trophies), broadcast, spectator, `/whitelist` |
+| **Sr. Mod** | End gate, event prizes (crate keys, trophies), broadcast, spectator, `/whitelist`, spawn house rentals (`/house evict`) |
 | **Admin** | `/admin`, `/mayor admin`, creative, fly, give, money, time and weather, warps, edit claims, read command history, promote up to Sr. Mod. Lower staff can't punish an admin |
 | **Head Manager** | Same as Admin |
 | **Dev** | spark, TPS, plugin list and versions, spectator. No moderation, items or world editing |
@@ -40,6 +40,8 @@ Never use `/op`: it skips all of this.
 | --- | --- |
 | `spawn` | The hub itself. Visitors can't build, open chests, use doors or touch item frames and armor stands (WorldGuard's default). On top: no PvP, fall damage, hunger or mob damage; no mob spawns or griefing mobs; no explosions, fire, flowing water or lava; no ender pearls or chorus fruit into closed rooms; no beds; nothing grows, melts or fades |
 | `spawn-outer` | The same area from bedrock to the sky, priority -1. Visitors can't build over the hub or dig in from below |
+| `house-<id>` | The room of a rented house, priority 10. Written by VetoCore, not by hand: the renter owns it, whoever they trust is a member |
+| `house-<id>-door` | Its front door, priority 10. Anyone can open it |
 
 ## Changing something
 

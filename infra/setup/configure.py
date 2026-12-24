@@ -254,7 +254,7 @@ HUBS: dict[str, dict] = {
     "square": {"commands": "hub-commands.txt", "showcase": "showcase.yml", "plaza-offset": -30, "tree-twinkle": True, "music-radius": 110,
                "snowball-fights": True, "welcome.name": "Mayor's Square"},
     "vault": {"commands": "hub-commands-vault.txt", "showcase": "showcase-vault.yml", "plaza-offset": -58, "tree-twinkle": False,
-              "music-radius": 180, "snowball-fights": False, "welcome.name": "The Frost Vault"},
+              "music-radius": 180, "snowball-fights": False, "welcome.name": "The Frost Vault", "houses": "vault-homes.yml"},
 }
 # The ranks and their permissions: /vetosetup ranks runs this file.
 RANKS = Path(__file__).resolve().parent.parent / "server" / "luckperms-setup.txt"
@@ -513,6 +513,18 @@ def install_hub_commands(server: Path, check: bool, result: "Result", source: Pa
         dest.write_text(new, encoding="utf-8")
 
 
+def install_houses(server: Path, check: bool, result: "Result", name: str | None, folder: Path = HUB_COMMANDS.parent) -> None:
+    """The rentable houses of this hub, as plugins/VetoCore/houses.yml. A hub without houses takes the file away:
+    positions from another hub would make regions in the wrong place."""
+    dest = server / "plugins" / "VetoCore" / "houses.yml"
+    if name:
+        install_hub_commands(server, check, result, folder / name, "houses.yml")
+    elif dest.exists():
+        result.changed.append("plugins/VetoCore/houses.yml: removed (this hub has no houses)")
+        if not check:
+            dest.unlink()
+
+
 def choose_hub(server: Path, check: bool, result: "Result", wanted: str | None) -> str:
     """Switches VetoCore's config to another hub (wanted), or finds out which one this server uses (None)."""
     label = "plugins/VetoCore/config.yml"
@@ -522,7 +534,7 @@ def choose_hub(server: Path, check: bool, result: "Result", wanted: str | None) 
         return next((name for name, hub in HUBS.items() if re.search(rf"^\s+hub-file:\s*['\"]?{re.escape(hub['commands'])}\b", text, re.M)), "square")
     hub = HUBS[wanted]
     known = key_paths(text.splitlines(keepends=True))
-    keys = [k for k in hub if k not in ("commands", "showcase") and (k not in HUB_KEYS_SINCE_0_24 or f"hub.{k}" in known)]
+    keys = [k for k in hub if k not in ("commands", "showcase", "houses") and (k not in HUB_KEYS_SINCE_0_24 or f"hub.{k}" in known)]
     after = apply(text, [(["setup.hub-file"], hub["commands"])]
                   + [([f"hub.{key}"], hub[key]) for key in keys], result, label)
     if after != text and not check:
@@ -663,6 +675,7 @@ def main(argv: list[str]) -> int:
     for name in (h["commands"] for h in HUBS.values()):
         install_hub_commands(server, check, result, HUB_COMMANDS.parent / name, name)
     install_hub_commands(server, check, result, HUB_COMMANDS.parent / HUBS[hub]["showcase"], "showcase.yml")
+    install_houses(server, check, result, HUBS[hub].get("houses"))
     install_hub_commands(server, check, result, RANKS, "ranks.txt")
     install_patches(server, check, result)
     install_npc_skins(server, check, result)

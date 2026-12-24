@@ -32,6 +32,7 @@ Short version: play fair, don't wreck other people's stuff, don't be a jerk. Sta
 ## 6. Economy and shops
 6.1 No scamming in trades or shops.
 6.2 No price-fixing with alts.
+6.3 Games rooms: write the rules and the odds on a sign, always pay out, and never use real money.
 
 ## 7. Staff
 7.1 Staff decisions are final in game. Disagree? Open an appeal in Discord.

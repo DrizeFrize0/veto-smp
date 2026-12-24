@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths: ["infra/setup/**", "infra/server/**", "infra/backup/**", ".github/workflows/rehearsal.yml",
-            "core/src/main/resources/**", "core/src/main/java/io/github/drizefrize0/vetocore/setup/**", "spawn/hub-commands-vault.txt", "core/src/main/java/io/github/drizefrize0/vetocore/commands/**", "spawn/region_flags.py"]
+            "core/src/main/resources/**", "core/src/main/java/io/github/drizefrize0/vetocore/setup/**", "spawn/hub-commands-vault.txt", "core/src/main/java/io/github/drizefrize0/vetocore/commands/**", "core/src/main/java/io/github/drizefrize0/vetocore/houses/**", "spawn/region_flags.py"]
 
 permissions:
   contents: read
@@ -127,6 +127,9 @@ jobs:
           grep -qx 'x: 27.5' crates.yml && grep -qx 'z: -38.5' crates.yml && grep -qx 'y: 72.0' afk.yml
           # No two warps share a spot.
           test "$(for n in $names; do grep -E '^(x|y|z):' "$n.yml" | tr '\n' ' '; echo; done | sort -u | wc -l)" = "$(wc -w <<< "$names")"
+      - name: Rentable houses
+        if: ${{ !cancelled() }}   # one failure shouldn't hide the next
+        run: NODE_PATH=~/bots/node_modules node ~/vetosmp-repo/infra/setup/houses-test.cjs
       - name: Pregen starts and survives a restart
         if: ${{ !cancelled() }}   # one failure shouldn't hide the next
         run: |
