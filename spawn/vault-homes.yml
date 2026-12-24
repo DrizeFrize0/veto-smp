@@ -1,0 +1,163 @@
+# The 16 rentable houses in the Frost Vault. Written by spawn/build_frost_vault.py, do not edit by hand.
+# Whole blocks, counted from hub.center (the spawn point). min..max is the room a tenant can build in: only furniture is in it.
+homes:
+  west-1:
+    name: "The Snug"
+    feature: "Everything a new player needs in one warm room"
+    tier: low
+    min: [-65, 18, -95]
+    max: [-59, 23, -89]
+    door: [-58, 18, -92]
+    sign: [-57, 19, -91]
+    spawn: [-59, 18, -92]
+    yaw: 90
+  west-2:
+    name: "The Forge"
+    feature: "Furnaces, blast furnaces, anvil and smithing table"
+    tier: low
+    min: [-65, 18, -77]
+    max: [-59, 23, -71]
+    door: [-58, 18, -74]
+    sign: [-57, 19, -73]
+    spawn: [-59, 18, -74]
+    yaw: 90
+  west-3:
+    name: "The Farmhouse"
+    feature: "Hay loft over a kitchen, garden and composters"
+    tier: low
+    min: [-65, 18, -57]
+    max: [-59, 23, -51]
+    door: [-58, 18, -54]
+    sign: [-57, 19, -53]
+    spawn: [-59, 18, -54]
+    yaw: 90
+  west-4:
+    name: "The Enchanter's Study"
+    feature: "Enchanting table with 15 bookshelves: level 30 enchants"
+    tier: low
+    min: [-65, 18, -37]
+    max: [-59, 23, -31]
+    door: [-58, 18, -34]
+    sign: [-57, 19, -33]
+    spawn: [-59, 18, -34]
+    yaw: 90
+  west-5:
+    name: "The Potion Den"
+    feature: "Three brewing stands, water and storage"
+    tier: low
+    min: [-65, 18, -19]
+    max: [-59, 23, -13]
+    door: [-58, 18, -16]
+    sign: [-57, 19, -15]
+    spawn: [-59, 18, -16]
+    yaw: 90
+  west-6:
+    name: "The Fisher's Cabin"
+    feature: "A glowing aquarium along the whole wall"
+    tier: high
+    min: [-57, 33, -87]
+    max: [-51, 38, -81]
+    door: [-50, 33, -84]
+    sign: [-49, 34, -83]
+    spawn: [-51, 33, -84]
+    yaw: 90
+  west-7:
+    name: "The Music Box"
+    feature: "Jukebox, note blocks and a small stage"
+    tier: high
+    min: [-57, 33, -65]
+    max: [-51, 38, -59]
+    door: [-50, 33, -62]
+    sign: [-49, 34, -61]
+    spawn: [-51, 33, -62]
+    yaw: 90
+  west-8:
+    name: "The Observatory"
+    feature: "Bed under the ridge, map room below"
+    tier: high
+    min: [-57, 33, -43]
+    max: [-51, 38, -37]
+    door: [-50, 33, -40]
+    sign: [-49, 34, -39]
+    spawn: [-51, 33, -40]
+    yaw: 90
+  east-1:
+    name: "The Cook's Kitchen"
+    feature: "Four smokers and a table for six"
+    tier: low
+    min: [59, 18, -95]
+    max: [65, 23, -89]
+    door: [58, 18, -92]
+    sign: [57, 19, -91]
+    spawn: [59, 18, -92]
+    yaw: -90
+  east-2:
+    name: "The Trader's Store"
+    feature: "32 barrels and 3 chests: storage on every wall"
+    tier: low
+    min: [59, 18, -77]
+    max: [65, 23, -71]
+    door: [58, 18, -74]
+    sign: [57, 19, -73]
+    spawn: [59, 18, -74]
+    yaw: -90
+  east-3:
+    name: "The Greenhouse"
+    feature: "Glass walls and flowers everywhere, inside and out"
+    tier: low
+    min: [59, 18, -57]
+    max: [65, 23, -51]
+    door: [58, 18, -54]
+    sign: [57, 19, -53]
+    spawn: [59, 18, -54]
+    yaw: -90
+  east-4:
+    name: "The Bunkhouse"
+    feature: "Beds for four: rent it with your clan"
+    tier: low
+    min: [59, 18, -37]
+    max: [65, 23, -31]
+    door: [58, 18, -34]
+    sign: [57, 19, -33]
+    spawn: [59, 18, -34]
+    yaw: -90
+  east-5:
+    name: "The Nether Lounge"
+    feature: "Deep sofas, warm lights and a bar"
+    tier: low
+    min: [59, 18, -19]
+    max: [65, 23, -13]
+    door: [58, 18, -16]
+    sign: [57, 19, -15]
+    spawn: [59, 18, -16]
+    yaw: -90
+  east-6:
+    name: "The Little Palace"
+    feature: "Your own throne, gold trim and an ender chest"
+    tier: high
+    min: [51, 33, -87]
+    max: [57, 38, -81]
+    door: [50, 33, -84]
+    sign: [49, 34, -83]
+    spawn: [51, 33, -84]
+    yaw: -90
+  east-7:
+    name: "The Ice House"
+    feature: "Cut from the glacier, lit from inside the ice"
+    tier: high
+    min: [51, 33, -65]
+    max: [57, 38, -59]
+    door: [50, 33, -62]
+    sign: [49, 34, -61]
+    spawn: [51, 33, -62]
+    yaw: -90
+  east-8:
+    name: "The Penthouse"
+    feature: "Two floors: lounge below, king bed upstairs"
+    tier: high
+    min: [51, 33, -43]
+    max: [57, 38, -37]
+    door: [50, 33, -40]
+    sign: [49, 34, -39]
+    spawn: [51, 33, -40]
+    yaw: -90

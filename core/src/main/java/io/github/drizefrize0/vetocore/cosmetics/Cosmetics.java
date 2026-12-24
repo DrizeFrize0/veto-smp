@@ -60,9 +60,11 @@ public final class Cosmetics implements TabExecutor, Listener {
     private final Map<UUID, Location> lastSpot = new ConcurrentHashMap<>();
     private final Map<UUID, String> pending = new ConcurrentHashMap<>();
     private final Map<UUID, Long> pendingAt = new ConcurrentHashMap<>();
+    private final Supplier<Map<String, String>> earnedTags;
 
     public Cosmetics(Plugin plugin, CosmeticStore store, Supplier<List<Def>> defs, BooleanSupplier enabled,
-                     BooleanSupplier packBackgrounds) {
+                     BooleanSupplier packBackgrounds, Supplier<Map<String, String>> earnedTags) {
+        this.earnedTags = earnedTags;
         this.plugin = plugin;
         this.store = store;
         this.defs = defs;
@@ -193,6 +195,8 @@ public final class Cosmetics implements TabExecutor, Listener {
                 lore.add("✔ Switched on. Click to switch off.");
             } else if (has) {
                 lore.add("Owned. Click to switch on.");
+            } else if (howToEarn(def) != null) {
+                lore.add("Not for sale. " + howToEarn(def));
             } else {
                 lore.add("Price: " + CosmeticRules.money(def.price()));
                 lore.add("Click to buy");
@@ -229,6 +233,10 @@ public final class Cosmetics implements TabExecutor, Listener {
             openKind(player, def.kind());
             return;
         }
+        if (howToEarn(def) != null) {
+            player.sendMessage(Component.text(def.name() + " can't be bought. " + howToEarn(def), NamedTextColor.YELLOW));
+            return;
+        }
         String key = def.kind() + ":" + def.id();
         long now = System.currentTimeMillis();
         Long at = pendingAt.get(player.getUniqueId());
@@ -242,6 +250,26 @@ public final class Cosmetics implements TabExecutor, Listener {
         pending.remove(player.getUniqueId());
         pendingAt.remove(player.getUniqueId());
         buy(player, def);
+    }
+
+    /** How a tag that isn't for sale is earned, or null for everything in the shop. */
+    private String howToEarn(Def def) {
+        return def.kind() == Kind.TAG ? earnedTags.get().get(def.id()) : null;
+    }
+
+    /** Gives an earned tag and switches it on. Does nothing if the player has it or it isn't in config.yml. */
+    public void grantTag(Player player, String id) {
+        Def def = find(Kind.TAG, id);
+        try {
+            if (def == null || !store.add(player.getUniqueId(), Kind.TAG, id, System.currentTimeMillis())) {
+                return;
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, "Cosmetics: could not give " + id + " to " + player.getName(), e);
+            return;
+        }
+        player.sendMessage(Component.text("✨ You unlocked the chat tag " + def.value() + "! Switch it in /cosmetics.", NamedTextColor.LIGHT_PURPLE));
+        setActive(player, Kind.TAG, def);
     }
 
     private void buy(Player player, Def def) {

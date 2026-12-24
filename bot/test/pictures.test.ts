@@ -1,10 +1,11 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseShares, shareCard, usePainter } from "../src/features/pictures.js";
-import { Assets, FolderSource, JarFile } from "../src/render/assets.js";
+import { Assets, FolderSource, JarFile, downloadGame } from "../src/render/assets.js";
 import { Bitmap } from "../src/render/bitmap.js";
 import { Painter } from "../src/render/cards.js";
 import { drawIcon } from "../src/render/icons.js";
@@ -142,5 +143,31 @@ describe("cards", () => {
     expect(parseShares("x")).toEqual([]);
     expect(parseShares([null, { kind: "item" }, { kind: "boom", slots: [] }])).toEqual([]);
     expect(parseShares([{ kind: "ender", slots: [null, { id: 1 }] }])).toEqual([{ kind: "ender", slots: [null, null] }]);
+  });
+});
+
+describe("downloading the game file", () => {
+  const jar = Buffer.from("pretend this is 30 MB of Minecraft");
+  const mojang = (sha1: string) =>
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.includes("manifest")) return Response.json({ latest: { release: "1.0" }, versions: [{ id: "1.0", url: "https://mojang.test/1.0" }] });
+      if (url.endsWith("/1.0")) return Response.json({ downloads: { client: { url: "https://mojang.test/client.jar", sha1 } } });
+      return new Response(jar);
+    });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("saves the file when the checksum matches", async () => {
+    mojang(createHash("sha1").update(jar).digest("hex"));
+    const file = await downloadGame(mkdtempSync(join(tmpdir(), "game-")), "1.0");
+    expect(readFileSync(file)).toEqual(jar);
+    expect(existsSync(`${file}.part`)).toBe(false);
+  });
+
+  it("keeps nothing when the download is damaged", async () => {
+    mojang("0".repeat(40));
+    const dir = mkdtempSync(join(tmpdir(), "game-"));
+    await expect(downloadGame(dir, "1.0")).rejects.toThrow("damaged");
+    expect(existsSync(join(dir, "minecraft", "1.0.jar"))).toBe(false);
+    expect(existsSync(join(dir, "minecraft", "1.0.jar.part"))).toBe(false);
   });
 });

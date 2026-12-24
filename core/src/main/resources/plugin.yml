@@ -85,9 +85,13 @@ commands:
     description: See how many hidden presents you found at spawn
     usage: /presents | /presents add <world> <x> <y> <z> | /presents clear
     permission: vetocore.presents
+  nicelist:
+    description: Your Nice List points from the AFK lounge at spawn
+    usage: /nicelist
+    permission: vetocore.nicelist
   hubportal:
     description: Set up the walk-through portals at the hub
-    usage: /hubportal add <name> <world> <x1> <y1> <z1> <x2> <y2> <z2> <command or say:message> | clear | list
+    usage: /hubportal add <name> <world> <x1> <y1> <z1> <x2> <y2> <z2> <command, say:message or end> | clear | list
     permission: vetocore.setup
   event:
     description: See the next weekly event and when it starts
@@ -154,7 +158,7 @@ commands:
     permission: vetocore.ah
   crate:
     description: Open crates with keys from voting and events
-    usage: /crates | /crate preview <crate> | /crate give <player> <crate> [amount]
+    usage: /crates | /crate open <crate> | /crate preview <crate> | /crate give <player> <crate> [amount]
     aliases: [crates]
     permission: vetocore.crates
   vitem:
@@ -184,6 +188,9 @@ permissions:
     default: true
   vetocore.presents:
     description: Use /presents (adding presents also needs vetocore.setup)
+    default: true
+  vetocore.nicelist:
+    description: Use /nicelist (setting the lounge area also needs vetocore.setup)
     default: true
   vetocore.quests:
     description: Use /quests

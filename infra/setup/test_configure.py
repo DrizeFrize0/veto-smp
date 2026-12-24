@@ -326,7 +326,7 @@ class PatchesTest(unittest.TestCase):
             r = configure.Result()
             configure.install_patches(server, False, r)
             names = sorted(p.name for p in (server / "plugins" / "VetoCore" / "patches").glob("*.schem"))
-            for n in ("square.schem", "mansion.schem", "plinths.schem", "portals.schem", "notice-board.schem", "hall-of-fame.schem", "frost-vault.schem"):
+            for n in ("square.schem", "mansion.schem", "plinths.schem", "portals.schem", "notice-board.schem", "hall-of-fame.schem", "frost-vault.schem", "clear-old-square.schem"):
                 self.assertIn(n, names)
             r2 = configure.Result()
             configure.install_patches(server, False, r2)
@@ -367,6 +367,22 @@ class ChooseHubTest(unittest.TestCase):
             self.run_configure(server, "--hub=square")
             self.assertEqual(showcase(), "showcase.yml")
             self.assertEqual(self.run_configure(server, "--hub=moon"), 2)
+
+    def test_newer_settings_are_set_when_vetocore_has_them_and_skipped_when_not(self):
+        with tempfile.TemporaryDirectory() as d:
+            server = Path(d)
+            (server / "plugins" / "VetoCore").mkdir(parents=True)
+            file = server / "plugins" / "VetoCore" / "config.yml"
+            file.write_text(self.CONFIG, encoding="utf-8")
+            r = configure.Result()
+            configure.choose_hub(server, False, r, "square")
+            self.assertEqual(r.missing, [])
+            file.write_text(self.CONFIG + "  snowball-fights: false\n  welcome:\n    enabled: true\n    name: 'The Frost Vault'\n", encoding="utf-8")
+            configure.choose_hub(server, False, r, "square")
+            self.assertEqual(r.missing, [])
+            text = file.read_text(encoding="utf-8")
+            self.assertIn("snowball-fights: true", text)
+            self.assertIn("Mayor", text)
 
 
 class HousesTest(unittest.TestCase):
