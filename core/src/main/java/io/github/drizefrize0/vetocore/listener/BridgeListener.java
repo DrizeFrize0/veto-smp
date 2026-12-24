@@ -1,9 +1,11 @@
 package io.github.drizefrize0.vetocore.listener;
 
 import io.github.drizefrize0.vetocore.bot.BotNotifier;
+import io.github.drizefrize0.vetocore.share.ChatShare;
 import io.papermc.paper.advancement.AdvancementDisplay;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -23,9 +25,11 @@ public final class BridgeListener implements Listener {
     private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
 
     private final BotNotifier bot;
+    private final ChatShare share;
 
-    public BridgeListener(BotNotifier bot) {
+    public BridgeListener(BotNotifier bot, ChatShare share) {
         this.bot = bot;
+        this.share = share;
     }
 
     // MONITOR + ignoreCancelled: messages blocked by mutes or the login plugin never reach Discord.
@@ -33,6 +37,10 @@ public final class BridgeListener implements Listener {
     public void onChat(AsyncChatEvent event) {
         Map<String, Object> data = playerData(event.getPlayer());
         data.put("message", PLAIN.serialize(event.message()));
+        List<Map<String, Object>> shares = share.take(event.getPlayer().getUniqueId());
+        if (!shares.isEmpty()) {
+            data.put("shares", shares);
+        }
         bot.send("chat", data);
     }
 
@@ -78,6 +86,7 @@ public final class BridgeListener implements Listener {
         data.put("title", PLAIN.serialize(display.title()));
         data.put("description", PLAIN.serialize(display.description()));
         data.put("frame", display.frame().name());
+        data.put("icon", display.icon().getType().getKey().toString());
         bot.send("advancement", data);
     }
 

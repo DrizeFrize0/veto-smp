@@ -1,6 +1,6 @@
 {
   "name": "veto-bot",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "description": "Veto SMP Discord bot: server layout, chat bridge, linking, stats, Veto Vote, status, tickets and moderation",
   "type": "module",
@@ -17,10 +17,12 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "discord.js": "^14.28.1",
+    "pngjs": "^7.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "@types/pngjs": "^6.0.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

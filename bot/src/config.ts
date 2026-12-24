@@ -13,6 +13,10 @@ export interface Config {
   rulesFile: string;
   /** The guide posted in #guide. Docker mounts infra/server/essentials/info.txt here (same file as in-game /info). */
   guideFile: string;
+  /** Our resource pack, unpacked: pictures of Veto's own items. */
+  packDir: string;
+  /** Whose item pictures to draw (features/pictures.ts). */
+  minecraftVersion: string;
   /** Claude API key for smart moderation, ticket summaries and changelogs. Optional: empty = AI off. */
   anthropicApiKey: string | undefined;
   /** Max Claude calls per day (UTC). Protects the bill from raids and bugs. */
@@ -83,6 +87,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataDir: env.DATA_DIR?.trim() || "data",
     rulesFile: env.RULES_FILE?.trim() || "content/rules.md",
     guideFile: env.GUIDE_FILE?.trim() || "content/guide.txt",
+    packDir: env.PACK_DIR?.trim() || "content/pack",
+    minecraftVersion: env.MINECRAFT_VERSION?.trim() || "26.3",
     anthropicApiKey: env.ANTHROPIC_API_KEY?.trim() || undefined,
     aiDailyLimit: Number(env.AI_DAILY_LIMIT?.trim() || "1000"),
     changelogRepo: env.CHANGELOG_REPO === undefined ? "DrizeFrize0/veto-smp" : env.CHANGELOG_REPO.trim() || undefined,
