@@ -134,6 +134,10 @@ commands:
     usage: /cosmetics
     aliases: [cosmetic, wardrobe]
     permission: vetocore.cosmetics
+  shared:
+    description: Open something a player showed with [item], [inv] or [ender] in chat
+    usage: /shared
+    permission: vetocore.share
   menu:
     description: Open the Veto menu (quests, rank, guide, vote, events)
     usage: /menu
@@ -186,6 +190,9 @@ permissions:
     default: true
   vetocore.bounty:
     description: Use /bounty
+    default: true
+  vetocore.share:
+    description: Show your items with [item], [inv] and [ender] in chat, and open what others show
     default: true
   vetocore.menu:
     description: Use /menu

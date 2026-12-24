@@ -59,6 +59,7 @@
 &7Type &b/link &7here, then press &bLink account &7in #link-account.
 &7First link pays &a$250&7. Linked players chat with the game from Discord
 &7and run, vote and veto in #town-hall.
+&7Show off in chat: type &b[item]&7, &b[inv] &7or &b[ender]&7. It shows in Discord too.
 #houses
 &b&lHouses at spawn
 &7Rent one of the 16 wall houses: &b/house&7. &f$1,500 &7a week on the lower floor, &f$2,500 &7on the upper.
