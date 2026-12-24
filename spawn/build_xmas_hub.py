@@ -33,6 +33,8 @@ import struct
 import sys
 from pathlib import Path
 
+from region_flags import region_lines
+
 HERE = Path(__file__).resolve().parent
 XMAS = "--plain" not in sys.argv
 NAME = "mayors-square" if XMAS else "mayors-square-winter"
@@ -1772,19 +1774,8 @@ def write_commands(path):
            "# Stand on the spawn point (where you pasted the hub) and run /vetosetup hub.",
            "# Safe to run again: everything is removed first, so the '✖ remove' lines on the first run are normal.",
            ""]
-    out.append("# --- WorldGuard spawn region (you make the selection, so these run as you) ---")
-    out += [f"player: //pos1 {rel(-R, 'x')},{rel(G - 10, 'y')},{rel(-R, 'z')}",
-            f"player: //pos2 {rel(R, 'x')},{rel(H + 6, 'y')},{rel(R, 'z')}",
-            "player: /rg define spawn",
-            "player: /rg redefine spawn",
-            "player: //sel"]
-    for flag, value in [("pvp", "deny"), ("mob-spawning", "deny"), ("item-drop", "deny"), ("ice-melt", "deny"),
-                        ("snow-melt", "deny"), ("ice-form", "deny"), ("snow-fall", "deny"), ("leaf-decay", "deny"),
-                        ("water-flow", "deny"), ("fire-spread", "deny"), ("creeper-explosion", "deny"),
-                        ("other-explosion", "deny"), ("vehicle-place", "allow"), ("vehicle-destroy", "allow"),
-                        ("time-lock", "18000"), ("weather-lock", "clear"), ("fall-damage", "deny"),
-                        ("greeting-title", "❄ Mayor's Square ❄")]:
-        out.append(f"rg flag -w %world% spawn {flag} {value}")
+    out += region_lines(f"{rel(-R, 'x')},{rel(G - 10, 'y')},{rel(-R, 'z')}", f"{rel(R, 'x')},{rel(H + 6, 'y')},{rel(R, 'z')}",
+                        "❄ Mayor's Square ❄", allow=["vehicle-place", "vehicle-destroy"])  # boats on the toboggan run
     out += ["", "# --- Hub centre for music, fireworks and snowballs is saved automatically. Warps: ---"]
     for (name, x, y, z, yaw) in WARPS:
         out.append(f"player: /tp @s {rel(x + 0.5, 'x')} {rel(y, 'y')} {rel(z + 0.5, 'z')} {yaw} 0")

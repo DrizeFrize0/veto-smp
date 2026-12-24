@@ -39,6 +39,7 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["spawn-limits.monsters"], 55),
         (["spawn-limits.animals"], 8),
     ],
+    "commands.yml": [],  # see COMMAND_ALIASES
     # Paper world settings (Purpur reads them too). Standard SMP tuning plus anti-xray.
     "config/paper-world-defaults.yml": [
         # Anti-xray: hides ores from x-ray packs and clients. Engine 1 is the cheap one. Vulcan doesn't do x-ray.
@@ -72,6 +73,8 @@ SETTINGS: dict[str, list[tuple[list[str], object]]] = {
         (["disabled-commands"], ["rules"]),
         (["newbies.kit"], "starter"),
         (["starting-balance"], 100),
+        # Helpers mute for 24 h at most (docs/staff-rules/helper.md). Trial Mods and up have mute.unlimited.
+        (["max-mute-time"], 86400),
         (["currency-symbol"], "$"),
     ],
     # Login security (lesson: learn/19-secure-login-and-admin.md). Cracked accounts type a password;
@@ -253,6 +256,8 @@ HUBS: dict[str, dict] = {
     "vault": {"commands": "hub-commands-vault.txt", "showcase": "showcase-vault.yml", "plaza-offset": -58, "tree-twinkle": False,
               "music-radius": 180, "snowball-fights": False, "welcome.name": "The Frost Vault"},
 }
+# The ranks and their permissions: /vetosetup ranks runs this file.
+RANKS = Path(__file__).resolve().parent.parent / "server" / "luckperms-setup.txt"
 # Hub settings that VetoCore got in 0.24. An older VetoCore has neither the setting nor the feature, so there's nothing to set.
 HUB_KEYS_SINCE_0_24 = ("snowball-fights", "welcome.name")
 PATCHES = Path(__file__).resolve().parent.parent.parent / "spawn" / "patches"
@@ -390,6 +395,10 @@ def normalise(value: str) -> str:
 HOME_TIERS = {"explorer": 5, "veteran": 6, "legend": 8}
 # Paid extra homes: VetoCore /buyhome gives essentials.sethome.multiple.vh<total> (homes/HomeRules.java).
 EXTRA_HOME_TIERS = {f"vh{n}": n for n in range(1, 21)}
+
+
+# WorldEdit has its own /info (a builder tool) and wins the name, so players typing /info got "no permission".
+COMMAND_ALIASES = {"info": ["essentials:info $1-"]}
 
 
 def ensure_children(text: str, section: str, children: dict[str, object], result: Result, label: str) -> str:
@@ -639,6 +648,8 @@ def main(argv: list[str]) -> int:
         if relative == "plugins/Essentials/config.yml":
             after = ensure_children(after, "sethome-multiple", HOME_TIERS, result, relative)
             after = ensure_children(after, "sethome-multiple", EXTRA_HOME_TIERS, result, relative)
+        if relative == "commands.yml":
+            after = ensure_children(after, "aliases", COMMAND_ALIASES, result, relative)
         if after != before and not check:
             backup = file.with_name(file.name + ".veto-backup")
             if not backup.exists():
@@ -652,6 +663,7 @@ def main(argv: list[str]) -> int:
     for name in (h["commands"] for h in HUBS.values()):
         install_hub_commands(server, check, result, HUB_COMMANDS.parent / name, name)
     install_hub_commands(server, check, result, HUB_COMMANDS.parent / HUBS[hub]["showcase"], "showcase.yml")
+    install_hub_commands(server, check, result, RANKS, "ranks.txt")
     install_patches(server, check, result)
     install_npc_skins(server, check, result)
     install_tab_layout(server, check, result)
