@@ -69,6 +69,10 @@ rg flag -w %world% spawn weather-lock clear
 rg flag -w %world% spawn greeting-title
 
 # --- Warps and spawn ---
+delwarp arena
+delwarp market
+delwarp rink
+delwarp slide
 player: /tp @s %x+0.5% %y+0% %z-121.5% 180 0
 player: /setwarp mansion
 player: /tp @s %x+0.5% %y+2% %z-62.5% 0 0

@@ -151,12 +151,25 @@ public final class WorldSetupCommand implements CommandExecutor {
             return true;
         }
         int failed = 0;
+        Location warpAt = null;        // where the last "tp @s" line points: the next /setwarp goes exactly there
         for (String template : lines) {
             String line = SetupTemplate.fillHub(template, world.getName(), x, y, z);
+            boolean asPlayer = line.startsWith("player:");
+            String own = asPlayer ? line.substring(7).trim() : line;
+            double[] to = asPlayer ? SetupTemplate.teleport(own) : null;
+            if (to != null) {
+                warpAt = new Location(world, to[0], to[1], to[2], (float) to[3], (float) to[4]);
+            }
+            String warp = asPlayer ? SetupTemplate.warpName(own) : null;
             // "player: ..." lines run as you (WorldEdit selections for the WorldGuard region need a player).
-            boolean ok = line.startsWith("player:")
-                    ? sender instanceof Player p ? runAs(p, line.substring(7).trim()) : skip(sender, line)
-                    : run(sender, line);
+            boolean ok;
+            if (warp != null && warpAt != null) {
+                ok = setWarp(sender, warp, warpAt);
+            } else if (asPlayer) {
+                ok = sender instanceof Player p ? runAs(p, own) : skip(sender, line);
+            } else {
+                ok = run(sender, line);
+            }
             if (!ok) {
                 failed++;
             }
@@ -166,9 +179,34 @@ public final class WorldSetupCommand implements CommandExecutor {
         return true;
     }
 
+    /**
+     * Saves a warp straight in Essentials at an exact spot. Running /setwarp as the player saved wherever they stood, and every
+     * hub warp ended up on the spawn point. This doesn't depend on the player moving, so it works from the console too.
+     */
+    private boolean setWarp(CommandSender sender, String name, Location at) {
+        boolean ok = false;
+        String why = "";
+        try {
+            Plugin essentials = Bukkit.getPluginManager().getPlugin("Essentials");
+            if (essentials == null || !essentials.isEnabled()) {
+                why = " (Essentials isn't running)";
+            } else {
+                Object warps = essentials.getClass().getMethod("getWarps").invoke(essentials);
+                warps.getClass().getMethod("setWarp", String.class, Location.class).invoke(warps, name, at);
+                ok = true;
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            why = " (see the console)";
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not save warp " + name, e);
+        }
+        sender.sendMessage(Component.text((ok ? "✔ " : "✖ ") + "warp " + name + " at " + at.getX() + " " + at.getY() + " " + at.getZ() + why,
+                ok ? NamedTextColor.GREEN : NamedTextColor.RED));
+        return ok;
+    }
+
     private static boolean runAs(Player player, String line) {
         String cmd = line.startsWith("/") ? line.substring(1) : line;
-        // Essentials' /tp moves you a moment later, so the /setwarp on the next line saved the old spot. This moves you now.
+        // Essentials' /tp can move you a moment later, and /setspawn needs you on the spot. This moves you now.
         double[] to = SetupTemplate.teleport(cmd);
         boolean ok = to == null ? player.performCommand(cmd)
                 : player.teleport(new Location(player.getWorld(), to[0], to[1], to[2], (float) to[3], (float) to[4]));
